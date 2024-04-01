@@ -10,16 +10,19 @@
 
 .button {
     display: inline-block;
-    padding: 15px 30px; /* Ajustar el tamaño del botón */
-    font-size: 20px; /* Ajustar el tamaño del texto */
+    padding: 15px 30px;
+    font-size: 20px;
     font-weight: bold;
     text-align: center;
     text-decoration: none;
     border: none;
-    background-color: #ff0101; /* Cambiar el color de fondo */
+    border-radius: 5px;
+    background-color: #ff0101;
     color: #fff;
     cursor: pointer;
     transition: background-color 0.3s ease;
+    margin: 15px;
+    min-width: 250px;
 }
 
 .button:hover {

@@ -17,7 +17,9 @@
     <a href="/createDish">
     <button class="button">Soy Cocinero</button>
     </a>
-    <button class="button">Soy Comprador</button>
+    <a href="/showDish">
+        <button class="button">Soy Comprador</button>
+    </a>
 </div>
 </body>
 </html>

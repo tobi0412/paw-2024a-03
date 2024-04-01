@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import ar.edu.itba.paw.models.Dish;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 public class HelloWorldController {
@@ -44,6 +48,23 @@ public class HelloWorldController {
     public ModelAndView userProfile() {
         final ModelAndView mav = new ModelAndView("helloworld/hello");
         mav.addObject("user", us.findById(-1).orElseThrow(UserNotFoundException::new));
+
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
+    public ModelAndView showDishes() {
+        final ModelAndView mav = new ModelAndView("helloworld/showDish");
+
+        // todo reemplazar todo esto por query a BD
+        List<Dish> dishes = new ArrayList<>();
+        Dish d1 = new Dish(1, "Arroz", 42222222 , "Carbs", "Un platazo" , 5, true, 530.2, "Entrada" );
+        Dish d2 = new Dish(2, "Fideos", 42222222 , "Carbssss", "Un platazoooo" , 5, true, 10.2, "Postre" );
+        dishes.add(d1);
+        dishes.add(d2);
+        //todo hasta aca
+
+        mav.addObject("dishes", dishes);
 
         return mav;
     }
