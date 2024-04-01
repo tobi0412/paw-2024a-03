@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS usuario (
 );
 
 CREATE TABLE IF NOT EXISTS plato (
-    plato_id SERIAL PRIMARY KEY,
+    plato_id SERIAL,
     nombre VARCHAR(255),
     dni INTEGER,
     categoria VARCHAR(255),
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS plato (
     stock INTEGER,
     estado BOOLEAN,
     precio FLOAT,
-    imagen BYTEA,
+    /*imagen BYTEA,*/
     paso VARCHAR(10),
 
     PRIMARY KEY (plato_id),
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS plato (
 );
 
 CREATE TABLE IF NOT EXISTS pedidos(
-    pedido_id SERIAL PRIMARY KEY,
+    pedido_id SERIAL,
     dni INTEGER,
     fecha TIMESTAMP,
     status VARCHAR(16),

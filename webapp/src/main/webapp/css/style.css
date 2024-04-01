@@ -1,3 +1,63 @@
 h2 {
     color: red;
 }
+/*
+.container {
+    text-align: center;
+    margin-top: 50px;
+}
+
+ */
+
+.title {
+    font-size: 36px;
+}
+
+.subtitle {
+    font-size: 24px;
+    margin-top: 20px;
+}
+
+.button {
+    display: inline-block;
+    padding: 15px 30px; /* Ajustar el tamaño del botón */
+    font-size: 20px; /* Ajustar el tamaño del texto */
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    background-color: #ff0101; /* Cambiar el color de fondo */
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.button:hover {
+    background-color: #6c0505;
+}
+
+.imagen-con-borde {
+    overflow: hidden;
+    max-height: 100%;
+    opacity: 50%;
+    width: 100%;
+    display: block;
+    position: relative;
+}
+
+.container {
+    position: absolute;
+    top: 50%; /* Puedes ajustar la posición vertical del texto */
+    left: 50%; /* Puedes ajustar la posición horizontal del texto */
+    transform: translate(-50%, -50%); /* Centra el texto */
+    text-align: center; /* Alinea el texto al centro */
+    color: white;  /*Color del texto */
+    background-color: rgba(0, 0, 0, 0.5);  /*Color de fondo del texto con transparencia */
+    padding: 20px; /* Espaciado interno del texto */
+}
+
+h1, h3 {
+    font-family: sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+}

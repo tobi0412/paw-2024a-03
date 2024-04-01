@@ -53,6 +53,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         super.addResourceHandlers(registry);
 
         registry.addResourceHandler("/css/**").addResourceLocations("/css/");
+        registry.addResourceHandler("/media/**").addResourceLocations("/media/");
     }
 
     @Bean

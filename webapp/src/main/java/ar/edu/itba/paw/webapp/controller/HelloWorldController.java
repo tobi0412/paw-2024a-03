@@ -23,7 +23,7 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path="/")
     public ModelAndView registerForm(){
-        final ModelAndView mav = new ModelAndView("helloworld/registerForm");
+        final ModelAndView mav = new ModelAndView("helloworld/landing");
         return mav;
     }
 
