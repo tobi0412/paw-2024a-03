@@ -14,7 +14,9 @@
 <div class="container">
     <h1 class="title"> <b>LunchBox</b></h1>
     <h3 class="subtitle">El sitio para comprar comida sana y casera, como si fuera de la abuela.</h3>
+    <a href="/createDish">
     <button class="button">Soy Cocinero</button>
+    </a>
     <button class="button">Soy Comprador</button>
 </div>
 </body>

@@ -27,10 +27,9 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/create")
-    public ModelAndView register(@RequestParam("username") String username){
-        final User user = us.create(username);
-        return new ModelAndView("redirect:/" + user.getUserId());
+    @RequestMapping(method = RequestMethod.GET, path ="/createDish")
+    public ModelAndView register(){
+        return new ModelAndView("helloworld/createDish");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/{userId:\\d+}")
