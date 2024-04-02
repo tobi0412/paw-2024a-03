@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface DishDao {
 
-    Dish create(long dish_id, String name, String category, String description, int stock, boolean status, Double price, String step, String mail, String phone);
+    Dish create( String name, String category, String description, int stock, boolean status, Double price, String step, String mail, String phone);
 
     List<Dish> getDishes();
 
@@ -18,4 +18,5 @@ public interface DishDao {
     List<Dish> getDishByNeighbourhood();
 
     List<Dish> getDishByCategory(String category);
+
 }
