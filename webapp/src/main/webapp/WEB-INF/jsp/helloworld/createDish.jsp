@@ -17,8 +17,11 @@
             <label for="nombre_plato">Nombre del Plato:</label>
             <input type="text" id="nombre_plato" name="nombre_plato" required>
 
-            <label for="dni">DNI:</label>
-            <input type="text" id="dni" name="dni" required>
+            <label for="mail">Mail:</label>
+            <input type="text" id="mail" name="mail" required>
+
+            <label for="phone">Telefono:</label>
+            <input type="text" id="phone" name="phone" required>
 
             <label for="categoria">Categoria:</label>
             <input type="text" id="categoria" name="categoria" required>

@@ -19,6 +19,7 @@ body {
 textarea {
     width: 100%; /* Ajustar el tamaño según sea necesario */
     height:100px;
+    max-height:200px;
     margin-bottom:20px;
 }
 

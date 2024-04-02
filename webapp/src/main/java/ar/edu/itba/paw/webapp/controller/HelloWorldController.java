@@ -58,11 +58,11 @@ public class HelloWorldController {
 
         // todo reemplazar todo esto por query a BD
         List<Dish> dishes = new ArrayList<>();
-        Dish d1 = new Dish(1, "Arroz", 42222222 , "Carbs", "Un platazo" , 5, true, 530.2, "Entrada" );
-        Dish d2 = new Dish(2, "Fideos", 42222222 , "Carbssss", "Un platazoooo" , 5, true, 10.2, "Postre" );
+        Dish d1 = new Dish(1, "Arroz", "Carbs", "Un platazo" , 5, true, 530.2, "Entrada","tony@gmail.com","1122223333" );
+        Dish d2 = new Dish(2, "Fideos", "Carbssss", "Un platazoooo" , 5, true, 10.2, "Postre","tony@gmail.com","1122223333" );
         dishes.add(d1);
         dishes.add(d2);
-        //todo hasta aca
+        // todo hasta aca
 
         mav.addObject("dishes", dishes);
 

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     dni INTEGER,
     nombre VARCHAR(255),
     apellido VARCHAR(255),
-    mail VARCHAR(255),
+    mail VARCHAR(255) UNIQUE,
     telefono INTEGER,
     direccion VARCHAR(255),
     barrio VARCHAR(30),
@@ -20,17 +20,19 @@ CREATE TABLE IF NOT EXISTS usuario (
 CREATE TABLE IF NOT EXISTS plato (
     plato_id SERIAL,
     nombre VARCHAR(255),
-    dni INTEGER,
     categoria VARCHAR(255),
     descripcion TEXT,
     stock INTEGER,
     estado BOOLEAN,
     precio FLOAT,
     /*imagen BYTEA,*/
-    paso VARCHAR(10),
+    paso VARCHAR(16),
+    telefono VARCHAR (16),
+    mail VARCHAR (64),
 
-    PRIMARY KEY (plato_id),
-    FOREIGN KEY (dni) REFERENCES usuario(dni)
+    PRIMARY KEY (plato_id)
+--    ,
+--    FOREIGN KEY (mail) REFERENCES usuario(mail)
 );
 
 CREATE TABLE IF NOT EXISTS pedidos(
