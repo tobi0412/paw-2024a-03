@@ -33,7 +33,10 @@ public class HelloWorldController {
         return new ModelAndView("helloworld/landing");
     }
 
-
+    @RequestMapping(method = RequestMethod.GET, path ="/createDish")
+    public ModelAndView createDish() {
+        return new ModelAndView("helloworld/createDish");
+    }
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(
             @RequestParam("name") String name,
