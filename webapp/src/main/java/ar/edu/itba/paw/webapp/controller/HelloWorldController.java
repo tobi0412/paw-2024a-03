@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
@@ -19,23 +20,45 @@ import java.util.List;
 public class HelloWorldController {
 
     private final UserService us;
+    private final DishService dish_service;
 
     @Autowired
-    public HelloWorldController(final UserService us) {
+    public HelloWorldController(final UserService us, final DishService dish_service) {
         this.us = us;
+        this.dish_service = dish_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
-    public ModelAndView registerForm(){
-        final ModelAndView mav = new ModelAndView("helloworld/landing");
+    public ModelAndView landing(){
+        return new ModelAndView("helloworld/landing");
+    }
+
+
+    @RequestMapping(method = RequestMethod.POST, path ="/createDish")
+    public ModelAndView createDish(
+            @RequestParam("name") String name,
+            @RequestParam("category") String category,
+            @RequestParam("description") String description,
+            @RequestParam("stock") int stock,
+            @RequestParam("status") boolean status,
+            @RequestParam("price") Double price,
+            @RequestParam("step") String step,
+            @RequestParam("mail") String mail,
+            @RequestParam("phone") String phone) {
+        final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone);
+        return new ModelAndView("redirect:/" + dish.getDish_id());
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
+    public ModelAndView showDishes() {
+        final ModelAndView mav = new ModelAndView("helloworld/showDish");
+
+        List<Dish> dishes = dish_service.getDishes();
+        mav.addObject("dishes", dishes);
+
         return mav;
     }
-
-    @RequestMapping(method = RequestMethod.GET, path ="/createDish")
-    public ModelAndView register(){
-        return new ModelAndView("helloworld/createDish");
-    }
-
+/*
     @RequestMapping(method = RequestMethod.GET, path = "/{userId:\\d+}")
     public ModelAndView userProfile(@PathVariable("userId") final long userId) {
         final ModelAndView mav = new ModelAndView("helloworld/hello");
@@ -51,21 +74,5 @@ public class HelloWorldController {
 
         return mav;
     }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
-    public ModelAndView showDishes() {
-        final ModelAndView mav = new ModelAndView("helloworld/showDish");
-
-        // todo reemplazar todo esto por query a BD
-        List<Dish> dishes = new ArrayList<>();
-        Dish d1 = new Dish(1, "Arroz", "Carbs", "Un platazo" , 5, true, 530.2, "Entrada","tony@gmail.com","1122223333" );
-        Dish d2 = new Dish(2, "Fideos", "Carbssss", "Un platazoooo" , 5, true, 10.2, "Postre","tony@gmail.com","1122223333" );
-        dishes.add(d1);
-        dishes.add(d2);
-        // todo hasta aca
-
-        mav.addObject("dishes", dishes);
-
-        return mav;
-    }
+*/
 }

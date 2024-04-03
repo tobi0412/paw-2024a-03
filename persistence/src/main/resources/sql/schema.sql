@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     PRIMARY KEY (dni)
 );
 
+
 CREATE TABLE IF NOT EXISTS plato (
     plato_id SERIAL,
     nombre VARCHAR(255),
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS plato (
 --    ,
 --    FOREIGN KEY (mail) REFERENCES usuario(mail)
 );
-
+/*
 CREATE TABLE IF NOT EXISTS pedidos(
     pedido_id SERIAL,
     dni INTEGER,
@@ -65,3 +66,4 @@ CREATE TABLE IF NOT EXISTS menu (
     FOREIGN KEY (plato_id) REFERENCES plato(plato_id),
     FOREIGN KEY (dni) REFERENCES usuario(dni)
 );
+*/

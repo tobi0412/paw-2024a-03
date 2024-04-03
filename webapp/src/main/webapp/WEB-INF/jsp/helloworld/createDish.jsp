@@ -12,10 +12,10 @@
 
     <div class="container-createDish">
         <h2>Crear plato</h2>
-        <c:url value="/dishcreated" var="dish"/>
+        <c:url value="/createDish" var="dish"/>
         <form action="${dish}" method="post">
-            <label for="nombre_plato">Nombre del Plato:</label>
-            <input type="text" id="nombre_plato" name="nombre_plato" required>
+            <label for="name">Nombre del Plato:</label>
+            <input type="text" id="name" name="name" required>
 
             <label for="mail">Mail:</label>
             <input type="text" id="mail" name="mail" required>
@@ -23,26 +23,26 @@
             <label for="phone">Telefono:</label>
             <input type="text" id="phone" name="phone" required>
 
-            <label for="categoria">Categoria:</label>
-            <input type="text" id="categoria" name="categoria" required>
+            <label for="category">Categoria:</label>
+            <input type="text" id="category" name="category" required>
 
-            <label for="descripcion">Descripcion:</label>
-            <textarea id="descripcion" name="descripcion" required></textarea>
+            <label for="description">Descripcion:</label>
+            <textarea id="description" name="description" required></textarea>
 
             <label for="stock">Stock:</label>
             <input type="number" id="stock" name="stock" min="0" required>
 
-            <label for="estado">Estado:</label>
-            <select id="estado" name="estado">
+            <label for="status">Estado:</label>
+            <select id="status" name="status">
                 <option value="true">Disponible</option>
                 <option value="false">No disponible</option>
             </select>
 
-            <label for="precio">Precio:</label>
-            <input type="number" id="precio" name="precio" step="0.01" min="0.01" required>
+            <label for="price">Precio:</label>
+            <input type="number" id="price" name="price" step="0.01" min="0.01" required>
 
-            <label for="paso">Paso:</label>
-            <select id="paso" name="paso">
+            <label for="step">Paso:</label>
+            <select id="step" name="step">
                 <option value="entrada">Entrada</option>
                 <option value="principal">Plato Principal</option>
                 <option value="postre">Postre</option>
