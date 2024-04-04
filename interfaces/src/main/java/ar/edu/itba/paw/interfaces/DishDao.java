@@ -14,8 +14,7 @@ public interface DishDao {
 
     Optional<Dish> getDishById(long dish_id);
 
-    //todo ver bien el parametro de barrio
-    List<Dish> getDishByNeighbourhood();
+    List<Dish> getDishByNeighbourhood(long[] fkBarrio);
 
     List<Dish> getDishByCategory(String category);
 

@@ -34,8 +34,8 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public List<Dish> getDishByNeighbourhood() {
-       return dishDao.getDishByNeighbourhood();
+    public List<Dish> getDishByNeighbourhood(long [] fkBarrio) {
+       return dishDao.getDishByNeighbourhood(fkBarrio);
     }
 
     @Override
