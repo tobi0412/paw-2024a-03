@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DishService {
-    public Dish create(String name, String category, String description, int stock, boolean status, Double price, String step, String mail, String phone);
+    Dish create(String name, String category, String description, int stock, boolean status, Double price, String step, String mail, String phone);
 
-     public List<Dish> getDishes();
+    List<Dish> getDishes();
 
-    public Optional<Dish> getDishById(long dish_id);
+    Optional<Dish> getDishById(long dish_id);
 
     //todo ver bien el parametro de barrio
-    public List<Dish> getDishByNeighbourhood();
+    List<Dish> getDishByNeighbourhood(long[] fkBarrio);
 
-    public List<Dish> getDishByCategory(String category);
+    List<Dish> getDishByCategory(String category);
 }
 

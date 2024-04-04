@@ -3,8 +3,11 @@
 <html>
 
 <head>
-    <link href="/css/createDish.css" rel="stylesheet"/>
-    <link href="/css/style.css" rel="stylesheet"/>
+    <c:url var="cssCreateDishUrl" value="/css/createDish.css" />
+    <link href="${cssCreateDishUrl}" rel="stylesheet"/>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
+
     <title>LunchBox</title>
 </head>
 <body>

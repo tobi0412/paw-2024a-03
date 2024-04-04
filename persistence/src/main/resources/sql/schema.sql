@@ -5,6 +5,20 @@ CREATE TABLE IF NOT EXISTS users (
     PRIMARY KEY(userid)
 );
 
+CREATE TABLE IF NOT EXISTS barrio (
+    id  SERIAL,
+    nombre VARCHAR (64),
+
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS paso (
+    id  SERIAL,
+    nombre VARCHAR (64),
+
+    PRIMARY KEY (id)
+);
+
 CREATE TABLE IF NOT EXISTS usuario (
     dni INTEGER,
     nombre VARCHAR(255),
@@ -16,6 +30,7 @@ CREATE TABLE IF NOT EXISTS usuario (
 
     PRIMARY KEY (dni)
 );
+
 
 
 CREATE TABLE IF NOT EXISTS plato (

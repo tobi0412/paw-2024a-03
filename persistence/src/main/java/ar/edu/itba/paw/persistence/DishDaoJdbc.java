@@ -61,7 +61,7 @@ public class DishDaoJdbc implements DishDao {
 
     //TODO ver bien el parametro de barrio
     @Override
-    public List<Dish> getDishByNeighbourhood() {
+    public List<Dish> getDishByNeighbourhood(long[] fkBarrio) {
         return null;
     }
 
