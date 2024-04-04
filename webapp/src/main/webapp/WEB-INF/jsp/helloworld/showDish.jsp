@@ -2,7 +2,8 @@
 
 <html>
     <head>
-        <link href="/css/showDish.css" rel="stylesheet"/>
+        <c:url var="cssDishUrl" value="/css/showDish.css" />
+        <link href="${cssDishUrl}" rel="stylesheet"/>
         <title>LunchBox</title>
     </head>
     <body>
@@ -34,7 +35,10 @@
             <div class="grid-container" >
                 <c:forEach var="dish" items="${dishes}">
                     <div class="product">
-                        <img src="/media/landingPhoto.png" alt="Producto 1">
+                        <!--TODO: traer img de la BD-->
+                        <c:url var="landingImg" value="/media/landingPhoto.png" />
+                        <img src="${landingImg}" alt="Imagen de la landing page">
+
                         <h3>${dish.name}</h3>
                         <p>${dish.description}</p>
                         <p>Precio: $${dish.price}</p>
@@ -45,7 +49,10 @@
 
             <dialog id="modal" class="modal-dialog">
                 <div class="product_card">
-                    <img src="/media/landingPhoto.png" alt="Producto 1" class="product-image">
+                    <!--TODO: traer img de la BD-->
+                    <c:url var="landingImg" value="/media/landingPhoto.png" />
+                    <img src="${landingImg}" alt="Imagen de la landing page">
+
                     <h3>${dish.name}</h3>
                     <p>Descripcion: ${dish.description}</p>
                     <p>Precio: $${dish.price}</p>

@@ -4,21 +4,25 @@
 <html>
 
 <head>
-    <link href="/css/style.css" rel="stylesheet"/>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
     <title>LunchBox</title>
 </head>
 <body>
 
 <div class="imagen-con-borde">
-    <img src="/media/landingPhoto.png" alt="Imagen de la landing page">
+    <c:url var="landingImg" value="/media/landingPhoto.png" />
+    <img src="${landingImg}" alt="Imagen de la landing page">
 </div>
 <div class="container">
     <h1 class="title"> <b>LunchBox</b></h1>
     <h3 class="subtitle">El sitio para comprar comida sana y casera, como si fuera de la abuela.</h3>
-    <a href="/createDish">
-    <button class="button">Soy Cocinero</button>
+    <c:url var="createDishURL" value="/createDish" />
+    <a href="${createDishURL}">
+        <button class="button">Soy Cocinero</button>
     </a>
-    <a href="/showDish">
+    <c:url var="showDishURL" value="/showDish" />
+    <a href="${showDishURL}">
         <button class="button">Soy Comprador</button>
     </a>
 </div>
