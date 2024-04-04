@@ -26,7 +26,7 @@ public class DishDaoJdbc implements DishDao {
     public DishDaoJdbc(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(ds)
-                .usingGeneratedKeyColumns("nombre, categoria, descripcion, stock, estado, precio, paso, mail, telefono")
+                .usingGeneratedKeyColumns("plato_id")
                 .withTableName("plato");
     }
 
