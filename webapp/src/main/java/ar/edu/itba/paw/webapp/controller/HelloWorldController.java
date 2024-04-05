@@ -49,7 +49,7 @@ public class HelloWorldController {
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone) {
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone);
-        return new ModelAndView("redirect:/" + dish.getDish_id());
+        return new ModelAndView("helloworld/dishUploaded");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")

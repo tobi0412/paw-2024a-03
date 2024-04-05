@@ -5,6 +5,14 @@ CREATE TABLE IF NOT EXISTS users (
     PRIMARY KEY(userid)
 );
 
+CREATE TABLE IF NOT EXISTS image (
+    imgId SERIAL,
+    bytes BYTEA NOT NULL,
+
+    PRIMARY KEY(imgId)
+);
+
+
 CREATE TABLE IF NOT EXISTS barrio (
     id  SERIAL,
     nombre VARCHAR (64),
@@ -41,10 +49,10 @@ CREATE TABLE IF NOT EXISTS plato (
     stock INTEGER,
     estado BOOLEAN,
     precio FLOAT,
-    /*imagen BYTEA,*/
     paso VARCHAR(16),
     telefono VARCHAR (16),
     mail VARCHAR (64),
+    fkImage INTEGER,
 
     PRIMARY KEY (plato_id)
 --    ,

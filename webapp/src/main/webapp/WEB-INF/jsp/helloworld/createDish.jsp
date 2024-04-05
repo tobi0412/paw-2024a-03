@@ -10,7 +10,8 @@
 
     <title>LunchBox</title>
 </head>
-<body>
+<c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
+<body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 <!-- TODO: poner tildes sin que se rompa -->
 
     <div class="container-createDish">
