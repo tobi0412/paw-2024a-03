@@ -11,26 +11,28 @@
     <body>
         <div class="container">
             <div class="col-2">
-                <div class="row">
-                    <label>Filtrar por Barrio:</label>
-                </div>
-                <div class="row">
-                    <c:forEach var="neighborhood" items="${neigborhoods}">
-                        <input type="checkbox">${neighborhood.name}<br>
-                    </c:forEach>
+                <form method="get">
+                    <div class="row">
+                        <label>Filtrar por Barrio:</label>
+                    </div>
+                    <div class="row">
+                        <c:forEach var="neighborhood" items="${neighborhoods}">
+                            <input type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}">${neighborhood.name}<br>
+                        </c:forEach>
 
-                </div>
-                <div class="row">
-                    <label>Filtrar por Categoria:</label>
-                </div>
-                <div class="row">
-                    <c:forEach var="category" items="${categories}">
-                        <input type="radio">${category.name}<br>
-                    </c:forEach>
-                </div>
-                <div class="row">
-                    <button class="apply-button">Aplicar Filtros</button>
-                </div>
+                    </div>
+                    <div class="row">
+                        <label>Filtrar por Categoria:</label>
+                    </div>
+                    <div class="row">
+                        <c:forEach var="category" items="${categories}">
+                            <input type="radio" name ="category" value="${category.id}" id="${category.id}">${category.name}<br>
+                        </c:forEach>
+                    </div>
+                    <div class="row">
+                        <button class="apply-button">Aplicar Filtros</button>
+                    </div>
+                </form>
             </div>
         </div>
 

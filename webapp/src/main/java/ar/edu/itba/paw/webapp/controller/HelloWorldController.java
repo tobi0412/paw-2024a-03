@@ -65,7 +65,7 @@ public class HelloWorldController {
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
     }
-
+/*
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes() {
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
@@ -81,6 +81,40 @@ public class HelloWorldController {
 
         return mav;
     }
+*/
+    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
+    public ModelAndView showDishes(
+            @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
+            @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
+
+        final ModelAndView mav = new ModelAndView("helloworld/showDish");
+        List<Dish> dishes;
+
+        if (neighborhood == null && category == -1) {
+            dishes = dish_service.getDishes();
+        }
+        else if(neighborhood == null && category != -1) {
+            dishes = dish_service.getDishByCategory(category);
+        }
+        else if(neighborhood != null && category == -1) {
+            dishes = dish_service.getDishByNeighbourhood(neighborhood);
+        }
+        else{
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood);
+        }
+
+        List<Category> categories = category_service.getCategories();
+        mav.addObject("categories", categories);
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        mav.addObject("neighborhoods", neighborhoods);
+
+        mav.addObject("dishes", dishes);
+        return mav;
+    }
+
+
+
 /*
     @RequestMapping(method = RequestMethod.GET, path = "/{userId:\\d+}")
     public ModelAndView userProfile(@PathVariable("userId") final long userId) {
