@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS category (
 );
 
 CREATE TABLE IF NOT EXISTS dish (
-    dish_id SERIAL,
+    id_dish SERIAL,
     name VARCHAR(255),
     description TEXT,
     stock INTEGER,
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS dish (
     FOREIGN KEY (fk_image) REFERENCES image(id_image),
     FOREIGN KEY (fk_neighborhood) REFERENCES neighborhood(id_neighborhood) ,
     FOREIGN KEY (fk_category) REFERENCES category(id_category),
-    PRIMARY KEY (dish_id)
+    PRIMARY KEY (id_dish)
 
 );
 /*

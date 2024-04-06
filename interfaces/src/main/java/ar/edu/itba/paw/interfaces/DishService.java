@@ -15,6 +15,8 @@ public interface DishService {
     //todo ver bien el parametro de barrio
     List<Dish> getDishByNeighbourhood(long[] fkBarrio);
 
-    List<Dish> getDishByCategory(String category);
+    List<Dish> getDishByCategory(long category);
+
+    List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood);
 }
 

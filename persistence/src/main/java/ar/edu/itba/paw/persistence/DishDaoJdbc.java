@@ -10,10 +10,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public class DishDaoJdbc implements DishDao {
@@ -66,25 +63,51 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishes() {
-        final List<Dish> list = jdbcTemplate.query("SELECT * from plato ", ROW_MAPPER);
+        final List<Dish> list = jdbcTemplate.query("SELECT * from dish ", ROW_MAPPER);
         return list;
     }
 
     @Override
     public Optional<Dish> getDishById(long dish_id) {
-        final List<Dish> list = jdbcTemplate.query("SELECT * from plato WHERE plato_id = ?", new Object[] { dish_id }, ROW_MAPPER);
+        final List<Dish> list = jdbcTemplate.query("SELECT * from dish WHERE id_dish = ?", new Object[] { dish_id }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 
     //TODO ver bien el parametro de barrio
     @Override
-    public List<Dish> getDishByNeighborhood(long[] fkBarrio) {
-        return null;
+    public List<Dish> getDishByNeighborhood(long[] fkNeighborhood) {
+
+        String sql = "SELECT * FROM dish WHERE fk_neighborhood IN " + getNeighborhoods(fkNeighborhood);
+
+        final List<Dish> list = jdbcTemplate.query(sql, ROW_MAPPER);
+        return list;
+
     }
 
     @Override
-    public List<Dish> getDishByCategory(String category) {
-        final List<Dish> list = jdbcTemplate.query("SELECT * from plato WHERE categoria = ?", new Object[] { category }, ROW_MAPPER);
+    public List<Dish> getDishByCategory(long category) {
+        final List<Dish> list = jdbcTemplate.query("SELECT * from dish WHERE fk_category = ?", new Object[] { category }, ROW_MAPPER);
         return list;
     }
+
+    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood){
+        String sql = "SELECT * FROM dish WHERE fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood);
+        final List<Dish> list = jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
+        return list;
+
+    }
+
+    private String getNeighborhoods(long[] fkNeighborhood) {
+        StringBuilder neighborhoods = new StringBuilder("(");
+        for (int i = 0; i < fkNeighborhood.length; i++) {
+            neighborhoods.append(fkNeighborhood[i]);
+            if (i < fkNeighborhood.length - 1) {
+            neighborhoods.append(", ");
+        }
+    }
+        neighborhoods.append(")");
+
+        return neighborhoods.toString();
+    }
+
 }

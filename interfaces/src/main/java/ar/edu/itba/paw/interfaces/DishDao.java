@@ -13,8 +13,10 @@ public interface DishDao {
 
     Optional<Dish> getDishById(long dish_id);
 
-    List<Dish> getDishByNeighborhood(long[] fkBarrio);
+    List<Dish> getDishByNeighborhood(long[] fkNeighborhood);
 
-    List<Dish> getDishByCategory(String category);
+    List<Dish> getDishByCategory(long category);
+
+    List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood);
 
 }
