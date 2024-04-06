@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.DishDao;
 import ar.edu.itba.paw.interfaces.DishService;
-import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.models.Dish;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,8 +18,8 @@ public class DishServiceImpl implements DishService {
         this.dishDao = dishDao;
     }
     @Override
-    public Dish create(String name, String category, String description, int stock, boolean status, Double price, String step, String mail, String phone) {
-        return dishDao.create(name, category, description, stock, status, price, step, mail, phone);
+    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image) {
+        return dishDao.create(name, category, description, stock, status, price, step, mail, phone, neighborhood, image);
     }
 
     @Override
@@ -35,7 +34,7 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public List<Dish> getDishByNeighbourhood(long [] fkBarrio) {
-       return dishDao.getDishByNeighbourhood(fkBarrio);
+       return dishDao.getDishByNeighborhood(fkBarrio);
     }
 
     @Override

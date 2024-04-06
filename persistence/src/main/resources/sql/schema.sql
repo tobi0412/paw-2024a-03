@@ -1,32 +1,55 @@
-CREATE TABLE IF NOT EXISTS users (
-    userid SERIAL,
-    username VARCHAR(255) NOT NULL UNIQUE,
-
-    PRIMARY KEY(userid)
-);
-
 CREATE TABLE IF NOT EXISTS image (
-    imgId SERIAL,
+    id_image SERIAL,
     bytes BYTEA NOT NULL,
 
-    PRIMARY KEY(imgId)
+    PRIMARY KEY(id_image)
 );
 
 
-CREATE TABLE IF NOT EXISTS barrio (
-    id  SERIAL,
-    nombre VARCHAR (64),
+CREATE TABLE IF NOT EXISTS neighborhood (
+    id_neighborhood  SERIAL,
+    name VARCHAR (64) NOT NULL,
 
-    PRIMARY KEY (id)
+    PRIMARY KEY (id_neighborhood)
 );
 
-CREATE TABLE IF NOT EXISTS paso (
-    id  SERIAL,
-    nombre VARCHAR (64),
+CREATE TABLE IF NOT EXISTS step (
+    id_step  SERIAL,
+    nombre VARCHAR (64) NOT NULL,
 
-    PRIMARY KEY (id)
+    PRIMARY KEY (id_step)
 );
 
+CREATE TABLE IF NOT EXISTS category (
+    id_category  SERIAL,
+    nombre VARCHAR (64) NOT NULL,
+
+    PRIMARY KEY (id_category)
+);
+
+CREATE TABLE IF NOT EXISTS dish (
+    dish_id SERIAL,
+    name VARCHAR(255),
+    description TEXT,
+    stock INTEGER,
+    status BOOLEAN,
+    price FLOAT,
+    phone VARCHAR (16),
+    mail VARCHAR (128),
+    fk_step INTEGER,
+    fk_category INTEGER,
+    fk_image INTEGER,
+    fk_neighborhood INTEGER,
+
+
+    FOREIGN KEY (fk_step) REFERENCES step(id_step),
+    FOREIGN KEY (fk_image) REFERENCES image(id_image),
+    FOREIGN KEY (fk_neighborhood) REFERENCES neighborhood(id_neighborhood) ,
+    FOREIGN KEY (fk_category) REFERENCES category(id_category),
+    PRIMARY KEY (dish_id)
+
+);
+/*
 CREATE TABLE IF NOT EXISTS usuario (
     dni INTEGER,
     nombre VARCHAR(255),
@@ -34,31 +57,12 @@ CREATE TABLE IF NOT EXISTS usuario (
     mail VARCHAR(255) UNIQUE,
     telefono INTEGER,
     direccion VARCHAR(255),
-    barrio VARCHAR(30),
+    fkBarrio INTEGER,
 
+    FOREIGN KEY (fkBarrio) REFERENCES barrio(id),
     PRIMARY KEY (dni)
 );
 
-
-
-CREATE TABLE IF NOT EXISTS plato (
-    plato_id SERIAL,
-    nombre VARCHAR(255),
-    categoria VARCHAR(255),
-    descripcion TEXT,
-    stock INTEGER,
-    estado BOOLEAN,
-    precio FLOAT,
-    paso VARCHAR(16),
-    telefono VARCHAR (16),
-    mail VARCHAR (64),
-    fkImage INTEGER,
-
-    PRIMARY KEY (plato_id)
---    ,
---    FOREIGN KEY (mail) REFERENCES usuario(mail)
-);
-/*
 CREATE TABLE IF NOT EXISTS pedidos(
     pedido_id SERIAL,
     dni INTEGER,

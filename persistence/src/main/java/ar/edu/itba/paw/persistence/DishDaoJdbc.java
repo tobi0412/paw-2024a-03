@@ -18,7 +18,20 @@ import java.util.Optional;
 @Repository
 public class DishDaoJdbc implements DishDao {
 
-    private static final RowMapper<Dish> ROW_MAPPER = (rs, rowNum) -> new Dish(rs.getLong("plato_id"), rs.getString("nombre"), rs.getString("categoria"), rs.getString("descripcion"), rs.getInt("stock"), rs.getBoolean("estado"), rs.getDouble("precio"), rs.getString("paso"), rs.getString("mail"), rs.getString("telefono"));
+    private static final RowMapper<Dish> ROW_MAPPER = (rs, rowNum) -> new Dish(
+            rs.getLong("dish_id"),
+            rs.getString("name"),
+            rs.getString("description"),
+            rs.getInt("stock"),
+            rs.getBoolean("status"),
+            rs.getDouble("price"),
+            rs.getString("phone"),
+            rs.getString("mail"),
+            rs.getInt("fk_step"),
+            rs.getInt("fk_category"),
+            rs.getInt("fk_image"),
+            rs.getInt("fk_neighborhood")
+    );
     private final JdbcTemplate jdbcTemplate;
 
     private final SimpleJdbcInsert simpleJdbcInsert;
@@ -31,20 +44,24 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Dish create( String name, String category, String description, int stock, boolean status, Double price, String step, String mail, String phone) {
+    public Dish create( String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image) {
+        // TODO: CARGAR IMAGEN Y SUBIR EL ID
+
         Map<String, Object> dishData = new HashMap<>();
-        dishData.put("nombre", name);
-        dishData.put("categoria", category);
-        dishData.put("descripcion", description);
+        dishData.put("name", name);
+        dishData.put("description", description);
         dishData.put("stock", stock);
-        dishData.put("estado", status);
-        dishData.put("precio", price);
-        dishData.put("paso", step);
+        dishData.put("status", status);
+        dishData.put("price", price);
+        dishData.put("phone", phone);
         dishData.put("mail", mail);
-        dishData.put("telefono", phone);
+        dishData.put("fk_step", step);
+        dishData.put("fk_category", category);
+        dishData.put("fk_image", image);
+        dishData.put("fk_neighborhood", neighborhood);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
-        return new Dish(generatedId.longValue(), name, category, description, stock, status, price, step, mail, phone);
+        return new Dish(generatedId.longValue(), name, description, stock, status, price,phone, mail,step, category, image, neighborhood);
     }
 
     @Override
@@ -61,7 +78,7 @@ public class DishDaoJdbc implements DishDao {
 
     //TODO ver bien el parametro de barrio
     @Override
-    public List<Dish> getDishByNeighbourhood(long[] fkBarrio) {
+    public List<Dish> getDishByNeighborhood(long[] fkBarrio) {
         return null;
     }
 

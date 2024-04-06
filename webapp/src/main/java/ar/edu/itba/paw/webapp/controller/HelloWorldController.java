@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,15 +41,20 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(
             @RequestParam("name") String name,
-            @RequestParam("category") String category,
+            @RequestParam("category") int category,
             @RequestParam("description") String description,
             @RequestParam("stock") int stock,
             @RequestParam("status") boolean status,
             @RequestParam("price") Double price,
-            @RequestParam("step") String step,
+            @RequestParam("step") int step,
             @RequestParam("mail") String mail,
-            @RequestParam("phone") String phone) {
-        final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone);
+            @RequestParam("phone") String phone,
+            @RequestParam("neighborhood") int neighborhood,
+            @RequestParam("image") File image) {
+
+        // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA
+        int fk_image = -1;
+        final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
     }
 
