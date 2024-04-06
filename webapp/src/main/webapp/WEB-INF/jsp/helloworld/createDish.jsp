@@ -28,7 +28,10 @@
             <input type="text" id="phone" name="phone" required>
 
             <label for="category">Categoria:</label>
-            <input type="text" id="category" name="category" required>
+            <select id="category" name="category">
+                <option value="1">Carne</option>
+                <option value="2">Pollo</option>
+            </select>
 
             <label for="description">Descripcion:</label>
             <textarea id="description" name="description" required></textarea>
@@ -47,19 +50,19 @@
 
             <label for="step">Paso:</label>
             <select id="step" name="step">
-                <option value="entrada">Entrada</option>
-                <option value="principal">Plato Principal</option>
-                <option value="postre">Postre</option>
+                <option value="1">Entrada</option>
+                <option value="2">Plato Principal</option>
+                <option value="3">Postre</option>
             </select>
 
-            <label for="barrio">Barrio:</label>
-            <select id="barrio" name="barrio">
+            <label for="neighborhood">Barrio:</label>
+            <select id="neighborhood" name="neighborhood">
                 <option value="1">Barrio 1</option>
                 <option value="2">Barrio 2</option>
             </select>
 
-            <label for="foto">Foto:</label>
-            <input type="file" id="foto" name="foto" accept=".jpg">
+            <label for="image">Foto:</label>
+            <input type="file" id="image" name="image" accept=".jpg">
 
             <br/>
             <!-- TODO: hacerlo mejor (sacar el center) -->

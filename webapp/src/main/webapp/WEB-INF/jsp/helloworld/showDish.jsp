@@ -10,50 +10,53 @@
     </head>
     <body>
         <div class="container">
-            <div class="col-2">
-                <form method="get">
-                    <div class="row">
-                        <label>Filtrar por Barrio:</label>
-                    </div>
-                    <div class="row">
-                        <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <input type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}">${neighborhood.name}<br>
-                        </c:forEach>
-
-                    </div>
-                    <div class="row">
-                        <label>Filtrar por Categoria:</label>
-                    </div>
-                    <div class="row">
-                        <c:forEach var="category" items="${categories}">
-                            <input type="radio" name ="category" value="${category.id}" id="${category.id}">${category.name}<br>
-                        </c:forEach>
-                    </div>
-                    <div class="row">
-                        <button class="apply-button">Aplicar Filtros</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-            <!-- Grilla de productos -->
-            <div class="grid-container" >
-                <div class="col-10">
-                    <c:forEach var="dish" items="${dishes}">
-                        <div class="product">
-                            <!--TODO: traer img de la BD-->
-                            <c:url var="landingImg" value="/media/landingPhoto.png" />
-                            <img src="${landingImg}" alt="Imagen de la landing page">
-
-                            <h3>${dish.name}</h3>
-                            <p>${dish.description}</p>
-                            <p>Precio: $${dish.price}</p>
-                            <button onclick="modal.show()">Ver Mas</button>
+            <div class="row">
+                <div class="col-2">
+                    <form method="get">
+                        <div class="row">
+                            <label>Filtrar por Barrio:</label>
                         </div>
-                    </c:forEach>
+                        <div class="row">
+                            <c:forEach var="neighborhood" items="${neighborhoods}">
+                                <input type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}">${neighborhood.name}<br>
+                            </c:forEach>
+
+                        </div>
+                        <div class="row">
+                            <label>Filtrar por Categoria:</label>
+                        </div>
+                        <div class="row">
+                            <c:forEach var="category" items="${categories}">
+                                <input type="radio" name ="category" value="${category.id}" id="${category.id}">${category.name}<br>
+                            </c:forEach>
+                        </div>
+                        <div class="row">
+                            <button class="apply-button">Aplicar Filtros</button>
+                        </div>
+                    </form>
+                </div>
+
+
+                <!-- Grilla de productos -->
+                <div class="col-10">
+                    <div class="grid-container" >
+
+                        <c:forEach var="dish" items="${dishes}">
+                            <div class="product">
+                                <!--TODO: traer img de la BD-->
+                                <c:url var="landingImg" value="/media/landingPhoto.png" />
+                                <img src="${landingImg}" alt="Imagen de la landing page">
+
+                                <h3>${dish.name}</h3>
+                                <p>${dish.description}</p>
+                                <p>Precio: $${dish.price}</p>
+                                <button onclick="modal.show()">Ver Mas</button>
+                            </div>
+                        </c:forEach>
+                    </div>
                 </div>
             </div>
-
+        </div>
             <dialog id="modal" class="modal-dialog">
                 <div class="product_card">
                     <!--TODO: traer img de la BD-->

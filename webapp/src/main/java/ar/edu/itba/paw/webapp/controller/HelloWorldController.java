@@ -60,8 +60,7 @@ public class HelloWorldController {
 
         // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA
 
-        //int fk_image = image_service.uploadImage(image);
-        int fk_image = -1;
+        int fk_image =1;//= image_service.uploadImage(image);
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
     }
