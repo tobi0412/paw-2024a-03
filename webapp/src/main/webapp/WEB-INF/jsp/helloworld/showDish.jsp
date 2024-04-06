@@ -5,46 +5,51 @@
         <c:url var="cssDishUrl" value="/css/showDish.css" />
         <link href="${cssDishUrl}" rel="stylesheet"/>
         <title>LunchBox</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     </head>
     <body>
         <div class="container">
-            <!-- Contenedor para los filtros -->
-            <div class="filters">
-                <!-- Dropdown para filtrar por barrio -->
-                <label for="filtroBarrio">Filtrar por Barrio:</label>
-                <select class="filter-select" id="filtroBarrio">
-                    <!-- todo traer dinamicamente los barrios-->
-                    <option value="barrio1">Barrio 1</option>
-                    <option value="barrio2">Barrio 2</option>
-                    <!-- Agrega más opciones de barrio según necesites -->
-                </select>
+            <div class="col-2">
+                <div class="row">
+                    <label>Filtrar por Barrio:</label>
+                </div>
+                <div class="row">
+                    <c:forEach var="neighborhood" items="${neigborhoods}">
+                        <input type="checkbox">${neighborhood.name}<br>
+                    </c:forEach>
 
-                <!-- Dropdown para filtrar por categoría -->
-                <label for="filtroCategoria">Filtrar por Categoria:</label>
-                <select class="filter-select" id="filtroCategoria">
-                    <!-- todo traer dinamicamente las categorias-->
-                    <option value="categoria1">Categoria 1</option>
-                    <option value="categoria2">Categoria 2</option>
-                    <!-- Agrega más opciones de categoría según necesites -->
-                </select>
-
-                <button class="apply-button">Aplicar Filtros</button>
+                </div>
+                <div class="row">
+                    <label>Filtrar por Categoria:</label>
+                </div>
+                <div class="row">
+                    <c:forEach var="category" items="${categories}">
+                        <input type="radio">${category.name}<br>
+                    </c:forEach>
+                </div>
+                <div class="row">
+                    <button class="apply-button">Aplicar Filtros</button>
+                </div>
             </div>
+        </div>
 
             <!-- Grilla de productos -->
             <div class="grid-container" >
-                <c:forEach var="dish" items="${dishes}">
-                    <div class="product">
-                        <!--TODO: traer img de la BD-->
-                        <c:url var="landingImg" value="/media/landingPhoto.png" />
-                        <img src="${landingImg}" alt="Imagen de la landing page">
+                <div class="col-10">
+                    <c:forEach var="dish" items="${dishes}">
+                        <div class="product">
+                            <!--TODO: traer img de la BD-->
+                            <c:url var="landingImg" value="/media/landingPhoto.png" />
+                            <img src="${landingImg}" alt="Imagen de la landing page">
 
-                        <h3>${dish.name}</h3>
-                        <p>${dish.description}</p>
-                        <p>Precio: $${dish.price}</p>
-                        <button onclick="modal.show()">Ver Mas</button>
-                    </div>
-                </c:forEach>
+                            <h3>${dish.name}</h3>
+                            <p>${dish.description}</p>
+                            <p>Precio: $${dish.price}</p>
+                            <button onclick="modal.show()">Ver Mas</button>
+                        </div>
+                    </c:forEach>
+                </div>
             </div>
 
             <dialog id="modal" class="modal-dialog">
@@ -62,7 +67,9 @@
                     <button>Cerrar</button>
                 </form>
             </dialog>
-
         </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
     </body>
 </html>

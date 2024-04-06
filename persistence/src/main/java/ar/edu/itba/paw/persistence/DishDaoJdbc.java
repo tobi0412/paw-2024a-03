@@ -16,7 +16,7 @@ import java.util.*;
 public class DishDaoJdbc implements DishDao {
 
     private static final RowMapper<Dish> ROW_MAPPER = (rs, rowNum) -> new Dish(
-            rs.getLong("dish_id"),
+            rs.getLong("id_dish"),
             rs.getString("name"),
             rs.getString("description"),
             rs.getInt("stock"),
@@ -36,8 +36,8 @@ public class DishDaoJdbc implements DishDao {
     public DishDaoJdbc(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(ds)
-                .usingGeneratedKeyColumns("plato_id")
-                .withTableName("plato");
+                .usingGeneratedKeyColumns("id_dish")
+                .withTableName("dish");
     }
 
     @Override

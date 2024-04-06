@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.DishService;
-import ar.edu.itba.paw.interfaces.ImageService;
+import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -24,11 +24,15 @@ public class HelloWorldController {
 
     private final DishService dish_service;
     private final ImageService image_service;
+    private final CategoryService category_service;
+    private final NeighborhoodService neighborhood_service;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service) {
         this.dish_service = dish_service;
         this.image_service = image_service;
+        this.category_service = category_service;
+        this.neighborhood_service = neighborhood_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -68,6 +72,12 @@ public class HelloWorldController {
 
         List<Dish> dishes = dish_service.getDishes();
         mav.addObject("dishes", dishes);
+
+        List<Category> categories = category_service.getCategories();
+        mav.addObject("categories", categories);
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        mav.addObject("neighborhoods", neighborhoods);
 
         return mav;
     }

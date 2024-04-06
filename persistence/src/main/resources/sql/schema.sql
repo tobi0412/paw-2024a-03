@@ -15,14 +15,14 @@ CREATE TABLE IF NOT EXISTS neighborhood (
 
 CREATE TABLE IF NOT EXISTS step (
     id_step  SERIAL,
-    nombre VARCHAR (64) NOT NULL,
+    name VARCHAR (64) NOT NULL,
 
     PRIMARY KEY (id_step)
 );
 
 CREATE TABLE IF NOT EXISTS category (
     id_category  SERIAL,
-    nombre VARCHAR (64) NOT NULL,
+    name VARCHAR (64) NOT NULL,
 
     PRIMARY KEY (id_category)
 );
