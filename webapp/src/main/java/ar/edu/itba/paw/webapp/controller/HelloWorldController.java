@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.DishService;
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
@@ -20,13 +21,14 @@ import java.util.List;
 @Controller
 public class HelloWorldController {
 
-    private final UserService us;
+
     private final DishService dish_service;
+    private final ImageService image_service;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service) {
-        this.us = us;
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service) {
         this.dish_service = dish_service;
+        this.image_service = image_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -53,6 +55,8 @@ public class HelloWorldController {
             @RequestParam("image") File image) {
 
         // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA
+
+        //int fk_image = image_service.uploadImage(image);
         int fk_image = -1;
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
