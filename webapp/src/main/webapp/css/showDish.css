@@ -139,3 +139,10 @@ body {
 .modal-dialog button:hover {
     background-color: #d60000;
 }
+
+.truncate {
+    display: block;
+    overflow: hidden;
+    max-height: 2.6em;
+    line-height: 1.3em;
+}

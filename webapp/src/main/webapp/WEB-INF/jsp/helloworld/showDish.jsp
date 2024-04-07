@@ -15,21 +15,24 @@
                 <div class="col-2">
                     <form method="get">
                         <div class="row">
-                            <label>Filtrar por Barrio:</label>
+                            <h6>Filtrar por Barrio:</h6>
                         </div>
                         <div class="row">
-                            <c:forEach var="neighborhood" items="${neighborhoods}">
-                                <input type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}">${neighborhood.name}<br>
-                            </c:forEach>
-
+                            <div class="form-check">
+                                <c:forEach var="neighborhood" items="${neighborhoods}">
+                                    <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}"><label class="form-check-label">${neighborhood.name}</label><br>
+                                </c:forEach>
+                            </div>
                         </div>
                         <div class="row">
-                            <label>Filtrar por Categoría:</label>
+                            <h6>Filtrar por Categoría:</h6>
                         </div>
                         <div class="row">
-                            <c:forEach var="category" items="${categories}">
-                                <input type="radio" name ="category" value="${category.id}" id="${category.id}">${category.name}<br>
-                            </c:forEach>
+                            <div class="form-check">
+                                <c:forEach var="category" items="${categories}">
+                                    <input class="form-check-input" type="radio" name ="category" value="${category.id}" id="${category.id}"><label class="form-check-label">${category.name}</label><br>
+                                </c:forEach>
+                            </div>
                         </div>
                         <div class="row">
                             <button class="apply-button">Aplicar Filtros</button>
@@ -49,9 +52,9 @@
                                 <img src="${landingImg}" alt="Imagen de la landing page">
 
                                 <h3>${dish.name}</h3>
-                                <p>${dish.description}</p>
+                                <p class="truncate">${dish.description}</p>
                                 <p>Precio: $${dish.price}</p>
-                                <button onclick="modal.showModal()">Ver Más</button>
+                                <button class="bottom" onclick="modal.showModal()">Ver Más</button>
                             </div>
                         </c:forEach>
                     </div>
