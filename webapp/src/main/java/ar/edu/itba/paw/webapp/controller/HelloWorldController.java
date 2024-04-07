@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Objects;
 
 @Controller
 public class HelloWorldController {
@@ -31,6 +32,8 @@ public class HelloWorldController {
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
     private final ImageService image_service;
+
+    private int actual_page = 1;
 
     @Autowired
     public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service) {
@@ -72,7 +75,10 @@ public class HelloWorldController {
             @RequestParam("image") MultipartFile image
     ) throws IOException {
 
-        // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA
+        if(Objects.equals(name, "") || price.toString().equals("") || mail.equals("") || phone.equals("")){
+            return createDish();
+        }
+
 
         byte[] fileBytes = convertMultipartFileToByteArray(image);
 
@@ -106,23 +112,29 @@ public class HelloWorldController {
     //TODO: NUMERO DE PAGINA
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes(
+            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
             @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
 
+        actual_page+=page;
+        if(actual_page < 1){
+            actual_page = 1;
+        }
+        System.out.println("La pagina actual es la: "+actual_page);
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes;
 
         if (neighborhood == null && category == -1) {
-            dishes = dish_service.getDishes(1);
+            dishes = dish_service.getDishes(actual_page);
         }
         else if(neighborhood == null && category != -1) {
-            dishes = dish_service.getDishByCategory(category, 1);
+            dishes = dish_service.getDishByCategory(category, actual_page);
         }
         else if(neighborhood != null && category == -1) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood,1);
+            dishes = dish_service.getDishByNeighbourhood(neighborhood,actual_page);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, 1);
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, actual_page);
         }
 
         List<Category> categories = category_service.getCategories();

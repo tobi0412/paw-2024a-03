@@ -64,23 +64,30 @@
                 </div>
             </div>
 
+            <br/>
             <div class="row">
                 <!--TODO: sacar el center -->
                     <nav aria-label="Page navigation example">
                         <ul class="pagination justify-content-center">
+
                             <li class="page-item">
-                                <a class="page-link" href="#" aria-label="Previous">
+                                <c:url var="prevPage" value="/showDish">
+                                    <c:param name="page" value="-1"/>
+                                </c:url>
+                                <a class="page-link" href="${prevPage}" aria-label="Previous">
                                     <span aria-hidden="true">&laquo;</span>
                                 </a>
                             </li>
-                            <li class="page-item"><a class="page-link" href="#">1</a></li>
-                            <li class="page-item"><a class="page-link" href="#">2</a></li>
-                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+
                             <li class="page-item">
-                                <a class="page-link" href="#" aria-label="Next">
+                                <c:url var="nextPage" value="/showDish">
+                                    <c:param name="page" value="1"/>
+                                </c:url>
+                                <a class="page-link" href="${nextPage}" aria-label="Next">
                                     <span aria-hidden="true">&raquo;</span>
                                 </a>
                             </li>
+
                         </ul>
                     </nav>
 
