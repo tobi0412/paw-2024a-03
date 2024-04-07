@@ -54,7 +54,7 @@
                                 <h3>${dish.name}</h3>
                                 <p class="truncate">${dish.description}</p>
                                 <p>Precio: $${dish.price}</p>
-                                <c:url var="goToSelectedDish" value="/selectedDish/${dish.id}" />
+                                <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                                 <a href="${goToSelectedDish}">
                                     <button class="bottom">Ver Más</button>
                                 </a>

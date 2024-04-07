@@ -21,6 +21,7 @@ import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class HelloWorldController {
@@ -131,6 +132,22 @@ public class HelloWorldController {
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("dishes", dishes);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{dishId:\\d+}")
+    public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/showSelectedDish");
+
+        Optional<Dish> dishOptional = dish_service.getDishById(dishId);
+        if(dishOptional.isPresent()) {
+            Dish dish = dishOptional.get();
+            mav.addObject("dish", dish);
+        }
+        else{
+            mav.addObject("errorMessage", "El plato seleccionado no existe.");
+        }
         return mav;
     }
 
