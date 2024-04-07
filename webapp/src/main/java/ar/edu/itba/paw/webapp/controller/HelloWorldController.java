@@ -42,12 +42,20 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path ="/createDish")
     public ModelAndView createDish() {
-        return new ModelAndView("helloworld/createDish");
+
+        final ModelAndView mav = new ModelAndView("helloworld/createDish");
+        List<Category> categories = category_service.getCategories();
+        mav.addObject("categories", categories);
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        mav.addObject("neighborhoods", neighborhoods);
+
+        return mav;
     }
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(
             @RequestParam("name") String name,
-            @RequestParam("category") int category,
+            @RequestParam("category") long category,
             @RequestParam("description") String description,
             @RequestParam("stock") int stock,
             @RequestParam("status") boolean status,
@@ -55,7 +63,7 @@ public class HelloWorldController {
             @RequestParam("step") int step,
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone,
-            @RequestParam("neighborhood") int neighborhood,
+            @RequestParam("neighborhood") long neighborhood,
             @RequestParam("image") File image) {
 
         // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA

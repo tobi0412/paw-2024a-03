@@ -23,7 +23,7 @@
 
                         </div>
                         <div class="row">
-                            <label>Filtrar por Categoria:</label>
+                            <label>Filtrar por Categoría:</label>
                         </div>
                         <div class="row">
                             <c:forEach var="category" items="${categories}">
@@ -50,7 +50,7 @@
                                 <h3>${dish.name}</h3>
                                 <p>${dish.description}</p>
                                 <p>Precio: $${dish.price}</p>
-                                <button onclick="modal.show()">Ver Mas</button>
+                                <button onclick="modal.show()">Ver Más</button>
                             </div>
                         </c:forEach>
                     </div>
@@ -64,7 +64,7 @@
                     <img src="${landingImg}" alt="Imagen de la landing page">
 
                     <h3>${dish.name}</h3>
-                    <p>Descripcion: ${dish.description}</p>
+                    <p>Descripción: ${dish.description}</p>
                     <p>Precio: $${dish.price}</p>
                     <button>Pedir</button>
                 </div>

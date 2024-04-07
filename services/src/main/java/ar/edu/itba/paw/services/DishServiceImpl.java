@@ -18,7 +18,7 @@ public class DishServiceImpl implements DishService {
         this.dishDao = dishDao;
     }
     @Override
-    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image) {
+    public Dish create(String name, long category, String description, int stock, boolean status, Double price, int step, String mail, String phone, long neighborhood, int image) {
         return dishDao.create(name, category, description, stock, status, price, step, mail, phone, neighborhood, image);
     }
 

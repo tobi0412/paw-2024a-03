@@ -41,7 +41,7 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Dish create( String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image) {
+    public Dish create( String name, long category, String description, int stock, boolean status, Double price, int step, String mail, String phone, long neighborhood, int image) {
         // TODO: CARGAR IMAGEN Y SUBIR EL ID
 
         Map<String, Object> dishData = new HashMap<>();

@@ -1,3 +1,4 @@
+<%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 
 <html>
@@ -24,16 +25,18 @@
             <label for="mail">Mail:</label>
             <input type="text" id="mail" name="mail" required>
 
-            <label for="phone">Telefono:</label>
+            <label for="phone">Teléfono:</label>
             <input type="text" id="phone" name="phone" required>
 
-            <label for="category">Categoria:</label>
+
+            <label for="category">Categoría:</label>
             <select id="category" name="category">
-                <option value="1">Carne</option>
-                <option value="2">Pollo</option>
+                <c:forEach var="category" items="${categories}">
+                    <option value="${category.id}">${category.name}</option>
+                </c:forEach>
             </select>
 
-            <label for="description">Descripcion:</label>
+            <label for="description">Descripción:</label>
             <textarea id="description" name="description" required></textarea>
 
             <label for="stock">Stock:</label>
@@ -57,8 +60,9 @@
 
             <label for="neighborhood">Barrio:</label>
             <select id="neighborhood" name="neighborhood">
-                <option value="1">Barrio 1</option>
-                <option value="2">Barrio 2</option>
+                <c:forEach var="neighborhood" items="${neighborhoods}">
+                    <option value="${neighborhood.id}">${neighborhood.name}</option>
+                </c:forEach>
             </select>
 
             <label for="image">Foto:</label>
