@@ -29,12 +29,14 @@ public class HelloWorldController {
     private final DishService dish_service;
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
+    private final ImageService image_service;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final CategoryService category_service, final NeighborhoodService neighborhood_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
+        this.image_service = image_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -71,15 +73,10 @@ public class HelloWorldController {
 
         // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA
 
-        System.out.println("Name file: "+image.getName());
-        System.out.println("Size file: "+image.getSize());
-
-
         byte[] fileBytes = convertMultipartFileToByteArray(image);
 
-        System.out.println("bytes: "+ Arrays.toString(fileBytes));
 
-        int fk_image =1;//= image_service.uploadImage(image);
+        int fk_image = image_service.uploadImage(fileBytes);
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
     }

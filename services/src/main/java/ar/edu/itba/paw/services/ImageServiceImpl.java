@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.interfaces.ImageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 @Repository
@@ -16,12 +17,12 @@ public class ImageServiceImpl implements ImageService {
         this.imageDao = imageDao;
     }
     @Override
-    public int uploadImage(File image) {
+    public int uploadImage(byte[] image) {
         return imageDao.uploadImage(image);
     }
 
     @Override
-    public File getImage(int fkImage) {
+    public byte[] getImage(int fkImage) {
         return null;
     }
 }

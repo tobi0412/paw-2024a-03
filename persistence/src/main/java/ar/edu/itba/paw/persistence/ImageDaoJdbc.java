@@ -7,10 +7,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.sql.DataSource;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -38,10 +40,10 @@ public class ImageDaoJdbc implements ImageDao {
     }
 
     @Override
-    public int uploadImage(File image) {
+    public int uploadImage(byte[] image) {
         try {
             Map<String, Object> fileData = new HashMap<>();
-            fileData.put("bytes", convertImageToBytes(image));
+            fileData.put("bytes", image);
 
             return (int) simpleJdbcInsert.executeAndReturnKey(fileData);
         }catch (Exception e){
@@ -49,16 +51,10 @@ public class ImageDaoJdbc implements ImageDao {
         }
     }
 
-    private static byte[] convertImageToBytes(File file) throws Exception {
-
-        Path path = file.toPath();
-        return Files.readAllBytes(path);
-    }
-
    @Override
-    public File getImage(int fkImage) {
+    public byte[] getImage(int fkImage) {
 
-        return new File("ddd");
+        return null;
     }
     /* public static File convertBytesToFile(byte[] bytes, String nombreArchivo) throws Exception {
         // Crea un archivo temporal en el directorio de sistema temporal
