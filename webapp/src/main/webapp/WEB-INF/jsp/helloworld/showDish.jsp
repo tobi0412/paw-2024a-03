@@ -54,42 +54,67 @@
                                 <h3>${dish.name}</h3>
                                 <p class="truncate">${dish.description}</p>
                                 <p>Precio: $${dish.price}</p>
-                                <button class="bottom" onclick="modal.showModal()">Ver Más</button>
+                                <c:url var="goToSelectedDish" value="/selectedDish/${dish.id}" />
+                                <a href="${goToSelectedDish}">
+                                    <button class="bottom">Ver Más</button>
+                                </a>
                             </div>
                         </c:forEach>
                     </div>
                 </div>
             </div>
+
+            <div class="row">
+                <!--TODO: sacar el center -->
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item">
+                                <a class="page-link" href="#" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+
+            </div>
         </div>
 
 
 
-            <dialog id="modal" class="modal-dialog">
-                <div class="product_card">
-                    <div class="row">
-                        <!--TODO: traer img de la BD-->
-                        <c:url var="landingImg" value="/media/landingPhoto.png" />
-                        <img src="${landingImg}" alt="Imagen de la landing page">
+<%--            <dialog id="modal" class="modal-dialog">--%>
+<%--                <div class="product_card">--%>
+<%--                    <div class="row">--%>
+<%--                        <!--TODO: traer img de la BD-->--%>
+<%--                        <c:url var="landingImg" value="/media/landingPhoto.png" />--%>
+<%--                        <img src="${landingImg}" alt="Imagen de la landing page">--%>
 
-                        <h3>${dish.name}</h3>
-                        <p>Descripción: ${dish.description}</p>
-                        <p>Precio: $${dish.price}</p>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <form method="dialog">
-                                <button onclick="modal.close()">Cerrar</button>
-                            </form>
-                        </div>
-                        <div class="col">
-                            <button>Compartir</button>
-                        </div>
-                        <div class="col">
-                            <button>Pedir</button>
-                        </div>
-                    </div>
-                </div>
-            </dialog>
+<%--                        <h3>${dish.name}</h3>--%>
+<%--                        <p>Descripción: ${dish.description}</p>--%>
+<%--                        <p>Precio: $${dish.price}</p>--%>
+<%--                    </div>--%>
+<%--                    <div class="row">--%>
+<%--                        <div class="col">--%>
+<%--                            <form method="dialog">--%>
+<%--                                <button onclick="modal.close()">Cerrar</button>--%>
+<%--                            </form>--%>
+<%--                        </div>--%>
+<%--                        <div class="col">--%>
+<%--                            <button>Compartir</button>--%>
+<%--                        </div>--%>
+<%--                        <div class="col">--%>
+<%--                            <button>Pedir</button>--%>
+<%--                        </div>--%>
+<%--                    </div>--%>
+<%--                </div>--%>
+<%--            </dialog>--%>
 
 
 
