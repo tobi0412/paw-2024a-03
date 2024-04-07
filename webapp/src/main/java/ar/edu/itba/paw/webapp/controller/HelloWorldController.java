@@ -17,7 +17,7 @@ import ar.edu.itba.paw.models.Dish;
 
 import java.io.File;
 import java.io.IOException;
-import java.sql.Array;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -77,6 +77,9 @@ public class HelloWorldController {
 
 
         int fk_image = image_service.uploadImage(fileBytes);
+        System.out.println("FK: "+fk_image);
+        System.out.println(Arrays.toString(image_service.getImage(fk_image)));
+
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
     }

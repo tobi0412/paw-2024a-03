@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Neighborhood;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -53,8 +54,9 @@ public class ImageDaoJdbc implements ImageDao {
 
    @Override
     public byte[] getImage(int fkImage) {
-
-        return null;
+        System.out.println("Quiero la imagen de id: "+fkImage);
+       final List<Image> list = jdbcTemplate.query("select * from image where id_image = ?", new Object[] { fkImage }, ROW_MAPPER);
+       return list.getFirst().getBytes();
     }
     /* public static File convertBytesToFile(byte[] bytes, String nombreArchivo) throws Exception {
         // Crea un archivo temporal en el directorio de sistema temporal

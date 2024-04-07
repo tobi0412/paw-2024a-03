@@ -23,6 +23,6 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public byte[] getImage(int fkImage) {
-        return null;
+        return imageDao.getImage(fkImage);
     }
 }
