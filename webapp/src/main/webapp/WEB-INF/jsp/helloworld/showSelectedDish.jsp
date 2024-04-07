@@ -7,25 +7,28 @@
 <head>
     <c:url var="cssDishUrl" value="/css/showDish.css" />
     <link href="${cssDishUrl}" rel="stylesheet"/>
-    <title>LB - <c:out value="${dish.name}"/></title>
+    <title>LunchBox - <c:out value="${dish.name}"/></title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
 </head>
 
 <body>
-    <div class="product_card">
+    <div class="container product-card">
         <div class="row">
+            <div class="col-md-6">
             <!--TODO: traer img de la BD-->
-            <c:url var="landingImg" value="/media/landingPhoto.png" />
-            <img src="${landingImg}" alt="Imagen de la landing page">
-
-            <h3> <c:out value="${dish.name}"/></h3>
-            <p>Descripción: <c:out value="${dish.description}"/> </p>
-            <p>Precio: $<c:out value="${dish.price}"/></p>
-            <p>Mail de contacto: <c:out value="${dish.mail}"/></p>
-            <p>Teléfono de contacto: <c:out value="${dish.phone}"/></p>
+                <c:url var="landingImg" value="/media/landingPhoto.png" />
+                <img class="product-img" src="${landingImg}" alt="Imagen de la landing page">
+            </div>
+            <div class="col-md-6">
+                <h3> <c:out value="${dish.name}"/></h3>
+                <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
+                <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
+                <p><b>Mail de contacto:</b> <c:out value="${dish.mail}"/></p>
+                <p><b>Teléfono de contacto:</b> <c:out value="${dish.phone}"/></p>
+            </div>
         </div>
-        <div class="row">
+        <div class="row mt-4">
             <div class="col">
                 <c:url var="goBack" value="/showDish"/>
                 <a href="${goBack}">
@@ -36,7 +39,7 @@
                 <button id="compartirBtn">Compartir</button>
             </div>
             <div class="col">
-                <a id="pedirBtn" href="#">Pedir por Whatsapp</a>
+                <a id="pedirBtn" href="#"><button>Pedir por Whatsapp</button></a>
             </div>
         </div>
     </div>
