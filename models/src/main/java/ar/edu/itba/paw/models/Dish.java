@@ -31,7 +31,7 @@ public class Dish {
     }
 
 
-    public long getDish_id() {
+    public long getId() {
         return dish_id;
     }
 

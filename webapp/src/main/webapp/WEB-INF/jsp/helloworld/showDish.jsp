@@ -1,3 +1,4 @@
+<%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 
 <html>
@@ -50,31 +51,47 @@
                                 <h3>${dish.name}</h3>
                                 <p>${dish.description}</p>
                                 <p>Precio: $${dish.price}</p>
-                                <button onclick="modal.show()">Ver Más</button>
+                                <button onclick="modal.showModal()">Ver Más</button>
                             </div>
                         </c:forEach>
                     </div>
                 </div>
             </div>
         </div>
+
+
+
             <dialog id="modal" class="modal-dialog">
                 <div class="product_card">
-                    <!--TODO: traer img de la BD-->
-                    <c:url var="landingImg" value="/media/landingPhoto.png" />
-                    <img src="${landingImg}" alt="Imagen de la landing page">
+                    <div class="row">
+                        <!--TODO: traer img de la BD-->
+                        <c:url var="landingImg" value="/media/landingPhoto.png" />
+                        <img src="${landingImg}" alt="Imagen de la landing page">
 
-                    <h3>${dish.name}</h3>
-                    <p>Descripción: ${dish.description}</p>
-                    <p>Precio: $${dish.price}</p>
-                    <button>Pedir</button>
+                        <h3>${dish.name}</h3>
+                        <p>Descripción: ${dish.description}</p>
+                        <p>Precio: $${dish.price}</p>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <form method="dialog">
+                                <button onclick="modal.close()">Cerrar</button>
+                            </form>
+                        </div>
+                        <div class="col">
+                            <button>Compartir</button>
+                        </div>
+                        <div class="col">
+                            <button>Pedir</button>
+                        </div>
+                    </div>
                 </div>
-                <form method="dialog">
-                    <button>Cerrar</button>
-                </form>
             </dialog>
-        </div>
+
+
 
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
     </body>
+
 </html>
