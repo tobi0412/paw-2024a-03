@@ -18,7 +18,7 @@
     <div class="container-createDish">
         <h2>Crear plato</h2>
         <c:url value="/createDish" var="dish"/>
-        <form action="${dish}" method="post">
+        <form action="${dish}" method="post" enctype="multipart/form-data">
             <label for="name">Nombre del Plato:</label>
             <input type="text" id="name" name="name" required>
 

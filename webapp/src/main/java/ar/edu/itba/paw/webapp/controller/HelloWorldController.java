@@ -11,11 +11,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
 import java.io.File;
+import java.io.IOException;
+import java.sql.Array;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Controller
@@ -23,14 +27,12 @@ public class HelloWorldController {
 
 
     private final DishService dish_service;
-    private final ImageService image_service;
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final CategoryService category_service, final NeighborhoodService neighborhood_service) {
         this.dish_service = dish_service;
-        this.image_service = image_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
     }
@@ -64,13 +66,26 @@ public class HelloWorldController {
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone,
             @RequestParam("neighborhood") long neighborhood,
-            @RequestParam("image") File image) {
+            @RequestParam("image") MultipartFile image
+    ) throws IOException {
 
         // TODO: ACA SUBIMOS LA IMAGEN Y YA PASAMOS EL FK A LA OTRA CAPA
+
+        System.out.println("Name file: "+image.getName());
+        System.out.println("Size file: "+image.getSize());
+
+
+        byte[] fileBytes = convertMultipartFileToByteArray(image);
+
+        System.out.println("bytes: "+ Arrays.toString(fileBytes));
 
         int fk_image =1;//= image_service.uploadImage(image);
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
+    }
+
+    public byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
+        return file.getBytes();
     }
 /*
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")

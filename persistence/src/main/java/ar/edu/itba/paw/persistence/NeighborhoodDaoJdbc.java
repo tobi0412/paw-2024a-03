@@ -33,7 +33,7 @@ public class NeighborhoodDaoJdbc implements NeighborhoodDao {
 
     @Override
     public List<Neighborhood> getNeighborhoods() {
-        final List<Neighborhood> list = jdbcTemplate.query("select * from neighborhood", ROW_MAPPER);
+        final List<Neighborhood> list = jdbcTemplate.query("select * from neighborhood order by name asc", ROW_MAPPER);
         return list;
     }
 }
