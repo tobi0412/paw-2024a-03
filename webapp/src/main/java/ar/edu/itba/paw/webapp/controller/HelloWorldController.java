@@ -102,6 +102,7 @@ public class HelloWorldController {
         return mav;
     }
 */
+    //TODO: NUMERO DE PAGINA
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes(
             @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
@@ -111,16 +112,16 @@ public class HelloWorldController {
         List<Dish> dishes;
 
         if (neighborhood == null && category == -1) {
-            dishes = dish_service.getDishes();
+            dishes = dish_service.getDishes(1);
         }
         else if(neighborhood == null && category != -1) {
-            dishes = dish_service.getDishByCategory(category);
+            dishes = dish_service.getDishByCategory(category, 1);
         }
         else if(neighborhood != null && category == -1) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood);
+            dishes = dish_service.getDishByNeighbourhood(neighborhood,1);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood);
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, 1);
         }
 
         List<Category> categories = category_service.getCategories();

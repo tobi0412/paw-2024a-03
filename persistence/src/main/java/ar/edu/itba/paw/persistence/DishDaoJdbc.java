@@ -30,6 +30,7 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("fk_neighborhood")
     );
     private final JdbcTemplate jdbcTemplate;
+    private final static int PAGE_QUANTITY = 20;
 
     private final SimpleJdbcInsert simpleJdbcInsert;
     @Autowired
@@ -62,9 +63,10 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public List<Dish> getDishes() {
-        final List<Dish> list = jdbcTemplate.query("SELECT * from dish ", ROW_MAPPER);
-        return list;
+    public List<Dish> getDishes(int page) {
+        String sql = "SELECT * FROM dish LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+
     }
 
     @Override
@@ -75,25 +77,26 @@ public class DishDaoJdbc implements DishDao {
 
     //TODO ver bien el parametro de barrio
     @Override
-    public List<Dish> getDishByNeighborhood(long[] fkNeighborhood) {
+    public List<Dish> getDishByNeighborhood(long[] fkNeighborhood, int page) {
 
-        String sql = "SELECT * FROM dish WHERE fk_neighborhood IN " + getNeighborhoods(fkNeighborhood);
+        String sql = "SELECT * FROM dish WHERE fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
-        final List<Dish> list = jdbcTemplate.query(sql, ROW_MAPPER);
-        return list;
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+
 
     }
 
     @Override
-    public List<Dish> getDishByCategory(long category) {
-        final List<Dish> list = jdbcTemplate.query("SELECT * from dish WHERE fk_category = ?", new Object[] { category }, ROW_MAPPER);
-        return list;
+    public List<Dish> getDishByCategory(long category, int page) {
+        String sql = "SELECT * FROM dish WHERE fk_category = ?  LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
+
     }
 
-    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood){
-        String sql = "SELECT * FROM dish WHERE fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood);
-        final List<Dish> list = jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
-        return list;
+    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page){
+        String sql = "SELECT * FROM dish WHERE fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
+
 
     }
 

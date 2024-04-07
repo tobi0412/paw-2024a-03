@@ -23,8 +23,8 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public List<Dish> getDishes() {
-        return dishDao.getDishes();
+    public List<Dish> getDishes(int page) {
+        return dishDao.getDishes(page);
     }
 
     @Override
@@ -33,17 +33,17 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public List<Dish> getDishByNeighbourhood(long [] fkBarrio) {
-       return dishDao.getDishByNeighborhood(fkBarrio);
+    public List<Dish> getDishByNeighbourhood(long [] fkBarrio, int page) {
+       return dishDao.getDishByNeighborhood(fkBarrio, page);
     }
 
     @Override
-    public List<Dish> getDishByCategory(long category) {
-        return dishDao.getDishByCategory(category);
+    public List<Dish> getDishByCategory(long category, int page) {
+        return dishDao.getDishByCategory(category, page);
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood) {
-        return dishDao.getDishByCategoryandNeighborhood(category, neighborhood);
+    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page) {
+        return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
     }
 }
