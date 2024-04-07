@@ -120,7 +120,6 @@ public class HelloWorldController {
         if(current_page < 1){
             current_page = 1;
         }
-        System.out.println("La pagina actual es la: "+current_page);
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes;
 

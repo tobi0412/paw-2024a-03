@@ -71,7 +71,7 @@
 
                             <li class="page-item">
                                 <c:url var="prevPage" value="/showDish">
-                                    <c:param name="page" value="-1"/>
+                                    <c:param name="page" value="-1" />
                                 </c:url>
                                 <a class="page-link" href="${prevPage}" aria-label="Previous">
                                     <span aria-hidden="true">&laquo;</span>
@@ -79,7 +79,7 @@
                             </li>
 
                             <li class="page-item">
-                                <c:url var="nextPage" value="/showDish">
+                                <c:url var="nextPage" >
                                     <c:param name="page" value="1"/>
                                 </c:url>
                                 <a class="page-link" href="${nextPage}" aria-label="Next">
