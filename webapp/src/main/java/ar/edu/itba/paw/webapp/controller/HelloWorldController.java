@@ -157,6 +157,7 @@ public class HelloWorldController {
             mav.addObject("dish", dish);
         }
         else{
+            //todo corregir esto porque no funciona
             mav.addObject("errorMessage", "El plato seleccionado no existe.");
         }
         return mav;
