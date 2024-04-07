@@ -33,7 +33,7 @@ public class HelloWorldController {
     private final NeighborhoodService neighborhood_service;
     private final ImageService image_service;
 
-    private int actual_page = 1;
+    private int current_page = 1;
 
     @Autowired
     public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service) {
@@ -116,25 +116,25 @@ public class HelloWorldController {
             @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
             @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
 
-        actual_page+=page;
-        if(actual_page < 1){
-            actual_page = 1;
+        current_page += page;
+        if(current_page < 1){
+            current_page = 1;
         }
-        System.out.println("La pagina actual es la: "+actual_page);
+        System.out.println("La pagina actual es la: "+current_page);
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes;
 
         if (neighborhood == null && category == -1) {
-            dishes = dish_service.getDishes(actual_page);
+            dishes = dish_service.getDishes(current_page);
         }
         else if(neighborhood == null && category != -1) {
-            dishes = dish_service.getDishByCategory(category, actual_page);
+            dishes = dish_service.getDishByCategory(category, current_page);
         }
         else if(neighborhood != null && category == -1) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood,actual_page);
+            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, actual_page);
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
         }
 
         List<Category> categories = category_service.getCategories();

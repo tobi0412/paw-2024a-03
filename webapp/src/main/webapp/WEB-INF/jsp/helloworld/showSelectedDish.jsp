@@ -41,6 +41,9 @@
             <div class="col">
                 <a id="pedirBtn" href="#"><button>Pedir por Whatsapp</button></a>
             </div>
+            <div class="col">
+                <a href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button>Pedir por Mail</button></a>
+            </div>
         </div>
     </div>
 </body>
