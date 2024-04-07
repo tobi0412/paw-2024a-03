@@ -54,8 +54,7 @@ public class ImageDaoJdbc implements ImageDao {
 
    @Override
     public byte[] getImage(int fkImage) {
-        System.out.println("Quiero la imagen de id: "+fkImage);
-       final List<Image> list = jdbcTemplate.query("select * from image where id_image = ?", new Object[] { fkImage }, ROW_MAPPER);
+        final List<Image> list = jdbcTemplate.query("select * from image where id_image = ?", new Object[] { fkImage }, ROW_MAPPER);
        return list.getFirst().getBytes();
     }
     /* public static File convertBytesToFile(byte[] bytes, String nombreArchivo) throws Exception {

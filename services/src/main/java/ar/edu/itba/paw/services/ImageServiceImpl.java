@@ -20,7 +20,6 @@ public class ImageServiceImpl implements ImageService {
     public int uploadImage(byte[] image) {
         return imageDao.uploadImage(image);
     }
-
     @Override
     public byte[] getImage(int fkImage) {
         return imageDao.getImage(fkImage);
