@@ -52,7 +52,6 @@
                                 <img src="${landingImg}" alt="Imagen de la landing page">
 
                                 <h3>${dish.name}</h3>
-                                <p class="truncate">${dish.description}</p>
                                 <p>Precio: $${dish.price}</p>
                                 <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                                 <a href="${goToSelectedDish}">
@@ -93,37 +92,6 @@
 
             </div>
         </div>
-
-
-
-<%--            <dialog id="modal" class="modal-dialog">--%>
-<%--                <div class="product_card">--%>
-<%--                    <div class="row">--%>
-<%--                        <!--TODO: traer img de la BD-->--%>
-<%--                        <c:url var="landingImg" value="/media/landingPhoto.png" />--%>
-<%--                        <img src="${landingImg}" alt="Imagen de la landing page">--%>
-
-<%--                        <h3>${dish.name}</h3>--%>
-<%--                        <p>Descripción: ${dish.description}</p>--%>
-<%--                        <p>Precio: $${dish.price}</p>--%>
-<%--                    </div>--%>
-<%--                    <div class="row">--%>
-<%--                        <div class="col">--%>
-<%--                            <form method="dialog">--%>
-<%--                                <button onclick="modal.close()">Cerrar</button>--%>
-<%--                            </form>--%>
-<%--                        </div>--%>
-<%--                        <div class="col">--%>
-<%--                            <button>Compartir</button>--%>
-<%--                        </div>--%>
-<%--                        <div class="col">--%>
-<%--                            <button>Pedir</button>--%>
-<%--                        </div>--%>
-<%--                    </div>--%>
-<%--                </div>--%>
-<%--            </dialog>--%>
-
-
 
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
