@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface UserService {
 
-    Optional<User> findById(long id);
+    Optional<User> findByDNI(int dni);
 
-    User create(String username);
+    User create(int dni, String email, int phone_number, int fkNeighborhood);
 }

@@ -5,7 +5,8 @@ import ar.edu.itba.paw.models.User;
 import java.util.Optional;
 
 public interface UserDao {
-    Optional<User> findById(long id);
+    Optional<User> findByDNI(int dni);
 
-    User create(String username);
+    public User create(final int dni, final String email, final int phone_number, final int fkNeighborhood);
 }
+
