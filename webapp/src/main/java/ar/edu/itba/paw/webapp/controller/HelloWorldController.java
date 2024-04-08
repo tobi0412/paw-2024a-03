@@ -6,16 +6,23 @@ import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
@@ -144,6 +151,31 @@ public class HelloWorldController {
 
         mav.addObject("dishes", dishes);
         return mav;
+    }
+
+    @Async
+    @GetMapping("/getImage/{imageId}")
+    public ResponseEntity<Resource> getImage(@PathVariable("imageId") Long imageId) throws IOException {
+        System.out.println("Entre al getImage con id: "+imageId);
+        byte[] bytes = image_service.getImage(Math.toIntExact(imageId)); // Obtiene los bytes de la imagen desde algún origen, como la base de datos
+// Si imageBytes es null, puedes devolver un 404 o manejarlo según tus necesidades
+
+        // Devuelve los bytes de la imagen como un recurso ByteArrayResource
+        ByteArrayResource resource = new ByteArrayResource(bytes);
+
+        // Configura los encabezados de la respuesta
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.IMAGE_JPEG); // Establece el tipo de contenido de la respuesta como imagen JPEG
+
+        System.out.println("Lo q voy a devolver: "+ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(bytes.length)
+                .body(resource));
+        // Devuelve la respuesta con los bytes de la imagen y los encabezados apropiados
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(bytes.length)
+                .body(resource);
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{dishId:\\d+}")
