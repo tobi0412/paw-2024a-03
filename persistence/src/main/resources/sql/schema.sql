@@ -56,9 +56,9 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255),
     phone_number INTEGER,
     address VARCHAR(255),
-    fkNeighborhood INTEGER,
+    fk_neighborhood INTEGER,
 
-    FOREIGN KEY (fkNeighborhood) REFERENCES neighborhood(id)
+    FOREIGN KEY (fk_neighborhood) REFERENCES neighborhood(id_neighborhood),
     PRIMARY KEY (dni)
     );
 /*

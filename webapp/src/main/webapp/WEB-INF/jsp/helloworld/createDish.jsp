@@ -10,6 +10,38 @@
         <link href="${cssUrl}" rel="stylesheet"/>
 
         <title>LunchBox</title>
+
+        <script type="text/javascript">
+            function validarFormulario() {
+                // Obtiene los valores de los campos
+                var nombre = document.getElementById("name").value;
+                var email = document.getElementById("mail").value;
+
+                // Validación del campo nombre
+                if (nombre.trim() === "") {
+                    alert("Por favor, ingresa tu nombre.");
+                    return false;
+                }
+
+                // Validación del campo email
+                if (email.trim() === "") {
+                    alert("Por favor, ingresa tu correo electrónico.");
+                    return false;
+                } else if (!validarEmail(email)) {
+                    alert("Por favor, ingresa un correo electrónico válido.");
+                    return false;
+                }
+
+                // Si pasa todas las validaciones, retorna true
+                return true;
+            }
+
+            // Función para validar el formato del correo electrónico
+            function validarEmail(email) {
+                var re = /\S+@\S+\.\S+/;
+                return re.test(email);
+            }
+        </script>
     </head>
     <c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
     <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">

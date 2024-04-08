@@ -17,13 +17,6 @@ import java.util.Optional;
 
 @Repository
 public class UserDaoJdbc implements UserDao {
-    /*dni INTEGER,
-    first_name VARCHAR(255),
-    last_name VARCHAR(255),
-    email VARCHAR(255) UNIQUE,
-    phone_number INTEGER,
-    address VARCHAR(255),
-    fkNeighborhood INTEGER,*/
     private static final RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(
             rs.getInt("dni"),
             rs.getString("first_name"),
@@ -31,7 +24,7 @@ public class UserDaoJdbc implements UserDao {
             rs.getString("email"),
             rs.getInt("phone_number"),
             rs.getString("address"),
-            rs.getInt("fkNeighborhood")
+            rs.getInt("fk_neighborhood")
     );
 
 
@@ -59,7 +52,7 @@ public class UserDaoJdbc implements UserDao {
             userData.put("dni", dni);
             userData.put("email", email);
             userData.put("phone_number", phone_number);
-            userData.put("fkNeighborhood", fkNeighborhood);
+            userData.put("fk_neighborhood", fkNeighborhood);
 
             try {
 
@@ -67,7 +60,7 @@ public class UserDaoJdbc implements UserDao {
                 return new User(dni,email,phone_number,fkNeighborhood);
             } catch (Exception e) {
                //TODO: preguntar esto
-                jdbcTemplate.update("UPDATE user SET email = ?, phone_number = ?, fkNeighborhood = ? WHERE dni = ?",new Object[] { email, phone_number, fkNeighborhood, dni });
+                jdbcTemplate.update("UPDATE user SET email = ?, phone_number = ?, fk_neighborhood = ? WHERE dni = ?",new Object[] { email, phone_number, fkNeighborhood, dni });
 
                 return new User(dni,email,phone_number,fkNeighborhood);
             }
