@@ -1,8 +1,6 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 
-
-
 <html>
 <head>
     <c:url var="cssDishUrl" value="/css/showDish.css" />
@@ -15,35 +13,45 @@
 <body>
     <div class="container product-card">
         <div class="row">
-            <div class="col-md-6">
-            <!--TODO: traer img de la BD-->
-                <c:url var="landingImg" value="/media/landingPhoto.png" />
-                <img class="product-img" src="${landingImg}" alt="Imagen de la landing page">
+            <c:if test="${empty errorMessage}">
+                <div class="col-md-6">
+                <!--TODO: traer img de la BD-->
+                    <c:url var="landingImg" value="/media/landingPhoto.png" />
+                    <img class="product-img" src="${landingImg}" alt="Imagen de la landing page">
+                </div>
+                <div class="col-md-6">
+                    <h3> <c:out value="${dish.name}"/></h3>
+                    <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
+                    <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
+                    <p><b>Mail de contacto:</b> <c:out value="${dish.mail}"/></p>
+                    <p><b>Teléfono de contacto:</b> <c:out value="${dish.phone}"/></p>
+                </div>
+
             </div>
-            <div class="col-md-6">
-                <h3> <c:out value="${dish.name}"/></h3>
-                <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
-                <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
-                <p><b>Mail de contacto:</b> <c:out value="${dish.mail}"/></p>
-                <p><b>Teléfono de contacto:</b> <c:out value="${dish.phone}"/></p>
-            </div>
-        </div>
-        <div class="row mt-4">
-            <div class="col">
+            <div class="row mt-4">
+                <div class="col">
+                    <c:url var="goBack" value="/showDish"/>
+                    <a href="${goBack}">
+                        <button>Volver</button>
+                    </a>
+                </div>
+                <div class="col">
+                    <button id="compartirBtn">Compartir</button>
+                </div>
+                <div class="col">
+                    <a id="pedirBtn" href="#"><button>Pedir por Whatsapp</button></a>
+                </div>
+                <div class="col">
+                    <a href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button>Pedir por Mail</button></a>
+                </div>
+            </c:if>
+            <c:if test="${not empty errorMessage}">
+                <h2>${errorMessage}</h2>
                 <c:url var="goBack" value="/showDish"/>
                 <a href="${goBack}">
-                    <button>Volver</button>
+                    <button>Volver al inicio</button>
                 </a>
-            </div>
-            <div class="col">
-                <button id="compartirBtn">Compartir</button>
-            </div>
-            <div class="col">
-                <a id="pedirBtn" href="#"><button>Pedir por Whatsapp</button></a>
-            </div>
-            <div class="col">
-                <a href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button>Pedir por Mail</button></a>
-            </div>
+            </c:if>
         </div>
     </div>
 </body>

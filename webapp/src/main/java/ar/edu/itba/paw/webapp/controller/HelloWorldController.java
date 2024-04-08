@@ -116,7 +116,6 @@ public class HelloWorldController {
         return mav;
     }
 */
-    //TODO: NUMERO DE PAGINA
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes(
             @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
@@ -148,6 +147,9 @@ public class HelloWorldController {
 
         List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
         mav.addObject("neighborhoods", neighborhoods);
+
+        mav.addObject("selected_cat", category);
+        mav.addObject("selected_neighbs", neighborhood);
 
         mav.addObject("dishes", dishes);
         return mav;
@@ -189,7 +191,6 @@ public class HelloWorldController {
             mav.addObject("dish", dish);
         }
         else{
-            //todo corregir esto porque no funciona
             mav.addObject("errorMessage", "El plato seleccionado no existe.");
         }
         return mav;
