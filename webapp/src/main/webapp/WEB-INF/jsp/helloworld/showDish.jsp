@@ -18,7 +18,7 @@
                             <h6>Filtrar por Barrio:</h6>
                         </div>
                         <div class="row">
-                            <div class="form-check">
+                            <div class="form-check lista-scroll">
                                 <c:forEach var="neighborhood" items="${neighborhoods}">
                                     <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}"
                                            <c:forEach var="selected_neighb" items="${selected_neighbs}">
@@ -76,18 +76,19 @@
                             <ul class="pagination justify-content-center">
 
                                 <li class="page-item">
-                                    <c:url var="prevPage" value="/showDish">
-                                        <c:param name="page" value="-1" />
-                                    </c:url>
+                                    <c:url var="prevPage" value="/showDish/${page - 1}" />
+
                                     <a class="page-link" href="${prevPage}" aria-label="Previous">
                                         <span aria-hidden="true">&laquo;</span>
                                     </a>
                                 </li>
+                                <li>
+                                    <span aria-hidden="true">${page}</span>
+                                </li>
 
                                 <li class="page-item">
-                                    <c:url var="nextPage" value="/showDish">
-                                        <c:param name="page" value="1"/>
-                                    </c:url>
+                                    <c:url var="nextPage" value="/showDish/${page + 1}" />
+
                                     <a class="page-link" href="${nextPage}" aria-label="Next">
                                         <span aria-hidden="true">&raquo;</span>
                                     </a>

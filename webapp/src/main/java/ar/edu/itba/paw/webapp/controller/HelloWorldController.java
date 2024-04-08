@@ -116,19 +116,13 @@ public class HelloWorldController {
         return mav;
     }
 */
-    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
+    @RequestMapping(method = RequestMethod.GET, path = "/showDish/{page:\\d+}")
     public ModelAndView showDishes(
-            @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
+            @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
             @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
 
-
-        if(page >0){
-            current_page ++;
-        }
-        if(page <0){
-            current_page --;
-        }
+        current_page = page;
 
         if(current_page < 1){
             current_page = 1;
@@ -159,10 +153,21 @@ public class HelloWorldController {
 
         mav.addObject("selected_cat", category);
         mav.addObject("selected_neighbs", neighborhood);
+        mav.addObject("page", current_page);
 
         mav.addObject("dishes", dishes);
         return mav;
     }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
+    public ModelAndView showDishes(
+            @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
+            @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
+
+      return showDishes(0, neighborhood, category);
+    }
+
+
 
     @Async
     @GetMapping("/getImage/{imageId}")

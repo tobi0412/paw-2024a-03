@@ -156,3 +156,10 @@ button {
 button:hover {
     background-color: #d60000;
 }
+
+.lista-scroll{
+    max-height: 50%;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 5px;
+}
