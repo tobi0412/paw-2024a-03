@@ -158,23 +158,16 @@ public class HelloWorldController {
     @Async
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") Long imageId) throws IOException {
-        System.out.println("Entre al getImage con id: "+imageId);
-        byte[] bytes = image_service.getImage(Math.toIntExact(imageId)); // Obtiene los bytes de la imagen desde algún origen, como la base de datos
-// Si imageBytes es null, puedes devolver un 404 o manejarlo según tus necesidades
+        byte[] bytes = image_service.getImage(Math.toIntExact(imageId));
+        // Si imageBytes es null, puedes devolver un 404 o manejarlo según tus necesidades
 
-        // Devuelve los bytes de la imagen como un recurso ByteArrayResource
         ByteArrayResource resource = new ByteArrayResource(bytes);
 
         // Configura los encabezados de la respuesta
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG); // Establece el tipo de contenido de la respuesta como imagen JPEG
 
-        System.out.println("Lo q voy a devolver: "+ResponseEntity.ok()
-                .headers(headers)
-                .contentLength(bytes.length)
-                .body(resource));
-        // Devuelve la respuesta con los bytes de la imagen y los encabezados apropiados
-        return ResponseEntity.ok()
+       return ResponseEntity.ok()
                 .headers(headers)
                 .contentLength(bytes.length)
                 .body(resource);
