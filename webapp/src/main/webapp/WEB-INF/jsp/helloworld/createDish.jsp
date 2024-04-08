@@ -13,34 +13,117 @@
 
         <script type="text/javascript">
             function validarFormulario() {
-                // Obtiene los valores de los campos
-                var nombre = document.getElementById("name").value;
-                var email = document.getElementById("mail").value;
+                return validarMail() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
+            }
 
-                // Validación del campo nombre
-                if (nombre.trim() === "") {
-                    alert("Por favor, ingresa tu nombre.");
-                    return false;
-                }
+            function validarMail(){
+                var email = document.getElementById("mail").value;
 
                 // Validación del campo email
                 if (email.trim() === "") {
                     alert("Por favor, ingresa tu correo electrónico.");
                     return false;
-                } else if (!validarEmail(email)) {
+                } else if (!validarFormatoEmail(email)) {
                     alert("Por favor, ingresa un correo electrónico válido.");
                     return false;
                 }
 
-                // Si pasa todas las validaciones, retorna true
                 return true;
             }
 
-            // Función para validar el formato del correo electrónico
-            function validarEmail(email) {
+            function validarNombre(){
+                var name = document.getElementById("name").value;
+
+                if (name.trim() === "") {
+                    alert("Por favor, ingresa tu nombre.");
+                    return false;
+                } else if (name.length >255 ) {
+                    alert("El nombre debe tener menos de 255 caracteres.");
+                    return false;
+                }
+
+                return true;
+            }
+
+            function validarTelefono(){
+                var phone = document.getElementById("phone").value;
+
+                if (phone.trim() === "") {
+                    alert("Por favor, ingresa tu telefono.");
+                    return false;
+                } else if (phone.length >16 ) {
+                    alert("El telefono debe tener menos de 16 caracteres.");
+                    return false;
+                } else if(!validarFormatoTelefono(phone)){
+                    alert("Por favor, ingresa un numero de telefono valido");
+                    return false;
+                }
+
+                return true;
+            }
+
+            function validarDescripcion(){
+                var desc = document.getElementById("description").value;
+
+                if (desc.trim() === "") {
+                    alert("Por favor, ingresa una descripcion.");
+                    return false;
+                }
+                return true;
+            }
+
+            function validarStock(){
+                var stock = document.getElementById("stock").value;
+
+                if (stock.trim() === "") {
+                    alert("Por favor, ingresa el stock.");
+                    return false;
+                } if(!validarNumeroEnteroMayorACero(stock)){
+                    alert("El stock debe ser un numero entero mayor a 0");
+                    return false;
+                }
+
+                return true;
+            }
+
+            function validarPrecio(){
+                var price = document.getElementById("price").value;
+
+                if (price.trim() === "") {
+                    alert("Por favor, ingresa el precio.");
+                    return false;
+                } if(!validarNumeroRealMayorACero(price)){
+                    alert("El precio debe ser mayor a 0");
+                    return false;
+                }
+
+                return true;
+            }
+
+            function validarNumeroEnteroMayorACero(numero) {
+                // Expresión regular para verificar que el número consista solo en dígitos
+                var re = /^\d+$/;
+                // Verificar si el número coincide con la expresión regular y si es mayor que cero
+                return re.test(numero) && parseInt(numero) > 0;
+            }
+
+            function validarNumeroRealMayorACero(numero) {
+                // Expresión regular para verificar que el número consista solo en dígitos y un punto decimal opcional
+                var re = /^\d+(\.\d+)?$/;
+                // Verificar si el número coincide con la expresión regular y si es mayor que cero
+                return re.test(numero) && parseFloat(numero) > 0;
+            }
+
+            function validarFormatoEmail(email) {
                 var re = /\S+@\S+\.\S+/;
                 return re.test(email);
             }
+
+            function validarFormatoTelefono(telefono) {
+                var re = /^\d{7,15}$/;
+                return re.test(telefono);
+            }
+
         </script>
     </head>
     <c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
@@ -50,7 +133,7 @@
         <div class="container-createDish">
             <h2>Crear plato</h2>
             <c:url value="/createDish" var="dish"/>
-            <form action="${dish}" method="post" enctype="multipart/form-data">
+            <form action="${dish}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
                 <label for="name">Nombre del Plato:</label>
                 <input type="text" id="name" name="name" required>
 

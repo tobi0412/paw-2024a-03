@@ -16,8 +16,9 @@
             <c:if test="${empty errorMessage}">
                 <div class="col-md-6">
                 <!--TODO: traer img de la BD-->
-                    <c:url var="landingImg" value="/media/landingPhoto.png" />
-                    <img class="product-img" src="${landingImg}" alt="Imagen de la landing page">
+                    <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                    <img src="${imageUrl}" alt="Imagen" />
+
                 </div>
                 <div class="col-md-6">
                     <h3> <c:out value="${dish.name}"/></h3>
