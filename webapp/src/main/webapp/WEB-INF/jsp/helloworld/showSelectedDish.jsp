@@ -17,7 +17,9 @@
                 <div class="col-md-6">
                 <!--TODO: traer img de la BD-->
                     <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
-                    <img src="${imageUrl}" alt="Imagen" />
+                    <div style="max-width: 100%; height: 320px; overflow: hidden;">
+                        <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                    </div>
 
                 </div>
                 <div class="col-md-6">
@@ -33,17 +35,17 @@
                 <div class="col">
                     <c:url var="goBack" value="/showDish"/>
                     <a href="${goBack}">
-                        <button>Volver</button>
+                        <button class="w-100">Volver</button>
                     </a>
                 </div>
                 <div class="col">
-                    <button id="compartirBtn">Compartir</button>
+                    <button id="compartirBtn" class="w-100">Compartir</button>
                 </div>
                 <div class="col">
-                    <a id="pedirBtn" href="#"><button>Pedir por Whatsapp</button></a>
+                    <a id="pedirBtn" href="#"><button class="w-100">Pedir por Whatsapp</button></a>
                 </div>
                 <div class="col">
-                    <a href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button>Pedir por Mail</button></a>
+                    <a href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button class="w-100">Pedir por Mail</button></a>
                 </div>
             </c:if>
             <c:if test="${not empty errorMessage}">

@@ -122,10 +122,18 @@ public class HelloWorldController {
             @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
             @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
 
-        current_page += page;
+
+        if(page >0){
+            current_page ++;
+        }
+        if(page <0){
+            current_page --;
+        }
+
         if(current_page < 1){
             current_page = 1;
         }
+
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes;
 
@@ -141,6 +149,7 @@ public class HelloWorldController {
         else{
             dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
         }
+
 
         List<Category> categories = category_service.getCategories();
         mav.addObject("categories", categories);

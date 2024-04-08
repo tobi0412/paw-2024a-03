@@ -46,54 +46,61 @@
                 </div>
 
 
-        <!-- Grilla de productos -->
-        <div class="col-10">
-            <div class="grid-container" >
+                <!-- Grilla de productos -->
+                <div class="col-10">
+                    <c:if test="${dishes.size()==0}">
+                        <h2>No se encontraron resultados</h2>
+                    </c:if>
+                    <div class="grid-container" >
+                        <c:forEach var="dish" items="${dishes}">
+                            <div class="product">
+                                <!--TODO: traer img de la BD-->
+                                <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                                <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                    <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                </div>
 
-                <c:forEach var="dish" items="${dishes}">
-                    <div class="product">
-                        <!--TODO: traer img de la BD-->
-                        <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
-                        <img src="${imageUrl}" alt="Imagen" />
-
-                        <h3>${dish.name}</h3>
-                        <p>Precio: $${dish.price}</p>
-                        <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
-                        <a href="${goToSelectedDish}">
-                            <button class="bottom">Ver Más</button>
-                        </a>
+                                <h3>${dish.name}</h3>
+                                <p>Precio: $${dish.price}</p>
+                                <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
+                                <a href="${goToSelectedDish}">
+                                    <button class="bottom">Ver Más</button>
+                                </a>
+                            </div>
+                        </c:forEach>
                     </div>
-                </c:forEach>
+                    <br/>
+                    <br/>
+                    <div class="row">
+                        <nav aria-label="Page navigation example">
+                            <ul class="pagination justify-content-center">
+
+                                <li class="page-item">
+                                    <c:url var="prevPage" value="/showDish">
+                                        <c:param name="page" value="-1" />
+                                    </c:url>
+                                    <a class="page-link" href="${prevPage}" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+
+                                <li class="page-item">
+                                    <c:url var="nextPage" value="/showDish">
+                                        <c:param name="page" value="1"/>
+                                    </c:url>
+                                    <a class="page-link" href="${nextPage}" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
             <br/>
-            <div class="row">
-                    <nav aria-label="Page navigation example">
-                        <ul class="pagination justify-content-center">
 
-                            <li class="page-item">
-                                <c:url var="prevPage" value="/showDish">
-                                    <c:param name="page" value="-1" />
-                                </c:url>
-                                <a class="page-link" href="${prevPage}" aria-label="Previous">
-                                    <span aria-hidden="true">&laquo;</span>
-                                </a>
-                            </li>
-
-                            <li class="page-item">
-                                <c:url var="nextPage" value="/showDish">
-                                    <c:param name="page" value="1"/>
-                                </c:url>
-                                <a class="page-link" href="${nextPage}" aria-label="Next">
-                                    <span aria-hidden="true">&raquo;</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
-
-            </div>
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
