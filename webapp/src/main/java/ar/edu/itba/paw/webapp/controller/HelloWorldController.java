@@ -3,8 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Neighborhood;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -18,18 +16,9 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,6 +30,7 @@ public class HelloWorldController {
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
     private final ImageService image_service;
+    private final UserService user_service;
 
     private int current_page = 1;
 
@@ -50,6 +40,7 @@ public class HelloWorldController {
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
         this.image_service = image_service;
+        user_service = us;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -80,15 +71,16 @@ public class HelloWorldController {
             @RequestParam("step") int step,
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone,
+            @RequestParam("dni") int dni,
             @RequestParam("neighborhood") long neighborhood,
             @RequestParam("image") MultipartFile image
     ) throws IOException {
 
-        // TODO: validaciones de todos los campos del form
         if(!isValid(name,mail,phone,image)){
             return createDish();
         }
 
+        uploadInitialDataToDB(dni,mail, Integer.parseInt(phone),neighborhood);
 
         byte[] fileBytes = convertMultipartFileToByteArray(image);
 
@@ -97,6 +89,32 @@ public class HelloWorldController {
 
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
         return new ModelAndView("helloworld/dishUploaded");
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/uploadUser/{dish:\\d+}")
+    public ModelAndView uploadUser(
+            @PathVariable(value = "dish", required = false) Integer dish,
+            @RequestParam("dni") int dni,
+            @RequestParam("mail") String mail,
+            @RequestParam("phone") String phone,
+            @RequestParam("neighborhood") long neighborhood
+    ) {
+
+        uploadInitialDataToDB(dni,mail, Integer.parseInt(phone),neighborhood);
+        final ModelAndView mav = new ModelAndView("helloworld/postOrder");
+        Optional<Dish> d = dish_service.getDishById(dish);
+        if(d.isPresent()) {
+            Dish di=d.get();
+            mav.addObject("mail", di.getMail());
+            mav.addObject("name", di.getName());
+            mav.addObject("phone", di.getPhone());
+        }
+        return mav;
+
+    }
+
+    private void uploadInitialDataToDB(int dni, String mail, int phone, long neighborhood){
+        user_service.create(dni,mail,phone, (int) neighborhood);
     }
 
     private boolean isValid(String name, String mail, String phone, MultipartFile img){
@@ -123,7 +141,7 @@ public class HelloWorldController {
         }
         return true;
     }
-    public byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
+    private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
     }
 /*
@@ -223,6 +241,8 @@ public class HelloWorldController {
         if(dishOptional.isPresent()) {
             Dish dish = dishOptional.get();
             mav.addObject("dish", dish);
+            List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+            mav.addObject("neighborhoods", neighborhoods);
         }
         else{
             mav.addObject("errorMessage", "El plato seleccionado no existe.");

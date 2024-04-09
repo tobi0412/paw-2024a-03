@@ -60,7 +60,7 @@ public class UserDaoJdbc implements UserDao {
                 return new User(dni,email,phone_number,fkNeighborhood);
             } catch (Exception e) {
                //TODO: preguntar esto
-                jdbcTemplate.update("UPDATE user SET email = ?, phone_number = ?, fk_neighborhood = ? WHERE dni = ?",new Object[] { email, phone_number, fkNeighborhood, dni });
+                jdbcTemplate.update("UPDATE users SET email = ?, phone_number = ?, fk_neighborhood = ? WHERE dni = ?",new Object[] { email, phone_number, fkNeighborhood, dni });
 
                 return new User(dni,email,phone_number,fkNeighborhood);
             }

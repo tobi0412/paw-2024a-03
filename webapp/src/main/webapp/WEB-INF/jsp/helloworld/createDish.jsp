@@ -16,7 +16,22 @@
 
         <script type="text/javascript">
             function validarFormulario() {
-                return validarMail() && validarImagen() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
+                return validarMail() && validarDNI() && validarImagen() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
+            }
+
+            function validarDNI(){
+                var dni = document.getElementById("dni").value;
+
+                // Validación del campo email
+                if (dni.trim() === "") {
+                    alert("Por favor, ingresa tu DNI.");
+                    return false;
+                } else if (!validarNumeroEnteroMayorACero(dni) || dni.length < 7) {
+                    alert("Por favor, ingresa un DNI valido");
+                    return false;
+                }
+
+                return true;
             }
 
             function validarImagen() {
@@ -150,7 +165,7 @@
             <h2>Crear plato</h2>
             <c:url value="/createDish" var="dish"/>
             <form action="${dish}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
-                <div clas="row">
+                <div class="row">
                     <label for="name">Nombre del Plato:</label>
                     <input type="text" id="name" name="name" required>
                 </div>
@@ -161,7 +176,12 @@
                 </div>
 
                 <div class="row">
-                    <div clas="col">
+                    <label for="dni" class="form-label">DNI</label>
+                    <input type="number" class="form-control" id="dni" name="dni" required>
+                </div>
+
+                <div class="row">
+                    <div class="col">
                         <label for="mail">Mail:</label>
                         <input type="text" id="mail" name="mail" required>
                     </div>

@@ -8,6 +8,82 @@
     <title>LunchBox - <c:out value="${dish.name}"/></title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <script type="text/javascript">
+        function validarFormulario() {
+            return validarMail() && validarTelefono() && validarDNI();
+
+        }
+
+        function validarDNI(){
+            var dni = document.getElementById("dni").value;
+
+            // Validación del campo email
+            if (dni.trim() === "") {
+                alert("Por favor, ingresa tu DNI.");
+                return false;
+            } else if (!validarNumeroEnteroMayorACero(dni) || dni.length < 7) {
+                alert("Por favor, ingresa un DNI valido");
+                return false;
+            }
+
+            return true;
+        }
+
+        function validarMail(){
+            var email = document.getElementById("mail").value;
+
+            // Validación del campo email
+            if (email.trim() === "") {
+                alert("Por favor, ingresa tu correo electrónico.");
+                return false;
+            } else if (!validarFormatoEmail(email)) {
+                alert("Por favor, ingresa un correo electrónico válido.");
+                return false;
+            }
+
+            return true;
+        }
+
+        function validarTelefono(){
+            var phone = document.getElementById("phone").value;
+
+            if (phone.trim() === "") {
+                alert("Por favor, ingresa tu telefono.");
+                return false;
+            } else if (phone.length >16 ) {
+                alert("El telefono debe tener menos de 16 caracteres.");
+                return false;
+            } else if(!validarFormatoTelefono(phone)){
+                alert("Por favor, ingresa un numero de telefono valido");
+                return false;
+            }
+
+            return true;
+        }
+
+        function validarNumeroEnteroMayorACero(numero) {
+            // Expresión regular para verificar que el número consista solo en dígitos
+            var re = /^\d+$/;
+            // Verificar si el número coincide con la expresión regular y si es mayor que cero
+            return re.test(numero) && parseInt(numero) > 0;
+        }
+
+        function validarFormatoEmail(email) {
+            var re = /\S+@\S+\.\S+/;
+            return re.test(email);
+        }
+
+        function validarFormatoTelefono(telefono) {
+            var re = /^\d{7,15}$/;
+            return re.test(telefono);
+        }
+
+    </script>
+
 </head>
 
 <body>
@@ -41,12 +117,11 @@
                 <div class="col">
                     <button id="compartirBtn" class="w-100">Compartir</button>
                 </div>
-                <div class="col">
-                    <a id="pedirBtn" href="#"><button class="w-100">Pedir por Whatsapp</button></a>
-                </div>
-                <div class="col">
-                    <a href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button class="w-100">Pedir por Mail</button></a>
-                </div>
+
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#myModal">
+                    Hacer pedido
+                </button>
+
             </c:if>
             <c:if test="${not empty errorMessage}">
                 <h2>${errorMessage}</h2>
@@ -57,6 +132,62 @@
             </c:if>
         </div>
     </div>
+
+
+
+    <div class="modal" id="myModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Hacer pedido</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <c:url value="/uploadUser/${dish.id}" var="p"/>
+                    <form action="${p}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
+                        <div class="row">
+                            <label for="dni" class="form-label">DNI</label>
+                            <input type="number" class="form-control" id="dni" name="dni" required>
+                        </div>
+
+
+                        <div class="row">
+                                <label for="mail" class="form-label">Email:</label>
+                                <input type="email" class="form-control" id="mail" name="mail" required>
+
+                        </div>
+                        <div class="row">
+                                <label for="phone" class="form-label">Teléfono:</label>
+                                <input type="text" class="form-control" id="phone" name="phone" required>
+                        </div>
+
+                        <div class="row">
+                                <label for="neighborhood" class="form-label">Barrio:</label>
+                                <select id="neighborhood" class="form-select" name="neighborhood">
+                                    <c:forEach var="neighborhood" items="${neighborhoods}">
+                                        <option value="${neighborhood.id}">${neighborhood.name}</option>
+                                    </c:forEach>
+                                </select>
+                        </div>
+
+
+                        <!-- TODO: hacerlo mejor (sacar el center) -->
+                        <center>
+                            <input type="submit" class="button" value="Enviar">
+                        </center>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
 
