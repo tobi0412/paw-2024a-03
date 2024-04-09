@@ -93,6 +93,7 @@ public class DishDaoJdbc implements DishDao {
 
     }
 
+    @Override
     public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page){
         String sql = "SELECT * FROM dish WHERE fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);

@@ -24,7 +24,7 @@
                                            <c:forEach var="selected_neighb" items="${selected_neighbs}">
                                                 <c:if test="${selected_neighb == neighborhood.id}">checked</c:if>
                                             </c:forEach>>
-                                    <label class="form-check-label">${neighborhood.name}</label><br>
+                                    <label class="form-check-label" for="${neighborhood.id}">${neighborhood.name}</label><br>
                                 </c:forEach>
                             </div>
                         </div>
@@ -76,22 +76,50 @@
                             <ul class="pagination justify-content-center">
 
                                 <li class="page-item">
-                                    <c:url var="prevPage" value="/showDish/${page - 1}" />
-
-                                    <a class="page-link" href="${prevPage}" aria-label="Previous">
-                                        <span aria-hidden="true">&laquo;</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <span aria-hidden="true">${page}</span>
+                                    <c:url var="prevPage" value="/showDish/${page - 1}">
+                                        <c:if test="${not empty selected_cat}">
+                                            <c:param name="category" value="${selected_cat}"/>
+                                        </c:if>
+                                        <c:forEach var="neighborhoodId" items="${selected_neighbs}">
+                                            <c:param name="neighborhood" value="${neighborhoodId}"/>
+                                        </c:forEach>
+                                    </c:url>
+                                    <c:choose>
+                                        <c:when test="${page > 1}">
+                                            <a class="page-link" href="${prevPage}" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="page-link" aria-hidden="true">&laquo;</span>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </li>
 
                                 <li class="page-item">
-                                    <c:url var="nextPage" value="/showDish/${page + 1}" />
+                                    <c:url var="currentPage" value="/showDish/${page}" />
+                                    <a class="page-link" href="${currentPage}" aria-label="Current">${page}</a>
+                                </li>
 
-                                    <a class="page-link" href="${nextPage}" aria-label="Next">
-                                        <span aria-hidden="true">&raquo;</span>
-                                    </a>
+                                <li class="page-item">
+                                    <c:url var="nextPage" value="/showDish/${page + 1}">
+                                        <c:if test="${not empty selected_cat}">
+                                            <c:param name="category" value="${selected_cat}"/>
+                                        </c:if>
+                                        <c:forEach var="neighborhoodId" items="${selected_neighbs}">
+                                            <c:param name="neighborhood" value="${neighborhoodId}"/>
+                                        </c:forEach>
+                                    </c:url>
+                                    <c:choose>
+                                        <c:when test="${dishes.size() > 0}">
+                                            <a class="page-link" href="${nextPage}" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="page-link" aria-hidden="true">&raquo;</span>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </li>
                             </ul>
                         </nav>
