@@ -87,7 +87,7 @@ public class HelloWorldController {
 
         int fk_image = image_service.uploadImage(fileBytes);
 
-        final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image);
+        final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image,dni);
         return new ModelAndView("helloworld/dishUploaded");
     }
 

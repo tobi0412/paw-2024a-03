@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS dish (
     price FLOAT,
     phone VARCHAR (16),
     mail VARCHAR (128),
+    dni INTEGER,
     fk_step INTEGER,
     fk_category INTEGER,
     fk_image INTEGER,
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS dish (
     FOREIGN KEY (fk_image) REFERENCES image(id_image),
     FOREIGN KEY (fk_neighborhood) REFERENCES neighborhood(id_neighborhood) ,
     FOREIGN KEY (fk_category) REFERENCES category(id_category),
+    FOREIGN KEY (dni) REFERENCES users(dni),
     PRIMARY KEY (id_dish)
 
 );
