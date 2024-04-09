@@ -1,14 +1,27 @@
 <html>
 <head>
-    <title>Title</title>
+    <title>Gracias por comprar con LunchBox</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </head>
-<body>
-    <h2>MUCHAS GRACIAS POR PEDIR CON LUNCHBOX, CONTACTATE CON TU COCINERO</h2>
-    <div class="col">
-        <a id="pedirBtn" href="#"><button>Pedir por Whatsapp</button></a>
-    </div>
-    <div class="col">
-        <a href="mailto:${mail}?subject=Consulta sobre ${name}&body=Buen día, me gustaría pedir el plato ${name}."> <button>Pedir por Mail</button></a>
+<c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
+<body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
+
+    <div class="container">
+        <h2>MUCHAS GRACIAS POR PEDIR CON LUNCHBOX, CONTACTATE CON TU COCINERO</h2>
+        <div class="row">
+            <div class="col"></div>
+            <div class="col">
+                <a id="pedirBtn"  href="#"><button class="btn btn-danger w-100">Pedir por Whatsapp</button></a>
+            </div>
+            <div class="col">
+                <a  href="mailto:${mail}?subject=Consulta sobre ${name}&body=Buen día, me gustaría pedir el plato ${name}."> <button class="btn btn-danger w-100">Pedir por Mail</button></a>
+            </div>
+            <div class="col"></div>
+        </div>
     </div>
 </body>
 </html>

@@ -102,8 +102,6 @@
                     <h3> <c:out value="${dish.name}"/></h3>
                     <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
                     <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
-                    <p><b>Mail de contacto:</b> <c:out value="${dish.mail}"/></p>
-                    <p><b>Teléfono de contacto:</b> <c:out value="${dish.phone}"/></p>
                 </div>
 
             </div>
