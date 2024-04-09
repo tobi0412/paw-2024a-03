@@ -30,6 +30,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Controller
 public class HelloWorldController {
@@ -82,7 +84,8 @@ public class HelloWorldController {
             @RequestParam("image") MultipartFile image
     ) throws IOException {
 
-        if(Objects.equals(name, "") || price.toString().equals("") || mail.equals("") || phone.equals("")){
+        // TODO: validaciones de todos los campos del form
+        if(!isValid(name,mail,phone,image)){
             return createDish();
         }
 
@@ -96,6 +99,30 @@ public class HelloWorldController {
         return new ModelAndView("helloworld/dishUploaded");
     }
 
+    private boolean isValid(String name, String mail, String phone, MultipartFile img){
+        final String EMAIL_REGEX = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$";
+        Pattern pattern = Pattern.compile(EMAIL_REGEX);
+        Matcher matcher = pattern.matcher(mail);
+
+        if(name.isEmpty() || name.length()>255){
+            return false;
+        }
+        if(mail.isEmpty() || mail.length()>128 || !matcher.matches()){
+            return false;
+        }
+        if(phone.isEmpty() || phone.length()>16 || !phone.matches("\\d{7,16}")){
+            return false;
+        }
+        String fileName = img.getOriginalFilename();
+        if (fileName != null && !fileName.isEmpty()) {
+            if(!fileName.toLowerCase().endsWith(".jpg")){
+               return false;
+            }
+        }else{
+            return false;
+        }
+        return true;
+    }
     public byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
     }

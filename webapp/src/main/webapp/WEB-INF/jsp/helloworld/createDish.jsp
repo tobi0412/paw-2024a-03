@@ -16,7 +16,20 @@
 
         <script type="text/javascript">
             function validarFormulario() {
-                return validarMail() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
+                return validarMail() && validarImagen() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
+            }
+
+            function validarImagen() {
+                var fileInput = document.getElementById('image');
+                var filePath = fileInput.value;
+                var extension = filePath.substring(filePath.lastIndexOf('.') + 1).toLowerCase();
+
+                if (extension == "jpg") {
+                    return true;
+                } else {
+                    alert("Por favor, carga una imagen con extensión .jpg");
+                    return false;
+                }
             }
 
             function validarMail(){

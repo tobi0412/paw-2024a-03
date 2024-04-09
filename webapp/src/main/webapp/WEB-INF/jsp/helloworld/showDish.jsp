@@ -97,7 +97,7 @@
 
                                 <li class="page-item">
                                     <c:url var="currentPage" value="/showDish/${page}" />
-                                    <a class="page-link" href="${currentPage}" aria-label="Current">${page}</a>
+                                    <a class="page-link" href="#" aria-label="Current">${page}</a>
                                 </li>
 
                                 <li class="page-item">
