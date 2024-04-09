@@ -54,7 +54,6 @@
                     <div class="grid-container" >
                         <c:forEach var="dish" items="${dishes}">
                             <div class="product">
-                                <!--TODO: traer img de la BD-->
                                 <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                                 <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                     <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
@@ -64,7 +63,7 @@
                                 <p>Precio: $${dish.price}</p>
                                 <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                                 <a href="${goToSelectedDish}">
-                                    <button class="bottom">Ver Más</button>
+                                    <button>Ver Más</button>
                                 </a>
                             </div>
                         </c:forEach>

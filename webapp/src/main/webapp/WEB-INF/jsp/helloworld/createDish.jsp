@@ -11,6 +11,9 @@
 
         <title>LunchBox</title>
 
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+
         <script type="text/javascript">
             function validarFormulario() {
                 return validarMail() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
@@ -134,51 +137,74 @@
             <h2>Crear plato</h2>
             <c:url value="/createDish" var="dish"/>
             <form action="${dish}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
-                <label for="name">Nombre del Plato:</label>
-                <input type="text" id="name" name="name" required>
+                <div clas="row">
+                    <label for="name">Nombre del Plato:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
 
-                <label for="mail">Mail:</label>
-                <input type="text" id="mail" name="mail" required>
+                <div class="row">
+                    <label for="description">Descripción:</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
 
-                <label for="phone">Teléfono:</label>
-                <input type="text" id="phone" name="phone" required>
+                <div class="row">
+                    <div clas="col">
+                        <label for="mail">Mail:</label>
+                        <input type="text" id="mail" name="mail" required>
+                    </div>
+                    <div class="col">
+                        <label for="phone">Teléfono:</label>
+                        <input type="text" id="phone" name="phone" required>
+                    </div>
+                </div>
 
+                <div class="row">
+                    <div class="col">
+                        <label for="category">Categoría:</label>
+                        <select id="category" name="category">
+                            <c:forEach var="category" items="${categories}">
+                                <option value="${category.id}">${category.name}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label for="step">Paso:</label>
+                        <select id="step" name="step">
+                            <option value="1">Entrada</option>
+                            <option value="2">Plato Principal</option>
+                            <option value="3">Postre</option>
+                        </select>
+                    </div>
+                </div>
 
-                <label for="category">Categoría:</label>
-                <select id="category" name="category">
-                    <c:forEach var="category" items="${categories}">
-                        <option value="${category.id}">${category.name}</option>
-                    </c:forEach>
-                </select>
+                <div class="row">
+                    <div class="col">
+                        <label for="stock">Stock:</label>
+                        <input type="number" id="stock" name="stock" min="0" required>
+                    </div>
+                    <div class="col">
+                        <label for="status">Estado:</label>
+                        <select id="status" name="status">
+                            <option value="true">Disponible</option>
+                            <option value="false">No disponible</option>
+                        </select>
+                    </div>
+                </div>
 
-                <label for="description">Descripción:</label>
-                <textarea id="description" name="description" required></textarea>
-
-                <label for="stock">Stock:</label>
-                <input type="number" id="stock" name="stock" min="0" required>
-
-                <label for="status">Estado:</label>
-                <select id="status" name="status">
-                    <option value="true">Disponible</option>
-                    <option value="false">No disponible</option>
-                </select>
-
-                <label for="price">Precio:</label>
-                <input type="number" id="price" name="price" step="0.01" min="0.01" required>
-
-                <label for="step">Paso:</label>
-                <select id="step" name="step">
-                    <option value="1">Entrada</option>
-                    <option value="2">Plato Principal</option>
-                    <option value="3">Postre</option>
-                </select>
-
-                <label for="neighborhood">Barrio:</label>
-                <select id="neighborhood" name="neighborhood">
-                    <c:forEach var="neighborhood" items="${neighborhoods}">
-                        <option value="${neighborhood.id}">${neighborhood.name}</option>
-                    </c:forEach>
-                </select>
+                <div class="row">
+                    <div class="col">
+                        <label for="price">Precio:</label>
+                        <input type="number" id="price" name="price" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="col">
+                        <label for="neighborhood">Barrio:</label>
+                        <select id="neighborhood" name="neighborhood">
+                            <c:forEach var="neighborhood" items="${neighborhoods}">
+                                <option value="${neighborhood.id}">${neighborhood.name}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                </div>
 
                 <label for="image">Foto:</label>
                 <input type="file" id="image" name="image" accept=".jpg">
@@ -190,6 +216,10 @@
                 </center>
             </form>
         </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
+
     </body>
 </html>
 

@@ -60,5 +60,9 @@ input[type="submit"] {
     cursor: pointer;
 }
 input[type="submit"]:hover {
-    background-color: #36339d;
+    background-color: #d60000;
+}
+
+.enviar_button {
+    text-align: center;
 }
