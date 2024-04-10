@@ -27,7 +27,8 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("fk_step"),
             rs.getInt("fk_category"),
             rs.getInt("fk_image"),
-            rs.getInt("fk_neighborhood")
+            rs.getInt("fk_neighborhood"),
+            rs.getInt("dni")
     );
     private final JdbcTemplate jdbcTemplate;
     private final static int PAGE_QUANTITY = 20;
@@ -60,7 +61,7 @@ public class DishDaoJdbc implements DishDao {
         dishData.put("fk_neighborhood", neighborhood);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
-        return new Dish(generatedId.longValue(), name, description, stock, status, price,phone, mail,step, category, image, neighborhood);
+        return new Dish(generatedId.longValue(), name, description, stock, status, price,phone, mail,step, category, image, neighborhood, dni);
     }
 
     @Override
@@ -72,7 +73,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public Optional<Dish> getDishById(long dish_id) {
-        final List<Dish> list = jdbcTemplate.query("SELECT * from dish WHERE id_dish = ? ", new Object[] { dish_id }, ROW_MAPPER);
+        final List<Dish> list = jdbcTemplate.query("SELECT * FROM dish WHERE id_dish = ? ", new Object[] { dish_id }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 

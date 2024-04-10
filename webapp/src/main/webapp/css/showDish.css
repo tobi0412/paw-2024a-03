@@ -146,7 +146,7 @@ button {
     font-size: 16px;
     font-weight: bold;
     color: #fff;
-    background-color: #ff0101;
+    background-color: #ff0101 !important;
     border: none;
     border-radius: 5px !important;
     cursor: pointer;

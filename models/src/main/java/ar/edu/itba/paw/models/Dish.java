@@ -14,8 +14,9 @@ public class Dish {
     private long fk_category;
     private long fk_image;
     private long fk_neighborhood;
+    private int dni;
 
-    public Dish(long dish_id, String name, String description, int stock, boolean status, Double price, String phone, String mail, long fk_step, long fk_category, long fk_image, long fk_neighborhood) {
+    public Dish(long dish_id, String name, String description, int stock, boolean status, Double price, String phone, String mail, long fk_step, long fk_category, long fk_image, long fk_neighborhood, int dni) {
         this.dish_id = dish_id;
         this.name = name;
         this.description = description;
@@ -28,6 +29,7 @@ public class Dish {
         this.fk_category = fk_category;
         this.fk_image = fk_image;
         this.fk_neighborhood = fk_neighborhood;
+        this.dni = dni;
     }
 
 

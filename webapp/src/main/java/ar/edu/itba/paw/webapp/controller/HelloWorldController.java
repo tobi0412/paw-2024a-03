@@ -102,12 +102,10 @@ public class HelloWorldController {
 
         uploadInitialDataToDB(dni,mail, Integer.parseInt(phone),neighborhood);
         final ModelAndView mav = new ModelAndView("helloworld/postOrder");
-        Optional<Dish> d = dish_service.getDishById(dish);
-        if(d.isPresent()) {
-            Dish di=d.get();
-            mav.addObject("mail", di.getMail());
-            mav.addObject("name", di.getName());
-            mav.addObject("phone", di.getPhone());
+        Optional<Dish> optionalDish = dish_service.getDishById(dish);
+        if(optionalDish.isPresent()) {
+            Dish selectedDish = optionalDish.get();
+            mav.addObject("dish", selectedDish);
         }
         return mav;
 
@@ -141,26 +139,11 @@ public class HelloWorldController {
         }
         return true;
     }
+
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
     }
-/*
-    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
-    public ModelAndView showDishes() {
-        final ModelAndView mav = new ModelAndView("helloworld/showDish");
 
-        List<Dish> dishes = dish_service.getDishes();
-        mav.addObject("dishes", dishes);
-
-        List<Category> categories = category_service.getCategories();
-        mav.addObject("categories", categories);
-
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
-        mav.addObject("neighborhoods", neighborhoods);
-
-        return mav;
-    }
-*/
     @RequestMapping(method = RequestMethod.GET, path = "/showDish/{page:\\d+}")
     public ModelAndView showDishes(
             @PathVariable(value = "page", required = false) Integer page,
@@ -212,8 +195,6 @@ public class HelloWorldController {
       return showDishes(0, neighborhood, category);
     }
 
-
-
     @Async
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") Long imageId) throws IOException {
@@ -249,24 +230,4 @@ public class HelloWorldController {
         }
         return mav;
     }
-
-
-
-/*
-    @RequestMapping(method = RequestMethod.GET, path = "/{userId:\\d+}")
-    public ModelAndView userProfile(@PathVariable("userId") final long userId) {
-        final ModelAndView mav = new ModelAndView("helloworld/hello");
-        mav.addObject("user", us.findById(userId).orElseThrow(UserNotFoundException::new));
-
-        return mav;
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/{nonnumeric: [a-z]+}")
-    public ModelAndView userProfile() {
-        final ModelAndView mav = new ModelAndView("helloworld/hello");
-        mav.addObject("user", us.findById(-1).orElseThrow(UserNotFoundException::new));
-
-        return mav;
-    }
-*/
 }

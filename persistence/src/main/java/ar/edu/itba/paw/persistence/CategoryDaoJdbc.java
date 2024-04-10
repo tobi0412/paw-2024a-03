@@ -35,7 +35,7 @@ public class CategoryDaoJdbc implements CategoryDao {
 
     @Override
     public List<Category> getCategories() {
-        final List<Category> list = jdbcTemplate.query("select * from category", ROW_MAPPER);
+        final List<Category> list = jdbcTemplate.query("select * from category order by name asc", ROW_MAPPER);
         return list;
     }
 }
