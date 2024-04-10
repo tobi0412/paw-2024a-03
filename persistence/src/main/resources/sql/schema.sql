@@ -26,6 +26,18 @@ CREATE TABLE IF NOT EXISTS category (
 
     PRIMARY KEY (id_category)
 );
+CREATE TABLE IF NOT EXISTS users (
+                                     dni INTEGER,
+                                     first_name VARCHAR(255),
+    last_name VARCHAR(255),
+    email VARCHAR(255),
+    phone_number INTEGER,
+    address VARCHAR(255),
+    fk_neighborhood INTEGER,
+
+    FOREIGN KEY (fk_neighborhood) REFERENCES neighborhood(id_neighborhood),
+    PRIMARY KEY (dni)
+    );
 
 CREATE TABLE IF NOT EXISTS dish (
     id_dish SERIAL,
@@ -51,18 +63,7 @@ CREATE TABLE IF NOT EXISTS dish (
     PRIMARY KEY (id_dish)
 
 );
-CREATE TABLE IF NOT EXISTS users (
-    dni INTEGER,
-    first_name VARCHAR(255),
-    last_name VARCHAR(255),
-    email VARCHAR(255),
-    phone_number INTEGER,
-    address VARCHAR(255),
-    fk_neighborhood INTEGER,
 
-    FOREIGN KEY (fk_neighborhood) REFERENCES neighborhood(id_neighborhood),
-    PRIMARY KEY (dni)
-    );
 /*
 CREATE TABLE IF NOT EXISTS usuario (
     dni INTEGER,
