@@ -65,7 +65,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishes(int page) {
-        String sql = "SELECT * FROM dish LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }
@@ -80,7 +80,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByNeighborhood(long[] fkNeighborhood, int page) {
 
-        String sql = "SELECT * FROM dish WHERE status = FALSE AND fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -89,14 +89,14 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByCategory(long category, int page) {
-        String sql = "SELECT * FROM dish WHERE status = FALSE AND fk_category = ?  LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category = ?  LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
 
     }
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page){
-        String sql = "SELECT * FROM dish WHERE status = FALSE AND fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
 
 

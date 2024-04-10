@@ -1,7 +1,10 @@
+<%@page contentType="text/html;charset=UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <html>
 <head>
     <title>Gracias por comprar con LunchBox</title>
-
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -9,9 +12,8 @@
 </head>
 <c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
 <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
-
     <div class="container">
-        <h2>MUCHAS GRACIAS POR PEDIR CON LUNCHBOX, CONTACTATE CON TU COCINERO</h2>
+        <h2>Muchas gracias por comprar con LunchBox! Contactate con tu cocinero</h2>
         <div class="row">
             <div class="col"></div>
             <div class="col">

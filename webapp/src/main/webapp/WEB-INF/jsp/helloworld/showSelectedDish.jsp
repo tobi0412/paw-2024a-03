@@ -115,10 +115,11 @@
                 <div class="col">
                     <button id="compartirBtn" class="w-100">Compartir</button>
                 </div>
-
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#myModal">
-                    Hacer pedido
-                </button>
+                <div class="col">
+                    <button type="button" class="w-100" data-bs-toggle="modal" data-bs-target="#myModal">
+                        Hacer pedido
+                    </button>
+                </div>
 
             </c:if>
             <c:if test="${not empty errorMessage}">
@@ -170,10 +171,10 @@
                                 </select>
                         </div>
 
+                        <br/>
 
-                        <!-- TODO: hacerlo mejor (sacar el center) -->
                         <center>
-                            <input type="submit" class="button" value="Enviar">
+                            <input type="submit" class="btn btn-danger" value="Enviar">
                         </center>
                     </form>
                 </div>
