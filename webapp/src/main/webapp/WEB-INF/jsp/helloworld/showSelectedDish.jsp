@@ -1,188 +1,187 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
-
 <html>
-<head>
-    <c:url var="cssDishUrl" value="/css/showDish.css" />
-    <link href="${cssDishUrl}" rel="stylesheet"/>
-    <title>LunchBox - <c:out value="${dish.name}"/></title>
+    <head>
+        <c:url var="cssDishUrl" value="/css/showDish.css" />
+        <link href="${cssDishUrl}" rel="stylesheet"/>
+        <title>LunchBox - <c:out value="${dish.name}"/></title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 
-    <script type="text/javascript">
-        function validarFormulario() {
-            return validarMail() && validarTelefono() && validarDNI();
+        <script type="text/javascript">
+            function validarFormulario() {
+                return validarMail() && validarTelefono() && validarDNI();
 
-        }
-
-        function validarDNI(){
-            var dni = document.getElementById("dni").value;
-
-            // Validación del campo email
-            if (dni.trim() === "") {
-                alert("Por favor, ingresa tu DNI.");
-                return false;
-            } else if (!validarNumeroEnteroMayorACero(dni) || dni.length < 7) {
-                alert("Por favor, ingresa un DNI valido");
-                return false;
             }
 
-            return true;
-        }
+            function validarDNI(){
+                var dni = document.getElementById("dni").value;
 
-        function validarMail(){
-            var email = document.getElementById("mail").value;
+                // Validación del campo email
+                if (dni.trim() === "") {
+                    alert("Por favor, ingresa tu DNI.");
+                    return false;
+                } else if (!validarNumeroEnteroMayorACero(dni) || dni.length < 7) {
+                    alert("Por favor, ingresa un DNI valido");
+                    return false;
+                }
 
-            // Validación del campo email
-            if (email.trim() === "") {
-                alert("Por favor, ingresa tu correo electrónico.");
-                return false;
-            } else if (!validarFormatoEmail(email)) {
-                alert("Por favor, ingresa un correo electrónico válido.");
-                return false;
+                return true;
             }
 
-            return true;
-        }
+            function validarMail(){
+                var email = document.getElementById("mail").value;
 
-        function validarTelefono(){
-            var phone = document.getElementById("phone").value;
+                // Validación del campo email
+                if (email.trim() === "") {
+                    alert("Por favor, ingresa tu correo electrónico.");
+                    return false;
+                } else if (!validarFormatoEmail(email)) {
+                    alert("Por favor, ingresa un correo electrónico válido.");
+                    return false;
+                }
 
-            if (phone.trim() === "") {
-                alert("Por favor, ingresa tu telefono.");
-                return false;
-            } else if (phone.length >16 ) {
-                alert("El telefono debe tener menos de 16 caracteres.");
-                return false;
-            } else if(!validarFormatoTelefono(phone)){
-                alert("Por favor, ingresa un numero de telefono valido");
-                return false;
+                return true;
             }
 
-            return true;
-        }
+            function validarTelefono(){
+                var phone = document.getElementById("phone").value;
 
-        function validarNumeroEnteroMayorACero(numero) {
-            // Expresión regular para verificar que el número consista solo en dígitos
-            var re = /^\d+$/;
-            // Verificar si el número coincide con la expresión regular y si es mayor que cero
-            return re.test(numero) && parseInt(numero) > 0;
-        }
+                if (phone.trim() === "") {
+                    alert("Por favor, ingresa tu telefono.");
+                    return false;
+                } else if (phone.length >16 ) {
+                    alert("El telefono debe tener menos de 16 caracteres.");
+                    return false;
+                } else if(!validarFormatoTelefono(phone)){
+                    alert("Por favor, ingresa un numero de telefono valido");
+                    return false;
+                }
 
-        function validarFormatoEmail(email) {
-            var re = /\S+@\S+\.\S+/;
-            return re.test(email);
-        }
+                return true;
+            }
 
-        function validarFormatoTelefono(telefono) {
-            var re = /^\d{7,15}$/;
-            return re.test(telefono);
-        }
+            function validarNumeroEnteroMayorACero(numero) {
+                // Expresión regular para verificar que el número consista solo en dígitos
+                var re = /^\d+$/;
+                // Verificar si el número coincide con la expresión regular y si es mayor que cero
+                return re.test(numero) && parseInt(numero) > 0;
+            }
 
-    </script>
+            function validarFormatoEmail(email) {
+                var re = /\S+@\S+\.\S+/;
+                return re.test(email);
+            }
 
-</head>
+            function validarFormatoTelefono(telefono) {
+                var re = /^\d{7,15}$/;
+                return re.test(telefono);
+            }
 
-<body>
-    <div class="container product-card">
-        <div class="row">
-            <c:if test="${empty errorMessage}">
-                <div class="col-md-6">
-                    <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
-                    <div style="max-width: 100%; height: 320px; overflow: hidden;">
-                        <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+        </script>
+
+    </head>
+
+    <body>
+        <div class="container product-card">
+            <div class="row">
+                <c:if test="${empty errorMessage}">
+                    <div class="col-md-6">
+                        <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                        <div style="max-width: 100%; height: 320px; overflow: hidden;">
+                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                        </div>
+
+                    </div>
+                    <div class="col-md-6">
+                        <h3> <c:out value="${dish.name}"/></h3>
+                        <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
+                        <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
                     </div>
 
                 </div>
-                <div class="col-md-6">
-                    <h3> <c:out value="${dish.name}"/></h3>
-                    <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
-                    <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
-                </div>
+                <div class="row mt-4">
+                    <div class="col">
+                        <c:url var="goBack" value="/showDish"/>
+                        <a href="${goBack}">
+                            <button class="w-100">Volver</button>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <button id="compartirBtn" class="w-100">Compartir</button>
+                    </div>
+                    <div class="col">
+                        <button type="button" class="w-100" data-bs-toggle="modal" data-bs-target="#myModal">
+                            Hacer pedido
+                        </button>
+                    </div>
 
-            </div>
-            <div class="row mt-4">
-                <div class="col">
+                </c:if>
+                <c:if test="${not empty errorMessage}">
+                    <h2>${errorMessage}</h2>
                     <c:url var="goBack" value="/showDish"/>
                     <a href="${goBack}">
-                        <button class="w-100">Volver</button>
+                        <button>Volver al inicio</button>
                     </a>
-                </div>
-                <div class="col">
-                    <button id="compartirBtn" class="w-100">Compartir</button>
-                </div>
-                <div class="col">
-                    <button type="button" class="w-100" data-bs-toggle="modal" data-bs-target="#myModal">
-                        Hacer pedido
-                    </button>
-                </div>
-
-            </c:if>
-            <c:if test="${not empty errorMessage}">
-                <h2>${errorMessage}</h2>
-                <c:url var="goBack" value="/showDish"/>
-                <a href="${goBack}">
-                    <button>Volver al inicio</button>
-                </a>
-            </c:if>
+                </c:if>
+            </div>
         </div>
-    </div>
 
 
 
-    <div class="modal" id="myModal">
-        <div class="modal-dialog">
-            <div class="modal-content">
+        <div class="modal" id="myModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
 
-                <div class="modal-header">
-                    <h4 class="modal-title">Hacer pedido</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
+                    <div class="modal-header">
+                        <h4 class="modal-title">Hacer pedido</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
 
-                <div class="modal-body">
-                    <c:url value="/uploadUser/${dish.id}" var="p"/>
-                    <form action="${p}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
-                        <div class="row">
-                            <label for="dni" class="form-label">DNI</label>
-                            <input type="number" class="form-control" id="dni" name="dni" required>
-                        </div>
-
-
-                        <div class="row">
-                                <label for="mail" class="form-label">Email:</label>
-                                <input type="email" class="form-control" id="mail" name="mail" required>
-
-                        </div>
-                        <div class="row">
-                                <label for="phone" class="form-label">Teléfono:</label>
-                                <input type="text" class="form-control" id="phone" name="phone" required>
-                        </div>
-
-                        <div class="row">
-                                <label for="neighborhood" class="form-label">Barrio:</label>
-                                <select id="neighborhood" class="form-select" name="neighborhood">
-                                    <c:forEach var="neighborhood" items="${neighborhoods}">
-                                        <option value="${neighborhood.id}">${neighborhood.name}</option>
-                                    </c:forEach>
-                                </select>
-                        </div>
-
-                        <br/>
-                            <div class="position-relative">
-                                <div class="position-absolute top-50 start-50 translate-middle">
-                                    <input type="submit" class="button" value="Enviar" style="margin-top: 15px">
-                                </div>
+                    <div class="modal-body">
+                        <c:url value="/uploadUser/${dish.id}" var="p"/>
+                        <form action="${p}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
+                            <div class="row">
+                                <label for="dni" class="form-label">DNI</label>
+                                <input type="number" class="form-control" id="dni" name="dni" required>
                             </div>
-                    </form>
+
+
+                            <div class="row">
+                                    <label for="mail" class="form-label">Email:</label>
+                                    <input type="email" class="form-control" id="mail" name="mail" required>
+
+                            </div>
+                            <div class="row">
+                                    <label for="phone" class="form-label">Teléfono:</label>
+                                    <input type="text" class="form-control" id="phone" name="phone" required>
+                            </div>
+
+                            <div class="row">
+                                    <label for="neighborhood" class="form-label">Barrio:</label>
+                                    <select id="neighborhood" class="form-select" name="neighborhood">
+                                        <c:forEach var="neighborhood" items="${neighborhoods}">
+                                            <option value="${neighborhood.id}">${neighborhood.name}</option>
+                                        </c:forEach>
+                                    </select>
+                            </div>
+
+                            <br/>
+                                <div class="position-relative">
+                                    <div class="position-absolute top-50 start-50 translate-middle">
+                                        <input type="submit" class="button" value="Enviar" style="margin-top: 15px">
+                                    </div>
+                                </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-</body>
+    </body>
 </html>
 
 <script>

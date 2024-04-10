@@ -166,18 +166,24 @@
             <c:url value="/createDish" var="dish"/>
             <form action="${dish}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
                 <div class="row">
-                    <label for="name">Nombre del Plato:</label>
-                    <input type="text" id="name" name="name" required>
+                    <div class="col">
+                        <label for="name">Nombre del Plato:</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
                 </div>
 
                 <div class="row">
-                    <label for="description">Descripción:</label>
-                    <textarea id="description" name="description" required></textarea>
+                    <div class="col">
+                        <label for="description">Descripción:</label>
+                        <textarea id="description" name="description" required></textarea>
+                    </div>
                 </div>
 
                 <div class="row">
-                    <label for="dni" class="form-label">DNI</label>
-                    <input type="number" class="form-control" id="dni" name="dni" required>
+                    <div class="col">
+                        <label for="dni" class="form-label">DNI</label>
+                        <input type="number" class="form-control" id="dni" name="dni" required>
+                    </div>
                 </div>
 
                 <div class="row">
