@@ -33,7 +33,6 @@ public class UserDaoJdbcTest {
     @Before
     public void setUp() {
         this.jdbcTemplate = new JdbcTemplate(ds);
-
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
     }
 
