@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS neighborhood (
 
 CREATE TABLE IF NOT EXISTS step (
     id_step  SERIAL,
-    name VARCHAR (64) NOT NULL,
+    name VARCHAR (64) UNIQUE NOT NULL,
 
     PRIMARY KEY (id_step)
 );
@@ -130,4 +130,15 @@ WHERE NOT EXISTS (
     SELECT 1
     FROM category
     WHERE category.name = names.name
+);
+
+INSERT INTO step (name)
+SELECT name
+FROM (VALUES
+          ('Entrada'), ('Plato Principal'), ('Postre')
+     ) AS names (name)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM step
+    WHERE step.name = names.name
 );
