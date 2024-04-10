@@ -153,13 +153,37 @@ button {
     transition: background-color 0.3s ease;
 }
 
+.button {
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    background-color: #ff0101 !important;
+    border: none;
+    border-radius: 5px !important;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
 button:hover {
     background-color: #d60000;
 }
 
 .lista-scroll{
-    max-height: 50%;
+    max-height: 350px;
     overflow-y: auto;
-    border: 1px solid #ccc;
-    padding: 5px;
+    scrollbar-width: thin;
+}
+
+.lista-scroll ul{
+    list-style-type: none; /* Elimina los marcadores de lista */
+    padding: 0; /* Elimina el relleno predeterminado de la lista */
+    margin: 0; /* Elimina el margen predeterminado de la lista */
+}
+.scrollable-list li {
+    padding: 10px; /* Agrega relleno para que los elementos sean más legibles */
+}
+
+.btn-close {
+    background-color: transparent !important;
 }

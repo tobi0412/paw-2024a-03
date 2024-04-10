@@ -91,7 +91,6 @@
         <div class="row">
             <c:if test="${empty errorMessage}">
                 <div class="col-md-6">
-                <!--TODO: traer img de la BD-->
                     <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                     <div style="max-width: 100%; height: 320px; overflow: hidden;">
                         <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
@@ -172,10 +171,11 @@
                         </div>
 
                         <br/>
-
-                        <center>
-                            <input type="submit" class="btn btn-danger" value="Enviar">
-                        </center>
+                            <div class="position-relative">
+                                <div class="position-absolute top-50 start-50 translate-middle">
+                                    <input type="submit" class="button" value="Enviar" style="margin-top: 15px">
+                                </div>
+                            </div>
                     </form>
                 </div>
             </div>

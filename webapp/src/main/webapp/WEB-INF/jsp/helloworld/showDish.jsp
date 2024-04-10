@@ -29,10 +29,13 @@
                             </div>
                         </div>
                         <div class="row">
+                            <br>
+                        </div>
+                        <div class="row">
                             <h6>Filtrar por Categoría:</h6>
                         </div>
                         <div class="row">
-                            <div class="form-check">
+                            <div class="form-check lista-scroll">
                                 <c:forEach var="category" items="${categories}">
                                     <input class="form-check-input" type="radio" name="category" value="${category.id}" id="${category.id}" <c:if test="${selected_cat == category.id}">checked</c:if>>
                                     <label class="form-check-label" for="${category.id}">${category.name}</label><br>
@@ -40,12 +43,13 @@
                             </div>
                         </div>
                         <div class="row">
+                            <br>
+                        </div>
+                        <div class="row">
                             <button class="apply-button">Aplicar Filtros</button>
                         </div>
                     </form>
                 </div>
-
-
                 <!-- Grilla de productos -->
                 <div class="col-10">
                     <c:if test="${dishes.size()==0}">
@@ -70,7 +74,7 @@
                     </div>
                     <br/>
                     <br/>
-                    <div class="row">
+                    <div class="row fixed-bottom">
                         <nav aria-label="Page navigation example">
                             <ul class="pagination justify-content-center">
 
@@ -126,9 +130,7 @@
                     </div>
                 </div>
             </div>
-
             <br/>
-
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
