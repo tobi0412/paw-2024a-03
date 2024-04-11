@@ -9,9 +9,13 @@
     <title>LunchBox</title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    </head>
-    <body>
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
         <div class="container">
+            <div class="row">
+                <!-- CHIP BUTTON -->
+            </div>
             <div class="row">
                 <div class="col-2">
                     <form method="get">
@@ -58,7 +62,9 @@
                     </c:if>
                     <div class="grid-container" >
                         <c:forEach var="dish" items="${dishes}">
-                            <div class="product">
+                            <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
+                            <!-- TODO: ESTA BIEN PONER ONCLICK = WINDOW.LOCATION?-->
+                            <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer; :hover: ">
                                 <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                                 <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                     <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
@@ -66,10 +72,6 @@
 
                                 <h3>${dish.name}</h3>
                                 <p>Precio: $${dish.price}</p>
-                                <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
-                                <a href="${goToSelectedDish}">
-                                    <button>Ver Más</button>
-                                </a>
                             </div>
                         </c:forEach>
                     </div>
