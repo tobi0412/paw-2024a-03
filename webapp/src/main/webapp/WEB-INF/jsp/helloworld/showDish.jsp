@@ -7,9 +7,10 @@
     <c:url var="cssDishUrl" value="/css/showDish.css" />
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <title>LunchBox</title>
-
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <c:url var="faviconImg" value="/media/favicon.ico" />
+    <link rel="icon"  type="image/x-icon" href="${faviconImg}" sizes="16x16 32x32 64x64"/>
 </head>
 <body>
         <div class="container">
@@ -64,7 +65,7 @@
                         <c:forEach var="dish" items="${dishes}">
                             <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                             <!-- TODO: ESTA BIEN PONER ONCLICK = WINDOW.LOCATION?-->
-                            <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer; :hover: ">
+                            <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                                 <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                                 <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                     <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
