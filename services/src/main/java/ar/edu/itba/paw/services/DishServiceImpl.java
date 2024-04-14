@@ -38,12 +38,12 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public List<Dish> getDishByCategory(int category, int page) {
+    public List<Dish> getDishByCategory(int[] category, int page) {
         return dishDao.getDishByCategory(category, page);
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(int category, int[] neighborhood, int page) {
+    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page) {
         return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
     }
 

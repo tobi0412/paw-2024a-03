@@ -89,16 +89,18 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public List<Dish> getDishByCategory(int category, int page) {
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category = ?  LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-        return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
+    public List<Dish> getDishByCategory(int[] category, int page) {
+
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+
+        return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(int category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-        return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
+    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category IN " + getCategories(category) + " AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        return jdbcTemplate.query(sql, ROW_MAPPER);
 
 
     }
@@ -124,6 +126,19 @@ public class DishDaoJdbc implements DishDao {
         neighborhoods.append(")");
 
         return neighborhoods.toString();
+    }
+
+    private String getCategories(int[] fkCategories) {
+        StringBuilder categories = new StringBuilder("(");
+        for (int i = 0; i < fkCategories.length; i++) {
+            categories.append(fkCategories[i]);
+            if (i < fkCategories.length - 1) {
+                categories.append(", ");
+            }
+        }
+        categories.append(")");
+
+        return categories.toString();
     }
 
 }

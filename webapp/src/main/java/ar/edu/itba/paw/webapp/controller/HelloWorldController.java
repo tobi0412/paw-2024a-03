@@ -149,7 +149,7 @@ public class HelloWorldController {
     public ModelAndView showDishes(
             @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false, defaultValue = "-1") int category) {
+            @RequestParam(value = "category", required = false) int[] category) {
 
         current_page = page;
 
@@ -160,13 +160,13 @@ public class HelloWorldController {
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes;
 
-        if (neighborhood == null && category == -1) {
+        if (neighborhood == null && category == null) {
             dishes = dish_service.getDishes(current_page);
         }
-        else if(neighborhood == null && category != -1) {
+        else if(neighborhood == null && category != null) {
             dishes = dish_service.getDishByCategory(category, current_page);
         }
-        else if(neighborhood != null && category == -1) {
+        else if(neighborhood != null && category == null) {
             dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
         }
         else{
@@ -181,14 +181,13 @@ public class HelloWorldController {
         mav.addObject("categories", categories);
 
 
-
         List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
-        mav.addObject("neighborhoods", neighborhoods);
         neighborhoods.forEach(nei->{
             nei.setCant(dish_service.getCantDishByNeighborhood(nei.getId()));
         });
+        mav.addObject("neighborhoods", neighborhoods);
 
-        mav.addObject("selected_cat", category);
+        mav.addObject("selected_cats", category);
         mav.addObject("selected_neighbs", neighborhood);
         mav.addObject("page", current_page);
 
@@ -199,7 +198,7 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false, defaultValue = "-1") int category) {
+            @RequestParam(value = "category", required = false) int[] category) {
 
       return showDishes(0, neighborhood, category);
     }
