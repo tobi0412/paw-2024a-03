@@ -127,18 +127,6 @@ body {
     margin-bottom: 20px;
 }
 
-button {
-    padding: 8px 16px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #fff;
-    background-color: #ff0101 !important;
-    border: none;
-    border-radius: 5px !important;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
 .button {
     padding: 8px 16px;
     font-size: 16px;
@@ -192,4 +180,12 @@ span.chip {
 
 .card-link:hover {
     background-color: #f0f0f0; /* Cambia el color de fondo al pasar el mouse */
+}
+
+.chipbutton {
+    background-color: #f0f0f0 !important;
+    width: min-content !important;
+    border-color: black;
+    font-color: black;
+
 }

@@ -109,14 +109,14 @@
                     <div class="col">
                         <c:url var="goBack" value="/showDish"/>
                         <a href="${goBack}">
-                            <button class="w-100">Volver</button>
+                            <button class="w-100 button">Volver</button>
                         </a>
                     </div>
                     <div class="col">
-                        <button id="compartirBtn" class="w-100">Compartir</button>
+                        <button id="compartirBtn" class="w-100 button">Compartir</button>
                     </div>
                     <div class="col">
-                        <button type="button" class="w-100" data-bs-toggle="modal" data-bs-target="#myModal">
+                        <button type="button" class="w-100 button" data-bs-toggle="modal" data-bs-target="#myModal">
                             Hacer pedido
                         </button>
                     </div>
