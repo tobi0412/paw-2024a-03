@@ -20,9 +20,9 @@ public class DishServiceImplTest {
     @Mock
     private DishDao dishDao;
 
-    private static final long DISH_ID = 1;
+    private static final int DISH_ID = 1;
     private static final String NAME = "Name";
-    private static final long CATEGORY = 1; //todo preguntar cómo testear esto porque la category la damos de un dropdown de categorias existentes
+    private static final int CATEGORY = 1; //todo preguntar cómo testear esto porque la category la damos de un dropdown de categorias existentes
     private static final String DESCRIPTION = "This is a description for testing.";
     private static final int STOCK = 5;
     private static final boolean STATUS = true;
@@ -30,18 +30,18 @@ public class DishServiceImplTest {
     private static final int STEP = 1;
     private static final String MAIL = "mail@mail.com";
     private static final String PHONE = "44447777";
-    private static final long NEIGHBORHOOD = 8;
+    private static final int NEIGHBORHOOD = 8;
     private static final int IMAGE  = 1;
     private static final int DNI = 40111222;
 
-    private static final long USER_ID = 1;
+    private static final int USER_ID = 1;
     private static final String USERNAME = "Username";
 
 
     @Test
     public void getByIdNonExisting() {
         // 1. Precondiciones
-        Mockito.when(dishDao.getDishById(Mockito.anyLong())).thenReturn(Optional.empty());
+        Mockito.when(dishDao.getDishById((int) Mockito.anyLong())).thenReturn(Optional.empty());
 
         // 2. Ejercita la class under test
         Optional<Dish> maybeDish = dishService.getDishById(DISH_ID);

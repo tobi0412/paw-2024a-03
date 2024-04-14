@@ -26,7 +26,7 @@ public class ImageDaoJdbc implements ImageDao {
 
 
     private static final RowMapper<Image> ROW_MAPPER = (rs, rowNum) -> new Image(
-            rs.getLong("id_image"),
+            rs.getInt("id_image"),
             rs.getBytes("bytes")
     );
     private final JdbcTemplate jdbcTemplate;

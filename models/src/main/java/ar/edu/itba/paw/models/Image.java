@@ -1,16 +1,16 @@
 package ar.edu.itba.paw.models;
 
 public class Image {
-    private long id_image;
+    private int id_image;
 
     private byte[] bytes;
 
-    public Image(long id_image, byte[] bytes) {
+    public Image(int id_image, byte[] bytes) {
         this.id_image = id_image;
         this.bytes = bytes;
     }
 
-    public long getId_image() {
+    public int getId_image() {
         return id_image;
     }
 

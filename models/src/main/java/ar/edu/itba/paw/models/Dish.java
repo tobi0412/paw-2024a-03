@@ -2,7 +2,7 @@ package ar.edu.itba.paw.models;
 
 public class Dish {
 
-    private long dish_id;
+    private int dish_id;
     private String name;
     private String description;
     private int stock;
@@ -10,13 +10,13 @@ public class Dish {
     private Double price;
     private String phone;
     private String mail;
-    private long fk_step;
-    private long fk_category;
-    private long fk_image;
-    private long fk_neighborhood;
+    private int fk_step;
+    private int fk_category;
+    private int fk_image;
+    private int fk_neighborhood;
     private int dni;
 
-    public Dish(long dish_id, String name, String description, int stock, boolean status, Double price, String phone, String mail, long fk_step, long fk_category, long fk_image, long fk_neighborhood, int dni) {
+    public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, String phone, String mail, int fk_step, int fk_category, int fk_image, int fk_neighborhood, int dni) {
         this.dish_id = dish_id;
         this.name = name;
         this.description = description;
@@ -33,8 +33,8 @@ public class Dish {
     }
 
 
-    public long getId() {
-        return dish_id;
+    public int getId() {
+        return  dish_id;
     }
 
     public String getName() {
@@ -65,19 +65,19 @@ public class Dish {
         return mail;
     }
 
-    public long getFk_step() {
+    public int getFk_step() {
         return fk_step;
     }
 
-    public long getFk_category() {
+    public int getFk_category() {
         return fk_category;
     }
 
-    public long getFk_image() {
+    public int getFk_image() {
         return fk_image;
     }
 
-    public long getFk_neighborhood() {
+    public int getFk_neighborhood() {
         return fk_neighborhood;
     }
 }

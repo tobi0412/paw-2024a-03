@@ -7,17 +7,17 @@ import java.util.Optional;
 
 public interface DishDao {
 
-    Dish create( String name, long category, String description, int stock, boolean status, Double price, int step, String mail, String phone, long neighborhood, int image, int dni);
+    Dish create( String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image, int dni);
 
     List<Dish> getDishes(int page);
 
-    Optional<Dish> getDishById(long dish_id);
+    Optional<Dish> getDishById(int dish_id);
 
-    List<Dish> getDishByNeighborhood(long[] fkNeighborhood,int page);
+    List<Dish> getDishByNeighborhood(int[] fkNeighborhood,int page);
 
-    List<Dish> getDishByCategory(long category, int page);
+    List<Dish> getDishByCategory(int category, int page);
 
-    List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page);
+    List<Dish> getDishByCategoryandNeighborhood(int category, int[] neighborhood, int page);
 
     int getCantDishByNeighborhood (int fk);
     int getCantDishByCategory (int fk);

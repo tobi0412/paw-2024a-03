@@ -18,7 +18,7 @@ import java.util.Map;
 public class CategoryDaoJdbc implements CategoryDao {
 
     private static final RowMapper<Category> ROW_MAPPER = (rs, rowNum) -> new Category(
-            rs.getLong("id_category"),
+            rs.getInt("id_category"),
             rs.getString("name")
     );
     private final JdbcTemplate jdbcTemplate;

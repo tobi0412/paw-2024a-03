@@ -16,7 +16,7 @@ import java.util.List;
 public class NeighborhoodDaoJdbc implements NeighborhoodDao {
 
     private static final RowMapper<Neighborhood> ROW_MAPPER = (rs, rowNum) -> new Neighborhood(
-            rs.getLong("id_neighborhood"),
+            rs.getInt("id_neighborhood"),
             rs.getString("name")
     );
     private final JdbcTemplate jdbcTemplate;

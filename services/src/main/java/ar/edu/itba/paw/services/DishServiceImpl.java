@@ -18,7 +18,7 @@ public class DishServiceImpl implements DishService {
         this.dishDao = dishDao;
     }
     @Override
-    public Dish create(String name, long category, String description, int stock, boolean status, Double price, int step, String mail, String phone, long neighborhood, int image, int dni) {
+    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image, int dni) {
         return dishDao.create(name, category, description, stock, status, price, step, mail, phone, neighborhood, image, dni);
     }
 
@@ -28,22 +28,22 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public Optional<Dish> getDishById(long dish_id) {
+    public Optional<Dish> getDishById(int dish_id) {
         return dishDao.getDishById(dish_id);
     }
 
     @Override
-    public List<Dish> getDishByNeighbourhood(long [] fkBarrio, int page) {
+    public List<Dish> getDishByNeighbourhood(int [] fkBarrio, int page) {
        return dishDao.getDishByNeighborhood(fkBarrio, page);
     }
 
     @Override
-    public List<Dish> getDishByCategory(long category, int page) {
+    public List<Dish> getDishByCategory(int category, int page) {
         return dishDao.getDishByCategory(category, page);
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page) {
+    public List<Dish> getDishByCategoryandNeighborhood(int category, int[] neighborhood, int page) {
         return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
     }
 

@@ -64,7 +64,7 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(
             @RequestParam("name") String name,
-            @RequestParam("category") long category,
+            @RequestParam("category") int category,
             @RequestParam("description") String description,
             @RequestParam("stock") int stock,
             @RequestParam("status") boolean status,
@@ -73,7 +73,7 @@ public class HelloWorldController {
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone,
             @RequestParam("dni") int dni,
-            @RequestParam("neighborhood") long neighborhood,
+            @RequestParam("neighborhood") int neighborhood,
             @RequestParam("image") MultipartFile image
     ) throws IOException {
 
@@ -89,7 +89,7 @@ public class HelloWorldController {
         int fk_image = image_service.uploadImage(fileBytes);
 
         final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image,dni);
-        return new ModelAndView("helloworld/dishUploaded");
+        return showSelectedDish(dish.getId());
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/uploadUser/{dish:\\d+}")
@@ -98,7 +98,7 @@ public class HelloWorldController {
             @RequestParam("dni") int dni,
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone,
-            @RequestParam("neighborhood") long neighborhood
+            @RequestParam("neighborhood") int neighborhood
     ) {
 
         uploadInitialDataToDB(dni,mail, Integer.parseInt(phone),neighborhood);
@@ -112,8 +112,8 @@ public class HelloWorldController {
 
     }
 
-    private void uploadInitialDataToDB(int dni, String mail, int phone, long neighborhood){
-        user_service.create(dni,mail,phone, (int) neighborhood);
+    private void uploadInitialDataToDB(int dni, String mail, int phone, int neighborhood){
+        user_service.create(dni,mail,phone, neighborhood);
     }
 
     private boolean isValid(String name, String mail, String phone, MultipartFile img){
@@ -148,8 +148,8 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.GET, path = "/showDish/{page:\\d+}")
     public ModelAndView showDishes(
             @PathVariable(value = "page", required = false) Integer page,
-            @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
-            @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
+            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
+            @RequestParam(value = "category", required = false, defaultValue = "-1") int category) {
 
         current_page = page;
 
@@ -198,8 +198,8 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes(
-            @RequestParam(value = "neighborhood", required = false) long[] neighborhood,
-            @RequestParam(value = "category", required = false, defaultValue = "-1") long category) {
+            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
+            @RequestParam(value = "category", required = false, defaultValue = "-1") int category) {
 
       return showDishes(0, neighborhood, category);
     }

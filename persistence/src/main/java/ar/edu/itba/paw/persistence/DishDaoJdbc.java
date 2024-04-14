@@ -16,7 +16,7 @@ import java.util.*;
 public class DishDaoJdbc implements DishDao {
 
     private static final RowMapper<Dish> ROW_MAPPER = (rs, rowNum) -> new Dish(
-            rs.getLong("id_dish"),
+            rs.getInt("id_dish"),
             rs.getString("name"),
             rs.getString("description"),
             rs.getInt("stock"),
@@ -43,7 +43,7 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Dish create( String name, long category, String description, int stock, boolean status, Double price, int step, String mail, String phone, long neighborhood, int image, int dni) {
+    public Dish create( String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image, int dni) {
         // TODO: CARGAR IMAGEN Y SUBIR EL ID
 
         Map<String, Object> dishData = new HashMap<>();
@@ -61,7 +61,7 @@ public class DishDaoJdbc implements DishDao {
         dishData.put("fk_neighborhood", neighborhood);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
-        return new Dish(generatedId.longValue(), name, description, stock, status, price,phone, mail,step, category, image, neighborhood, dni);
+        return new Dish((Integer) generatedId, name, description, stock, status, price,phone, mail,step, category, image, neighborhood, dni);
     }
 
     @Override
@@ -72,14 +72,14 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Optional<Dish> getDishById(long dish_id) {
+    public Optional<Dish> getDishById(int dish_id) {
         final List<Dish> list = jdbcTemplate.query("SELECT * FROM dish WHERE id_dish = ? ", new Object[] { dish_id }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 
     //TODO ver bien el parametro de barrio
     @Override
-    public List<Dish> getDishByNeighborhood(long[] fkNeighborhood, int page) {
+    public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
 
         String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
@@ -89,14 +89,14 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public List<Dish> getDishByCategory(long category, int page) {
+    public List<Dish> getDishByCategory(int category, int page) {
         String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category = ?  LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
 
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page){
+    public List<Dish> getDishByCategoryandNeighborhood(int category, int[] neighborhood, int page){
         String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category = ? AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, new Object[] { category }, ROW_MAPPER);
 
@@ -113,7 +113,7 @@ public class DishDaoJdbc implements DishDao {
         return jdbcTemplate.queryForObject(sql, new Object[]{fkCat}, Integer.class);
     }
 
-    private String getNeighborhoods(long[] fkNeighborhood) {
+    private String getNeighborhoods(int[] fkNeighborhood) {
         StringBuilder neighborhoods = new StringBuilder("(");
         for (int i = 0; i < fkNeighborhood.length; i++) {
             neighborhoods.append(fkNeighborhood[i]);
