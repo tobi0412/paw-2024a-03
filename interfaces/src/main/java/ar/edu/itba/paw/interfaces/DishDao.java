@@ -19,4 +19,6 @@ public interface DishDao {
 
     List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page);
 
+    int getCantDishByNeighborhood (int fk);
+    int getCantDishByCategory (int fk);
 }

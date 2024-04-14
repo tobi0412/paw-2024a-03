@@ -17,6 +17,7 @@ import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -174,10 +175,18 @@ public class HelloWorldController {
 
 
         List<Category> categories = category_service.getCategories();
+        categories.forEach(cat -> {
+            cat.setCant(dish_service.getCantDishByCategory(cat.getId()));
+        });
         mav.addObject("categories", categories);
+
+
 
         List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
         mav.addObject("neighborhoods", neighborhoods);
+        neighborhoods.forEach(nei->{
+            nei.setCant(dish_service.getCantDishByNeighborhood(nei.getId()));
+        });
 
         mav.addObject("selected_cat", category);
         mav.addObject("selected_neighbs", neighborhood);

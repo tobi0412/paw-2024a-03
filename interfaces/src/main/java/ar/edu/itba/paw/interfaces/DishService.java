@@ -17,5 +17,8 @@ public interface DishService {
     List<Dish> getDishByCategory(long category, int page);
 
     List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page);
+
+    int getCantDishByNeighborhood (int fk);
+    int getCantDishByCategory (int fk);
 }
 

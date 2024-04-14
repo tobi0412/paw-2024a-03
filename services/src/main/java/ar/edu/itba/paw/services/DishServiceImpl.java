@@ -46,4 +46,14 @@ public class DishServiceImpl implements DishService {
     public List<Dish> getDishByCategoryandNeighborhood(long category, long[] neighborhood, int page) {
         return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
     }
+
+    @Override
+    public int getCantDishByNeighborhood(int fk) {
+        return dishDao.getCantDishByNeighborhood(fk);
+    }
+
+    @Override
+    public int getCantDishByCategory(int fk) {
+        return dishDao.getCantDishByCategory(fk);
+    }
 }

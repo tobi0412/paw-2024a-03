@@ -103,6 +103,16 @@ public class DishDaoJdbc implements DishDao {
 
     }
 
+    public int getCantDishByNeighborhood(int fkNeighborhood) {
+        String sql = "SELECT COUNT(*) FROM dish WHERE fk_neighborhood = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{fkNeighborhood}, Integer.class);
+    }
+
+    public int getCantDishByCategory(int fkCat) {
+        String sql = "SELECT COUNT(*) FROM dish WHERE fk_category = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{fkCat}, Integer.class);
+    }
+
     private String getNeighborhoods(long[] fkNeighborhood) {
         StringBuilder neighborhoods = new StringBuilder("(");
         for (int i = 0; i < fkNeighborhood.length; i++) {

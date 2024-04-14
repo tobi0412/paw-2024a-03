@@ -30,7 +30,7 @@
                                            <c:forEach var="selected_neighb" items="${selected_neighbs}">
                                                 <c:if test="${selected_neighb == neighborhood.id}">checked</c:if>
                                             </c:forEach>>
-                                    <label class="form-check-label" for="${neighborhood.id}">${neighborhood.name}</label><br>
+                                    <label class="form-check-label" for="${neighborhood.id}">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
                                 </c:forEach>
                             </div>
                         </div>
@@ -44,7 +44,7 @@
                             <div class="form-check lista-scroll">
                                 <c:forEach var="category" items="${categories}">
                                     <input class="form-check-input" type="radio" name="category" value="${category.id}" id="${category.id}" <c:if test="${selected_cat == category.id}">checked</c:if>>
-                                    <label class="form-check-label" for="${category.id}">${category.name}</label><br>
+                                    <label class="form-check-label" for="${category.id}">${category.name} <span>(${category.cant})</span></label><br>
                                 </c:forEach>
                             </div>
                         </div>
