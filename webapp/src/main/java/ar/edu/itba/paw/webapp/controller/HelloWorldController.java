@@ -67,12 +67,10 @@ public class HelloWorldController {
             @RequestParam("category") int category,
             @RequestParam("description") String description,
             @RequestParam("stock") int stock,
-            @RequestParam("status") boolean status,
             @RequestParam("price") Double price,
             @RequestParam("step") int step,
             @RequestParam("mail") String mail,
             @RequestParam("phone") String phone,
-            @RequestParam("dni") int dni,
             @RequestParam("neighborhood") int neighborhood,
             @RequestParam("image") MultipartFile image
     ) throws IOException {
@@ -80,15 +78,15 @@ public class HelloWorldController {
         if(!isValid(name,mail,phone,image)){
             return createDish();
         }
-
-        uploadInitialDataToDB(dni,mail, Integer.parseInt(phone),neighborhood);
+// todo: cambiar el dni y sacar el status
+        uploadInitialDataToDB(12345678,mail, Integer.parseInt(phone),neighborhood);
 
         byte[] fileBytes = convertMultipartFileToByteArray(image);
 
 
         int fk_image = image_service.uploadImage(fileBytes);
 
-        final Dish dish = dish_service.create(name, category, description, stock, status, price, step, mail, phone,neighborhood,fk_image,dni);
+        final Dish dish = dish_service.create(name, category, description, stock, true, price, step, mail, phone,neighborhood,fk_image,12345678);
         return showSelectedDish(dish.getId());
     }
 

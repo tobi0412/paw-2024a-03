@@ -16,21 +16,34 @@
 
         <script type="text/javascript">
             function validarFormulario() {
-                return validarMail() && validarDNI() && validarImagen() && validarNombre() && validarTelefono() && validarDescripcion() && validarStock() && validarPrecio();
+                const mail = validarMail();
+                const dni = validarDNI();
+                const nombre = validarNombre();
+                const telefono = validarTelefono();
+                const desc = validarDescripcion();
+                const stock = validarStock();
+                const precio = validarPrecio();
+                const img = validarImagen();
+                return mail && dni && nombre && telefono && desc && stock && precio && img;
             }
 
             function validarDNI(){
                 var dni = document.getElementById("dni").value;
+                var dniRequired = document.getElementById("dniRequired");
+                var dniLength = document.getElementById("dniLength");
 
                 // Validación del campo email
                 if (dni.trim() === "") {
-                    alert("Por favor, ingresa tu DNI.");
+                    dniRequired.style.display = "block";
+                    dniLength.style.display = "none";
                     return false;
-                } else if (!validarNumeroEnteroMayorACero(dni) || dni.length < 7) {
-                    alert("Por favor, ingresa un DNI valido");
+                } else if (!validarNumeroEnteroMayorACero(dni) || dni < 1000000 || dni > 1000000000) {
+                    dniRequired.style.display = "none";
+                    dniLength.style.display = "block";
                     return false;
                 }
-
+                dniRequired.style.display = "none";
+                dniLength.style.display = "none";
                 return true;
             }
 
@@ -38,96 +51,121 @@
                 var fileInput = document.getElementById('image');
                 var filePath = fileInput.value;
                 var extension = filePath.substring(filePath.lastIndexOf('.') + 1).toLowerCase();
+                var imgRequired = document.getElementById("imgRequired");
 
                 if (extension == "jpg") {
+                    imgRequired.style.display = "block";
                     return true;
                 } else {
-                    alert("Por favor, carga una imagen con extensión .jpg");
+                    imgRequired.style.display = "none";
                     return false;
                 }
             }
 
             function validarMail(){
                 var email = document.getElementById("mail").value;
+                var mailRequired = document.getElementById("mailRequired");
+                var mailLength = document.getElementById("mailLength");
 
                 // Validación del campo email
                 if (email.trim() === "") {
-                    alert("Por favor, ingresa tu correo electrónico.");
+                    mailRequired.style.display = "block";
+                    mailLength.style.display = "none";
                     return false;
                 } else if (!validarFormatoEmail(email)) {
-                    alert("Por favor, ingresa un correo electrónico válido.");
+                    mailRequired.style.display = "none";
+                    mailLength.style.display = "block";
                     return false;
                 }
-
+                mailRequired.style.display = "none";
+                mailLength.style.display = "none";
                 return true;
             }
 
-            function validarNombre(){
+            function validarNombre() {
                 var name = document.getElementById("name").value;
+                var nameRequired = document.getElementById("nameRequired");
+                var nameLength = document.getElementById("nameLength");
 
                 if (name.trim() === "") {
-                    alert("Por favor, ingresa tu nombre.");
+                    nameRequired.style.display = "block";
+                    nameLength.style.display = "none";
                     return false;
-                } else if (name.length >255 ) {
-                    alert("El nombre debe tener menos de 255 caracteres.");
+                } else if (name.length > 255) {
+                    nameRequired.style.display = "none";
+                    nameLength.style.display = "block";
                     return false;
+                } else {
+                    nameRequired.style.display = "none";
+                    nameLength.style.display = "none";
+                    return true;
                 }
-
-                return true;
             }
 
             function validarTelefono(){
                 var phone = document.getElementById("phone").value;
-
+                var phoneRequired = document.getElementById("phoneRequired");
+                var phoneLength = document.getElementById("phoneLength");
                 if (phone.trim() === "") {
-                    alert("Por favor, ingresa tu telefono.");
-                    return false;
-                } else if (phone.length >16 ) {
-                    alert("El telefono debe tener menos de 16 caracteres.");
+                    phoneRequired.style.display = "block";
+                    phoneLength.style.display = "none";
                     return false;
                 } else if(!validarFormatoTelefono(phone)){
-                    alert("Por favor, ingresa un numero de telefono valido");
+                    phoneRequired.style.display = "none";
+                    phoneLength.style.display = "block";
                     return false;
                 }
-
+                phoneRequired.style.display = "none";
+                phoneLength.style.display = "none";
                 return true;
             }
 
             function validarDescripcion(){
                 var desc = document.getElementById("description").value;
-
+                var descRequired = document.getElementById("descRequired");
                 if (desc.trim() === "") {
-                    alert("Por favor, ingresa una descripcion.");
+                    descRequired.style.display = "block";
                     return false;
                 }
+                descRequired.style.display = "none";
                 return true;
             }
 
             function validarStock(){
                 var stock = document.getElementById("stock").value;
+                var stockRequired = document.getElementById("stockRequired");
+                var stockLength = document.getElementById("stockLength");
 
                 if (stock.trim() === "") {
-                    alert("Por favor, ingresa el stock.");
+                    stockRequired.style.display = "block";
+                    stockLength.style.display = "none";
                     return false;
                 } if(!validarNumeroEnteroMayorACero(stock)){
-                    alert("El stock debe ser un numero entero mayor a 0");
+                    stockRequired.style.display = "none";
+                    stockLength.style.display = "block";
                     return false;
                 }
-
+                stockRequired.style.display = "none";
+                stockLength.style.display = "none";
                 return true;
             }
 
             function validarPrecio(){
                 var price = document.getElementById("price").value;
+                var priceRequired = document.getElementById("priceRequired");
+                var priceLength = document.getElementById("priceLength");
 
                 if (price.trim() === "") {
-                    alert("Por favor, ingresa el precio.");
+                    priceRequired.style.display = "block";
+                    priceLength.style.display = "none";
                     return false;
                 } if(!validarNumeroRealMayorACero(price)){
-                    alert("El precio debe ser mayor a 0");
+                    priceRequired.style.display = "none";
+                    priceLength.style.display = "block";
                     return false;
                 }
-
+                priceRequired.style.display = "none";
+                priceLength.style.display = "none";
                 return true;
             }
 
@@ -167,33 +205,51 @@
             <form action="${dish}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
                 <div class="row">
                     <div class="col">
-                        <label for="name">Nombre del Plato:</label>
-                        <input type="text" id="name" name="name" required>
+                        <label for="name" class="form-label">Nombre del plato</label>
+                        <input type="text" class="form-control" id="name" name="name">
+                        <div id="nameRequired" class="invalid-feedback">
+                            Por favor, ingresa tu nombre.
+                        </div>
+                        <div id="nameLength" class="invalid-feedback">
+                            El nombre debe tener menos de 255 caracteres.
+                        </div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
                         <label for="description">Descripción:</label>
-                        <textarea id="description" name="description" required></textarea>
+                        <textarea id="description" name="description"></textarea>
+                        <div id="descRequired" class="invalid-feedback">
+                            Por favor, ingresa una descripcion.
+                        </div>
+
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
                         <label for="dni" class="form-label">DNI</label>
-                        <input type="number" class="form-control" id="dni" name="dni" required>
+                        <input type="number" class="form-control" id="dni" name="dni" >
+                        <div id="dniRequired" class="invalid-feedback">
+                            Por favor, ingresa un DNI.
+                        </div>
+                        <div id="dniLength" class="invalid-feedback">
+                            Por favor, ingrese un DNI valido (sin puntos en el medio).
+                        </div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
                         <label for="mail">Mail:</label>
-                        <input type="text" id="mail" name="mail" required>
-                    </div>
-                    <div class="col">
-                        <label for="phone">Teléfono:</label>
-                        <input type="text" id="phone" name="phone" required>
+                        <input type="text" id="mail" name="mail">
+                        <div id="mailRequired" class="invalid-feedback">
+                            Por favor, ingresa un mail.
+                        </div>
+                        <div id="mailLength" class="invalid-feedback">
+                            Por favor, ingrese un mail valido.
+                        </div>
                     </div>
                 </div>
 
@@ -219,21 +275,37 @@
                 <div class="row">
                     <div class="col">
                         <label for="stock">Stock:</label>
-                        <input type="number" id="stock" name="stock" min="0" required>
+                        <input type="number" id="stock" name="stock" min="0">
+                        <div id="stockRequired" class="invalid-feedback">
+                            Por favor, ingresa un stock.
+                        </div>
+                        <div id="stockLength" class="invalid-feedback">
+                            Por favor, ingrese un stock valido.
+                        </div>
                     </div>
+
                     <div class="col">
-                        <label for="status">Estado:</label>
-                        <select id="status" name="status">
-                            <option value="true">Disponible</option>
-                            <option value="false">No disponible</option>
-                        </select>
+                        <label for="phone">Teléfono:</label>
+                        <input type="text" id="phone" name="phone">
+                        <div id="phoneRequired" class="invalid-feedback">
+                            Por favor, ingresa un telefono.
+                        </div>
+                        <div id="phoneLength" class="invalid-feedback">
+                            Por favor, ingrese un telefono valido.
+                        </div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
                         <label for="price">Precio:</label>
-                        <input type="number" id="price" name="price" step="0.01" min="0.01" required>
+                        <input type="number" id="price" name="price" step="0.01" min="0.01">
+                        <div id="priceRequired" class="invalid-feedback">
+                            Por favor, ingresa un precio.
+                        </div>
+                        <div id="priceLength" class="invalid-feedback">
+                            Por favor, ingrese un precio valido.
+                        </div>
                     </div>
                     <div class="col">
                         <label for="neighborhood">Barrio:</label>
@@ -247,6 +319,10 @@
                 <div class="row">
                     <label for="image">Foto:</label>
                     <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">
+                    <div id="imgRequired" class="invalid-feedback">
+                        Por favor, carga una imagen con extensión .jpg
+                    </div>
+
                 </div>
                 <div class="row">
                     <div class="position-relative">
