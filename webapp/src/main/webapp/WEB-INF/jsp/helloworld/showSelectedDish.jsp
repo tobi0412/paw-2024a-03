@@ -99,9 +99,9 @@
 
                     </div>
                     <div class="col-md-6">
-                        <h3> <c:out value="${dish.name}"/></h3>
-                        <p><b>Descripción:</b> <c:out value="${dish.description}"/> </p>
-                        <p><b>Precio:</b> $<c:out value="${dish.price}"/></p>
+                        <h3><c:out value="${dish.name}"/></h3>
+                        <p><c:out value="${dish.description}"/> </p>
+                        <p>$<c:out value="${dish.price}"/></p>
                     </div>
 
                 </div>
