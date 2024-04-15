@@ -219,6 +219,12 @@ public class HelloWorldController {
                 .body(resource);
     }
 
+    @Async
+    @GetMapping("/getCantDishByNeighborhood/{neighId}")
+    public int getCantDishByNeighborhood(@PathVariable("neighId") int neighId) {
+        return dish_service.getCantDishByNeighborhood(neighId);
+    }
+
     @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{dishId:\\d+}")
     public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId){
 

@@ -99,10 +99,11 @@
 
                     </div>
                     <div class="col-md-6">
-                        <h3><c:out value="${dish.name}"/></h3>
-                        <p><c:out value="${dish.description}"/> </p>
-                        <p>$<c:out value="${dish.price}"/></p>
+                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.name}"/></h3>
+                        <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<c:out value="${dish.price}"/></h4>
+                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.description}"/></p>
                     </div>
+
 
                 </div>
                 <div class="row mt-4">

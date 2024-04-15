@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models;
 
+import java.text.DecimalFormat;
+
 public class Dish {
 
     private int dish_id;
@@ -53,8 +55,8 @@ public class Dish {
         return status;
     }
 
-    public Double getPrice() {
-        return price;
+    public String getPrice() {
+        return this.getFormatedPrice();
     }
 
     public String getPhone() {
@@ -79,5 +81,10 @@ public class Dish {
 
     public int getFk_neighborhood() {
         return fk_neighborhood;
+    }
+
+    public String getFormatedPrice(){
+        DecimalFormat formato = new DecimalFormat("#,###");
+        return formato.format(this.price);
     }
 }

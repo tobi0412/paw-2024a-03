@@ -11,6 +11,25 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <c:url var="faviconImg" value="/media/favicon.ico" />
     <link rel="icon"  type="image/x-icon" href="${faviconImg}" sizes="16x16 32x32 64x64"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<%--    <script>--%>
+<%--        $(document).ready(function() {--%>
+<%--            $(".form-check-input").change(function() {--%>
+<%--                var neighId = $(this).val();--%>
+<%--                $.ajax({--%>
+<%--                    url: "/getCantDishByNeighborhood/" + neighId,--%>
+<%--                    type: "GET",--%>
+<%--                    success: function(data) {--%>
+<%--                        $("#cantNeighDish_" + neighId).text("(" + data + ")");--%>
+<%--                    },--%>
+<%--                    error: function(xhr, status, error) {--%>
+<%--                        console.error(xhr.responseText);--%>
+<%--                    }--%>
+<%--                });--%>
+<%--            });--%>
+<%--        });--%>
+<%--    </script>--%>
+
 </head>
 <body>
         <div class="container">
@@ -67,7 +86,16 @@
                 <!-- Grilla de productos -->
                 <div class="col-10">
                     <c:if test="${dishes.size()==0}">
-                        <h2>No se encontraron resultados</h2>
+                        <!--TODO: sacar el center-->
+                        <center>
+                            <h2>No se encontraron resultados</h2>
+                            <c:url var="goHome" value="/showDish" />
+                            <a href="${goHome}">
+                                <button class="apply-button">
+                                    Eliminar filtros
+                                </button>
+                            </a>
+                        </center>
                     </c:if>
                     <c:if test="${selected_neighb.size()!=0}">
                         <div class="row">
@@ -112,21 +140,21 @@
                             </c:forEach>
                         </div>
                     </c:if>
-                    <div class="grid-container" >
+                    <div class="grid-container">
                         <c:forEach var="dish" items="${dishes}">
                             <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
-                            <!-- TODO: ESTA BIEN PONER ONCLICK = WINDOW.LOCATION?-->
                             <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                                 <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                                 <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                     <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                 </div>
 
-                                <h3>${dish.name}</h3>
-                                <p>Precio: $${dish.price}</p>
+                                <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
+                                <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
                             </div>
                         </c:forEach>
                     </div>
+
                     <br/>
                     <br/>
                     <div class="row fixed-bottom">
