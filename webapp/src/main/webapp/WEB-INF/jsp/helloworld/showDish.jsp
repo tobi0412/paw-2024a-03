@@ -42,11 +42,11 @@
                 <div class="row">
                     <div class="form-check lista-scroll">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="${neighborhood.id}"
+                            <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="n${neighborhood.id}"
                             <c:forEach var="selected_neighb" items="${selected_neighbs}">
                                    <c:if test="${selected_neighb == neighborhood.id}">checked</c:if>
                             </c:forEach>>
-                            <label class="form-check-label" for="${neighborhood.id}" style="cursor: pointer;">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
+                            <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
                         </c:forEach>
                     </div>
                 </div>
@@ -59,11 +59,11 @@
                 <div class="row">
                     <div class="form-check lista-scroll">
                         <c:forEach var="category" items="${categories}">
-                            <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="${category.id}"
+                            <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
                             <c:forEach var="selected_cat" items="${selected_cats}">
                                    <c:if test="${selected_cat == category.id}">checked</c:if>
                             </c:forEach>>
-                            <label class="form-check-label" for="${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
+                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
                         </c:forEach>
                     </div>
 
