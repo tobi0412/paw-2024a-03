@@ -4,8 +4,10 @@
 <html>
 
 <head>
+    <!--
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
+    -->
     <c:url var="loginCssUrl" value="/css/login.css" />
     <link href="${loginCssUrl}" rel="stylesheet"/>
     <title>LunchBox</title>
@@ -25,7 +27,7 @@
     <div class="d-flex justify-content-center h-100">
         <div class="card">
             <div class="card-header">
-                <h3>Iniciar Sesion</h3>
+                <h3>Iniciar Sesión</h3>
             </div>
             <div class="card-body">
                 <form>
@@ -43,7 +45,9 @@
                         <input type="password" class="form-control" placeholder="password">
                     </div>
                     <div class="form-group">
-                        <input type="submit" value="Login" class="btn float login_btn">
+
+                            <input type="submit" value="Login" class="button float login_btn">
+
                     </div>
                 </form>
             </div>

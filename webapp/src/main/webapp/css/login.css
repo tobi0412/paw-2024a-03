@@ -17,13 +17,22 @@ html,body{
     margin-top: auto;
     margin-bottom: auto;
     width: 400px;
-    background-color: rgba(0,0,0,0.5) !important;
+}
+
+.container {
+    position: absolute;
+    top: 50%; /* Puedes ajustar la posición vertical del texto */
+    left: 50%; /* Puedes ajustar la posición horizontal del texto */
+    transform: translate(-50%, -50%); /* Centra el texto */
+    text-align: center; /* Alinea el texto al centro */
+    color: black;
+    padding: 20px; /* Espaciado interno del texto */
 }
 
 .social_icon span{
     font-size: 60px;
     margin-left: 10px;
-    color: #FFC312;
+    color: #ff0101;
 }
 
 .social_icon span:hover{
@@ -32,7 +41,7 @@ html,body{
 }
 
 .card-header h3{
-    color: white;
+    color: black;
 }
 
 .social_icon{
@@ -43,8 +52,8 @@ html,body{
 
 .input-group-prepend span{
     width: 50px;
-    background-color: #FFC312;
-    color: black;
+    background-color: #ff0101;
+    color: white;
     border:0 !important;
 }
 
@@ -58,8 +67,7 @@ input:focus{
     color: white;
 }
 
-.remember input
-{
+.remember input {
     width: 20px;
     height: 20px;
     margin-left: 15px;
@@ -67,20 +75,34 @@ input:focus{
 }
 
 .login_btn{
-    color: black;
-    background-color: #FFC312;
-    width: 100px;
+    color: white;
+    background-color: #ff0101;
+        font-size: 20px;
+    font-weight: bold;
 }
 
 .login_btn:hover{
-    color: black;
-    background-color: white;
+    background-color: #d60000;
 }
 
 .links{
-    color: white;
+    color: black;
 }
 
 .links a{
     margin-left: 4px;
+}
+
+.button {
+    display: inline-block;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    background-color: #ff0101;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
 }
