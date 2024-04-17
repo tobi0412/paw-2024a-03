@@ -49,6 +49,11 @@ public class HelloWorldController {
         return new ModelAndView("helloworld/landing");
     }
 
+    @RequestMapping(method = RequestMethod.GET, path="/login")
+    public ModelAndView login(){
+        return new ModelAndView("helloworld/login");
+    }
+
     @RequestMapping(method = RequestMethod.GET, path ="/createDish")
     public ModelAndView createDish() {
 
