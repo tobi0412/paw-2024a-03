@@ -1,0 +1,46 @@
+package ar.edu.itba.paw.webapp.config;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+
+@Configuration
+@EnableWebMvc
+@ComponentScan({"ar.edu.itba.paw.webapp.controller","ar.edu.itba.paw.services","ar.edu.itba.paw.persistence"})
+public class WebAuthConfig extends WebSecurityConfigurerAdapter {
+
+
+    @Override
+    protected void configure(HttpSecurity http) throws Exception{
+        // El orden importa, primero hay q poner las reglas mas especificas y abajo las genericas
+        http.sessionManagement()
+                .invalidSessionUrl("/login")
+                .and().authorizeHttpRequests()
+                .requestMatchers("/login","/").anonymous()
+                .anyRequest().authenticated()
+                .and().formLogin()
+                .usernameParameter("username")
+                .passwordParameter("password")
+                .loginPage("/login")
+                .defaultSuccessUrl("/showDish/")
+                .and().rememberMe()
+                .rememberMeParameter("remememberme")
+                .tokenValiditySeconds(10000)
+                .and().logout()
+                .logoutUrl("/login")/*aca hay q poner logout pero no lo tenemos*/
+                .logoutSuccessUrl("/login/")
+                .and().exceptionHandling()
+                .accessDeniedPage("/403")
+                .and().csrf().disable();
+    }
+
+    @Override
+    public void configure (WebSecurity web) throws Exception{
+        web.ignoring().requestMatchers("/css/**"); // aca poner td lo q corresponda q ignore el spring securit
+    }
+
+}

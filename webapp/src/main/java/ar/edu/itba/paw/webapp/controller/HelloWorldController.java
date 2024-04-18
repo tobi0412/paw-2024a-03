@@ -178,16 +178,16 @@ public class HelloWorldController {
 
 
         List<Category> categories = category_service.getCategories();
-        categories.forEach(cat -> {
-            cat.setCant(dish_service.getCantDishByCategory(cat.getId()));
-        });
+//        categories.forEach(cat -> {
+//            cat.setCant(dish_service.getCantDishByCategory(cat.getId()));
+//        });
         mav.addObject("categories", categories);
 
 
         List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
-        neighborhoods.forEach(nei->{
-            nei.setCant(dish_service.getCantDishByNeighborhood(nei.getId()));
-        });
+//        neighborhoods.forEach(nei->{
+//            nei.setCant(dish_service.getCantDishByNeighborhood(nei.getId()));
+//        });
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("selected_cats", category);

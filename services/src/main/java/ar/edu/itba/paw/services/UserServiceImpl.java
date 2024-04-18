@@ -27,4 +27,11 @@ public class UserServiceImpl implements UserService {
     public User create(int dni, String email, int phone_number, int fkNeighborhood) {
         return userDao.create(dni, email, phone_number, fkNeighborhood);
     }
+
+    // TODO: cambiar a username
+    @Override
+    public Optional<User> findByUsername(String username) {
+        return userDao.findByDNI(1);
+    }
+
 }

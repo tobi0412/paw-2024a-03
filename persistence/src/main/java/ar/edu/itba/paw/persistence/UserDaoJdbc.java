@@ -39,6 +39,11 @@ public class UserDaoJdbc implements UserDao {
     }
 
     @Override
+    public Optional<User> findByUsername(String username){
+        return Optional.empty();
+    }
+
+    @Override
     public Optional<User> findByDNI(int dni) {
         final List<User> list = jdbcTemplate.query("SELECT * from users WHERE dni = ?", new Object[] { dni }, ROW_MAPPER);
 
