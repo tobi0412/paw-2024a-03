@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.DishForm;
 import ar.edu.itba.paw.webapp.form.LoginForm;
 import ar.edu.itba.paw.webapp.form.UserForm;
@@ -60,6 +61,13 @@ public class HelloWorldController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.GET, path="/changePassword")
+    public ModelAndView changePassword(){
+        ModelAndView mav = new ModelAndView("helloworld/changePassword");
+        mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
+        return mav;
+    }
+
     @RequestMapping(method = RequestMethod.GET, path="/register")
     public ModelAndView register(){
         ModelAndView mav = new ModelAndView("helloworld/registerForm");
@@ -112,6 +120,26 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path ="/createUser")
     public ModelAndView createUser(@Valid @ModelAttribute("userForm") UserForm form)  {
+
+        // TODO: CAMBIAR
+        return register();
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/updatePassword")
+    public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
+                                   final BindingResult errors)  {
+        // TODO: corregir las validaciones y q muestre el texto de error
+//        if(errors.hasErrors()) {
+//            return createUser(form);
+//        }
+
+        System.out.println("Data que llego: oldPassword: "+ form.getOldPassword()+"  password "+form.getPassword()+" rep "+form.getRepeatPassword());
+
+        return showDishes(null,null);
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path ="/updatePassword")
+    public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form)  {
 
         // TODO: CAMBIAR
         return register();
