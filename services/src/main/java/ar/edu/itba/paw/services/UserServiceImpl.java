@@ -24,14 +24,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User create(int dni, String email, int phone_number, int fkNeighborhood) {
-        return userDao.create(dni, email, phone_number, fkNeighborhood);
-    }
+    public User create(int dni, String email, int phone_number, int fkNeighborhood) { return userDao.create(dni, email, phone_number, fkNeighborhood);}
 
-    // TODO: cambiar a username
+    // TODO: cambiar a mail
     @Override
     public Optional<User> findByUsername(String username) {
         return userDao.findByDNI(1);
     }
+
+    public User login(String mail, String password){return userDao.login(mail,password);}
 
 }

@@ -74,4 +74,14 @@ public class UserDaoJdbc implements UserDao {
 
         }
 
+
+    public User login(String mail, String password){
+
+        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ? and password = ?", new Object[] { mail,password }, ROW_MAPPER);
+        if (!list.isEmpty()) {
+            return list.getFirst();
+        } else {
+            return null;
+        }
+    }
 }

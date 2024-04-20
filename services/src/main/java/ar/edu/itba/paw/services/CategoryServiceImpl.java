@@ -22,4 +22,9 @@ public class CategoryServiceImpl implements CategoryService {
     public List<Category> getCategories() {
         return categoryDao.getCategories();
     }
+
+    @Override
+    public List<Category> getCategoriesAndCant() {
+        return categoryDao.getCategoriesAndCant();
+    }
 }

@@ -1,5 +1,7 @@
-<%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
 <html>
 
@@ -30,26 +32,37 @@
                 <h3>Iniciar Sesión</h3>
             </div>
             <div class="card-body">
-                <form>
-                    <div class="input-group form-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                <c:url value="/loginUser" var="login"/>
+                <form:form action="${login}" method="post" modelAttribute="loginForm">
+                        <div class="row">
+                            <label for="mail" class="form-label">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <form:input path="mail" placeholder="Mail" type="text" class="form-control"/>
+                                </div>
+
+                            </label>
+                            <form:errors path="mail" element="p" cssClass="error"/>
                         </div>
-                        <input type="text" class="form-control" placeholder="username">
 
-                    </div>
-                    <div class="input-group form-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-key"></i></span>
+                        <div class="row">
+                            <label for="password" class="form-label">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                    <form:input path="password" placeholder="Contraseña" type="password" class="form-control"/>
+                                </div>
+                            </label>
+                            <form:errors path="password" element="p" cssClass="error"/>
                         </div>
-                        <input type="password" class="form-control" placeholder="password">
-                    </div>
-                    <div class="form-group">
 
-                            <input type="submit" value="Login" class="button float login_btn">
-
+                    <div class="row">
+                        <div class="position-relative">
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <input type="submit" class="button" value="Enviar">
+                            </div>
+                        </div>
                     </div>
-                </form>
+                </form:form>
             </div>
             <div class="card-footer">
                 <div class="d-flex justify-content-center links">

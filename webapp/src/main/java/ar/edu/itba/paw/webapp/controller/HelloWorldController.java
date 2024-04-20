@@ -3,7 +3,9 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Neighborhood;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.DishForm;
+import ar.edu.itba.paw.webapp.form.LoginForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -52,7 +54,9 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path="/login")
     public ModelAndView login(){
-        return new ModelAndView("helloworld/login");
+        ModelAndView mav = new ModelAndView("helloworld/login");
+        mav.addObject("loginForm", new LoginForm()); // Agregar el objeto loginForm a la solicitud
+        return mav;
     }
 
     @RequestMapping(method = RequestMethod.GET, path ="/createDish")
@@ -70,25 +74,44 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
                                    final BindingResult errors) throws IOException {
-
         if(errors.hasErrors()) {
             return createDish(form);
         }
-//        todo: cambiar el dni y sacar el status
-//        uploadInitialDataToDB(12345678,form.getMail(), Integer.parseInt(form.getPhone()),form.getNeighborhood());
-
         MultipartFile image = form.getImage();
         if (!image.getContentType().equals("image/jpeg")) {
             // El archivo no es un JPEG
             errors.rejectValue("image", "file.type", "La imagen debe ser un archivo JPG");
             return createDish(form);
         }
-
         byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
         int fk_image = image_service.uploadImage(fileBytes);
-
         final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getMail(), form.getPhone(),form.getNeighborhood(),fk_image,12345678);
         return showSelectedDish(dish.getId());
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/loginUser")
+    public ModelAndView loginUser(@Valid @ModelAttribute("loginForm") LoginForm form,
+                                  final BindingResult errors) throws IOException {
+
+        System.out.println("Mail: "+form.getMail()+" pass: "+form.getPassword());
+        if(errors.hasErrors()) {
+            return loginUser(form);
+        }
+        User u = user_service.login(form.getMail(), form.getPassword());
+        if(u != null){
+            // hay q crear una session?
+            return showDishes(null,null);
+        }
+        // Hay q avisar q el login fue fallido
+        return login();
+        //return loginUser(form);
+
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path ="/loginUser")
+    public ModelAndView loginUser(@Valid @ModelAttribute("loginForm") LoginForm form)  {
+
+        return login();
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/uploadUser/{dish:\\d+}")
@@ -148,18 +171,11 @@ public class HelloWorldController {
             dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
         }
 
-
-        List<Category> categories = category_service.getCategories();
-//        categories.forEach(cat -> {
-//            cat.setCant(dish_service.getCantDishByCategory(cat.getId()));
-//        });
+        List<Category> categories = category_service.getCategoriesAndCant();
         mav.addObject("categories", categories);
 
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
-//        neighborhoods.forEach(nei->{
-//            nei.setCant(dish_service.getCantDishByNeighborhood(nei.getId()));
-//        });
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("selected_cats", category);

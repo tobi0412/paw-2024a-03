@@ -22,4 +22,9 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
     public List<Neighborhood> getNeighborhoods(){
         return neighborhoodDao.getNeighborhoods();
     }
+
+    @Override
+    public List<Neighborhood> getNeighborhoodsAndCant() {
+        return neighborhoodDao.getNeighborhoodsAndCant();
+    }
 }

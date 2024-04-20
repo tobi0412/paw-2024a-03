@@ -10,5 +10,7 @@ public interface UserDao {
     Optional<User> findByUsername(String username);
 
     public User create(final int dni, final String email, final int phone_number, final int fkNeighborhood);
+
+    User login(String mail, String password);
 }
 
