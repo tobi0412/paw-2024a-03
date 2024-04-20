@@ -92,42 +92,37 @@ public class UserDaoJdbc implements UserDao {
     }
 
 
-    private void createUser(String first_name, String last_name, String email, String password, String phone) {
+    private boolean createUser(String first_name, String last_name, String email, String password, String phone) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         // Hay q capturar cdo el mail esta repetido
-        jdbcTemplate.update(new PreparedStatementCreator() {
-            @Override
-            public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
-                PreparedStatement ps = con.prepareStatement("INSERT INTO users (dni, first_name, last_name, email, phone_number, password) VALUES (?, ?, ?, ?, ?, ?)");
-                ps.setInt(1, 1);
-                ps.setString(2, first_name);
-                ps.setString(3, last_name);
-                ps.setString(4, email);
-                ps.setInt(5, Integer.parseInt(phone));
-                ps.setString(6, password);
-                return ps;
-            }
-        }, keyHolder);
+        try {
+            jdbcTemplate.update(new PreparedStatementCreator() {
+                @Override
+                public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
+                    PreparedStatement ps = con.prepareStatement("INSERT INTO users (dni, first_name, last_name, email, phone_number, password) VALUES (?, ?, ?, ?, ?, ?)");
+                    ps.setInt(1, 1);
+                    ps.setString(2, first_name);
+                    ps.setString(3, last_name);
+                    ps.setString(4, email);
+                    ps.setInt(5, Integer.parseInt(phone));
+                    ps.setString(6, password);
+                    return ps;
+                }
+            }, keyHolder);
+            return true;
+        }catch(Exception e){
+            return false;
+        }
     }
 
     @Override
     public User register(String first_name, String last_name, String email, String password, String phone) {
-//        Map<String, Object> userData = new HashMap<>();
-//        userData.put("first_name", first_name);
-//        userData.put("last_name", last_name);
-//        userData.put("email", email);
-//        userData.put("password", password);
-//        userData.put("phone_number", phone);
-//        userData.put("dni",1);
-//        simpleJdbcInsert.execute(userData);
-        createUser(first_name, last_name, email, password, phone);
-        return login(email, password);
-//        try {
-//
-//
-//        }catch (Exception e){
-//            // avisar q hubo error
-//        }
-//        return null;
+        boolean b=createUser(first_name, last_name, email, password, phone);
+        if (b) {
+            return login(email, password);
+        }else{
+            return null;
+        }
+
     }
 }
