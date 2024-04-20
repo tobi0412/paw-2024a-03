@@ -1,6 +1,7 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 
 <html>
 
@@ -25,19 +26,21 @@
             <form:form action="${dish}" method="post" modelAttribute="dishform">
                 <div class="row">
                     <div class="col">
-                        <label for="name" class="form-label">Nombre del plato
+                        <label for="name" class="form-label">
+                            <spring:message code="helloworld.createDish.dishName"/>
                             <form:input path="name" placeholder="name" type="text" class="form-control"/>
                         </label>
-                        <form:errors path="name" element="p" cssStyle="color: red"/>
+                        <form:errors path="name" element="p" cssClass="error"/>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
-                        <label for="description">Descripción:
+                        <label for="description">
+                            <spring:message code="helloworld.createDish.description"/>
                             <form:input path="description" placeholder="description" type="text" class="form-control"/>
                         </label>
-                        <form:errors path="description" element="p" cssStyle="color: red"/>
+                        <form:errors path="description" element="p" cssClass="error"/>
                     </div>
                 </div>
 
@@ -46,7 +49,7 @@
                         <label for="mail">Mail:
                             <form:input path="mail" type="text"/>
                         </label>
-                        <form:errors path="mail" element="p" cssStyle="color: red"/>
+                        <form:errors path="mail" element="p" cssClass="error"/>
 
                     </div>
                 </div>
@@ -72,21 +75,17 @@
 
                 <div class="row">
                     <div class="col">
-                        <label for="stock">Stock:</label>
-                        <input type="number" id="stock" name="stock" min="0">
-                        <div id="stockRequired" class="invalid-feedback">
-                            Por favor, ingresa un stock.
-                        </div>
-                        <div id="stockLength" class="invalid-feedback">
-                            Por favor, ingrese un stock valido.
-                        </div>
+                        <label for="stock">Stock:
+                            <form:input path="stock" type="number" id="stock" name="stock"/>
+                        </label>
+                        <form:errors path="stock" element="p" cssClass="error"/>
                     </div>
 
                     <div class="col">
                         <label for="phone">Teléfono:
                             <form:input path="phone" type="text"/>
                         </label>
-                        <form:errors path="phone" element="p" cssStyle="color: red"/>
+                        <form:errors path="phone" element="p" cssClass="error"/>
                     </div>
                 </div>
 
@@ -95,7 +94,7 @@
                         <label for="price">Precio:
                             <form:input path="price" type="number"/>
                         </label>
-                        <form:errors path="price" element="p" cssStyle="color:red" />
+                        <form:errors path="price" element="p" cssClass="error" />
                     </div>
                     <div class="col">
                         <label for="neighborhood">Barrio:</label>

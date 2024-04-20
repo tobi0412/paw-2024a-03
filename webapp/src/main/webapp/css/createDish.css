@@ -65,3 +65,7 @@ input[type="submit"]:hover {
 .enviar_button {
     text-align: center;
 }
+
+.error{
+    color:red;
+}

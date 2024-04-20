@@ -11,6 +11,7 @@ public class DishForm {
     @Size(max = 255)
     private String description;
 
+    @NotNull
     @PositiveOrZero
     private int stock;
 
