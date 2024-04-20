@@ -22,13 +22,11 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("stock"),
             rs.getBoolean("status"),
             rs.getDouble("price"),
-            rs.getString("phone"),
-            rs.getString("mail"),
             rs.getInt("fk_step"),
             rs.getInt("fk_category"),
             rs.getInt("fk_image"),
             rs.getInt("fk_neighborhood"),
-            rs.getInt("dni")
+            rs.getInt("fk_user")
     );
     private final JdbcTemplate jdbcTemplate;
     private final static int PAGE_QUANTITY = 20;
@@ -43,7 +41,7 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Dish create( String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image, int dni) {
+    public Dish create( String name, int category, String description, int stock, boolean status, Double price, int step,  int neighborhood, int image, int fk_user) {
         // TODO: CARGAR IMAGEN Y SUBIR EL ID
 
         Map<String, Object> dishData = new HashMap<>();
@@ -52,16 +50,14 @@ public class DishDaoJdbc implements DishDao {
         dishData.put("stock", stock);
         dishData.put("status", status);
         dishData.put("price", price);
-        dishData.put("phone", phone);
-        dishData.put("mail", mail);
-        dishData.put("dni",dni);
+        dishData.put("fk_user",fk_user);
         dishData.put("fk_step", step);
         dishData.put("fk_category", category);
         dishData.put("fk_image", image);
         dishData.put("fk_neighborhood", neighborhood);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
-        return new Dish((Integer) generatedId, name, description, stock, status, price,phone, mail,step, category, image, neighborhood, dni);
+        return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, neighborhood, fk_user);
     }
 
     @Override

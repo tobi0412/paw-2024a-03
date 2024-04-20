@@ -89,7 +89,7 @@ public class HelloWorldController {
         }
         byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
         int fk_image = image_service.uploadImage(fileBytes);
-        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getMail(), form.getPhone(),form.getNeighborhood(),fk_image,12345678);
+        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getNeighborhood(),fk_image,12345678);
         return showSelectedDish(dish.getId());
     }
 
@@ -184,29 +184,9 @@ public class HelloWorldController {
         return login();
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/uploadUser/{dish:\\d+}")
-    public ModelAndView uploadUser(
-            @PathVariable(value = "dish", required = false) Integer dish,
-            @RequestParam("dni") int dni,
-            @RequestParam("mail") String mail,
-            @RequestParam("phone") String phone,
-            @RequestParam("neighborhood") int neighborhood
-    ) {
 
-        uploadInitialDataToDB(dni,mail, Integer.parseInt(phone),neighborhood);
-        final ModelAndView mav = new ModelAndView("helloworld/postOrder");
-        Optional<Dish> optionalDish = dish_service.getDishById(dish);
-        if(optionalDish.isPresent()) {
-            Dish selectedDish = optionalDish.get();
-            mav.addObject("dish", selectedDish);
-        }
-        return mav;
 
-    }
 
-    private void uploadInitialDataToDB(int dni, String mail, int phone, int neighborhood){
-        user_service.create(dni,mail,phone, neighborhood);
-    }
 
 
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {

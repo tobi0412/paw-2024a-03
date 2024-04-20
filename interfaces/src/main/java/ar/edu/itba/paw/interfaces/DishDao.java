@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface DishDao {
 
-    Dish create( String name, int category, String description, int stock, boolean status, Double price, int step, String mail, String phone, int neighborhood, int image, int dni);
+    Dish create( String name, int category, String description, int stock, boolean status, Double price, int step,  int neighborhood, int image, int fk_user);
 
     List<Dish> getDishes(int page);
 

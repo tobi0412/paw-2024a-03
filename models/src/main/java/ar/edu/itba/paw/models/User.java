@@ -2,7 +2,7 @@ package ar.edu.itba.paw.models;
 
 public class User {
 
-    private int dni;
+    private int id;
     private String first_name;
     private String last_name;
     private String email;
@@ -11,8 +11,8 @@ public class User {
     private int fkNeighborhood;
 
 
-    public User(int dni, String first_name, String last_name, String email, int phone_number, String address, int fkNeighborhood) {
-        this.dni = dni;
+    public User(int id, String first_name, String last_name, String email, int phone_number, String address, int fkNeighborhood) {
+        this.id = id;
         this.first_name = first_name;
         this.last_name = last_name;
         this.email = email;
@@ -20,16 +20,9 @@ public class User {
         this.address = address;
         this.fkNeighborhood = fkNeighborhood;
     }
-    public User(int dni,String email, int phone_number, int fkNeighborhood) {
-        this.dni = dni;
-        this.email = email;
-        this.phone_number = phone_number;
-        this.fkNeighborhood = fkNeighborhood;
 
-    }
-
-    public int getDni() {
-        return dni;
+    public int getId() {
+        return id;
     }
 
     public String getFirst_name() {

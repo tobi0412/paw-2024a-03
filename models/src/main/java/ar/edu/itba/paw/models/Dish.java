@@ -10,30 +10,27 @@ public class Dish {
     private int stock;
     private boolean status;
     private Double price;
-    private String phone;
-    private String mail;
+
     private int fk_step;
     private int fk_category;
     private int fk_image;
     private int fk_neighborhood;
-    private int dni;//todo hay que sacar dni de aca, no?
+    private int fk_user;
 
-    public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, String phone, String mail, int fk_step, int fk_category, int fk_image, int fk_neighborhood, int dni) {
+
+    public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, int fk_step, int fk_category, int fk_image, int fk_neighborhood, int fk_user) {
         this.dish_id = dish_id;
         this.name = name;
         this.description = description;
         this.stock = stock;
         this.status = status;
         this.price = price;
-        this.phone = phone;
-        this.mail = mail;
         this.fk_step = fk_step;
         this.fk_category = fk_category;
         this.fk_image = fk_image;
         this.fk_neighborhood = fk_neighborhood;
-        this.dni = dni;
+        this.fk_user = fk_user;
     }
-
 
     public int getId() {
         return  dish_id;
@@ -59,14 +56,6 @@ public class Dish {
         return this.getFormatedPrice();
     }
 
-    public String getPhone() {
-        return phone;
-    }
-
-    public String getMail() {
-        return mail;
-    }
-
     public int getFk_step() {
         return fk_step;
     }
@@ -86,5 +75,9 @@ public class Dish {
     public String getFormatedPrice(){
         DecimalFormat formato = new DecimalFormat("#,###");
         return formato.format(this.price);
+    }
+
+    public int getFk_user() {
+        return fk_user;
     }
 }
