@@ -120,11 +120,16 @@ public class HelloWorldController {
             return createUser(form);
         }
 
-        System.out.println("Data que llego: first_name: "+form.getFirst_name()+" last_name: "+form.getLast_name()+" mail: "+form.getMail()+" phone: "+form.getPhone()+" password "+form.getPassword()+" rep "+form.getRepeatPassword());
-
         User u = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
 
-        return showDishes(null,null);
+        if(u == null){
+            System.out.println("Ocurrio un error");
+            errors.rejectValue("mail", "mail", "El mail "+form.getMail()+" no esta disponible");
+            return createUser(form);
+        }
+        else {
+            return showDishes(null, null);
+        }
     }
 
     @RequestMapping(method = RequestMethod.GET, path ="/createUser")

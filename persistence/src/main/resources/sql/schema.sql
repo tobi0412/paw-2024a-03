@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS image (
 
     PRIMARY KEY(id_image)
 );
-
+/*
 
 CREATE TABLE IF NOT EXISTS neighborhood (
     id_neighborhood  SERIAL,
@@ -64,7 +64,6 @@ CREATE TABLE IF NOT EXISTS dish (
 
 );
 
-/*
 CREATE TABLE IF NOT EXISTS usuario (
     dni INTEGER,
     nombre VARCHAR(255),
