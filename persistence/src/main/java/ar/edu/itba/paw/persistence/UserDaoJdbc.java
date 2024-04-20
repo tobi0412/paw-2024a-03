@@ -125,4 +125,9 @@ public class UserDaoJdbc implements UserDao {
         }
 
     }
+    @Override
+    public boolean mailAvailable(final String mail){
+        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ?", new Object[] { mail }, ROW_MAPPER);
+        return list.isEmpty();
+    }
 }

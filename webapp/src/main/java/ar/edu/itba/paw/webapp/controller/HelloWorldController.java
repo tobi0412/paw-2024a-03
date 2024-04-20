@@ -113,6 +113,13 @@ public class HelloWorldController {
 //            return createUser(form);
 //        }
 
+        if (!user_service.mailAvailable(form.getMail())) {
+            System.out.println("Mail repetido");
+            // La logica esta bien, el msj no se ve
+            errors.rejectValue("mail", "mail", "El mail "+form.getMail()+" no esta disponible");
+            return createUser(form);
+        }
+
         System.out.println("Data que llego: first_name: "+form.getFirst_name()+" last_name: "+form.getLast_name()+" mail: "+form.getMail()+" phone: "+form.getPhone()+" password "+form.getPassword()+" rep "+form.getRepeatPassword());
 
         User u = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());

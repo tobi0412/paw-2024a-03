@@ -40,5 +40,10 @@ public class UserServiceImpl implements UserService {
         return userDao.register(first_name,last_name,email,password,phone);
     }
 
+    @Override
+    public boolean mailAvailable(final String mail){
+        return userDao.mailAvailable(mail);
+    }
+
 
 }
