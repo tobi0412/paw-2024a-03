@@ -13,4 +13,6 @@ public interface UserService {
 
     boolean mailAvailable(final String mail);
 
+    //Optional<User> findByUsername(String username);
+
 }

@@ -61,6 +61,14 @@ public class UserDaoJdbc implements UserDao {
             return null;
         }
     }
+/*
+    @Override
+    public Optional<User> findByUsername(String username){
+        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE username = ? ", new Object[] { username}, ROW_MAPPER);
+        return list.stream().findFirst();
+    }
+
+ */
 
 
     private boolean createUser(String first_name, String last_name, String email, String password, String phone) {

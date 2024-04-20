@@ -1,6 +1,5 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
-<%@ include file="AppBar.jsp" %>
 
 <html>
 <head>
@@ -9,29 +8,12 @@
     <title>LunchBox</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <c:url var="faviconImg" value="/media/favicon.ico" />
-    <link rel="icon"  type="image/x-icon" href="${faviconImg}" sizes="16x16 32x32 64x64"/>
+    <%@ include file="favicon.jsp" %>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <%--    <script>--%>
-    <%--        $(document).ready(function() {--%>
-    <%--            $(".form-check-input").change(function() {--%>
-    <%--                var neighId = $(this).val();--%>
-    <%--                $.ajax({--%>
-    <%--                    url: "/getCantDishByNeighborhood/" + neighId,--%>
-    <%--                    type: "GET",--%>
-    <%--                    success: function(data) {--%>
-    <%--                        $("#cantNeighDish_" + neighId).text("(" + data + ")");--%>
-    <%--                    },--%>
-    <%--                    error: function(xhr, status, error) {--%>
-    <%--                        console.error(xhr.responseText);--%>
-    <%--                    }--%>
-    <%--                });--%>
-    <%--            });--%>
-    <%--        });--%>
-    <%--    </script>--%>
-
 </head>
 <body>
+<%@ include file="AppBar.jsp" %>
+
 <div class="container">
     <div class="row">
         <div class="col-2">

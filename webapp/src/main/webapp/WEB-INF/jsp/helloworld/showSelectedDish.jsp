@@ -12,7 +12,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-
+        <%@ include file="favicon.jsp" %>
         <script type="text/javascript">
             function validarFormulario() {
                 return validarMail() && validarTelefono() && validarDNI();

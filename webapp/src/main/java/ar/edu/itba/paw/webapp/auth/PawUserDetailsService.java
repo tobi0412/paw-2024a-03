@@ -1,3 +1,4 @@
+
 package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.UserService;
@@ -12,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
-
-/*@Component
+/*
+@Component
 public class PawUserDetailsService implements UserDetailsService {
 
     @Autowired
@@ -29,6 +30,10 @@ public class PawUserDetailsService implements UserDetailsService {
                 new SimpleGrantedAuthority("ROLE_ADMIN")
         );
         return (UserDetails) new PawUserDetails(user.getId(),user.getFirst_name(), user.getLast_name(), user.getEmail(), user.getPhone_number(), user.getAddress(), user.getFkNeighborhood());
+
     }
+
 }
-*/
+
+ */
+

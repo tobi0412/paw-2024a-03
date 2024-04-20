@@ -36,6 +36,11 @@ public class UserServiceImpl implements UserService {
     public boolean mailAvailable(final String mail){
         return userDao.mailAvailable(mail);
     }
+/*
+    @Override
+    public Optional<User> findByUsername(String username) {
+        return userDao.findByUsername(username);
+    }
 
-
+ */
 }

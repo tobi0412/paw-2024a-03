@@ -8,9 +8,11 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
+import java.util.concurrent.TimeUnit;
+
 @Configuration
 @EnableWebMvc
-@ComponentScan({"ar.edu.itba.paw.webapp.controller","ar.edu.itba.paw.services","ar.edu.itba.paw.persistence"})
+//@ComponentScan({"ar.edu.itba.paw.webapp.auth"})
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
 
@@ -18,23 +20,23 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception{
         // El orden importa, primero hay q poner las reglas mas especificas y abajo las genericas
         http.sessionManagement()
-                .invalidSessionUrl("/login")
+                    .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
-                .requestMatchers("/login","/").anonymous()
-                .anyRequest().authenticated()
+                    .requestMatchers("/login","/").anonymous()
+                    .anyRequest().authenticated()
                 .and().formLogin()
-                .usernameParameter("username")
-                .passwordParameter("password")
-                .loginPage("/login")
-                .defaultSuccessUrl("/showDish/")
+                    .usernameParameter("username")
+                    .passwordParameter("password")
+                    .loginPage("/login")
+                    .defaultSuccessUrl("/showDish/")
                 .and().rememberMe()
-                .rememberMeParameter("remememberme")
-                .tokenValiditySeconds(10000)
+                    .rememberMeParameter("rememberme")
+                    .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
-                .logoutUrl("/login")/*aca hay q poner logout pero no lo tenemos*/
-                .logoutSuccessUrl("/login/")
+                    .logoutUrl("/login")/*TODO: aca hay q poner logout pero no lo tenemos*/
+                    .logoutSuccessUrl("/login/")
                 .and().exceptionHandling()
-                .accessDeniedPage("/403")
+                    .accessDeniedPage("/403")
                 .and().csrf().disable();
     }
 
