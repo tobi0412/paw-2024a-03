@@ -32,6 +32,13 @@ public class UserServiceImpl implements UserService {
         return userDao.findByDNI(1);
     }
 
+    @Override
     public User login(String mail, String password){return userDao.login(mail,password);}
+
+    @Override
+    public User register(String first_name, String last_name, String email, String password, String phone) {
+        return userDao.register(first_name,last_name,email,password,phone);
+    }
+
 
 }

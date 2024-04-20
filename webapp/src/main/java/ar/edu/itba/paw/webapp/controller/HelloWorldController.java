@@ -115,6 +115,8 @@ public class HelloWorldController {
 
         System.out.println("Data que llego: first_name: "+form.getFirst_name()+" last_name: "+form.getLast_name()+" mail: "+form.getMail()+" phone: "+form.getPhone()+" password "+form.getPassword()+" rep "+form.getRepeatPassword());
 
+        User u = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
+
         return showDishes(null,null);
     }
 
