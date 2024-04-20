@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import javax.validation.constraints.*;
 
 public class DishForm {
@@ -31,7 +33,8 @@ public class DishForm {
     private int neighborhood;
     private int step;
 
-    private int fk_image;
+    @NotNull(message = "La imagen no puede ser nula")
+    private MultipartFile image;
 
     public String getName() {
         return name;
@@ -55,10 +58,6 @@ public class DishForm {
 
     public String getMail() {
         return mail;
-    }
-
-    public int getFk_image() {
-        return fk_image;
     }
 
     public int getCategory() {
@@ -97,9 +96,6 @@ public class DishForm {
         this.mail = mail;
     }
 
-    public void setFk_image(int fk_image) {
-        this.fk_image = fk_image;
-    }
 
     public void setCategory(int category) {
         this.category = category;
@@ -111,5 +107,13 @@ public class DishForm {
 
     public void setStep(int step) {
         this.step = step;
+    }
+
+    public MultipartFile getImage() {
+        return image;
+    }
+
+    public void setImage(MultipartFile image) {
+        this.image = image;
     }
 }

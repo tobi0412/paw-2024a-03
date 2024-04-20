@@ -1,7 +1,8 @@
-<%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
 
 <html>
 
@@ -23,35 +24,30 @@
         <div class="container-createDish">
             <h2>Crear plato</h2>
             <c:url value="/createDish" var="dish"/>
-            <form:form action="${dish}" method="post" modelAttribute="dishform">
+            <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
                 <div class="row">
-                    <div class="col">
                         <label for="name" class="form-label">
                             <spring:message code="helloworld.createDish.dishName"/>
-                            <form:input path="name" placeholder="name" type="text" class="form-control"/>
+                            <form:input path="name" placeholder="Nombre" type="text" class="form-control"/>
                         </label>
                         <form:errors path="name" element="p" cssClass="error"/>
-                    </div>
                 </div>
 
                 <div class="row">
-                    <div class="col">
                         <label for="description">
                             <spring:message code="helloworld.createDish.description"/>
-                            <form:input path="description" placeholder="description" type="text" class="form-control"/>
+                            <form:textarea path="description" placeholder="description" class="form-control w-100"/>
                         </label>
                         <form:errors path="description" element="p" cssClass="error"/>
-                    </div>
                 </div>
 
+
+
                 <div class="row">
-                    <div class="col">
                         <label for="mail">Mail:
-                            <form:input path="mail" type="text"/>
+                            <form:input path="mail" placeholder="Mail" type="text"/>
                         </label>
                         <form:errors path="mail" element="p" cssClass="error"/>
-
-                    </div>
                 </div>
 
                 <div class="row">
@@ -63,6 +59,7 @@
                             </c:forEach>
                         </select>
                     </div>
+
                     <div class="col">
                         <label for="step">Paso:</label>
                         <select id="step" name="step">
@@ -72,19 +69,21 @@
                         </select>
                     </div>
                 </div>
-
+                <br/>
                 <div class="row">
                     <div class="col">
                         <label for="stock">Stock:
-                            <form:input path="stock" type="number" id="stock" name="stock"/>
+<%--                            id="stock" name="stock" esto lo saque del input--%>
                         </label>
+                        <form:input path="stock" type="number" placeholder="Stock" />
                         <form:errors path="stock" element="p" cssClass="error"/>
                     </div>
 
                     <div class="col">
                         <label for="phone">Teléfono:
-                            <form:input path="phone" type="text"/>
+
                         </label>
+                        <form:input path="phone" placeholder="Telefono" type="text"/>
                         <form:errors path="phone" element="p" cssClass="error"/>
                     </div>
                 </div>
@@ -92,7 +91,7 @@
                 <div class="row">
                     <div class="col">
                         <label for="price">Precio:
-                            <form:input path="price" type="number"/>
+                            <form:input path="price" placeholder="Precio" type="number"/>
                         </label>
                         <form:errors path="price" element="p" cssClass="error" />
                     </div>
@@ -105,14 +104,16 @@
                         </select>
                     </div>
                 </div>
+
                 <div class="row">
                     <label for="image">Foto:</label>
-                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">
+<%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
+                    <form:input path="image" id="image" name="image" type="file" accept=".jpg" style="margin-bottom: 40px"/>
                     <div id="imgRequired" class="invalid-feedback">
                         Por favor, carga una imagen con extensión .jpg
                     </div>
-
                 </div>
+
                 <div class="row">
                     <div class="position-relative">
                         <div class="position-absolute top-50 start-50 translate-middle">

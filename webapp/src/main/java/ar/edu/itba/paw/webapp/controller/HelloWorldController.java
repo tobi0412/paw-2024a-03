@@ -47,7 +47,7 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path="/")
     public ModelAndView landing(){
-        return new ModelAndView("helloworld/landing");
+        return showDishes(null,null);
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/login")
@@ -74,14 +74,20 @@ public class HelloWorldController {
         if(errors.hasErrors()) {
             return createDish(form);
         }
-        // todo: cambiar el dni y sacar el status
-        uploadInitialDataToDB(12345678,form.getMail(), Integer.parseInt(form.getPhone()),form.getNeighborhood());
+//        todo: cambiar el dni y sacar el status
+//        uploadInitialDataToDB(12345678,form.getMail(), Integer.parseInt(form.getPhone()),form.getNeighborhood());
 
-        //todo no se como hacer lo de la foto con esto nuevo de validaciones
-        //byte[] fileBytes = convertMultipartFileToByteArray(image);
-        //int fk_image = image_service.uploadImage(fileBytes);
+        MultipartFile image = form.getImage();
+        if (!image.getContentType().equals("image/jpeg")) {
+            // El archivo no es un JPEG
+            errors.rejectValue("image", "file.type", "La imagen debe ser un archivo JPG");
+            return createDish(form);
+        }
 
-        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getMail(), form.getPhone(),form.getNeighborhood(),form.getFk_image(),12345678);
+        byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
+        int fk_image = image_service.uploadImage(fileBytes);
+
+        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getMail(), form.getPhone(),form.getNeighborhood(),fk_image,12345678);
         return showSelectedDish(dish.getId());
     }
 
@@ -190,11 +196,6 @@ public class HelloWorldController {
                 .body(resource);
     }
 
-    @Async
-    @GetMapping("/getCantDishByNeighborhood/{neighId}")
-    public int getCantDishByNeighborhood(@PathVariable("neighId") int neighId) {
-        return dish_service.getCantDishByNeighborhood(neighId);
-    }
 
     @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{dishId:\\d+}")
     public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId){
