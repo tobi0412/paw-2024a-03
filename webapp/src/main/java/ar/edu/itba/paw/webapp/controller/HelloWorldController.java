@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.DishForm;
 import ar.edu.itba.paw.webapp.form.LoginForm;
+import ar.edu.itba.paw.webapp.form.UserForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -59,18 +60,13 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path ="/createDish")
-    public ModelAndView createDish(@ModelAttribute("dishform") DishForm form) {
-
-        final ModelAndView mav = new ModelAndView("helloworld/createDish");
-        List<Category> categories = category_service.getCategories();
-        mav.addObject("categories", categories);
-
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
-        mav.addObject("neighborhoods", neighborhoods);
-
+    @RequestMapping(method = RequestMethod.GET, path="/register")
+    public ModelAndView register(){
+        ModelAndView mav = new ModelAndView("helloworld/registerForm");
+        mav.addObject("userForm", new UserForm());
         return mav;
     }
+
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
                                    final BindingResult errors) throws IOException {
@@ -87,6 +83,38 @@ public class HelloWorldController {
         int fk_image = image_service.uploadImage(fileBytes);
         final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getMail(), form.getPhone(),form.getNeighborhood(),fk_image,12345678);
         return showSelectedDish(dish.getId());
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path ="/createDish")
+    public ModelAndView createDish(@ModelAttribute("dishform") DishForm form) {
+
+        final ModelAndView mav = new ModelAndView("helloworld/createDish");
+        List<Category> categories = category_service.getCategories();
+        mav.addObject("categories", categories);
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        mav.addObject("neighborhoods", neighborhoods);
+
+        return mav;
+    }
+    @RequestMapping(method = RequestMethod.POST, path ="/createUser")
+    public ModelAndView createUser(@Valid @ModelAttribute("userForm") UserForm form,
+                                   final BindingResult errors)  {
+        // TODO: corregir las validaciones y q muestre el texto de error
+//        if(errors.hasErrors()) {
+//            return createUser(form);
+//        }
+
+        System.out.println("Data que llego: first_name: "+form.getFirst_name()+" last_name: "+form.getLast_name()+" mail: "+form.getMail()+" phone: "+form.getPhone()+" password "+form.getPassword()+" rep "+form.getRepeatPassword());
+
+        return showDishes(null,null);
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path ="/createUser")
+    public ModelAndView createUser(@Valid @ModelAttribute("userForm") UserForm form)  {
+
+        // TODO: CAMBIAR
+        return register();
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/loginUser")
