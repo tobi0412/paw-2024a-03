@@ -6,9 +6,10 @@ public class Category {
     private String name;
     private int cant;
 
-    public Category(int id_category, String name) {
+    public Category(int id_category, String name, int cant) {
         this.id_category = id_category;
         this.name = name;
+        this.cant = cant;
     }
 
     public int getId() {

@@ -6,9 +6,10 @@ public class Neighborhood {
     private String name;
     private int cant;
 
-    public Neighborhood(int id_neighborhood, String name) {
+    public Neighborhood(int id_neighborhood, String name, int cant) {
         this.id_neighborhood = id_neighborhood;
         this.name = name;
+        this.cant = cant;
     }
 
     public int getId() {

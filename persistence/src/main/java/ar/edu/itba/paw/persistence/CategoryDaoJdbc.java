@@ -19,7 +19,8 @@ public class CategoryDaoJdbc implements CategoryDao {
 
     private static final RowMapper<Category> ROW_MAPPER = (rs, rowNum) -> new Category(
             rs.getInt("id_category"),
-            rs.getString("name")
+            rs.getString("name"),
+            rs.getInt("cant")
     );
     private final JdbcTemplate jdbcTemplate;
 
@@ -35,7 +36,7 @@ public class CategoryDaoJdbc implements CategoryDao {
 
     @Override
     public List<Category> getCategories() {
-        final List<Category> list = jdbcTemplate.query("select * from category order by name asc", ROW_MAPPER);
+        final List<Category> list = jdbcTemplate.query("select id_category,c.name,count(*) as cant from category c inner join dish d on c.id_category = d.fk_category group by id_category order by name asc", ROW_MAPPER);
         return list;
     }
 }

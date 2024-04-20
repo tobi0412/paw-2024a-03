@@ -17,7 +17,8 @@ public class NeighborhoodDaoJdbc implements NeighborhoodDao {
 
     private static final RowMapper<Neighborhood> ROW_MAPPER = (rs, rowNum) -> new Neighborhood(
             rs.getInt("id_neighborhood"),
-            rs.getString("name")
+            rs.getString("name"),
+            rs.getInt("cant")
     );
     private final JdbcTemplate jdbcTemplate;
 
@@ -33,7 +34,7 @@ public class NeighborhoodDaoJdbc implements NeighborhoodDao {
 
     @Override
     public List<Neighborhood> getNeighborhoods() {
-        final List<Neighborhood> list = jdbcTemplate.query("select * from neighborhood order by name asc", ROW_MAPPER);
+        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,c.name,count(*) as cant from neighborhood c inner join dish d on c.id_neighborhood = d.fk_neighborhood group by id_neighborhood order by name asc", ROW_MAPPER);
         return list;
     }
 }
