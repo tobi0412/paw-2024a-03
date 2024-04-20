@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Neighborhood;
+import ar.edu.itba.paw.webapp.form.DishForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -11,17 +12,17 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
+import javax.validation.Valid;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
 
 @Controller
 public class HelloWorldController {
@@ -55,7 +56,7 @@ public class HelloWorldController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path ="/createDish")
-    public ModelAndView createDish() {
+    public ModelAndView createDish(@ModelAttribute("dishform") DishForm form) {
 
         final ModelAndView mav = new ModelAndView("helloworld/createDish");
         List<Category> categories = category_service.getCategories();
@@ -67,31 +68,20 @@ public class HelloWorldController {
         return mav;
     }
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
-    public ModelAndView createDish(
-            @RequestParam("name") String name,
-            @RequestParam("category") int category,
-            @RequestParam("description") String description,
-            @RequestParam("stock") int stock,
-            @RequestParam("price") Double price,
-            @RequestParam("step") int step,
-            @RequestParam("mail") String mail,
-            @RequestParam("phone") String phone,
-            @RequestParam("neighborhood") int neighborhood,
-            @RequestParam("image") MultipartFile image
-    ) throws IOException {
+    public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
+                                   final BindingResult errors) throws IOException {
 
-        if(!isValid(name,mail,phone,image)){
-            return createDish();
+        if(errors.hasErrors()) {
+            return createDish(form);
         }
-// todo: cambiar el dni y sacar el status
-        uploadInitialDataToDB(12345678,mail, Integer.parseInt(phone),neighborhood);
+        // todo: cambiar el dni y sacar el status
+        uploadInitialDataToDB(12345678,form.getMail(), Integer.parseInt(form.getPhone()),form.getNeighborhood());
 
-        byte[] fileBytes = convertMultipartFileToByteArray(image);
+        //todo no se como hacer lo de la foto con esto nuevo de validaciones
+        //byte[] fileBytes = convertMultipartFileToByteArray(image);
+        //int fk_image = image_service.uploadImage(fileBytes);
 
-
-        int fk_image = image_service.uploadImage(fileBytes);
-
-        final Dish dish = dish_service.create(name, category, description, stock, true, price, step, mail, phone,neighborhood,fk_image,12345678);
+        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getMail(), form.getPhone(),form.getNeighborhood(),form.getFk_image(),12345678);
         return showSelectedDish(dish.getId());
     }
 
@@ -119,30 +109,6 @@ public class HelloWorldController {
         user_service.create(dni,mail,phone, neighborhood);
     }
 
-    private boolean isValid(String name, String mail, String phone, MultipartFile img){
-        final String EMAIL_REGEX = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$";
-        Pattern pattern = Pattern.compile(EMAIL_REGEX);
-        Matcher matcher = pattern.matcher(mail);
-
-        if(name.isEmpty() || name.length()>255){
-            return false;
-        }
-        if(mail.isEmpty() || mail.length()>128 || !matcher.matches()){
-            return false;
-        }
-        if(phone.isEmpty() || phone.length()>16 || !phone.matches("\\d{7,16}")){
-            return false;
-        }
-        String fileName = img.getOriginalFilename();
-        if (fileName != null && !fileName.isEmpty()) {
-            if(!fileName.toLowerCase().endsWith(".jpg")){
-               return false;
-            }
-        }else{
-            return false;
-        }
-        return true;
-    }
 
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
@@ -166,10 +132,10 @@ public class HelloWorldController {
         if (neighborhood == null && category == null) {
             dishes = dish_service.getDishes(current_page);
         }
-        else if(neighborhood == null && category != null) {
+        else if(neighborhood == null) {
             dishes = dish_service.getDishByCategory(category, current_page);
         }
-        else if(neighborhood != null && category == null) {
+        else if(category == null) {
             dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
         }
         else{

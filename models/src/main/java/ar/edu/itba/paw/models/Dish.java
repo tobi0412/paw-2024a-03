@@ -16,7 +16,7 @@ public class Dish {
     private int fk_category;
     private int fk_image;
     private int fk_neighborhood;
-    private int dni;
+    private int dni;//todo hay que sacar dni de aca, no?
 
     public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, String phone, String mail, int fk_step, int fk_category, int fk_image, int fk_neighborhood, int dni) {
         this.dish_id = dish_id;
