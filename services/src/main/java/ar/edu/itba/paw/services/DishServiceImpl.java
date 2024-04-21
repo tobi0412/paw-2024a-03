@@ -56,4 +56,14 @@ public class DishServiceImpl implements DishService {
     public int getCantDishByCategory(int fk) {
         return dishDao.getCantDishByCategory(fk);
     }
+
+    @Override
+    public List<Dish> getDishByUser(int fk_user) { return dishDao.getDishByUser(fk_user);}
+
+    @Override
+    public void setAvailability(int dish_id, boolean status) { dishDao.setAvailability(dish_id, status);}
+
+    //Recibe valores negativos de stock para restar o positivos para sumar. Devuelve -1 si no hay stock suficiente.
+    @Override
+    public int updateStock(int dish_id, int stock) { return dishDao.updateStock(dish_id, stock); }
 }

@@ -111,6 +111,34 @@ public class DishDaoJdbc implements DishDao {
         return jdbcTemplate.queryForObject(sql, new Object[]{fkCat}, Integer.class);
     }
 
+    @Override
+    public List<Dish> getDishByUser(int fk_user) {
+        String sql = "SELECT COUNT(*) FROM dish WHERE fk_user = "+ fk_user;
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
+    public void setAvailability(int dish_id, boolean status) {
+        String sql = "UPDATE dish SET status = ? WHERE id_dish = ?";
+        jdbcTemplate.update(sql, status, dish_id);
+    }
+
+    @Override
+    public int updateStock(int dish_id, int stock) {
+        String updateSql = "UPDATE productos SET stock = CASE WHEN stock + ? >= 0 THEN stock + ? ELSE stock END WHERE id_dish = ?";
+        int updatedRows = jdbcTemplate.update(updateSql, stock, stock, dish_id);
+
+        if (updatedRows == 0) {
+            return -1;
+        } else {
+            String selectSql = "SELECT stock FROM productos WHERE id_dish = ?";
+            int newStock = jdbcTemplate.queryForObject(selectSql, new Object[]{dish_id}, Integer.class);
+            if (newStock == 0)
+                setAvailability(dish_id, false);
+            return newStock;
+        }
+    }
+
     private String getNeighborhoods(int[] fkNeighborhood) {
         StringBuilder neighborhoods = new StringBuilder("(");
         for (int i = 0; i < fkNeighborhood.length; i++) {
