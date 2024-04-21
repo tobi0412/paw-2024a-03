@@ -15,4 +15,6 @@ public interface UserService {
 
     Optional<User> findByMail(String username);
 
+    void changePassword(String email,String password);
+
 }

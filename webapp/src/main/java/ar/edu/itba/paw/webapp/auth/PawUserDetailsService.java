@@ -13,16 +13,30 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Component
 public class PawUserDetailsService implements UserDetailsService {
-
-    @Autowired
     private UserService us;
+    private final Pattern BCRYPT_PATTERN = Pattern.compile("\\A\\$2a?\\$\\d\\d\\$[./0-9A-Za-z]{53}");
+    @Autowired
+    public PawUserDetailsService(final UserService us){
+        this.us = us;
+    }
+
     @Override
     public UserDetails loadUserByUsername(String mail) throws UsernameNotFoundException {
 
         User user = us.findByMail(mail).orElseThrow(()->new UsernameNotFoundException("No user named "+mail));
+
+        // migrar las claves de texto a encriptadas
+        if(!BCRYPT_PATTERN.matcher(user.getPassword()).matches()){
+            // TODO: update password with hashed version
+
+            // us.changePassword(user.getEmail(), user.getPassword());
+
+            return loadUserByUsername(user.getEmail());
+        }
 
         // todo: arreglar
         List<GrantedAuthority> roles = Arrays.asList(

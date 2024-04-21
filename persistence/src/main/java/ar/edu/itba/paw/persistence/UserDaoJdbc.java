@@ -109,4 +109,9 @@ public class UserDaoJdbc implements UserDao {
         final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ?", new Object[] { mail }, ROW_MAPPER);
         return list.isEmpty();
     }
+
+    @Override
+    public void changePassword(String email, String password) {
+        jdbcTemplate.update("UPDATE users SET password = ? WHERE email = ?", password, email);
+    }
 }
