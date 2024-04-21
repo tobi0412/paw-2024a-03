@@ -13,27 +13,28 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
-/*
+
 @Component
 public class PawUserDetailsService implements UserDetailsService {
 
     @Autowired
     private UserService us;
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String mail) throws UsernameNotFoundException {
 
-        User user = us.findByUsername(username).orElseThrow(()->new UsernameNotFoundException("No user named "+username));
+        User user = us.findByMail(mail).orElseThrow(()->new UsernameNotFoundException("No user named "+mail));
 
+        // todo: arreglar
         List<GrantedAuthority> roles = Arrays.asList(
                 new SimpleGrantedAuthority("ROLE_USER"),
                 new SimpleGrantedAuthority("ROLE_GRANDMA"),
                 new SimpleGrantedAuthority("ROLE_ADMIN")
         );
-        return (UserDetails) new PawUserDetails(user.getId(),user.getFirst_name(), user.getLast_name(), user.getEmail(), user.getPhone_number(), user.getAddress(), user.getFkNeighborhood());
+        return (UserDetails) new PawUserDetails(user.getEmail(),user.getPassword(), true, true, true, true, roles);
 
     }
 
 }
 
- */
+
 

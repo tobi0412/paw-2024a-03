@@ -30,7 +30,8 @@ public class UserDaoJdbc implements UserDao {
             rs.getString("email"),
             rs.getInt("phone_number"),
             rs.getString("address"),
-            rs.getInt("fk_neighborhood")
+            rs.getInt("fk_neighborhood"),
+            rs.getString("password")
     );
 
 
@@ -61,14 +62,14 @@ public class UserDaoJdbc implements UserDao {
             return null;
         }
     }
-/*
+
     @Override
-    public Optional<User> findByUsername(String username){
-        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE username = ? ", new Object[] { username}, ROW_MAPPER);
+    public Optional<User> findByMail(String mail){
+        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ? ", new Object[] { mail }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 
- */
+
 
 
     private boolean createUser(String first_name, String last_name, String email, String password, String phone) {

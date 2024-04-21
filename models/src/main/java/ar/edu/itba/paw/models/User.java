@@ -9,9 +9,10 @@ public class User {
     private int phone_number;
     private String address;
     private int fkNeighborhood;
+    private String password;
 
 
-    public User(int id, String first_name, String last_name, String email, int phone_number, String address, int fkNeighborhood) {
+    public User(int id, String first_name, String last_name, String email, int phone_number, String address, int fkNeighborhood, String password) {
         this.id = id;
         this.first_name = first_name;
         this.last_name = last_name;
@@ -19,6 +20,7 @@ public class User {
         this.phone_number = phone_number;
         this.address = address;
         this.fkNeighborhood = fkNeighborhood;
+        this.password =  password;
     }
 
     public int getId() {
@@ -54,4 +56,12 @@ public class User {
         return first_name+ " " + last_name;
     }
 
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }

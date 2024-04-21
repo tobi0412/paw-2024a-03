@@ -1,14 +1,21 @@
 
 package ar.edu.itba.paw.webapp.auth;
-import ar.edu.itba.paw.models.User;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-/*
+
+import java.util.Collection;
+
 public class PawUserDetails extends User {
-    public PawUserDetails(int id, String first_name, String last_name, String email, int phone_number, String address, int fkNeighborhood) {
-        super(id, first_name, last_name, email, phone_number, address, fkNeighborhood);
+
+
+    public PawUserDetails(String username, String password, Collection<? extends GrantedAuthority> authorities) {
+        super(username, password, authorities);
     }
 
-
+    public PawUserDetails(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired, boolean accountNonLocked, Collection<? extends GrantedAuthority> authorities) {
+        super(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, authorities);
+    }
 }
 
- */
+
