@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.validation.Image;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.*;
@@ -33,7 +34,8 @@ public class DishForm {
     private int neighborhood;
     private int step;
 
-    @NotNull(message = "La imagen no puede ser nula")
+    @NotNull(message = "La imagen es requerida.")
+    @Image
     private MultipartFile image;
 
     public String getName() {

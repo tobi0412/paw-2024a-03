@@ -12,7 +12,7 @@ public @interface UniqueEmail {
 
     public String message() default "El mail ya está registrado.";
 
-    Class<?>[] groups() default {}; // Agregar este parámetro
+    Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
 
