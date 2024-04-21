@@ -70,7 +70,7 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path="/register")
     public ModelAndView register(){
-        ModelAndView mav = new ModelAndView("helloworld/registerForm");
+        ModelAndView mav = new ModelAndView("createUser");
         mav.addObject("userForm", new UserForm());
         return mav;
     }
@@ -105,38 +105,26 @@ public class HelloWorldController {
 
         return mav;
     }
+
+
     @RequestMapping(method = RequestMethod.POST, path ="/createUser")
     public ModelAndView createUser(@Valid @ModelAttribute("userForm") UserForm form,
                                    final BindingResult errors)  {
-        // TODO: corregir las validaciones y q muestre el texto de error
-//        if(errors.hasErrors()) {
-//            return createUser(form);
-//        }
-
-        if (!user_service.mailAvailable(form.getMail())) {
-            System.out.println("Mail repetido");
-            // La logica esta bien, el msj no se ve
-            errors.rejectValue("mail", "mail", "El mail "+form.getMail()+" no esta disponible");
+        if(errors.hasErrors()) {
             return createUser(form);
         }
 
-        User u = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
+        User user = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
 
-        if(u == null){
-            System.out.println("Ocurrio un error");
-            errors.rejectValue("mail", "mail", "El mail "+form.getMail()+" no esta disponible");
-            return createUser(form);
-        }
-        else {
-            return showDishes(null, null);
-        }
+        return showDishes(null, null);
+
     }
 
     @RequestMapping(method = RequestMethod.GET, path ="/createUser")
-    public ModelAndView createUser(@Valid @ModelAttribute("userForm") UserForm form)  {
+    public ModelAndView createUser(@ModelAttribute("userForm") UserForm form)  {
+        final ModelAndView mav = new ModelAndView("helloworld/createUser");
 
-        // TODO: CAMBIAR
-        return register();
+        return mav;
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/updatePassword")

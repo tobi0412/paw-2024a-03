@@ -1,5 +1,9 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.webapp.validation.UniqueEmail;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Pattern;
@@ -19,6 +23,7 @@ public class UserForm {
 
     @Email
     @NotEmpty
+    @UniqueEmail
     private String mail;
 
     @NotEmpty
@@ -33,7 +38,6 @@ public class UserForm {
     @NotEmpty
     @Size(min = 8)
     private String repeatPassword;
-
 
     public String getRepeatPassword() {
         return repeatPassword;
