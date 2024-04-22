@@ -290,4 +290,11 @@ public class HelloWorldController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.GET, path = "/myProfile/{userId:\\d+}")
+    public ModelAndView myProfile(@PathVariable("userId") int userId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/myProfile");
+        return mav;
+    }
+
 }
