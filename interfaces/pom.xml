@@ -27,6 +27,11 @@
           <version>${spring.version}</version>
           <scope>compile</scope>
       </dependency>
+    <dependency>
+      <groupId>org.eclipse.angus</groupId>
+      <artifactId>angus-mail</artifactId>
+
+    </dependency>
   </dependencies>
 
   <build>
