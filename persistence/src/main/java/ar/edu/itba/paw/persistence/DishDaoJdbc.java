@@ -113,7 +113,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByUser(int fk_user) {
-        String sql = "SELECT COUNT(*) FROM dish WHERE fk_user = "+ fk_user;
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user;
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 

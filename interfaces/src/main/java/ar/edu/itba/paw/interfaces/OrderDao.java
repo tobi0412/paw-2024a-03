@@ -1,4 +1,22 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Order;
+
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+
 public interface OrderDao {
+    Order create(int id_order, int user, int chef, String status, Timestamp date, String payment);
+
+    List<Order> getOrders(int user_id);
+
+    String getCookName(int chef);
+
+    Timestamp getDate(int id_order);
+
+    String getStatus(int id_order);
+
+
 }

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.OrderDao;
 import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -10,15 +11,21 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
+import java.sql.Timestamp;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Repository
 public class OrderDaoJdbc implements OrderDao {
 
-    private static final RowMapper<Category> ROW_MAPPER = (rs, rowNum) -> new Order(
-
-    );
-
-    private static final RowMapper<Category> ROW_MAPPER_WITH_CANT = (rs, rowNum) -> new Order(
+    private static final RowMapper<Order> ROW_MAPPER = (rs, rowNum) -> new Order(
+            rs.getInt("id_order"),
+            rs.getInt("user"),
+            rs.getInt("chef"),
+            rs.getTimestamp("date"),
+            rs.getString("status"),
+            rs.getString("payment")
 
     );
 
@@ -29,8 +36,45 @@ public class OrderDaoJdbc implements OrderDao {
     @Autowired
     public OrderDaoJdbc(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        simpleJdbcInsert = new SimpleJdbcInsert(ds)...;
-
+        simpleJdbcInsert = new SimpleJdbcInsert(ds)
+                .usingGeneratedKeyColumns("id_order")
+                .withTableName("order");
     }
 
+    @Override
+    public Order create(int id_order, int user, int chef, String status, Timestamp date, String payment) {
+        Map<String, Object> orderData = new HashMap<>();
+        orderData.put("id_order", id_order);
+        orderData.put("user", user);
+        orderData.put("chef", chef);
+        orderData.put("status", status);
+        orderData.put("date", date);
+        orderData.put("payment", payment);
+        final Number generatedId = simpleJdbcInsert.executeAndReturnKey(orderData);
+        return new Order((Integer) generatedId, user, chef, date, status, payment);
+    }
+
+    @Override
+    public List<Order> getOrders(int user_id) {
+        String sql = "SELECT * FROM orders WHERE fk_user = ?";
+        return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
+    }
+
+    @Override
+    public String getCookName(int chef) {
+        String sql = "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM users WHERE id_user = ?";
+        return jdbcTemplate.queryForObject(sql, String.class, chef);
+    }
+
+    @Override
+    public Timestamp getDate(int id_order) {
+        String sql = "SELECT date FROM orders WHERE id_order = ?";
+        return jdbcTemplate.queryForObject(sql, Timestamp.class, id_order);
+    }
+
+    @Override
+    public String getStatus(int id_order) {
+        String sql = "SELECT status FROM orders WHERE id_order = ?";
+        return jdbcTemplate.queryForObject(sql, String.class, id_order);
+    }
 }
