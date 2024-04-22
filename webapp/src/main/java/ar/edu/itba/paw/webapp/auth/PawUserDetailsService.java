@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.auth;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -31,13 +32,12 @@ public class PawUserDetailsService implements UserDetailsService {
         User user = us.findByMail(mail).orElseThrow(()->new UsernameNotFoundException("No user named "+mail));
 
         System.out.println("Nombre " +user.getFirst_name() +" pass " + user.getPassword()+" phone " +user.getPhone_number());
+
         // migrar las claves de texto a encriptadas
 //        if(!BCRYPT_PATTERN.matcher(user.getPassword()).matches()){
 //            // TODO: update password with hashed version
 //
 //            // us.changePassword(user.getEmail(), user.getPassword());
-//
-//            return loadUserByUsername(user.getEmail());
 //        }
 
         // todo: arreglar
