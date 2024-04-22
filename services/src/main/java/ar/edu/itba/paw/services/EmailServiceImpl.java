@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.Objects;
 
 @Service
-@PropertySource("classpath:email.properties")
 public class EmailServiceImpl implements EmailService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
