@@ -13,13 +13,14 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
-    private final PasswordEncoder passwordEncoder;
+    //private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(UserDao userDao, final PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserDao userDao) {
+    //public UserServiceImpl(UserDao userDao, final PasswordEncoder passwordEncoder) {
 
         this.userDao = userDao;
-        this.passwordEncoder = passwordEncoder;
+        //this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -33,7 +34,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User register(String first_name, String last_name, String email, String password, String phone) {
-        return userDao.register(first_name,last_name,email,passwordEncoder.encode(password),phone);
+        //return userDao.register(first_name,last_name,email,passwordEncoder.encode(password),phone);
+        return userDao.register(first_name,last_name,email,password,phone);
     }
 
     @Override

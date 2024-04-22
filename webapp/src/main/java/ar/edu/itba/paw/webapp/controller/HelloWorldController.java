@@ -39,12 +39,12 @@ public class HelloWorldController {
     private final UserService user_service;
     private final OrderService order_service;
     private final OrderDetailsService order_details_service;
-    private final CookerService cooker_service;
+    //private final CookerService cooker_service;
 
     private int current_page = 1;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final CookerService cooker_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service/*, final CookerService cooker_service*/) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
@@ -52,7 +52,7 @@ public class HelloWorldController {
         this.order_service = order_service;
         this.order_details_service = order_details_service;
         this.user_service = us;
-        this.cooker_service = cooker_service;
+        //this.cooker_service = cooker_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")

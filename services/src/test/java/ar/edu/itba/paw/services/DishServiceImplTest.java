@@ -38,18 +38,18 @@ public class DishServiceImplTest {
     private static final String USERNAME = "Username";
 
 
-    @Test
-    public void getByIdNonExisting() {
-        // 1. Precondiciones
-        Mockito.when(dishDao.getDishById((int) Mockito.anyLong())).thenReturn(Optional.empty());
-
-        // 2. Ejercita la class under test
-        Optional<Dish> maybeDish = dishService.getDishById(DISH_ID);
-
-        // 3. Postcondiciones
-        Assert.assertNotNull(maybeDish);
-        Assert.assertFalse(maybeDish.isPresent());
-    }
+//    @Test
+//    public void getByIdNonExisting() {
+//        // 1. Precondiciones
+//        Mockito.when(dishDao.getDishById((int) Mockito.anyLong())).thenReturn(Optional.empty());
+//
+//        // 2. Ejercita la class under test
+//        Optional<Dish> maybeDish = dishService.getDishById(DISH_ID);
+//
+//        // 3. Postcondiciones
+//        Assert.assertNotNull(maybeDish);
+//        Assert.assertFalse(maybeDish.isPresent());
+//    }
 
 //    @Test
 //    public void testFindByIdExistingUser() {

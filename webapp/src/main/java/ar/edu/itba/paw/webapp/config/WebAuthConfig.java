@@ -1,4 +1,6 @@
+/*
 package ar.edu.itba.paw.webapp.config;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -18,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 
 @Configuration
 @EnableWebMvc
-@ComponentScan({"ar.edu.itba.paw.webapp.auth"})
+//@ComponentScan({"ar.edu.itba.paw.webapp.auth"})
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
@@ -54,7 +56,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                     .key("No hacer esto, cargarlo desde openSSL")
                     .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
-                    .logoutUrl("/login")/*TODO: aca hay q poner logout pero no lo tenemos*/
+                    .logoutUrl("/login")//TODO: aca hay q poner logout pero no lo tenemos
                     .logoutSuccessUrl("/login/")
                 .and().exceptionHandling()
                     .accessDeniedPage("/403")
@@ -67,3 +69,4 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     }
 
 }
+*/
