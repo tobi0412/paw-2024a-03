@@ -33,35 +33,34 @@
                 <h3>Iniciar Sesión</h3>
             </div>
             <div class="card-body">
-                <c:url value="/loginUser" var="login"/>
-                <form:form action="${login}" method="post" modelAttribute="loginForm">
+                <c:url value="/login" var="login"/>
+                <form action="${login}" method="post" >
+                    <form>
                         <div class="row">
-                            <label for="mail" class="form-label">
+                            <label class="form-label">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                                    <form:input path="mail" placeholder="Mail" type="text" class="form-control"/>
-                                </div>
-
-                            </label>
-                        </div>
-
-                        <div class="row">
-                            <label for="password" class="form-label">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
-                                    <form:input path="password" placeholder="Contraseña" type="password" class="form-control"/>
+                                    <input name="mail" placeholder="Mail" type="text" class="form-control"/>
                                 </div>
                             </label>
                         </div>
 
-                    <div class="row">
-                        <div class="position-relative">
-                            <div class="position-absolute top-50 start-50 translate-middle">
-                                <input type="submit" class="button" value="Enviar">
+                        <div class="row">
+                            <label class="form-label">
+                                <div class="input-group-prepend">
+                                    <input name="password" placeholder="Contraseña" type="password" class="form-control"/>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="row">
+                            <div class="position-relative">
+                                <div class="position-absolute top-50 start-50 translate-middle">
+                                    <input type="submit" class="button" value="Enviar">
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </form:form>
+                    </form>
+<%--                </form:form>--%>
             </div>
             <div class="card-footer">
                 <div class="d-flex justify-content-center links">

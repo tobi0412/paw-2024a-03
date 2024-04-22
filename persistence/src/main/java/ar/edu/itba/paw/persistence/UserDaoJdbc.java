@@ -30,7 +30,7 @@ public class UserDaoJdbc implements UserDao {
             rs.getString("email"),
             rs.getInt("phone_number"),
             rs.getString("password"),
-            rs.getInt("fk_neighbourhood"),
+            rs.getInt("fk_neighborhood"),
             rs.getString("address")
     );
 
@@ -55,6 +55,7 @@ public class UserDaoJdbc implements UserDao {
     @Override
     public User login(String mail, String password){
 
+        System.out.println("Entre al login con mail: "+mail+" pass: "+password);
         final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ? and password = ?", new Object[] { mail,password }, ROW_MAPPER);
         if (!list.isEmpty()) {
             return list.get(0);

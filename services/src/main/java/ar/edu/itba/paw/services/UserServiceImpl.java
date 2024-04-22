@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +18,13 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     public UserServiceImpl(UserDao userDao) {
-    //public UserServiceImpl(UserDao userDao, final PasswordEncoder passwordEncoder) {
-
         this.userDao = userDao;
-        //this.passwordEncoder = passwordEncoder;
+        //this.passwordEncoder = new BCryptPasswordEncoder();
+    }
+
+    public User create(String username, String password) {
+        return login(username,password);
+        //return login(username, passwordEncoder.encode(password));
     }
 
     @Override

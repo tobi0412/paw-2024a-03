@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.config;
 
-
+import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -8,63 +8,64 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import java.util.concurrent.TimeUnit;
 
+@EnableWebSecurity
+@ComponentScan({ "ar.edu.itba.paw.webapp.auth" })
 @Configuration
-@EnableWebMvc
-@ComponentScan({"ar.edu.itba.paw.webapp.auth"})
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
-    private UserDetailsService userDetailsService;
-    @Bean
-    public PasswordEncoder passwordEncoder(){
-        return new BCryptPasswordEncoder();
-    }
+    private PawUserDetailsService userDetailsService;
 
     @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception{
+    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
         super.configure(auth);
-        auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder());
+        auth.userDetailsService(userDetailsService);
     }
 
-
     @Override
-    protected void configure(HttpSecurity http) throws Exception{
-        // El orden importa, primero hay q poner las reglas mas especificas y abajo las genericas
+    protected void configure(HttpSecurity http) throws Exception {
         http.sessionManagement()
-                    .invalidSessionUrl("/login")
+                .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
-                    .requestMatchers("/login","/").anonymous()
-                    .anyRequest().authenticated()
+                .requestMatchers("/login", "/register","/").anonymous()
+//                .requestMatchers("/myprofile").hasAnyRole("user")
+//                .requestMatchers("/post/edit").hasAnyRole("editor")
+//                 requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
+                .anyRequest().authenticated()
                 .and().formLogin()
-                    .usernameParameter("username")
-                    .passwordParameter("password")
-                    .loginPage("/login")
-                    .defaultSuccessUrl("/showDish/")
+                .usernameParameter("mail")
+                .passwordParameter("password")
+                .loginPage("/login")
+                .defaultSuccessUrl("/", false)
+                .failureUrl("/login?error")
+                .loginProcessingUrl("/login")
                 .and().rememberMe()
-                    .rememberMeParameter("rememberme")
-                    .userDetailsService(userDetailsService)
-                    .key("No hacer esto, cargarlo desde openSSL")
-                    .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
+                .rememberMeParameter("rememberme")
+                .userDetailsService(userDetailsService)
+                // .rememberMeCookieName()
+                .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
-                    .logoutUrl("/login")//TODO: aca hay q poner logout pero no lo tenemos
-                    .logoutSuccessUrl("/login/")
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login?logout")
                 .and().exceptionHandling()
-                    .accessDeniedPage("/403")
+                .accessDeniedPage("/403")
                 .and().csrf().disable();
     }
 
     @Override
-    public void configure (WebSecurity web) throws Exception{
-        web.ignoring().requestMatchers("/css/**"); // aca poner td lo q corresponda q ignore el spring securit
+    public void configure(WebSecurity web) {
+        web.ignoring().requestMatchers("/css/**", "/js/**", "/img/**", "/logo/**", "favicon.ico");
     }
 
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 }

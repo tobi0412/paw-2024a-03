@@ -79,12 +79,6 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path="/register")
-    public ModelAndView register(){
-        ModelAndView mav = new ModelAndView("createUser");
-        mav.addObject("userForm", new UserForm());
-        return mav;
-    }
 
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
@@ -113,11 +107,12 @@ public class HelloWorldController {
     }
 
 
-    @RequestMapping(method = RequestMethod.POST, path ="/createUser")
-    public ModelAndView createUser(@Valid @ModelAttribute("userForm") UserForm form,
+    @RequestMapping(method = RequestMethod.POST, path ="/register")
+    public ModelAndView register(@Valid @ModelAttribute("userForm") UserForm form,
                                    final BindingResult errors)  {
+
         if(errors.hasErrors()) {
-            return createUser(form);
+            return register(form);
         }
 
         User user = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
@@ -126,10 +121,12 @@ public class HelloWorldController {
 
     }
 
-    @RequestMapping(method = RequestMethod.GET, path ="/createUser")
-    public ModelAndView createUser(@ModelAttribute("userForm") UserForm form)  {
+    @RequestMapping(method = RequestMethod.GET, path ="/register")
+    public ModelAndView register(@ModelAttribute("userForm") UserForm form)  {
         return new ModelAndView("helloworld/createUser");
     }
+
+
 
     @RequestMapping(method = RequestMethod.POST, path ="/updatePassword")
     public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
@@ -148,11 +145,11 @@ public class HelloWorldController {
     public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form)  {
 
         // TODO: CAMBIAR
-        return register();
+        return showDishes(null,null);
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/loginUser")
-    public ModelAndView loginUser(@Valid @ModelAttribute("loginForm") LoginForm form,
+    public ModelAndView login(@Valid @ModelAttribute("loginForm") LoginForm form,
                                   final BindingResult errors) throws IOException {
 
         System.out.println("Mail: "+form.getMail()+" pass: "+form.getPassword());

@@ -22,7 +22,7 @@
 
 <div class="container-createDish">
     <h2>Registrarse!</h2>
-    <c:url value="/createUser" var="create"/>
+    <c:url value="/register" var="create"/>
     <form:form action="${create}" method="post" modelAttribute="userForm">
         <div class="row">
             <label for="first_name" class="form-label">
