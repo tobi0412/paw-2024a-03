@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.User;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
@@ -12,5 +13,6 @@ public interface UserService {
     Optional<User> findByMail(String username);
     void changePassword(String email,String password);
     void registerChef(int fk_neighborhood, String address, int fk_image, String mail);
+    List<User> getChefs();
 
 }

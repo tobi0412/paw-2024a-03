@@ -8,6 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -61,5 +62,7 @@ public class UserServiceImpl implements UserService {
     public void registerChef(int fk_neighborhood, String address, int fk_image, String mail) {
         userDao.registerChef(fk_neighborhood,address,fk_image,mail);
     }
+    @Override
+    public List<User> getChefs() { return userDao.getChefs(); }
 
 }

@@ -122,4 +122,8 @@ public class UserDaoJdbc implements UserDao {
     public void registerChef(int fk_neighborhood, String address, int fk_image, String mail) {
         jdbcTemplate.update("UPDATE users SET fk_neighborhood = ?, address = ?, fk_image = ?, is_chef = true WHERE email = ?", fk_neighborhood,address,fk_image,mail);
     }
+    @Override
+    public List<User> getChefs(){
+        return jdbcTemplate.query("SELECT * from users WHERE is_chef = true", ROW_MAPPER);
+    }
 }
