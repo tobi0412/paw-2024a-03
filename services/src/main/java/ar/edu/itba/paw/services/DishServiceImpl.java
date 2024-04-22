@@ -21,7 +21,8 @@ public class DishServiceImpl implements DishService {
     public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step,  int neighborhood, int image, int fk_user) {
         return dishDao.create(name, category, description, stock, status, price, step,  neighborhood, image, fk_user);
     }
-
+    @Override
+    public void delete(int dish_id) { dishDao.delete(dish_id); }
     @Override
     public List<Dish> getDishes(int page) {
         return dishDao.getDishes(page);
@@ -63,7 +64,9 @@ public class DishServiceImpl implements DishService {
     @Override
     public void setAvailability(int dish_id, boolean status) { dishDao.setAvailability(dish_id, status);}
 
-    //Recibe valores negativos de stock para restar o positivos para sumar. Devuelve -1 si no hay stock suficiente.
     @Override
-    public int updateStock(int dish_id, int stock) { return dishDao.updateStock(dish_id, stock); }
+    public int increaseStock(int dish_id, int stock) { return dishDao.increaseStock(dish_id, stock);}
+
+    @Override
+    public int decreaseStock(int dish_id, int stock) { return dishDao.decreaseStock(dish_id, stock);}
 }
