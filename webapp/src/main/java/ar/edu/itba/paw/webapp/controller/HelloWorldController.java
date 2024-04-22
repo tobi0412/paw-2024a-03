@@ -22,10 +22,7 @@ import ar.edu.itba.paw.models.Dish;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 
 @Controller
@@ -39,12 +36,11 @@ public class HelloWorldController {
     private final UserService user_service;
     private final OrderService order_service;
     private final OrderDetailsService order_details_service;
-    //private final CookerService cooker_service;
 
     private int current_page = 1;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service/*, final CookerService cooker_service*/) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
@@ -52,7 +48,6 @@ public class HelloWorldController {
         this.order_service = order_service;
         this.order_details_service = order_details_service;
         this.user_service = us;
-        //this.cooker_service = cooker_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -173,9 +168,6 @@ public class HelloWorldController {
 
 
 
-
-
-
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
     }
@@ -233,12 +225,12 @@ public class HelloWorldController {
 
     @Async
     @GetMapping("/getImage/{imageId}")
-    public ResponseEntity<Resource> getImage(@PathVariable("imageId") Long imageId) throws IOException {
-        byte[] bytes = image_service.getImage(Math.toIntExact(imageId));
+    public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {
+        byte[] bytes = image_service.getImage(imageId);
         // Si imageBytes es null, puedes devolver un 404 o manejarlo según tus necesidades
 
-        ByteArrayResource resource = new ByteArrayResource(bytes);
 
+        ByteArrayResource resource = new ByteArrayResource(bytes);
         // Configura los encabezados de la respuesta
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG); // Establece el tipo de contenido de la respuesta como imagen JPEG
@@ -288,7 +280,7 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{orderId:\\d+}")
+    @RequestMapping(method = RequestMethod.GET, path = "/myOrder/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId){
 
         final ModelAndView mav = new ModelAndView("helloworld/orderDetail");

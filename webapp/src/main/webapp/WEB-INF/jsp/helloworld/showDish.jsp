@@ -129,6 +129,7 @@
                     <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                            <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                         </div>
 
