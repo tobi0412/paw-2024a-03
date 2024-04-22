@@ -108,9 +108,7 @@
                     <label for="image">Foto:</label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
                     <form:input path="image" id="image" name="image" type="file" accept=".jpg" style="margin-bottom: 40px"/>
-                    <div id="imgRequired" class="invalid-feedback">
-                        Por favor, carga una imagen con extensión .jpg
-                    </div>
+                    <form:errors path="image" element="p" cssClass="error" />
                 </div>
 
                 <div class="row">
@@ -118,6 +116,7 @@
                         <div class="position-absolute top-50 start-50 translate-middle">
                             <input type="submit" class="button" value="Enviar">
                         </div>
+
                     </div>
                 </div>
             </form:form>

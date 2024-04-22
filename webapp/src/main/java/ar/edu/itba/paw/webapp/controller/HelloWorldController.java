@@ -3,10 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawUserDetails;
-import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
-import ar.edu.itba.paw.webapp.form.DishForm;
-import ar.edu.itba.paw.webapp.form.LoginForm;
-import ar.edu.itba.paw.webapp.form.UserForm;
+import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -14,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -104,6 +102,35 @@ public class HelloWorldController {
         mav.addObject("neighborhoods", neighborhoods);
 
         return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path ="/registerChef")
+    public ModelAndView registerChef(@ModelAttribute("ChefForm") ChefForm form) {
+
+        final ModelAndView mav = new ModelAndView("helloworld/registerChef");
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        mav.addObject("neighborhoods", neighborhoods);
+
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/registerChef")
+    public ModelAndView registerChef(@ModelAttribute("ChefForm") ChefForm form, final BindingResult errors) throws IOException {
+        if(errors.hasErrors()) {
+            return registerChef(form);
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String mail = auth.getName(); // Nombre de usuario, en este caso el email
+        System.out.println("Address: "+form.getAddress()+" fk_barrio: "+ form.getFk_neighborhood()+" mail: "+mail);
+
+        byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
+        int fk_image = image_service.uploadImage(fileBytes);
+
+
+        user_service.registerChef(form.getFk_neighborhood(),form.getAddress(),fk_image,mail);
+        // TODO: llevarlo al profile
+        return showDishes(null,null);
     }
 
 
