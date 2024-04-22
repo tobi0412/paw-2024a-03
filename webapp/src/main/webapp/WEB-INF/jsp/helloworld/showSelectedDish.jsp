@@ -1,6 +1,6 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
-<%@ include file="AppBar.jsp" %>
+
 
 <html>
     <head>
@@ -88,6 +88,7 @@
     </head>
 
     <body>
+    <%@ include file="AppBar.jsp" %>
         <div class="container product-card">
             <div class="row">
                 <c:if test="${empty errorMessage}">

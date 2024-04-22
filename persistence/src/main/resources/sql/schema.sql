@@ -64,38 +64,26 @@ CREATE TABLE IF NOT EXISTS dish (
 
 );
 
-CREATE TABLE IF NOT EXISTS usuario (
-    dni INTEGER,
-    nombre VARCHAR(255),
-    apellido VARCHAR(255),
-    mail VARCHAR(255) UNIQUE,
-    telefono INTEGER,
-    direccion VARCHAR(255),
-    fkBarrio INTEGER,
 
-    FOREIGN KEY (fkBarrio) REFERENCES barrio(id),
-    PRIMARY KEY (dni)
-);
-
-CREATE TABLE IF NOT EXISTS pedidos(
-    pedido_id SERIAL,
-    dni INTEGER,
-    fecha TIMESTAMP,
+CREATE TABLE IF NOT EXISTS orders(
+    order_id SERIAL,
+    fk_user INTEGER,
+    date TIMESTAMP,
     status VARCHAR(16),
-    pago VARCHAR(16),
+    payment VARCHAR(16),
 
-    PRIMARY KEY (pedido_id),
-    FOREIGN KEY (dni) REFERENCES usuario(dni)
+    PRIMARY KEY (order_id),
+    FOREIGN KEY (fk_user) REFERENCES users(id_user)
 );
 
 CREATE TABLE IF NOT EXISTS detalle_pedidos(
-    pedido_id INTEGER,
-    plato_id INTEGER,
-    cantidad INTEGER,
+    order_id INTEGER,
+    dish_id INTEGER,
+    quantity INTEGER,
 
-    PRIMARY KEY(pedido_id, plato_id),
-    FOREIGN KEY(pedido_id) REFERENCES pedidos(pedido_id),
-    FOREIGN KEY(plato_id) REFERENCES plato(plato_id)
+    PRIMARY KEY(order_id, dish_id),
+    FOREIGN KEY(order_id) REFERENCES orders(order_id),
+    FOREIGN KEY(dish_id) REFERENCES dish(id_dish)
 );
 
 CREATE TABLE IF NOT EXISTS menu (

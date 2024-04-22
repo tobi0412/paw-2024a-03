@@ -42,7 +42,6 @@
                                 </div>
 
                             </label>
-                            <form:errors path="mail" element="p" cssClass="error"/>
                         </div>
 
                         <div class="row">
@@ -52,7 +51,6 @@
                                     <form:input path="password" placeholder="Contraseña" type="password" class="form-control"/>
                                 </div>
                             </label>
-                            <form:errors path="password" element="p" cssClass="error"/>
                         </div>
 
                     <div class="row">
@@ -68,7 +66,7 @@
                 <div class="d-flex justify-content-center links">
                     <c:url var="register" value="/register"/>
                     <a href="${register}">
-                        No tienes una cuenta? Registrate gratis!
+                        ¿No tienes una cuenta? ¡Registrate gratis!
                     </a>
                 </div>
             </div>

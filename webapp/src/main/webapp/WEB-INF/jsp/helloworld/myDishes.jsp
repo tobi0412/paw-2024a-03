@@ -1,0 +1,89 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<html>
+<head>
+    <title>Mis Platos</title>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
+    <c:url var="cssDishUrl" value="/css/showDish.css" />
+    <link href="${cssDishUrl}" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <%@ include file="favicon.jsp" %>
+</head>
+<body>
+<%@ include file="AppBar.jsp" %>
+<div class="col-10">
+    <c:if test="${dishes.size()==0}">
+        <!--TODO: sacar el center-->
+        <center>
+            <h2>No se encontraron resultados</h2>
+            <c:url var="goHome" value="/showDish" />
+        </center>
+    </c:if>
+    <div class="grid-container">
+        <c:forEach var="dish" items="${dishes}">
+            <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
+            <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                    <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                </div>
+
+                <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
+                <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
+            </div>
+        </c:forEach>
+    </div>
+
+    <br/>
+    <br/>
+    <div class="row fixed-bottom">
+        <nav aria-label="Page navigation example">
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item">
+                    <c:url var="prevPage" value="/showDish/${page - 1}">
+                        <c:if test="${not empty selected_cat}">
+                            <c:param name="category" value="${selected_cat}"/>
+                        </c:if>
+                    </c:url>
+                    <c:choose>
+                        <c:when test="${page > 1}">
+                            <a class="page-link" href="${prevPage}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="page-link" aria-hidden="true">&laquo;</span>
+                        </c:otherwise>
+                    </c:choose>
+                </li>
+
+                <li class="page-item">
+                    <c:url var="currentPage" value="/showDish/${page}" />
+                    <a class="page-link" href="#" aria-label="Current">${page}</a>
+                </li>
+
+                <li class="page-item">
+                    <c:choose>
+                        <c:when test="${dishes.size() > 0}">
+                            <a class="page-link" href="${nextPage}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="page-link" aria-hidden="true">&raquo;</span>
+                        </c:otherwise>
+                    </c:choose>
+                </li>
+            </ul>
+        </nav>
+
+    </div>
+</div>
+
+
+</body>
+</html>

@@ -1,9 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Neighborhood;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.DishForm;
 import ar.edu.itba.paw.webapp.form.LoginForm;
@@ -20,11 +18,12 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
-import ar.edu.itba.paw.models.Dish;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -37,16 +36,20 @@ public class HelloWorldController {
     private final NeighborhoodService neighborhood_service;
     private final ImageService image_service;
     private final UserService user_service;
+    private final OrderService order_service;
+    private final OrderDetailsService order_details_service;
 
     private int current_page = 1;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
         this.image_service = image_service;
         user_service = us;
+        this.order_service = order_service;
+        this.order_details_service = order_details_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -81,12 +84,7 @@ public class HelloWorldController {
         if(errors.hasErrors()) {
             return createDish(form);
         }
-        MultipartFile image = form.getImage();
-        if (!image.getContentType().equals("image/jpeg")) {
-            // El archivo no es un JPEG
-            errors.rejectValue("image", "file.type", "La imagen debe ser un archivo JPG");
-            return createDish(form);
-        }
+
         byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
         int fk_image = image_service.uploadImage(fileBytes);
         final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getNeighborhood(),fk_image,12345678);
@@ -122,9 +120,7 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path ="/createUser")
     public ModelAndView createUser(@ModelAttribute("userForm") UserForm form)  {
-        final ModelAndView mav = new ModelAndView("helloworld/createUser");
-
-        return mav;
+        return new ModelAndView("helloworld/createUser");
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/updatePassword")
@@ -171,11 +167,6 @@ public class HelloWorldController {
 
         return login();
     }
-
-
-
-
-
 
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
@@ -268,4 +259,35 @@ public class HelloWorldController {
         }
         return mav;
     }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/myDishes/{userId:\\d+}")
+    public ModelAndView myDishes(@PathVariable("userId")int userId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/myDishes");
+        List<Dish> dishes;
+        dishes = dish_service.getDishByUser(userId);
+
+        mav.addObject("dishes", dishes);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/myOrders/{userId:\\d+}")
+    public ModelAndView myOrders(@PathVariable("userId")int userId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/myOrders");
+        List<Order> orders = order_service.getOrders(userId);
+        mav.addObject("orders", orders);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{orderId:\\d+}")
+    public ModelAndView myOrder(@PathVariable("orderId") int orderId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/orderDetail");
+
+        List<OrderDetails> orderDetails = order_details_service.getOrderDetails(orderId);
+        mav.addObject("orderDetails", orderDetails);
+        return mav;
+    }
+
 }
