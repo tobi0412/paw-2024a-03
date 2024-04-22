@@ -54,7 +54,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void changePassword(String email,String password){
-        userDao.changePassword(email,password);
+        userDao.changePassword(email,passwordEncoder.encode(password));
     }
 
 }

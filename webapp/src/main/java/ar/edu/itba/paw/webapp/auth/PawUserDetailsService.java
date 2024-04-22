@@ -27,18 +27,12 @@ public class PawUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String mail) throws UsernameNotFoundException {
 
-        System.out.println("Voy a buscar el user de mail: "+mail);
-
         User user = us.findByMail(mail).orElseThrow(()->new UsernameNotFoundException("No user named "+mail));
 
-        System.out.println("Nombre " +user.getFirst_name() +" pass " + user.getPassword()+" phone " +user.getPhone_number());
-
-        // migrar las claves de texto a encriptadas
-//        if(!BCRYPT_PATTERN.matcher(user.getPassword()).matches()){
-//            // TODO: update password with hashed version
-//
-//            // us.changePassword(user.getEmail(), user.getPassword());
-//        }
+        if(!BCRYPT_PATTERN.matcher(user.getPassword()).matches()){
+             us.changePassword(user.getEmail(), user.getPassword());
+             loadUserByUsername(user.getEmail());
+        }
 
         // todo: arreglar
         List<GrantedAuthority> roles = Arrays.asList(

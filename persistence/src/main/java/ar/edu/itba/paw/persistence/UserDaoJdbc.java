@@ -55,7 +55,6 @@ public class UserDaoJdbc implements UserDao {
     @Override
     public User login(String mail, String password){
 
-        System.out.println("Entre al login con mail: "+mail+" pass: "+password);
         final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ? and password = ?", new Object[] { mail,password }, ROW_MAPPER);
         if (!list.isEmpty()) {
             return list.get(0);
@@ -113,6 +112,7 @@ public class UserDaoJdbc implements UserDao {
 
     @Override
     public void changePassword(String email, String password) {
+
         jdbcTemplate.update("UPDATE users SET password = ? WHERE email = ?", password, email);
     }
 }

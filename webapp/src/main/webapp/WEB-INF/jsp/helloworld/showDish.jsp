@@ -57,9 +57,7 @@
                 <c:if test="${neighborhoods.size() != 0 && categories.size() != 0}">
                     <c:url var="clearFilters" value="/showDish/" />
                     <a href="${clearFilters}">
-                        <div class="row">
-                            <button class="apply-button" style="margin-top:5px">Limpiar Filtros</button>
-                        </div>
+                        <button class="apply-button" style="margin-top:5px">Limpiar Filtros</button>
                     </a>
                 </c:if>
             </form>
@@ -72,7 +70,7 @@
                     <h2>No se encontraron resultados</h2>
                     <c:url var="goHome" value="/showDish" />
                     <a href="${goHome}">
-                        <button class="apply-button">
+                        <button class="apply-button w-100">
                             Eliminar filtros
                         </button>
                     </a>

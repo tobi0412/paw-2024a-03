@@ -136,8 +136,6 @@ public class HelloWorldController {
 //            return createUser(form);
 //        }
 
-        System.out.println("Data que llego: oldPassword: "+ form.getOldPassword()+"  password "+form.getPassword()+" rep "+form.getRepeatPassword());
-
         return showDishes(null,null);
     }
 
@@ -152,7 +150,6 @@ public class HelloWorldController {
     public ModelAndView login(@Valid @ModelAttribute("loginForm") LoginForm form,
                                   final BindingResult errors) throws IOException {
 
-        System.out.println("Mail: "+form.getMail()+" pass: "+form.getPassword());
         if(errors.hasErrors()) {
             return loginUser(form);
         }
