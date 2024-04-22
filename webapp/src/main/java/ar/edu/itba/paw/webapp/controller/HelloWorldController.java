@@ -18,6 +18,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
+import ar.edu.itba.paw.models.Dish;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -38,18 +39,20 @@ public class HelloWorldController {
     private final UserService user_service;
     private final OrderService order_service;
     private final OrderDetailsService order_details_service;
+    private final CookerService cooker_service;
 
     private int current_page = 1;
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final CookerService cooker_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
         this.image_service = image_service;
-        user_service = us;
         this.order_service = order_service;
         this.order_details_service = order_details_service;
+        this.user_service = us;
+        this.cooker_service = cooker_service;
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -167,6 +170,11 @@ public class HelloWorldController {
 
         return login();
     }
+
+
+
+
+
 
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();

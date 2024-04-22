@@ -29,8 +29,6 @@ public class UserDaoJdbc implements UserDao {
             rs.getString("last_name"),
             rs.getString("email"),
             rs.getInt("phone_number"),
-            rs.getString("address"),
-            rs.getInt("fk_neighborhood"),
             rs.getString("password")
     );
 

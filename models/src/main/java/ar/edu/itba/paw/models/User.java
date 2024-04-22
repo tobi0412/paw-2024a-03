@@ -7,19 +7,15 @@ public class User {
     private String last_name;
     private String email;
     private int phone_number;
-    private String address;
-    private int fkNeighborhood;
     private String password;
 
 
-    public User(int id, String first_name, String last_name, String email, int phone_number, String address, int fkNeighborhood, String password) {
+    public User(int id, String first_name, String last_name, String email, int phone_number, String password) {
         this.id = id;
         this.first_name = first_name;
         this.last_name = last_name;
         this.email = email;
         this.phone_number = phone_number;
-        this.address = address;
-        this.fkNeighborhood = fkNeighborhood;
         this.password =  password;
     }
 
@@ -43,13 +39,6 @@ public class User {
         return phone_number;
     }
 
-    public String getAddress() {
-        return address;
-    }
-
-    public int getFkNeighborhood() {
-        return fkNeighborhood;
-    }
 
     @Override
     public String toString() {
