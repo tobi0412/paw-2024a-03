@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,20 +56,7 @@ public class ImageDaoJdbc implements ImageDao {
    @Override
     public byte[] getImage(int fkImage) {
         final List<Image> list = jdbcTemplate.query("select * from image where id_image = ?", new Object[] { fkImage }, ROW_MAPPER);
-        return list.get(0).getBytes();
+        return list.getFirst().getBytes();
+
     }
-    /* public static File convertBytesToFile(byte[] bytes, String nombreArchivo) throws Exception {
-        // Crea un archivo temporal en el directorio de sistema temporal
-        File archivoTemporal = File.createTempFile(nombreArchivo, ".tmp");
-
-        // Escribe los bytes en el archivo temporal
-        try (FileOutputStream fos = new FileOutputStream(archivoTemporal)) {
-            fos.write(bytes);
-        }
-
-        return archivoTemporal;
-    }*/
-
-
-
 }

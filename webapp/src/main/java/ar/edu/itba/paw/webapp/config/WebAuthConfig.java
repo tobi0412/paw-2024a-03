@@ -1,4 +1,3 @@
-/*
 package ar.edu.itba.paw.webapp.config;
 
 
@@ -20,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 
 @Configuration
 @EnableWebMvc
-//@ComponentScan({"ar.edu.itba.paw.webapp.auth"})
+@ComponentScan({"ar.edu.itba.paw.webapp.auth"})
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
@@ -69,4 +68,3 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     }
 
 }
-*/

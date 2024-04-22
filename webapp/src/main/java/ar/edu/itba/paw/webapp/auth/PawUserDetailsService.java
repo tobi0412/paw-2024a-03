@@ -1,4 +1,3 @@
-/*
 package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.UserService;
@@ -27,6 +26,8 @@ public class PawUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String mail) throws UsernameNotFoundException {
 
+        System.out.println("Voy a buscar el user de mail: "+mail);
+
         User user = us.findByMail(mail).orElseThrow(()->new UsernameNotFoundException("No user named "+mail));
 
         // migrar las claves de texto a encriptadas
@@ -44,11 +45,10 @@ public class PawUserDetailsService implements UserDetailsService {
                 new SimpleGrantedAuthority("ROLE_GRANDMA"),
                 new SimpleGrantedAuthority("ROLE_ADMIN")
         );
-        return (UserDetails) new PawUserDetails(user.getEmail(),user.getPassword(), true, true, true, true, roles);
+        return new PawUserDetails(user.getEmail(),user.getPassword(), true, true, true, true, roles);
 
     }
 
 }
 
-*/
 

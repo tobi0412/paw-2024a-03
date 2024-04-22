@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.DishForm;
 import ar.edu.itba.paw.webapp.form.LoginForm;
@@ -24,6 +25,10 @@ import javax.validation.Valid;
 import java.io.IOException;
 import java.util.*;
 
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+
+
 
 @Controller
 public class HelloWorldController {
@@ -39,6 +44,10 @@ public class HelloWorldController {
 
     private int current_page = 1;
 
+    // En algún método de tu controlador
+    PawUserDetails user_details;
+
+
     @Autowired
     public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service) {
         this.dish_service = dish_service;
@@ -48,6 +57,7 @@ public class HelloWorldController {
         this.order_service = order_service;
         this.order_details_service = order_details_service;
         this.user_service = us;
+//        user_details = (PawUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -180,6 +190,8 @@ public class HelloWorldController {
 
         current_page = page;
 
+//        System.out.println("Detalles de usuario: "+user_details.getUsername());
+
         if(current_page < 1){
             current_page = 1;
         }
@@ -223,17 +235,14 @@ public class HelloWorldController {
       return showDishes(0, neighborhood, category);
     }
 
-    @Async
+//    @Async
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {
         byte[] bytes = image_service.getImage(imageId);
-        // Si imageBytes es null, puedes devolver un 404 o manejarlo según tus necesidades
-
-
         ByteArrayResource resource = new ByteArrayResource(bytes);
-        // Configura los encabezados de la respuesta
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.IMAGE_JPEG); // Establece el tipo de contenido de la respuesta como imagen JPEG
+        headers.setContentType(MediaType.IMAGE_JPEG);
+
 
        return ResponseEntity.ok()
                 .headers(headers)
