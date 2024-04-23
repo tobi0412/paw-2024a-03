@@ -40,7 +40,7 @@ public class NeighborhoodDaoJdbc implements NeighborhoodDao {
 
     @Override
     public List<Neighborhood> getNeighborhoodsAndCant() {
-        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,c.name,count(*) as cant from neighborhood as c inner join (dish  natural join users) as d on c.id_neighborhood = d.fk_neighborhood group by id_neighborhood order by name asc", ROW_MAPPER_WITH_CANT);
+        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,c.name,count(*) as cant from neighborhood as c inner join ((dish   inner join users on dish.fk_user = users.id_user) as d) on c.id_neighborhood = d.fk_neighborhood group by id_neighborhood order by name asc", ROW_MAPPER_WITH_CANT);
         return list;
     }
 
