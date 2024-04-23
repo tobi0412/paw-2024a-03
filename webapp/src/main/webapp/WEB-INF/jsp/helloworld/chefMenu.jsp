@@ -104,6 +104,11 @@
 </script>
 <body>
 <%@ include file="AppBar.jsp" %>
+
+<c:if test="${user.is_chef == false}">
+    <h2>Está página es inválida</h2>
+</c:if>
+<c:if test="${user.is_chef == true}">
 <div class="row">
     <div class="col-8">
         <c:if test="${dishes.size()==0}">
@@ -145,6 +150,9 @@
                   <h2 class="card-title">Chef: ${user.name}</h2>
                  <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
                  <img src="${chefImageUrl}" class="img-fluid rounded-circle mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                 <div class="col">
+                     <button id="compartirBtn" class="button">Compartir Chef</button>
+                 </div>
              </div>
         </div>
 
@@ -162,49 +170,32 @@
         </form:form>
     </div>
 </div>
+</c:if>
 
-
-<%--    <br/>--%>
-<%--    <br/>--%>
-<%--    <div class="row fixed-bottom">--%>
-<%--        <nav aria-label="Page navigation example">--%>
-<%--            <ul class="pagination justify-content-center">--%>
-<%--                <li class="page-item">--%>
-<%--                    <c:choose>--%>
-<%--                        <c:when test="${page > 1}">--%>
-<%--                            <a class="page-link" href="${prevPage}" aria-label="Previous">--%>
-<%--                                <span aria-hidden="true">&laquo;</span>--%>
-<%--                            </a>--%>
-<%--                        </c:when>--%>
-<%--                        <c:otherwise>--%>
-<%--                            <span class="page-link" aria-hidden="true">&laquo;</span>--%>
-<%--                        </c:otherwise>--%>
-<%--                    </c:choose>--%>
-<%--                </li>--%>
-
-<%--                <li class="page-item">--%>
-<%--                    <c:url var="currentPage" value="/showDish/${page}" />--%>
-<%--                    <a class="page-link" href="#" aria-label="Current">${page}</a>--%>
-<%--                </li>--%>
-
-<%--                <li class="page-item">--%>
-<%--                    <c:choose>--%>
-<%--                        <c:when test="${dishes.size() > 0}">--%>
-<%--                            <a class="page-link" href="${nextPage}" aria-label="Next">--%>
-<%--                                <span aria-hidden="true">&raquo;</span>--%>
-<%--                            </a>--%>
-<%--                        </c:when>--%>
-<%--                        <c:otherwise>--%>
-<%--                            <span class="page-link" aria-hidden="true">&raquo;</span>--%>
-<%--                        </c:otherwise>--%>
-<%--                    </c:choose>--%>
-<%--                </li>--%>
-<%--            </ul>--%>
-<%--        </nav>--%>
-<%--    </div>--%>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+<script>
+    document.getElementById('compartirBtn').addEventListener('click', function() {
+        // Obtener la URL actual del navegador
+        var url = window.location.href;
 
+        // Crear un elemento de entrada de texto temporal
+        var input = document.createElement('input');
+        input.setAttribute('value', url);
+        document.body.appendChild(input);
+
+        // Seleccionar y copiar el contenido del elemento de entrada de texto
+        input.select();
+        document.execCommand('copy');
+
+        // Eliminar el elemento de entrada de texto temporal
+        document.body.removeChild(input);
+
+        // Mostrar un mensaje de éxito (opcional)
+        alert('La URL se ha copiado al portapapeles.');
+    });
+
+</script>
 </body>
 </html>

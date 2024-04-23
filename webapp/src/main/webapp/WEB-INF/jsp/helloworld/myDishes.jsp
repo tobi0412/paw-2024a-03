@@ -39,10 +39,13 @@
                     </div>
                     <div class="row">
                         <div class="col">
-                            <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />
+                            <input type="number" id="cantidadInput${dish.id}" placeholder="Nuevo Stock" />
                         </div>
                         <div class="col">
-                            <button class="button3" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, ${dish.price}, ${dish.stock})">Agregar</button>
+                            <button class="button3">Actualizar</button>
+                        </div>
+                        <div class="col">
+                            <button class="button3">Eliminar</button>
                         </div>
                         <p>Quedan ${dish.stock} porciones</p>
                     </div>
