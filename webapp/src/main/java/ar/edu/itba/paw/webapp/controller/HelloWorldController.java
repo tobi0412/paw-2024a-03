@@ -25,6 +25,8 @@ import com.google.gson.JsonObject;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -43,6 +45,7 @@ public class HelloWorldController {
     private final UserService user_service;
     private final OrderService order_service;
     private final OrderDetailsService order_details_service;
+    private final EmailService email_service;
 
     private int current_page = 1;
 
@@ -51,7 +54,7 @@ public class HelloWorldController {
 
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service) {
+    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
@@ -59,6 +62,7 @@ public class HelloWorldController {
         this.order_service = order_service;
         this.order_details_service = order_details_service;
         this.user_service = us;
+        this.email_service = email_service;
 //        user_details = (PawUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
@@ -383,29 +387,50 @@ public class HelloWorldController {
 
     //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
     @RequestMapping(method = RequestMethod.POST, path ="/makeOrder")
-    public void makeOrder(@RequestBody String json) {
+    public ModelAndView makeOrder(@RequestBody String json) {
+
+        int id = getCurrentUser().getId();
 
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(json, JsonArray.class);
-        // ACA CREAS LA ORDEN
-        int[] ids = new int[jsonArray.size()];
+        int[] dish_ids = new int[jsonArray.size()];
         int[] cantidades = new int[jsonArray.size()];
 
          for (int i = 0; i < jsonArray.size(); i++) {
 
              JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
-             ids[i] = jsonObject.get("id").getAsInt();
+             dish_ids[i] = jsonObject.get("id").getAsInt();
              cantidades[i] = jsonObject.get("cant").getAsInt();
-             int newStock = dish_service.decreaseStock(ids[i],cantidades[i]);
+             int newStock = dish_service.decreaseStock(dish_ids[i],cantidades[i]);
              if(newStock == -1){
                  // TODO: NO HAY SUFICIENTE STOCK
              }
-
         }
-        // ACA AGREGAS LOS SUBITEMS
+        int id_chef;
+        Optional<Dish> o = dish_service.getDishById(dish_ids[0]);
+        if(!o.isPresent()){
+            return new ModelAndView("errors/error405");
+        }
+        Dish d = o.get();
+        id_chef = d.getFk_user();
+        //todo hacer que el status sea un fk a "Confirmada", "En camino", "Entregada" y con el Pago tambien
+        Instant instant = Instant.now();
+        Timestamp time = Timestamp.from(instant);
+        Order order = order_service.create(id, id_chef, "a", time, "a");
+
+        order_details_service.create(order.getId_order(), dish_ids, cantidades);
+        Optional<User> opt_chef = user_service.findById(id_chef);
+        if(opt_chef.isPresent()){
+            User chef = opt_chef.get();
+            email_service.sendHtmlMessage(chef.getEmail(), "¡Te han hecho un pedido!", "Has recibido un pedido.");
+            System.out.println("mail enviado");
+        }
+        System.out.println("mail no enviado");
 
 
+        return myOrders(id);
     }
+
 
 
 }
