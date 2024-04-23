@@ -37,8 +37,8 @@ public class OrderDaoJdbc implements OrderDao {
     public OrderDaoJdbc(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(ds)
-                .usingGeneratedKeyColumns("id_order")
-                .withTableName("order");
+                .usingGeneratedKeyColumns("order_id")
+                .withTableName("orders");
     }
 
     @Override
