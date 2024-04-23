@@ -78,7 +78,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
 
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish natural join users WHERE status = TRUE AND fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -96,14 +96,14 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category IN " + getCategories(category) + " AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish natural join users WHERE status = TRUE AND fk_category IN " + getCategories(category) + " AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
 
     }
 
     public int getCantDishByNeighborhood(int fkNeighborhood) {
-        String sql = "SELECT COUNT(*) FROM dish WHERE fk_neighborhood = ?";
+        String sql = "SELECT COUNT(*) FROM dish natural join users WHERE fk_neighborhood = ?";
         return jdbcTemplate.queryForObject(sql, new Object[]{fkNeighborhood}, Integer.class);
     }
 
