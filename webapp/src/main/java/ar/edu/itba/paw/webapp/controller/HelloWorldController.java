@@ -18,6 +18,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -310,12 +314,18 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(@PathVariable("userId")int userId){
 
-        final ModelAndView mav = new ModelAndView("helloworld/myDishes");
-        List<Dish> dishes;
-        dishes = dish_service.getDishByUser(userId);
+        Optional<User> u= user_service.findById(userId);
+        if(u.isPresent()) {
+            final ModelAndView mav = new ModelAndView("helloworld/myDishes");
+            List<Dish> dishes;
+            dishes = dish_service.getDishByUser(userId);
+            mav.addObject("user", u.get());
 
-        mav.addObject("dishes", dishes);
-        return mav;
+            mav.addObject("dishes", dishes);
+            return mav;
+        }else {
+            return showDishes(null,null);
+        }
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/myOrders/{userId:\\d+}")
@@ -326,6 +336,7 @@ public class HelloWorldController {
         mav.addObject("orders", orders);
         return mav;
     }
+
 
     @RequestMapping(method = RequestMethod.GET, path = "/myOrder/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId){
@@ -351,5 +362,25 @@ public class HelloWorldController {
 
         return user_service.findByMail(mail).orElseGet(()-> null );
     }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/makeOrder")
+    public void makeOrder(@RequestBody String json) {
+        System.out.println(json);
+
+        Gson gson = new Gson();
+        JsonArray jsonArray = gson.fromJson(json, JsonArray.class);
+
+        int[] ids = new int[jsonArray.size()];
+        int[] cantidades = new int[jsonArray.size()];
+
+         for (int i = 0; i < jsonArray.size(); i++) {
+            JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
+            ids[i] = jsonObject.get("id").getAsInt();
+            cantidades[i] = jsonObject.get("cant").getAsInt();
+        }
+
+
+    }
+
 
 }

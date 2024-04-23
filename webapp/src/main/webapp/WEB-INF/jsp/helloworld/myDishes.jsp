@@ -16,6 +16,25 @@
 <script>
     var order = [];
 
+    function enviarPedido() {
+
+        var xhr = new XMLHttpRequest();
+        var url = "/makeOrder";
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Content-Type", "application/json");
+
+        // Manejar la respuesta del servidor
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                // Manejar la respuesta del servidor si es necesario
+                console.log("Pedido realizado exitosamente.");
+            }
+        };
+
+        // Convertir el vector order a JSON y enviarlo al servidor
+        xhr.send(JSON.stringify(order));
+    }
+
     function agregar(name, cant, id, price) {
         if (cant > 0) {
             // Verificar si el elemento ya está en el carrito
@@ -119,13 +138,13 @@
         </div>
     </div>
     <div class="col-4">
-                    <div class="card mt-5">
-                        <div class="card-body text-center">
-                            <h2 class="card-title">Chef: (nombre)</h2>
-                            <img src="ruta/a/la/foto.jpg" class="img-fluid rounded-circle mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
-                            <p class="card-text">Barrio: (barrio).</p>
-                        </div>
-                    </div>
+        <div class="card mt-5">
+             <div class="card-body text-center">
+                  <h2 class="card-title">Chef: ${user.name}</h2>
+                 <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
+                 <img src="${chefImageUrl}" class="img-fluid rounded-circle mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+             </div>
+        </div>
 
 
         <h3>Mi carrito: </h3>
@@ -134,7 +153,7 @@
 
         </ol>
         <h4>Total: $<b id="precio-total"> 0 </b></h4>
-        <button class="button"> Pedir </button>
+        <button class="button" onclick="enviarPedido()">Pedir</button>
     </div>
 </div>
 
