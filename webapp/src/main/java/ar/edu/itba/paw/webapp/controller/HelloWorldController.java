@@ -74,13 +74,6 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path="/changePassword")
-    public ModelAndView changePassword(){
-        ModelAndView mav = new ModelAndView("helloworld/changePassword");
-        mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
-        return mav;
-    }
-
 
     @RequestMapping(method = RequestMethod.POST, path ="/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
@@ -162,21 +155,18 @@ public class HelloWorldController {
 
 
 
-    @RequestMapping(method = RequestMethod.POST, path ="/updatePassword")
-    public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
+    @RequestMapping(method = RequestMethod.POST, path ="/changePassword")
+    public ModelAndView changePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
                                    final BindingResult errors)  {
         // TODO: corregir las validaciones y q muestre el texto de error
-        System.out.println("Data recibida: "+form.getPassword());
         if(errors.hasErrors()) {
-            return updatePassword(form);
+            return changePassword(form);
         }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName(); // Nombre de usuario, en este caso el email
         Optional<User> u = user_service.findByMail(mail);
         if(u.isPresent()) {
             User user = u.get();
-
-            System.out.println("Voy a actualizar la clave");
             user_service.changePassword(user.getEmail(), form.getPassword());
 
         }else{
@@ -185,6 +175,17 @@ public class HelloWorldController {
 
         return myProfile();
     }
+
+    @RequestMapping(method = RequestMethod.GET, path="/changePassword")
+    public ModelAndView changePassword(@ModelAttribute("changePasswordForm") ChangePasswordForm form){
+        ModelAndView mav = new ModelAndView("helloworld/changePassword");
+        mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
+        return mav;
+    }
+
+
+
+
 
     public ModelAndView myProfile(){
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -197,11 +198,6 @@ public class HelloWorldController {
         }else{
             return login();
         }
-    }
-    @RequestMapping(method = RequestMethod.GET, path ="/updatePassword")
-    public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form)  {
-
-        return new ModelAndView("helloworld/changePassword");
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/loginUser")
@@ -241,8 +237,6 @@ public class HelloWorldController {
             @RequestParam(value = "category", required = false) int[] category) {
 
         current_page = page;
-
-//        System.out.println("Detalles de usuario: "+user_details.getUsername());
 
         if(current_page < 1){
             current_page = 1;
@@ -390,7 +384,6 @@ public class HelloWorldController {
     //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
     @RequestMapping(method = RequestMethod.POST, path ="/makeOrder")
     public void makeOrder(@RequestBody String json) {
-        System.out.println(json);
 
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(json, JsonArray.class);
