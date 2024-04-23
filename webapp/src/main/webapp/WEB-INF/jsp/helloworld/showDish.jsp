@@ -42,7 +42,7 @@
                             <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
                             <c:forEach var="selected_cat" items="${selected_cats}">
                                    <c:if test="${selected_cat == category.id}">checked</c:if>
-                            </c:forEach>
+                            </c:forEach>>
                             <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
                         </c:forEach>
                     </div>
@@ -81,12 +81,12 @@
 
         <!-- Grilla de productos -->
             <h4>Platos:</h4>
-            <c:if test="${selected_neighb.size()!=0 && selected_cats.size() !=0}">
+            <c:if test="${not empty selected_neighb or not empty selected_cats}">
                 <div class="row">
                     <div class="col">
                         <h6>Filtros aplicados:</h6>
                     </div>
-                    <div class="d-flex flex-row mb-3">
+                    <div class="col">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
                             <c:forEach var="selected_neighb" items="${selected_neighbs}">
                                 <c:if test="${selected_neighb == neighborhood.id}">

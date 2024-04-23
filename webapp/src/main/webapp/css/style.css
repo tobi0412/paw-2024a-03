@@ -41,12 +41,32 @@
     margin: 15px;
 }
 
+.button3 {
+    display: inline-block;
+    padding: 5px 5px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    background-color: #ff0101;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin: 15px;
+}
+
 .button:hover {
     background-color: #d60000;
 }
 
 
 .button2:hover {
+    background-color: #d60000;
+}
+
+.button3:hover {
     background-color: #d60000;
 }
 

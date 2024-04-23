@@ -35,7 +35,7 @@
                 <div class="row">
                         <label for="description">
                             <spring:message code="helloworld.createDish.description"/>
-                            <form:textarea path="description" placeholder="description" class="form-control w-100"/>
+                            <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
                         </label>
                         <form:errors path="description" element="p" cssClass="error"/>
                 </div>
@@ -68,9 +68,6 @@
                         </label>
                         <form:errors path="stock" element="p" cssClass="error"/>
                     </div>
-                </div>
-
-                <div class="row">
                     <div class="col">
                         <label for="price">Precio:
                             <form:input path="price" placeholder="Precio" type="number"/>
@@ -78,7 +75,6 @@
                         <form:errors path="price" element="p" cssClass="error" />
                     </div>
                 </div>
-
                 <div class="row">
                     <label for="image">Foto:</label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
@@ -91,7 +87,6 @@
                         <div class="position-absolute top-50 start-50 translate-middle">
                             <input type="submit" class="button" value="Enviar">
                         </div>
-
                     </div>
                 </div>
             </form:form>
