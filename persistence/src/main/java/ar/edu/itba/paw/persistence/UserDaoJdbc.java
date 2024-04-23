@@ -56,8 +56,7 @@ public class UserDaoJdbc implements UserDao {
     }
     @Override
     public User login(String mail, String password){
-
-        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ? and password = ?", new Object[] { mail,password }, ROW_MAPPER);
+        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ' "+mail+" ' and password = ' "+password+"'",  ROW_MAPPER);
         if (!list.isEmpty()) {
             return list.get(0);
         } else {

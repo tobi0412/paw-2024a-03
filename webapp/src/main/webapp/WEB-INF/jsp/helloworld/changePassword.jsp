@@ -34,13 +34,6 @@
             <div class="card-body">
                 <c:url value="/updatePassword" var="updatePass"/>
                 <form:form action="${updatePass}" method="post" modelAttribute="changePasswordForm">
-                    <div class="row">
-                        <label for="password" class="form-label">
-                            Contraseña:
-                            <form:input path="oldPassword" placeholder="Contraseña" type="password" class="form-control"/>
-                        </label>
-                        <form:errors path="oldPassword" element="p" cssClass="error"/>
-                    </div>
 
                     <div class="row">
                         <label for="password" class="form-label">

@@ -166,18 +166,42 @@ public class HelloWorldController {
     public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
                                    final BindingResult errors)  {
         // TODO: corregir las validaciones y q muestre el texto de error
-//        if(errors.hasErrors()) {
-//            return createUser(form);
-//        }
+        System.out.println("Data recibida: "+form.getPassword());
+        if(errors.hasErrors()) {
+            return updatePassword(form);
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String mail = auth.getName(); // Nombre de usuario, en este caso el email
+        Optional<User> u = user_service.findByMail(mail);
+        if(u.isPresent()) {
+            User user = u.get();
 
-        return showDishes(null,null);
+            System.out.println("Voy a actualizar la clave");
+            user_service.changePassword(user.getEmail(), form.getPassword());
+
+        }else{
+            return login();
+        }
+
+        return myProfile();
     }
 
+    public ModelAndView myProfile(){
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String mail = auth.getName(); // Nombre de usuario, en este caso el email
+
+        Optional<User> u = user_service.findByMail(mail);
+        if(u.isPresent()) {
+            User user = u.get();
+            return myProfile(user.getId());
+        }else{
+            return login();
+        }
+    }
     @RequestMapping(method = RequestMethod.GET, path ="/updatePassword")
     public ModelAndView updatePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form)  {
 
-        // TODO: CAMBIAR
-        return showDishes(null,null);
+        return new ModelAndView("helloworld/changePassword");
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/loginUser")
