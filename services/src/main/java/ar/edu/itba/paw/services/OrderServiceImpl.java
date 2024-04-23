@@ -15,7 +15,7 @@ public class OrderServiceImpl implements OrderService {
 
     public OrderServiceImpl(OrderDao orderDao) { this.orderDao = orderDao; }
     @Override
-    public Order create(int id_order, int user, int chef, String status, Timestamp date, String payment) { return orderDao.create(id_order, user, chef, status, date, payment);}
+    public Order create( int user, int chef, String status, Timestamp date, String payment) { return orderDao.create( user, chef, status, date, payment);}
 
     @Override
     public List<Order> getOrders(int user_id) { return orderDao.getOrders(user_id); }

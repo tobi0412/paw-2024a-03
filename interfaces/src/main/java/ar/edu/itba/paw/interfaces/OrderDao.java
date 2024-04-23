@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface OrderDao {
-    Order create(int id_order, int user, int chef, String status, Timestamp date, String payment);
+    Order create( int user, int chef, String status, Timestamp date, String payment);
 
     List<Order> getOrders(int user_id);
 

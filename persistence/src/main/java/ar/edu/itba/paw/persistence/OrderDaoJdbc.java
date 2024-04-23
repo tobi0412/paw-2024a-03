@@ -42,9 +42,8 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public Order create(int id_order, int user, int chef, String status, Timestamp date, String payment) {
+    public Order create( int user, int chef, String status, Timestamp date, String payment) {
         Map<String, Object> orderData = new HashMap<>();
-        orderData.put("id_order", id_order);
         orderData.put("user", user);
         orderData.put("chef", chef);
         orderData.put("status", status);
