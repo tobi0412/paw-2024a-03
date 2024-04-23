@@ -34,7 +34,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
-                .requestMatchers("/login", "/register","/").anonymous()
+                .requestMatchers("/", "/register","/login").anonymous()
 //                .requestMatchers("/myprofile").hasAnyRole("user")
 //                .requestMatchers("/post/edit").hasAnyRole("editor")
 //                 requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
