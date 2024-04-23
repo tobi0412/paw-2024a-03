@@ -96,7 +96,8 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user WHERE status = TRUE AND fk_category IN " + getCategories(category) + " AND fk_neighborhood IN " + getNeighborhoods(neighborhood)+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND users.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
 
