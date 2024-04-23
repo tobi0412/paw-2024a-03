@@ -32,7 +32,7 @@
                 <h3>Cambiar contraseña</h3>
             </div>
             <div class="card-body">
-                <c:url value="/changePassword" var="updatePass"/>
+                <c:url value="/myProfile/changePassword" var="updatePass"/>
                 <form:form action="${updatePass}" method="post" modelAttribute="changePasswordForm">
 
                     <div class="row">

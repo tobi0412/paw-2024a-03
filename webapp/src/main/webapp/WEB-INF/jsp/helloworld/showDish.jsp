@@ -67,15 +67,17 @@
             <h4>Cocineros:</h4>
             <div class="grid-container">
                 <c:forEach var="chef" items="${chefs}">
-                    <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
-                    <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
-                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                            <c:url value="/getImage/${chef.fk_image}" var="imageUrl" />
-                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                        </div>
+                    <c:if test="${chef.id != currentUser.id}">
+                        <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
+                        <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
+                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                <c:url value="/getImage/${chef.fk_image}" var="imageUrl" />
+                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                            </div>
 
-                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
-                    </div>
+                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
+                        </div>
+                    </c:if>
                 </c:forEach>
             </div>
 

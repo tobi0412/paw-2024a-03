@@ -10,7 +10,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -20,7 +19,6 @@ import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import javax.validation.Valid;
@@ -30,8 +28,6 @@ import java.time.Instant;
 import java.util.*;
 
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-
 
 
 @Controller
@@ -142,6 +138,9 @@ public class HelloWorldController {
     public ModelAndView register(@Valid @ModelAttribute("userForm") UserForm form,
                                    final BindingResult errors)  {
 
+        if(!form.getPassword().equals(form.getRepeatPassword())){
+            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
+        }
         if(errors.hasErrors()) {
             return register(form);
         }
@@ -159,10 +158,13 @@ public class HelloWorldController {
 
 
 
-    @RequestMapping(method = RequestMethod.POST, path ="/changePassword")
+    @RequestMapping(method = RequestMethod.POST, path ="/myProfile/changePassword")
     public ModelAndView changePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
                                    final BindingResult errors)  {
         // TODO: corregir las validaciones y q muestre el texto de error
+        if(!form.getPassword().equals(form.getRepeatPassword())){
+            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
+        }
         if(errors.hasErrors()) {
             return changePassword(form);
         }
@@ -177,13 +179,13 @@ public class HelloWorldController {
             return login();
         }
 
-        return myProfile();
+        return myProfile(getCurrentUser().getId());
     }
 
-    @RequestMapping(method = RequestMethod.GET, path="/changePassword")
+    @RequestMapping(method = RequestMethod.GET, path="/myProfile/changePassword")
     public ModelAndView changePassword(@ModelAttribute("changePasswordForm") ChangePasswordForm form){
         ModelAndView mav = new ModelAndView("helloworld/changePassword");
-        mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
+        //mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
         return mav;
     }
 
@@ -338,7 +340,7 @@ public class HelloWorldController {
 
         Optional<User> u= user_service.findById(userId);
         if(u.isPresent()) {
-            final ModelAndView mav = new ModelAndView("helloworld/myDishes");
+            final ModelAndView mav = new ModelAndView("helloworld/chefMenu");
             List<Dish> dishes;
             dishes = dish_service.getDishByUser(userId);
             mav.addObject("user", u.get());

@@ -32,7 +32,10 @@
     </div>
         <div class="row">
             <div class="position-relative">
-                <button class="button2">Editar</button>
+                <c:url value="/changePassword" var="changePassword" />
+                <a href="changePassword">
+                    <button class="button2">Cambiar Contraseña</button>
+                </a>
             </div>
         </div>
 </div>

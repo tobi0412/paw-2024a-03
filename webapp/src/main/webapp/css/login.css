@@ -113,3 +113,7 @@ input:focus{
     cursor: pointer;
     transition: background-color 0.3s ease;
 }
+
+.error {
+    color: red;
+}
