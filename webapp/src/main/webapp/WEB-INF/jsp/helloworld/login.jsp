@@ -21,11 +21,6 @@
     <%@ include file="favicon.jsp" %>
 </head>
 <body>
-
-<div class="imagen-con-borde">
-    <c:url var="landingImg" value="/media/landingPhoto.png" />
-    <img src="${landingImg}" alt="Imagen de la landing page">
-</div>
 <div class="container">
     <div class="d-flex justify-content-center h-100">
         <div class="card">
@@ -35,7 +30,7 @@
             <div class="card-body">
                 <c:url value="/login" var="login"/>
                 <form action="${login}" method="post" >
-                    <form>
+
                         <div class="row">
                             <label class="form-label">
                                 <div class="input-group-prepend">
@@ -53,14 +48,12 @@
                         </div>
 
                         <div class="row">
-                            <div class="position-relative">
-                                <div class="position-absolute top-50 start-50 translate-middle">
-                                    <input type="submit" class="button" value="Enviar">
-                                </div>
+                            <div class="d-flex justify-content-center">
+                                <input type="submit" class="button" value="Enviar">
                             </div>
                         </div>
-                    </form>
-<%--                </form:form>--%>
+                </form>
+
             </div>
             <div class="card-footer">
                 <div class="d-flex justify-content-center links">

@@ -1,9 +1,44 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@page contentType="text/html;charset=UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+
 <html>
 <head>
     <title>Mi Perfil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <c:url var="cssCreateDishUrl" value="/css/createDish.css" />
+    <link href="${cssCreateDishUrl}" rel="stylesheet"/>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
 </head>
 <body>
+<%@ include file="AppBar.jsp" %>
+
+<div class="container-createDish">
+    <h2>Mi Perfil</h2>
+    <c:if test="${currentUser.is_chef == true}">
+        <div style="max-width: 100%; height: 120px; overflow: hidden;">
+            <c:url value="/getImage/${currentUser.fk_image}" var="imageUrl" />
+            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+        </div>
+    </c:if>
+    <div class="row">
+        <h6>${currentUser.name}</h6>
+    </div>
+    <div class="row">
+        <h6>${currentUser.email}</h6>
+    </div>
+    <div class="row">
+        <h6>${currentUser.phone_number}</h6>
+    </div>
+        <div class="row">
+            <div class="position-relative">
+                <button class="button2">Editar</button>
+            </div>
+        </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 
 </body>
 </html>

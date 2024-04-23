@@ -116,13 +116,12 @@ public class HelloWorldController {
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/registerChef")
-    public ModelAndView registerChef(@ModelAttribute("ChefForm") ChefForm form, final BindingResult errors) throws IOException {
+    public ModelAndView registerChef(@Valid @ModelAttribute("ChefForm") ChefForm form, final BindingResult errors) throws IOException {
         if(errors.hasErrors()) {
             return registerChef(form);
         }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName(); // Nombre de usuario, en este caso el email
-        System.out.println("Address: "+form.getAddress()+" fk_barrio: "+ form.getFk_neighborhood()+" mail: "+mail);
 
         byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
         int fk_image = image_service.uploadImage(fileBytes);
@@ -233,6 +232,9 @@ public class HelloWorldController {
             dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
         }
 
+        List<User> chefs = user_service.getChefs();
+        mav.addObject("chefs", chefs);
+
         List<Category> categories = category_service.getCategoriesAndCant();
         mav.addObject("categories", categories);
 
@@ -301,6 +303,17 @@ public class HelloWorldController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
+    public ModelAndView dishesByChef(@PathVariable("userId")int userId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/myDishes");
+        List<Dish> dishes;
+        dishes = dish_service.getDishByUser(userId);
+
+        mav.addObject("dishes", dishes);
+        return mav;
+    }
+
     @RequestMapping(method = RequestMethod.GET, path = "/myOrders/{userId:\\d+}")
     public ModelAndView myOrders(@PathVariable("userId")int userId){
 
@@ -325,6 +338,14 @@ public class HelloWorldController {
 
         final ModelAndView mav = new ModelAndView("helloworld/myProfile");
         return mav;
+    }
+
+    @ModelAttribute("currentUser")
+    public User getCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String mail = auth.getName(); // Nombre de usuario, en este caso el email
+
+        return user_service.findByMail(mail).orElseGet(()-> null );
     }
 
 }

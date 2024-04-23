@@ -21,7 +21,7 @@
 <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 
 <div class="container-createDish">
-    <h2>Registrarse!</h2>
+    <h2>Registrarse</h2>
     <c:url value="/register" var="create"/>
     <form:form action="${create}" method="post" modelAttribute="userForm">
         <div class="row">

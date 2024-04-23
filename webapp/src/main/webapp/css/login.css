@@ -1,4 +1,11 @@
 @import url('https://fonts.googleapis.com/css?family=Numans');
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 0;
+    background-image: url('/media/landingPhoto.png')
+}
 
 html,body{
     background-size: cover;

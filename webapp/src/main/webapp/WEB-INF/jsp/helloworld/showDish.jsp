@@ -42,7 +42,7 @@
                             <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
                             <c:forEach var="selected_cat" items="${selected_cats}">
                                    <c:if test="${selected_cat == category.id}">checked</c:if>
-                            </c:forEach>>
+                            </c:forEach>
                             <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
                         </c:forEach>
                     </div>
@@ -62,43 +62,50 @@
                 </c:if>
             </form>
         </div>
-        <!-- Grilla de productos -->
         <div class="col-10">
-            <c:if test="${dishes.size()==0}">
-                <!--TODO: sacar el center-->
-                <center>
-                    <h2>No se encontraron resultados</h2>
-                    <c:url var="goHome" value="/showDish" />
-                    <a href="${goHome}">
-                        <button class="apply-button w-100">
-                            Eliminar filtros
-                        </button>
-                    </a>
-                </center>
-            </c:if>
-            <c:if test="${selected_neighb.size()!=0}">
+        <!-- Grilla de chefs-->
+            <h4>Cocineros:</h4>
+            <div class="grid-container">
+                <c:forEach var="chef" items="${chefs}">
+                    <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
+                    <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
+                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                            <c:url value="/getImage/${chef.fk_image}" var="imageUrl" />
+                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                        </div>
+
+                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
+                    </div>
+                </c:forEach>
+            </div>
+
+        <!-- Grilla de productos -->
+            <h4>Platos:</h4>
+            <c:if test="${selected_neighb.size()!=0 && selected_cats.size() !=0}">
                 <div class="row">
                     <div class="col">
                         <h6>Filtros aplicados:</h6>
                     </div>
-                    <c:forEach var="neighborhood" items="${neighborhoods}">
-                        <c:forEach var="selected_neighb" items="${selected_neighbs}">
-                            <c:if test="${selected_neighb == neighborhood.id}">
-                                <div class="col">
-                                    <button type="button" class="chipbutton" style="display: flex; align-items: center;">
-                                        <div class="col">
-                                                ${neighborhood.name}
-                                        </div>
-                                        <div class="col">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                                            </svg>
-                                        </div>
-                                    </button>
-                                </div>
-                            </c:if>
+                    <div class="d-flex flex-row mb-3">
+                        <c:forEach var="neighborhood" items="${neighborhoods}">
+                            <c:forEach var="selected_neighb" items="${selected_neighbs}">
+                                <c:if test="${selected_neighb == neighborhood.id}">
+                                    <div class="col">
+                                        <button type="button" class="chipbutton" style="display: flex; align-items: center;">
+                                            <div class="col">
+                                                    ${neighborhood.name}
+                                            </div>
+                                            <div class="col">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+                                                </svg>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </c:if>
+                            </c:forEach>
                         </c:forEach>
-                    </c:forEach>
+                    </div>
                     <c:forEach var="category" items="${categories}">
                         <c:forEach var="selected_cat" items="${selected_cats}">
                             <c:if test="${selected_cat == category.id}">
@@ -118,6 +125,12 @@
                         </c:forEach>
                     </c:forEach>
                 </div>
+                <c:if test="${dishes.size()==0}">
+                    <!--TODO: sacar el center-->
+                    <center>
+                        <h2>No se encontraron resultados</h2>
+                    </center>
+                </c:if>
             </c:if>
             <div class="grid-container">
                 <c:forEach var="dish" items="${dishes}">
