@@ -22,16 +22,7 @@ public class DishForm {
     @Positive
     private Double price;
 
-    @NotEmpty
-    @Pattern(regexp = "^\\d{8,10}$")
-    private String phone;
-
-    @Email
-    @NotEmpty
-    private String mail;
-
     private int category;
-    private int neighborhood;
     private int step;
 
     @NotNull(message = "La imagen es requerida.")
@@ -54,21 +45,11 @@ public class DishForm {
         return price;
     }
 
-    public String getPhone() {
-        return phone;
-    }
-
-    public String getMail() {
-        return mail;
-    }
 
     public int getCategory() {
         return category;
     }
 
-    public int getNeighborhood() {
-        return neighborhood;
-    }
 
     public int getStep() {
         return step;
@@ -90,21 +71,9 @@ public class DishForm {
         this.price = price;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public void setMail(String mail) {
-        this.mail = mail;
-    }
-
 
     public void setCategory(int category) {
         this.category = category;
-    }
-
-    public void setNeighborhood(int neighborhood) {
-        this.neighborhood = neighborhood;
     }
 
     public void setStep(int step) {

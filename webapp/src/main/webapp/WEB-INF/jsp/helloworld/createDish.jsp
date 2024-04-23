@@ -41,14 +41,6 @@
                 </div>
 
 
-
-                <div class="row">
-                        <label for="mail">Mail:
-                            <form:input path="mail" placeholder="Mail" type="text"/>
-                        </label>
-                        <form:errors path="mail" element="p" cssClass="error"/>
-                </div>
-
                 <div class="row">
                     <div class="col">
                         <label for="category">Categoría:</label>
@@ -72,18 +64,9 @@
                 <div class="row">
                     <div class="col">
                         <label for="stock">Stock:
-<%--                            id="stock" name="stock" esto lo saque del input--%>
+                            <form:input path="stock" type="number" placeholder="Stock" />
                         </label>
-                        <form:input path="stock" type="number" placeholder="Stock" />
                         <form:errors path="stock" element="p" cssClass="error"/>
-                    </div>
-
-                    <div class="col">
-                        <label for="phone">Teléfono:
-
-                        </label>
-                        <form:input path="phone" placeholder="Telefono" type="text"/>
-                        <form:errors path="phone" element="p" cssClass="error"/>
                     </div>
                 </div>
 
@@ -93,14 +76,6 @@
                             <form:input path="price" placeholder="Precio" type="number"/>
                         </label>
                         <form:errors path="price" element="p" cssClass="error" />
-                    </div>
-                    <div class="col">
-                        <label for="neighborhood">Barrio:</label>
-                        <select id="neighborhood" name="neighborhood">
-                            <c:forEach var="neighborhood" items="${neighborhoods}">
-                                <option value="${neighborhood.id}">${neighborhood.name}</option>
-                            </c:forEach>
-                        </select>
                     </div>
                 </div>
 

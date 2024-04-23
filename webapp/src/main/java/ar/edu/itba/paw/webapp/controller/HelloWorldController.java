@@ -84,10 +84,14 @@ public class HelloWorldController {
         if(errors.hasErrors()) {
             return createDish(form);
         }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String mail = auth.getName(); // Nombre de usuario, en este caso el email
 
+        Optional<User> u = user_service.findByMail(mail);
+        User user = u.get();
         byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
         int fk_image = image_service.uploadImage(fileBytes);
-        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getNeighborhood(),fk_image,12345678);
+        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), fk_image, user.getId());
         return showSelectedDish(dish.getId());
     }
 

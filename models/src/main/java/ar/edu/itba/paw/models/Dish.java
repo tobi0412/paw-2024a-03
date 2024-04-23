@@ -14,11 +14,10 @@ public class Dish {
     private int fk_step;
     private int fk_category;
     private int fk_image;
-    private int fk_neighborhood;
     private int fk_user;
 
 
-    public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, int fk_step, int fk_category, int fk_image, int fk_neighborhood, int fk_user) {
+    public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, int fk_step, int fk_category, int fk_image, int fk_user) {
         this.dish_id = dish_id;
         this.name = name;
         this.description = description;
@@ -28,7 +27,6 @@ public class Dish {
         this.fk_step = fk_step;
         this.fk_category = fk_category;
         this.fk_image = fk_image;
-        this.fk_neighborhood = fk_neighborhood;
         this.fk_user = fk_user;
     }
 
@@ -68,9 +66,6 @@ public class Dish {
         return fk_image;
     }
 
-    public int getFk_neighborhood() {
-        return fk_neighborhood;
-    }
 
     public String getFormatedPrice(){
         DecimalFormat formato = new DecimalFormat("#,###");

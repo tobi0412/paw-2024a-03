@@ -6,8 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DishService {
-    Dish create(String name, int category, String description, int stock, boolean status, Double price, int step,  int neighborhood, int image_cod, int fk_user);
-
+    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user);
     void delete(int dish_id);
     List<Dish> getDishes(int page);
 

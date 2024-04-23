@@ -25,7 +25,6 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("fk_step"),
             rs.getInt("fk_category"),
             rs.getInt("fk_image"),
-            rs.getInt("fk_neighborhood"),
             rs.getInt("fk_user")
     );
     private final JdbcTemplate jdbcTemplate;
@@ -41,8 +40,7 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Dish create( String name, int category, String description, int stock, boolean status, Double price, int step,  int neighborhood, int image, int fk_user) {
-        // TODO: CARGAR IMAGEN Y SUBIR EL ID
+    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user){    // TODO: CARGAR IMAGEN Y SUBIR EL ID
 
         Map<String, Object> dishData = new HashMap<>();
         dishData.put("name", name);
@@ -54,10 +52,9 @@ public class DishDaoJdbc implements DishDao {
         dishData.put("fk_step", step);
         dishData.put("fk_category", category);
         dishData.put("fk_image", image);
-        dishData.put("fk_neighborhood", neighborhood);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
-        return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, neighborhood, fk_user);
+        return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, fk_user);
     }
     @Override
     public void delete(int dish_id) {
