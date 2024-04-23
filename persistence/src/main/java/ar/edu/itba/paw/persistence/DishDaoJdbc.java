@@ -124,15 +124,16 @@ public class DishDaoJdbc implements DishDao {
         String sql = "UPDATE dish SET status = ? WHERE id_dish = ?";
         jdbcTemplate.update(sql, status, dish_id);
     }
+
     @Override
     public int increaseStock(int dish_id, int stock) {
-        String updateSql = "UPDATE productos SET stock = stock + ? WHERE id_dish = ?";
+        String updateSql = "UPDATE dish SET stock = stock + ? WHERE id_dish = ?";
         int updatedRows = jdbcTemplate.update(updateSql, stock, dish_id);
 
         if (updatedRows == 0) {
             return -1;
         } else {
-            String selectSql = "SELECT stock FROM productos WHERE id_dish = ?";
+            String selectSql = "SELECT stock FROM dish WHERE id_dish = ?";
             int newStock = jdbcTemplate.queryForObject(selectSql, new Object[]{dish_id}, Integer.class);
             if (newStock > 0)
                 setAvailability(dish_id, true);
@@ -141,13 +142,13 @@ public class DishDaoJdbc implements DishDao {
     }
     @Override
     public int decreaseStock(int dish_id, int stock) {
-        String updateSql = "UPDATE productos SET stock = CASE WHEN stock - ? >= 0 THEN stock - ? ELSE stock END WHERE id_dish = ?";
+        String updateSql = "UPDATE dish SET stock = CASE WHEN stock - ? >= 0 THEN stock - ? ELSE stock END WHERE id_dish = ?";
         int updatedRows = jdbcTemplate.update(updateSql, stock, stock, dish_id);
 
         if (updatedRows == 0) {
             return -1;
         } else {
-            String selectSql = "SELECT stock FROM productos WHERE id_dish = ?";
+            String selectSql = "SELECT stock FROM dish WHERE id_dish = ?";
             int newStock = jdbcTemplate.queryForObject(selectSql, new Object[]{dish_id}, Integer.class);
             if (newStock == 0)
                 setAvailability(dish_id, false);

@@ -363,21 +363,29 @@ public class HelloWorldController {
         return user_service.findByMail(mail).orElseGet(()-> null );
     }
 
+    //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
     @RequestMapping(method = RequestMethod.POST, path ="/makeOrder")
     public void makeOrder(@RequestBody String json) {
         System.out.println(json);
 
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(json, JsonArray.class);
-
+        // ACA CREAS LA ORDEN
         int[] ids = new int[jsonArray.size()];
         int[] cantidades = new int[jsonArray.size()];
 
          for (int i = 0; i < jsonArray.size(); i++) {
-            JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
-            ids[i] = jsonObject.get("id").getAsInt();
-            cantidades[i] = jsonObject.get("cant").getAsInt();
+
+             JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
+             ids[i] = jsonObject.get("id").getAsInt();
+             cantidades[i] = jsonObject.get("cant").getAsInt();
+             int newStock = dish_service.decreaseStock(ids[i],cantidades[i]);
+             if(newStock == -1){
+                 // TODO: NO HAY SUFICIENTE STOCK
+             }
+
         }
+        // ACA AGREGAS LOS SUBITEMS
 
 
     }
