@@ -329,11 +329,48 @@ public class HelloWorldController {
 
         final ModelAndView mav = new ModelAndView("helloworld/myDishes");
         List<Dish> dishes;
-        dishes = dish_service.getDishByUser(userId);
+        dishes = dish_service.getDishByUserWithoutStatus(userId);
 
         mav.addObject("dishes", dishes);
         return mav;
     }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/updateStockDish")
+    public ModelAndView updateStockDish(@ModelAttribute("updateStockForm") UpdateStockForm form){
+        System.out.println("actualizo a "+form.getStock());
+        dish_service.updateStock(form.getIdUser(), form.getStock(), form.getIdDish());
+        return myDishes(form.getIdUser());
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/deleteDish")
+    public ModelAndView deleteDish(
+            @RequestParam(value = "userId", required = true) int userId,
+            @RequestParam(value = "dishId", required = true) int dishId) {
+        User current = getCurrentUser();
+        if (current.getId() == userId) {
+            dish_service.delete(dishId);
+            return myDishes(userId);
+        } else {
+            // mandar a permiso denegado
+            return landing();
+        }
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/changeAvailability")
+    public ModelAndView changeAvailability(
+            @RequestParam(value = "userId", required = true) int userId,
+            @RequestParam(value = "dishId", required = true) int dishId,
+            @RequestParam(value = "available", required = true) boolean available) {
+        User current = getCurrentUser();
+        if (current.getId() == userId) {
+            dish_service.setAvailability(dishId,available);
+            return myDishes(userId);
+        } else {
+            // mandar a permiso denegado
+            return landing();
+        }
+    }
+
 
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(@PathVariable("userId")int userId){

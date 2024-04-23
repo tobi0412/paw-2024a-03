@@ -38,15 +38,48 @@
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
                     </div>
                     <div class="row">
+                        <c:url value="/updateStockDish" var="reg"/>
+                        <form:form action="${reg}" method="post" modelAttribute="updateStockForm" enctype="multipart/form-data">
                         <div class="col">
-                            <input type="number" id="cantidadInput${dish.id}" placeholder="Nuevo Stock" />
+                            <input type="number" id="stock" name="stock" placeholder="Nuevo Stock" />
                         </div>
-                        <div class="col">
-                            <button class="button3">Actualizar</button>
-                        </div>
-                        <div class="col">
-                            <button class="button3">Eliminar</button>
-                        </div>
+                            <input type="hidden" id="orderInput" name="idDish" value="${dish.id}">
+                            <input type="hidden" id="orderInput" name="idUser" value="${dish.fk_user}">
+                            <input type="submit" class="button" value="Actualizar">
+                        </form:form>
+
+                        <c:url value="/changeAvailability" var="availab">
+                            <c:param name="userId" value="${userId}" />
+                            <c:param name="dishId" value="${dish.id}" />
+                            <c:param name="available" value="true" />
+                        </c:url>
+                        <a href="${availab}">
+                            <div class="col">
+                                <button class="button3">Available true</button>
+                            </div>
+                        </a>
+
+                        <c:url value="/changeAvailability" var="availab">
+                            <c:param name="userId" value="${userId}" />
+                            <c:param name="dishId" value="${dish.id}" />
+                            <c:param name="available" value="false" />
+                        </c:url>
+                        <a href="${availab}">
+                            <div class="col">
+                                <button class="button3">Available false</button>
+                            </div>
+                        </a>
+                        <c:url value="/deleteDish" var="delDish">
+                            <c:param name="userId" value="${userId}" />
+                            <c:param name="dishId" value="${dish.id}" />
+                        </c:url>
+                        <a href="${delDish}">
+                            <div class="col">
+                                <button class="button3">Eliminar</button>
+                            </div>
+                        </a>
+
+
                         <p>Quedan ${dish.stock} porciones</p>
                     </div>
                 </div>

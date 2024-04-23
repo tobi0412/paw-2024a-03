@@ -120,6 +120,12 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
+    public List<Dish> getDishByUserWithoutStatus(int fk_user) {
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user;
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
     public void setAvailability(int dish_id, boolean status) {
         String sql = "UPDATE dish SET status = ? WHERE id_dish = ?";
         jdbcTemplate.update(sql, status, dish_id);
@@ -154,6 +160,12 @@ public class DishDaoJdbc implements DishDao {
                 setAvailability(dish_id, false);
             return newStock;
         }
+    }
+
+    @Override
+    public void updateStock(int userId,int newStock,int dishId){
+        String updateSql = "UPDATE dish SET stock =? WHERE id_dish = ? and fk_user = ?";
+        jdbcTemplate.update(updateSql, newStock, dishId, userId);
     }
 
     private String getNeighborhoods(int[] fkNeighborhood) {

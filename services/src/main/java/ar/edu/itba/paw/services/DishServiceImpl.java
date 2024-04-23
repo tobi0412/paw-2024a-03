@@ -69,4 +69,14 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public int decreaseStock(int dish_id, int stock) { return dishDao.decreaseStock(dish_id, stock);}
+
+    @Override
+    public void updateStock(int userId,int newStock,int dishId){
+        dishDao.updateStock(userId,newStock,dishId);
+    }
+
+    @Override
+    public List<Dish> getDishByUserWithoutStatus(int fk_user){
+        return dishDao.getDishByUserWithoutStatus(fk_user);
+    }
 }

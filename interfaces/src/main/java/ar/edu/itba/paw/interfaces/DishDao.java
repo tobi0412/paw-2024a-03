@@ -29,4 +29,6 @@ public interface DishDao {
 
     int getCantDishByNeighborhood (int fk);
     int getCantDishByCategory (int fk);
+    void updateStock(int userId,int newStock,int dishId);
+    List<Dish> getDishByUserWithoutStatus(int fk_user);
 }
