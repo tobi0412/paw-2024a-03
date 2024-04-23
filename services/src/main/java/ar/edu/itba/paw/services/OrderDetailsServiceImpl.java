@@ -14,5 +14,7 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
 
     public OrderDetails create(int id_order, int id_dish, int quantity) { return orderDetailsDao.create(id_order, id_dish, quantity); }
 
+    public void create(int id_order, int[] id_dish, int[] quantity) { orderDetailsDao.create(id_order, id_dish, quantity); }
+
     public List<OrderDetails> getOrderDetails(int id_order) { return orderDetailsDao.getOrderDetails(id_order); }
 }
