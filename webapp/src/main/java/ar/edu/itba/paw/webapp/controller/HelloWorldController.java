@@ -387,12 +387,14 @@ public class HelloWorldController {
 
     //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
     @RequestMapping(method = RequestMethod.POST, path ="/makeOrder")
-    public ModelAndView makeOrder(@RequestBody String json) {
+    public ModelAndView makeOrder(@ModelAttribute("json") String j) {
+
+        System.out.println("Desde el controller:" + j);
 
         int id = getCurrentUser().getId();
 
         Gson gson = new Gson();
-        JsonArray jsonArray = gson.fromJson(json, JsonArray.class);
+        JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
         int[] dish_ids = new int[jsonArray.size()];
         int[] cantidades = new int[jsonArray.size()];
 
@@ -426,7 +428,6 @@ public class HelloWorldController {
             System.out.println("mail enviado");
         }
         System.out.println("mail no enviado");
-
 
         return myOrders(id);
     }

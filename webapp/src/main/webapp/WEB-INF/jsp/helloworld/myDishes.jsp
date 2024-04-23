@@ -16,23 +16,12 @@
 <script>
     var order = [];
 
-    function enviarPedido() {
 
-        var xhr = new XMLHttpRequest();
-        var url = "/makeOrder";
-        xhr.open("POST", url, true);
-        xhr.setRequestHeader("Content-Type", "application/json");
-
-        // Manejar la respuesta del servidor
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4 && xhr.status === 200) {
-                // Manejar la respuesta del servidor si es necesario
-                console.log("Pedido realizado exitosamente.");
-            }
-        };
-
-        // Convertir el vector order a JSON y enviarlo al servidor
-        xhr.send(JSON.stringify(order));
+    function actualizarCampoOrder() {
+        // Obtener el campo oculto
+        var orderInput = document.getElementById("orderInput");
+        // Asignar el valor de la variable order al campo oculto
+        orderInput.value = JSON.stringify(order);
     }
 
     function agregar(name, cant, id, price, stock) {
@@ -81,6 +70,7 @@
             }
 
             // Actualizar el precio total
+
             actualizarPrecioTotal();
         }
         console.log(JSON.stringify(order));
@@ -108,6 +98,7 @@
             total += subtotal;
         });
         document.getElementById("precio-total").textContent = total.toFixed(0);
+        actualizarCampoOrder();
     }
 
 </script>
@@ -164,7 +155,11 @@
 
         </ol>
         <h4>Total: $<b id="precio-total"> 0 </b></h4>
-        <button class="button" onclick="enviarPedido()">Pedir</button>
+        <c:url value="/makeOrder" var="makeOrder"/>
+        <form:form action="${makeOrder}" method="post" modelAttribute="json">
+            <input type="hidden" id="orderInput" name="json" value="">
+            <input type="submit" class="button" value="Pedir">
+        </form:form>
     </div>
 </div>
 
