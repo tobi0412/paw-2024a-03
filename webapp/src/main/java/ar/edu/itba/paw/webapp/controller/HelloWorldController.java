@@ -376,6 +376,7 @@ public class HelloWorldController {
         List<Order> orders = order_service.getOrders(userId);
         List<User> chefs = new ArrayList<>();
         for(Order order : orders) {
+            order.setDetails(order_details_service.getOrderDetails(order.getId_order()));
             Optional<User> chef = user_service.findById(order.getChef());
             if(chef.isPresent()) {
                 chefs.add(chef.get());
@@ -407,7 +408,6 @@ public class HelloWorldController {
         final ModelAndView mav = new ModelAndView("helloworld/mySales");
         List<Order> sales = order_service.getSales(userId);
         for (Order o : sales){
-            System.out.println("Busco el detail de: "+o.getId_order());
             o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
             Optional<User> op = user_service.findById(o.getUser());
             if(op.isPresent()) {

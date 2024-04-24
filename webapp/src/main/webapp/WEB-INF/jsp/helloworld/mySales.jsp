@@ -14,6 +14,8 @@
 </head>
 <body>
 <%@ include file="AppBar.jsp" %>
+
+<h4 style="text-align: center;">Mis ventas</h4>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="sale" items="${sales}" varStatus="loop">

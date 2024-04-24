@@ -20,6 +20,7 @@
             <c:url var="goHome" value="/showDish" />
         </div>
     </c:if>
+<h4 style="text-align: center;">Mis pedidos</h4>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="order" items="${orders}" varStatus="loop">
@@ -29,7 +30,9 @@
                     <h5 class="mb-1">${chefs[loop.index].name}</h5>
                     <small>${order.date}</small>
                 </div>
-<%--                <p class="mb-1">${order.getItems}</p>--%>
+                <c:forEach var="subItem" items="${order.details}">
+                    <p> <b>${subItem.quantity}</b> ${subItem.dish_name}</p>
+                </c:forEach>
             </div>
         </c:forEach>
     </div>
