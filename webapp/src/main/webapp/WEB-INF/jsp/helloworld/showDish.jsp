@@ -54,7 +54,7 @@
 
                 <button class="apply-button">Aplicar Filtros</button>
                 <c:if test="${not empty selected_neighbs or not empty selected_cats}">
-                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category'); removeFilters('neighborhood')">Limpiar Filtros</button>
+                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
                 </c:if>
             </form>
         </div>
@@ -213,21 +213,21 @@
         window.location.href = url.toString();
     }
 
-    function removeFilters(paramName) {
+    function removeFilters(paramName1, paramName2) {
         // Obtiene la URL actual
         var url = new URL(window.location.href);
         // Obtiene los parámetros de la URL
         var searchParams = new URLSearchParams(url.search);
         // Elimina el parámetro de filtro especificado de los parámetros de la URL
-        searchParams.delete(paramName);
+        searchParams.delete(paramName1);
+        searchParams.delete(paramName2);
         // Actualiza la búsqueda de la URL con los parámetros modificados
         url.search = searchParams.toString();
         // Navega a la nueva URL sin el parámetro de filtro
         window.location.href = url.toString();
+        event.preventDefault();
     }
 </script>
 
-
 </body>
-
 </html>
