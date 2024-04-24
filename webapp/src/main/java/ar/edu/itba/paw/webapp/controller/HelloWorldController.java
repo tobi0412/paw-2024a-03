@@ -304,23 +304,25 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/myDishes/{userId:\\d+}")
-    public ModelAndView myDishes(@PathVariable("userId")int userId){
-
+    @RequestMapping(method = RequestMethod.GET, path = "/myDishes")
+    public ModelAndView myDishes(){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("helloworld/myDishes");
         List<Dish> dishes;
-        dishes = dish_service.getDishByUserWithoutStatus(userId);
+        dishes = dish_service.getDishByUserWithoutStatus(current.getId());
 
         mav.addObject("dishes", dishes);
         return mav;
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/updateStockDish")
-    public ModelAndView updateStockDish(@ModelAttribute("updateStockForm") UpdateStockForm form){
-        System.out.println("actualizo a "+form.getStock());
+    public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form/*, final BindingResult errors*/){
         User current = getCurrentUser();
+//        if(errors.hasErrors()){
+//            myDishes();
+//        }
         dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
-        return myDishes(form.getIdUser());
+        return myDishes();
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/deleteDish")
@@ -330,7 +332,7 @@ public class HelloWorldController {
         User current = getCurrentUser();
         if (current.getId() == userId) {
             dish_service.delete(dishId);
-            return myDishes(userId);
+            return myDishes();
         } else {
             // mandar a permiso denegado
             return landing();
@@ -343,7 +345,7 @@ public class HelloWorldController {
             @RequestParam(value = "available", required = true) boolean available) {
         User current = getCurrentUser();
             dish_service.setAvailability(dishId,available);
-            return myDishes(current.getId());
+            return myDishes();
     }
 
 
@@ -364,11 +366,11 @@ public class HelloWorldController {
         }
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/myOrders/{userId:\\d+}")
-    public ModelAndView myOrders(@PathVariable("userId")int userId){
-
+    @RequestMapping(method = RequestMethod.GET, path = "/myOrders")
+    public ModelAndView myOrders(){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("helloworld/myOrders");
-        List<Order> orders = order_service.getOrders(userId);
+        List<Order> orders = order_service.getOrders(current.getId());
         List<User> chefs = new ArrayList<>();
         for(Order order : orders) {
             order.setDetails(order_details_service.getOrderDetails(order.getId_order()));
@@ -397,11 +399,11 @@ public class HelloWorldController {
     }
 
 
-    @RequestMapping(method = RequestMethod.GET, path = "/mySales/{userId:\\d+}")
-    public ModelAndView mySales(@PathVariable("userId")int userId){
-
+    @RequestMapping(method = RequestMethod.GET, path = "/mySales")
+    public ModelAndView mySales(){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("helloworld/mySales");
-        List<Order> sales = order_service.getSales(userId);
+        List<Order> sales = order_service.getSales(current.getId());
         for (Order o : sales){
             o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
             Optional<User> op = user_service.findById(o.getUser());
@@ -409,7 +411,7 @@ public class HelloWorldController {
                 o.setClient(op.get());
             }
         }
-        mav.addObject("user", getCurrentUser());
+        mav.addObject("user", current);
         mav.addObject("sales", sales);
         return mav;
     }
@@ -508,7 +510,7 @@ public class HelloWorldController {
         }
 
 
-        return myOrders(id);
+        return myOrders();
     }
 
 

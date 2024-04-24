@@ -26,7 +26,7 @@
                         </div>
                     </div>
                 </c:forEach>
-                <c:url var="goBack" value="/myOrders/${currentUser.id}"/>
+                <c:url var="goBack" value="/myOrders"/>
                 <!--todo SACAR CENTER -->
                 <center>
                     <a href="${goBack}">

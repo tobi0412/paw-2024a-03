@@ -32,12 +32,12 @@
                             <c:url var="myProfile" value="/myProfile/${currentUser.id}" />
                             <li><a class="dropdown-item" href="${myProfile}">Mi perfil</a></li>
                             <c:if test="${currentUser.is_chef == true}">
-                                <c:url var="myDishes" value="/myDishes/${currentUser.id}" />
+                                <c:url var="myDishes" value="/myDishes" />
                                 <li><a class="dropdown-item" href="${myDishes}">Mis platos</a></li>
-                                <c:url var="mySales" value="/mySales/${currentUser.id}" />
+                                <c:url var="mySales" value="/mySales" />
                                 <li><a class="dropdown-item" href="${mySales}">Mis ventas</a></li>
                             </c:if>
-                            <c:url var="myOrders" value="/myOrders/${currentUser.id}" />
+                            <c:url var="myOrders" value="/myOrders" />
                             <li><a class="dropdown-item" href="${myOrders}">Mis pedidos</a></li>
                             <c:if test="${currentUser != null}">
                                 <c:url var="logout" value="/logout" />

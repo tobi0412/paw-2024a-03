@@ -21,7 +21,8 @@
         <c:forEach var="sale" items="${sales}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/saleDetail/${sale.id_order}" />
 <%--            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">--%>
-            <div class="product" style="cursor: pointer">
+<%--            AGREGAR ESTO DSP: style="cursor: pointer"--%>
+            <div class="product" >
                 <div class="d-flex w-100 justify-content-between">
                     <h5 class="mb-1">${sale.client.name}</h5>
                     <small>${sale.date}</small>

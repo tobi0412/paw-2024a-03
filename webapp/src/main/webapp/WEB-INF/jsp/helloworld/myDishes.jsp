@@ -13,6 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <%@ include file="favicon.jsp" %>
 </head>
+
 <body>
 <%@ include file="AppBar.jsp" %>
 <div class="row">
@@ -39,13 +40,14 @@
                     <div class="row">
                         <c:url value="/updateStockDish" var="reg"/>
                         <form:form action="${reg}" method="post" modelAttribute="updateStockForm" enctype="multipart/form-data">
-                        <div class="col">
-                            <input type="number" id="stock" name="stock" placeholder="Nuevo Stock" />
-                        </div>
-                            <input type="hidden" id="orderInput" name="idDish" value="${dish.id}">
-                            <input type="hidden" id="orderInput" name="idUser" value="${dish.id}">
+                            <div class="col">
+                                <input type="number" id="stock_${dish.id}" name="stock" placeholder="Nuevo Stock" />
+                            </div>
+                            <input type="hidden" id="orderInput_${dish.id}" name="idDish" value="${dish.id}">
+                            <input type="hidden" id="orderInput_${dish.id}" name="idUser" value="${dish.id}">
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Actualizar">
                         </form:form>
+
 
                         <c:url value="/changeAvailability" var="availabTrue">
                             <c:param name="dishId" value="${dish.id}" />
@@ -91,6 +93,22 @@
         </div>
     </div>
 </div>
+
+<script>
+    // Script para validar que el stock sea un número entero y positivo
+    <c:forEach var="dish" items="${dishes}">
+    document.getElementById('updateStockForm_${dish.id}').addEventListener('submit', function(event) {
+        var stockInput = document.getElementById('stock_${dish.id}');
+        var stockValue = parseInt(stockInput.value);
+
+        if (isNaN(stockValue) || stockValue <= 0 || stockValue % 1 !== 0) {
+            alert("El stock debe ser un número entero y positivo.");
+            event.preventDefault(); // Evitar que el formulario se envíe si la validación falla
+        }
+    });
+    </c:forEach>
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 

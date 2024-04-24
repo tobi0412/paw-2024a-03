@@ -2,10 +2,11 @@ package ar.edu.itba.paw.webapp.form;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.PositiveOrZero;
 import javax.validation.constraints.Size;
 
 public class UpdateStockForm {
-    @NotEmpty
+    @PositiveOrZero
     private int stock;
     private int idDish;
     private int idUser;
