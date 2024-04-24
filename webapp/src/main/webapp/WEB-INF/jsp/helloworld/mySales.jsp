@@ -1,0 +1,41 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<html>
+<head>
+    <title>Mis Ventas</title>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
+    <c:url var="cssDishUrl" value="/css/showDish.css" />
+    <link href="${cssDishUrl}" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <%@ include file="favicon.jsp" %>
+</head>
+<body>
+<%@ include file="AppBar.jsp" %>
+<c:if test="${dishes.size()==0}">
+    <div class="text-center">
+        <h2>No se encontraron resultados</h2>
+        <c:url var="goHome" value="/showDish" />
+    </div>
+</c:if>
+<div class="col-md-6 mx-auto" style="margin-top:20px">
+    <div class="list-group">
+        <c:forEach var="sale" items="${sales}" varStatus="loop">
+            <c:url var="goToSelectedOrder" value="/saleDetail/${sale.id_order}" />
+            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">${user[loop.index].name}</h5>
+                    <small>${sale.date}</small>
+                </div>
+                    <%--                <p class="mb-1">${order.getItems}</p>--%>
+            </div>
+        </c:forEach>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+</body>
+</html>
