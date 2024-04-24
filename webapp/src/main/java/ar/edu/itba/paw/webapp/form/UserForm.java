@@ -13,12 +13,12 @@ public class UserForm {
 
     @NotEmpty
     @Size(min=3, max = 255)
-    @Pattern(regexp = "[a-zA-Z]+")
+    @Pattern(regexp = "[a-zA-Z ]+")
     private String first_name;
 
     @NotEmpty
     @Size(min=3, max = 255)
-    @Pattern(regexp = "[a-zA-Z]+")
+    @Pattern(regexp = "[a-zA-Z ]+")
     private String last_name;
 
     @Email

@@ -25,6 +25,7 @@
     }
 
     function agregar(name, cant, id, price, stock) {
+
         if (cant > 0) {
             // Verificar si el elemento ya está en el carrito
             var index = order.findIndex(item => item.id === id);
@@ -37,6 +38,7 @@
                     alert("No hay stock disponible para "+order[index].cant+" unidades, quedan disponibles "+disp+" unidades");
                     order[index].cant -= parseInt(cant);
                 }else{
+
                     var totalPrice = order[index].cant * price;
                     var item = document.getElementById("item_" + id);
                     var itemContent = item.querySelector(".ms-2");
@@ -44,7 +46,9 @@
                     var subtotal = item.querySelector("p");
                     itemContent.innerHTML = '<div class="fw-bold">' + name + '</div> Cantidad: ' + order[index].cant;
                     badge.textContent = order[index].cant;
-                    subtotal.textContent = 'Subtotal: $' + totalPrice.toFixed(0);
+                    totalPrice = totalPrice.toFixed(0);
+                    totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    subtotal.textContent = 'Subtotal: $' + totalPrice;
                 }
             } else {
                 // Si el elemento no está en el carrito, agregarlo
@@ -59,7 +63,9 @@
 
                     // Creamos el contenido interno del elemento
                     var itemContent = '<div class="ms-2"><div class="fw-bold" style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">' + name + '</div> Cantidad: ' + cant + '</div>';
-                    itemContent += '<p>Subtotal: $' + totalPrice.toFixed(0) + '</p>'; // Precio total en una línea separada
+                    totalPrice = totalPrice.toFixed(0);
+                    totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    itemContent += '<p>Subtotal: $' + totalPrice + '</p>'; // Precio total en una línea separada
                     itemContent += '<span class="badge bg-primary rounded-pill">' + cant + '</span>';
                     itemContent += '<button onclick="eliminarDelCarrito(' + id + ')"><i class="fas fa-times text-muted"></i></button>'; // Botón con ícono de cruz gris
                     newItem.innerHTML = itemContent;
@@ -94,10 +100,12 @@
         var items = document.querySelectorAll(".list-group-item");
         items.forEach(function (item) {
             var subtotalString = item.querySelector("p").textContent;
-            var subtotal = parseFloat(subtotalString.replace("Subtotal: $", ""));
+            var subtotal = parseInt(subtotalString.replace("Subtotal: $", "").replace(/\./g, ''));
             total += subtotal;
         });
-        document.getElementById("precio-total").textContent = total.toFixed(0);
+        total = total.toFixed(0);
+        total = total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        document.getElementById("precio-total").textContent = total;
         if (order.length === 0) {
             // Si está vacío, deshabilitar el botón de "Pedir"
             document.getElementById('pedirBtn').disabled = true;
@@ -143,7 +151,7 @@
                             <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />
                         </div>
                         <div class="col">
-                            <button class="button3" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, ${dish.price}, ${dish.stock})">Agregar</button>
+                            <button class="button3" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})">Agregar</button>
                         </div>
                         <p>Quedan ${dish.stock} porciones</p>
                     </div>

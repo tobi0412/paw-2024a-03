@@ -68,7 +68,7 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     public CompletableFuture<Void> sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
-        sendMessageUsingThymeleafTemplate("orderToChef", to, "Solicitud de creación de " + params.get("name"), locale, params);
+        sendMessageUsingThymeleafTemplate("orderToChef", to, "Nuevo pedido de LunchBox", locale, params);
         return CompletableFuture.completedFuture(null);
     }
 

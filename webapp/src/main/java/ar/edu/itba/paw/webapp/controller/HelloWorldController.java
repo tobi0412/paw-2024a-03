@@ -460,10 +460,13 @@ public class HelloWorldController {
         if(opt_chef.isPresent()){
             User chef = opt_chef.get();
             params.put("chefName", chef.getName());
+            params.put("userName", getCurrentUser().getName());
+            params.put("mail", getCurrentUser().getEmail());
+            params.put("phone", getCurrentUser().getPhone_number());
             email_service.sendOrderEmail(chef.getEmail(), locale, params);
-            System.out.println("mail enviado");
+
         }
-        System.out.println("mail no enviado");
+
 
         return myOrders(id);
     }

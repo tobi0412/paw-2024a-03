@@ -4,9 +4,20 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <style>
+        .gracias {
+            color: #d60000;
+        }
+    </style>
+
 </head>
 
 <body>
 
-<h1>Hola <span th:text="${chefName}"> </span> recibiste un mail</h1>
+<h1>Hola <span th:text="${chefName}"> </span>, recibiste un pedido de  <span th:text="${userName}"> </span>!!</h1>
+<p>Contactalo por mail a <span th:text="${mail}"> </span> o bien por teléfono a <span th:text="${phone}"> </span></p>
+<p class="gracias">Gracias por elegirnos para vender tus platos!</p>
+<p class="gracias">LUNCHBOX</p>
+
 </body>
+</html>
