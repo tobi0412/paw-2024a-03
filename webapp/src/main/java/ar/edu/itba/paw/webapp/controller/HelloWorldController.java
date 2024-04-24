@@ -145,9 +145,9 @@ public class HelloWorldController {
             return register(form);
         }
 
-        User user = user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
+        user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
 
-        return showDishes(null, null);
+        return login();
 
     }
 
