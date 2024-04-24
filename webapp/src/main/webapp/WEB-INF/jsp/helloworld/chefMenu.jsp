@@ -98,6 +98,13 @@
             total += subtotal;
         });
         document.getElementById("precio-total").textContent = total.toFixed(0);
+        if (order.length === 0) {
+            // Si está vacío, deshabilitar el botón de "Pedir"
+            document.getElementById('pedirBtn').disabled = true;
+        } else {
+            // Si no está vacío, habilitar el botón de "Pedir"
+            document.getElementById('pedirBtn').disabled = false;
+        }
         actualizarCampoOrder();
     }
 
@@ -166,7 +173,8 @@
         <c:url value="/makeOrder" var="makeOrder"/>
         <form:form action="${makeOrder}" method="post" modelAttribute="json">
             <input type="hidden" id="orderInput" name="json" value="">
-            <input type="submit" class="button" value="Pedir">
+            <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>
+
         </form:form>
     </div>
 </div>
