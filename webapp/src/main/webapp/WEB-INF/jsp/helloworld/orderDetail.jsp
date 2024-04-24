@@ -5,38 +5,37 @@
 <html>
 <head>
     <title>Detalles</title>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
+    <c:url var="cssDishUrl" value="/css/showDish.css" />
+    <link href="${cssDishUrl}" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <%@ include file="favicon.jsp" %>
 </head>
 <body>
-<div class="container product-card">
-    <div class="row">
-        <c:if test="${empty errorMessage}">
+<%@ include file="AppBar.jsp" %>
         <div class="col-md-6">
-
             <div class="list-group">
                 <c:forEach var="order" items="${orderDetails}">
-                    <c:url var="goToSelectedOrder" value="/selectedOrder/${order.id_dish}" />
-                    <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
+                    <c:url var="goToSelectedDish" value="/showSelectedDish/${order.id_dish}" />
+                    <div class="product d-flex justify-content-center" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
                             <h5 class="mb-1">${order.dish_name}</h5>
-                            <small>${order.dish_price}</small>
+                            <h6>Cantidad:${order.quantity}</h6>
+                            <h6>$${order.dish_price * order.quantity}</h6>
                         </div>
-                        <p class="mb-1">${order.quantity}</p>
                     </div>
                 </c:forEach>
             </div>
-
     </div>
     <div class="row mt-4">
         <div class="col">
-            <c:url var="goBack" value="/showDish"/>
+            <c:url var="goBack" value="/myOrders/${currentUser.id}"/>
             <a href="${goBack}">
-                <button class="w-100 button">Volver</button>
+                <button class="button">Volver</button>
             </a>
         </div>
 
-        </c:if>
         <c:if test="${not empty errorMessage}">
         <h2>${errorMessage}</h2>
             <c:url var="goBack" value="/showDish"/>
@@ -44,5 +43,9 @@
             <button>Volver al inicio</button>
         </a>
         </c:if>
+
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+
 </body>
 </html>

@@ -51,14 +51,10 @@
                 <div class="row">
                     <br>
                 </div>
-                <div class="row">
-                    <button class="apply-button">Aplicar Filtros</button>
-                </div>
-                <c:if test="${neighborhoods.size() != 0 && categories.size() != 0}">
-                    <c:url var="clearFilters" value="/showDish/" />
-                    <a href="${clearFilters}">
-                        <button class="apply-button" style="margin-top:5px">Limpiar Filtros</button>
-                    </a>
+
+                <button class="apply-button">Aplicar Filtros</button>
+                <c:if test="${not empty selected_neighbs or not empty selected_cats}">
+                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category'); removeFilters('neighborhood')">Limpiar Filtros</button>
                 </c:if>
             </form>
         </div>
@@ -83,49 +79,37 @@
 
         <!-- Grilla de productos -->
             <h4>Platos:</h4>
-            <c:if test="${not empty selected_neighb or not empty selected_cats}">
+            <c:if test="${not empty selected_neighbs or not empty selected_cats}">
                 <div class="row">
                     <div class="col">
                         <h6>Filtros aplicados:</h6>
                     </div>
-                    <div class="col">
+                    <div class="d-flex flex-row mb-3">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
                             <c:forEach var="selected_neighb" items="${selected_neighbs}">
                                 <c:if test="${selected_neighb == neighborhood.id}">
-                                    <div class="col">
-                                        <button type="button" class="chipbutton" style="display: flex; align-items: center;">
-                                            <div class="col">
-                                                    ${neighborhood.name}
-                                            </div>
-                                            <div class="col">
+                                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
+                                                ${neighborhood.name}
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+                                        </svg>
+                                    </button>
+                                </c:if>
+                            </c:forEach>
+                        </c:forEach>
+                        <c:forEach var="category" items="${categories}">
+                            <c:forEach var="selected_cat" items="${selected_cats}">
+                                <c:if test="${selected_cat == category.id}">
+                                        <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
+                                                    ${category.name}
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
                                                     <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
                                                 </svg>
-                                            </div>
                                         </button>
-                                    </div>
                                 </c:if>
                             </c:forEach>
                         </c:forEach>
                     </div>
-                    <c:forEach var="category" items="${categories}">
-                        <c:forEach var="selected_cat" items="${selected_cats}">
-                            <c:if test="${selected_cat == category.id}">
-                                <div class="col">
-                                    <button type="button" class="chipbutton" style="display: flex; align-items: center;">
-                                        <div class="col">
-                                                ${category.name}
-                                        </div>
-                                        <div class="col">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                                            </svg>
-                                        </div>
-                                    </button>
-                                </div>
-                            </c:if>
-                        </c:forEach>
-                    </c:forEach>
                 </div>
                 <c:if test="${dishes.size()==0}">
                     <!--TODO: sacar el center-->
@@ -214,6 +198,36 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 <%--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>--%>
 <%--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--%>
+
+<script>
+    function removeFilterFromURL(paramName, paramValue) {
+        // Obtiene la URL actual
+        var url = new URL(window.location.href);
+        // Obtiene los parámetros de la URL
+        var searchParams = new URLSearchParams(url.search);
+        // Elimina el parámetro de filtro especificado de los parámetros de la URL
+        searchParams.delete(paramName, paramValue);
+        // Actualiza la búsqueda de la URL con los parámetros modificados
+        url.search = searchParams.toString();
+        // Navega a la nueva URL sin el parámetro de filtro
+        window.location.href = url.toString();
+    }
+
+    function removeFilters(paramName) {
+        // Obtiene la URL actual
+        var url = new URL(window.location.href);
+        // Obtiene los parámetros de la URL
+        var searchParams = new URLSearchParams(url.search);
+        // Elimina el parámetro de filtro especificado de los parámetros de la URL
+        searchParams.delete(paramName);
+        // Actualiza la búsqueda de la URL con los parámetros modificados
+        url.search = searchParams.toString();
+        // Navega a la nueva URL sin el parámetro de filtro
+        window.location.href = url.toString();
+    }
+</script>
+
+
 </body>
 
 </html>

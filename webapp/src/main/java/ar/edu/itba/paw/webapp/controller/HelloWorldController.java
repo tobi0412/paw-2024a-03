@@ -369,13 +369,23 @@ public class HelloWorldController {
 
         final ModelAndView mav = new ModelAndView("helloworld/myOrders");
         List<Order> orders = order_service.getOrders(userId);
-        // pasar mas data
+        List<User> chefs = new ArrayList<>();
+        for(Order order : orders) {
+            Optional<User> chef = user_service.findById(order.getChef());
+            if(chef.isPresent()) {
+                chefs.add(chef.get());
+            }
+            else{
+                chefs.add(null);
+            }
+        }
+        mav.addObject("chefs", chefs);
         mav.addObject("orders", orders);
         return mav;
     }
 
 
-    @RequestMapping(method = RequestMethod.GET, path = "/myOrder/{orderId:\\d+}")
+    @RequestMapping(method = RequestMethod.GET, path = "/orderDetail/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId){
 
         final ModelAndView mav = new ModelAndView("helloworld/orderDetail");

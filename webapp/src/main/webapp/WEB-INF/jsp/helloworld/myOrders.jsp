@@ -24,11 +24,11 @@
 
 
     <div class="list-group">
-        <c:forEach var="order" items="${orders}">
-            <c:url var="goToSelectedOrder" value="/selectedOrder/${order.id_order}" />
+        <c:forEach var="order" items="${orders}" varStatus="loop">
+            <c:url var="goToSelectedOrder" value="/orderDetail/${order.id_order}" />
             <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1">id chef: (se q esta mal)${order.chef}</h5>
+                    <h5 class="mb-1">${chefs[loop.index].name}</h5>
                     <small>${order.date}</small>
                 </div>
 <%--                <p class="mb-1">${order.getItems}</p>--%>

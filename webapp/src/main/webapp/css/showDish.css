@@ -23,6 +23,7 @@ body {
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease;
+    width: 85%;
 }
 
 .apply-button:hover {
@@ -183,9 +184,16 @@ span.chip {
 }
 
 .chipbutton {
-    background-color: #f0f0f0 !important;
-    width: min-content !important;
-    border-color: black;
-    font-color: black;
+    background-color: #ddd;
+    border: none;
+    color: black;
+    padding: 10px 20px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    margin: 4px 2px;
+    cursor: pointer;
+    border-radius: 16px;
+
 
 }

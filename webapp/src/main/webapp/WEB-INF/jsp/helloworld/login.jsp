@@ -20,7 +20,8 @@
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
     <%@ include file="favicon.jsp" %>
 </head>
-<body>
+<c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
+<body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 <div class="container">
     <div class="d-flex justify-content-center h-100">
         <div class="card">
