@@ -115,9 +115,12 @@
                         <button id="compartirBtn" class="w-100 button">Compartir</button>
                     </div>
                     <div class="col">
-                        <button type="button" class="w-100 button" data-bs-toggle="modal" data-bs-target="#myModal">
-                            Hacer pedido
-                        </button>
+                        <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
+                        <a href="${goToChef}">
+                            <button type="button" class="w-100 button">
+                                Hacer pedido
+                            </button>
+                        </a>
                     </div>
 
                 </c:if>
@@ -133,54 +136,54 @@
 
 
 
-        <div class="modal" id="myModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
+<%--        <div class="modal" id="myModal">--%>
+<%--            <div class="modal-dialog">--%>
+<%--                <div class="modal-content">--%>
 
-                    <div class="modal-header">
-                        <h4 class="modal-title">Hacer pedido</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
+<%--                    <div class="modal-header">--%>
+<%--                        <h4 class="modal-title">Hacer pedido</h4>--%>
+<%--                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>--%>
+<%--                    </div>--%>
 
-                    <div class="modal-body">
-                        <c:url value="/uploadUser/${dish.id}" var="p"/>
-                        <form action="${p}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">
-                            <div class="row">
-                                <label for="dni" class="form-label">DNI</label>
-                                <input type="number" class="form-control" id="dni" name="dni" required>
-                            </div>
+<%--                    <div class="modal-body">--%>
+<%--                        <c:url value="/uploadUser/${dish.id}" var="p"/>--%>
+<%--                        <form action="${p}" method="post" enctype="multipart/form-data" onsubmit="return validarFormulario()">--%>
+<%--                            <div class="row">--%>
+<%--                                <label for="dni" class="form-label">DNI</label>--%>
+<%--                                <input type="number" class="form-control" id="dni" name="dni" required>--%>
+<%--                            </div>--%>
 
 
-                            <div class="row">
-                                    <label for="mail" class="form-label">Email:</label>
-                                    <input type="email" class="form-control" id="mail" name="mail" required>
+<%--                            <div class="row">--%>
+<%--                                    <label for="mail" class="form-label">Email:</label>--%>
+<%--                                    <input type="email" class="form-control" id="mail" name="mail" required>--%>
 
-                            </div>
-                            <div class="row">
-                                    <label for="phone" class="form-label">Teléfono:</label>
-                                    <input type="text" class="form-control" id="phone" name="phone" required>
-                            </div>
+<%--                            </div>--%>
+<%--                            <div class="row">--%>
+<%--                                    <label for="phone" class="form-label">Teléfono:</label>--%>
+<%--                                    <input type="text" class="form-control" id="phone" name="phone" required>--%>
+<%--                            </div>--%>
 
-                            <div class="row">
-                                    <label for="neighborhood" class="form-label">Barrio:</label>
-                                    <select id="neighborhood" class="form-select" name="neighborhood">
-                                        <c:forEach var="neighborhood" items="${neighborhoods}">
-                                            <option value="${neighborhood.id}">${neighborhood.name}</option>
-                                        </c:forEach>
-                                    </select>
-                            </div>
+<%--                            <div class="row">--%>
+<%--                                    <label for="neighborhood" class="form-label">Barrio:</label>--%>
+<%--                                    <select id="neighborhood" class="form-select" name="neighborhood">--%>
+<%--                                        <c:forEach var="neighborhood" items="${neighborhoods}">--%>
+<%--                                            <option value="${neighborhood.id}">${neighborhood.name}</option>--%>
+<%--                                        </c:forEach>--%>
+<%--                                    </select>--%>
+<%--                            </div>--%>
 
-                            <br/>
-                                <div class="position-relative">
-                                    <div class="position-absolute top-50 start-50 translate-middle">
-                                        <input type="submit" class="button" value="Enviar" style="margin-top: 15px">
-                                    </div>
-                                </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+<%--                            <br/>--%>
+<%--                                <div class="position-relative">--%>
+<%--                                    <div class="position-absolute top-50 start-50 translate-middle">--%>
+<%--                                        <input type="submit" class="button" value="Enviar" style="margin-top: 15px">--%>
+<%--                                    </div>--%>
+<%--                                </div>--%>
+<%--                        </form>--%>
+<%--                    </div>--%>
+<%--                </div>--%>
+<%--            </div>--%>
+<%--        </div>--%>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
     </body>

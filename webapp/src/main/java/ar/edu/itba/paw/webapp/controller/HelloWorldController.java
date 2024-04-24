@@ -292,6 +292,11 @@ public class HelloWorldController {
             mav.addObject("dish", dish);
             List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
             mav.addObject("neighborhoods", neighborhoods);
+            Optional<User> opt_chef = user_service.findById(dish.getFk_user());
+            if(opt_chef.isPresent()) {
+                User chef = opt_chef.get();
+                mav.addObject("chef", chef);
+            }
         }
         else{
             mav.addObject("errorMessage", "El plato seleccionado no existe.");

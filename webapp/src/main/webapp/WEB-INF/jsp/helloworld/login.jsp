@@ -24,7 +24,7 @@
 <body>
 <div class="imagen-con-borde">
     <c:url var="landingImg" value="/media/landingPhoto.png" />
-    <img src="${landingImg}" alt="Imagen de la landing page">
+    <img src="${landingImg}" alt="Imagen de la landing page" style="width:100%; height:100%; object-fit: cover;">
 </div>
 <div class="container">
     <div class="d-flex justify-content-center h-100">
