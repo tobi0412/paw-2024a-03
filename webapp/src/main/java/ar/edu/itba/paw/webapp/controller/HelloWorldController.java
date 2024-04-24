@@ -318,7 +318,8 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.POST, path = "/updateStockDish")
     public ModelAndView updateStockDish(@ModelAttribute("updateStockForm") UpdateStockForm form){
         System.out.println("actualizo a "+form.getStock());
-        dish_service.updateStock(form.getIdUser(), form.getStock(), form.getIdDish());
+        User current = getCurrentUser();
+        dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
         return myDishes(form.getIdUser());
     }
 
@@ -338,17 +339,11 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/changeAvailability")
     public ModelAndView changeAvailability(
-            @RequestParam(value = "userId", required = true) int userId,
             @RequestParam(value = "dishId", required = true) int dishId,
             @RequestParam(value = "available", required = true) boolean available) {
         User current = getCurrentUser();
-        if (current.getId() == userId) {
             dish_service.setAvailability(dishId,available);
-            return myDishes(userId);
-        } else {
-            // mandar a permiso denegado
-            return landing();
-        }
+            return myDishes(current.getId());
     }
 
 

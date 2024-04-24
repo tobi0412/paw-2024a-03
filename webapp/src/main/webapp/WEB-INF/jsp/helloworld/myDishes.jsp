@@ -23,7 +23,7 @@
                 <c:url var="goHome" value="/showDish" />
             </div>
         </c:if>
-        <div class="grid-container">
+        <div class="grid-container" style="margin: 15px;">
             <c:forEach var="dish" items="${dishes}">
                 <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                 <div class="product">
@@ -43,43 +43,48 @@
                             <input type="number" id="stock" name="stock" placeholder="Nuevo Stock" />
                         </div>
                             <input type="hidden" id="orderInput" name="idDish" value="${dish.id}">
-                            <input type="hidden" id="orderInput" name="idUser" value="${dish.fk_user}">
+                            <input type="hidden" id="orderInput" name="idUser" value="${dish.id}">
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Actualizar">
                         </form:form>
 
-                        <c:url value="/changeAvailability" var="availab">
-                            <c:param name="userId" value="${userId}" />
+                        <c:url value="/changeAvailability" var="availabTrue">
                             <c:param name="dishId" value="${dish.id}" />
                             <c:param name="available" value="true" />
                         </c:url>
-                        <a href="${availab}">
-                            <div class="col">
-                                <button class="button2" style="width:80%; margin-top:10px;">Habilitar</button>
-                            </div>
-                        </a>
+                        <c:if test="${!dish.status}">
+                            <a href="${availabTrue}">
+                                <div class="col">
+                                    <button class="button2" style="width:80%; margin-top:10px;">Habilitar</button>
+                                </div>
+                            </a>
+                        </c:if>
 
-                        <c:url value="/changeAvailability" var="availab">
-                            <c:param name="userId" value="${userId}" />
+                        <c:url value="/changeAvailability" var="availabFalse">
                             <c:param name="dishId" value="${dish.id}" />
                             <c:param name="available" value="false" />
                         </c:url>
-                        <a href="${availab}">
-                            <div class="col">
-                                <button class="button2" style="width:80%; margin-top:10px;">Deshabilitar</button>
-                            </div>
-                        </a>
-                        <c:url value="/deleteDish" var="delDish">
-                            <c:param name="userId" value="${userId}" />
-                            <c:param name="dishId" value="${dish.id}" />
-                        </c:url>
-                        <a href="${delDish}">
-                            <div class="col">
-                                <button class="button2" style="width:80%; margin-top:10px;">Eliminar</button>
-                            </div>
-                        </a>
+                        <c:if test="${dish.status}">
+                            <a href="${availabFalse}">
+                                <div class="col">
+                                    <button class="button2" style="width:80%; margin-top:10px;">Deshabilitar</button>
+                                </div>
+                            </a>
+                        </c:if>
+<%--                        TODO: hacerlo bien--%>
+<%--                        <c:url value="/deleteDish" var="delDish">--%>
+<%--                            <c:param name="dishId" value="${dish.id}" />--%>
+<%--                        </c:url>--%>
+<%--                        <a href="${delDish}">--%>
+<%--                            <div class="col">--%>
+<%--                                <button class="button2" style="width:80%; margin-top:10px;">Eliminar</button>--%>
+<%--                            </div>--%>
+<%--                        </a>--%>
 
 
                         <p>Quedan ${dish.stock} porciones</p>
+                        <c:if test="${!dish.status}">
+                            <p>Deshabilitado</p>
+                        </c:if>
                     </div>
                 </div>
             </c:forEach>
