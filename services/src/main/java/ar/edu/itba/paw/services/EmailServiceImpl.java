@@ -9,6 +9,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -18,6 +19,7 @@ import javax.mail.internet.MimeMessage;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 public class EmailServiceImpl implements EmailService {
@@ -64,12 +66,10 @@ public class EmailServiceImpl implements EmailService {
         sendHtmlMessage(to, subject, htmlBody);
     }
 
-    public void sendCompanyEmail(Locale locale, Map<String, Object> params) {
-        sendMessageUsingThymeleafTemplate("CompanyTemplate", "groupbysharing@gmail.com", "Solicitud de creación de " + params.get("name"), locale, params);
-    }
-
-    public void sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
-        sendMessageUsingThymeleafTemplate("OrderTemplate", to, "Solicitud de creación de " + params.get("name"), locale, params);
+    @Async
+    public CompletableFuture<Void> sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("orderToChef", to, "Solicitud de creación de " + params.get("name"), locale, params);
+        return CompletableFuture.completedFuture(null);
     }
 
 }

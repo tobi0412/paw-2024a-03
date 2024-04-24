@@ -461,9 +461,14 @@ public class HelloWorldController {
 
         order_details_service.create(order.getId_order(), dish_ids, cantidades);
         Optional<User> opt_chef = user_service.findById(id_chef);
+
+        Map<String, Object> params = new HashMap<>();
+        Locale locale = new Locale("es");
+
         if(opt_chef.isPresent()){
             User chef = opt_chef.get();
-            email_service.sendHtmlMessage(chef.getEmail(), "¡Te han hecho un pedido!", "Has recibido un pedido.");
+            params.put("chefName", chef.getName());
+            email_service.sendOrderEmail(chef.getEmail(), locale, params);
             System.out.println("mail enviado");
         }
         System.out.println("mail no enviado");
