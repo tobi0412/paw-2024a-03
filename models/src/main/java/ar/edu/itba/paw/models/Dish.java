@@ -68,7 +68,7 @@ public class Dish {
 
 
     public String getFormatedPrice(){
-        DecimalFormat formato = new DecimalFormat("#,###");
+        DecimalFormat formato = new DecimalFormat("###,###");
         return formato.format(this.price);
     }
 
