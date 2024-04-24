@@ -54,8 +54,8 @@
                 // Si el elemento no está en el carrito, agregarlo
                 if(parseInt(cant) > parseInt(stock)){
                     alert("No hay suficiente stock, stock disponible: "+stock);
-                }else{
-                    order.push({ id: id, cant: parseInt(cant) });
+                }else {
+                    order.push({id: id, cant: parseInt(cant)});
                     var totalPrice = cant * price; // Calcula el precio total
                     var newItem = document.createElement("li");
                     newItem.className = "list-group-item d-flex justify-content-between align-items-start";
@@ -66,8 +66,7 @@
                     totalPrice = totalPrice.toFixed(0);
                     totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                     itemContent += '<p>Subtotal: $' + totalPrice + '</p>'; // Precio total en una línea separada
-                    itemContent += '<span class="badge bg-primary rounded-pill">' + cant + '</span>';
-                    itemContent += '<button onclick="eliminarDelCarrito(' + id + ')"><i class="fas fa-times text-muted"></i></button>'; // Botón con ícono de cruz gris
+                    itemContent += '<button onclick="eliminarDelCarrito(' + id + ')" class="btn btn-link"><i class="fas fa-times text-muted"></i></button>';
                     newItem.innerHTML = itemContent;
 
                     // Agregamos el nuevo elemento a la lista
@@ -127,13 +126,12 @@
 <div class="row">
     <div class="col-8">
         <c:if test="${dishes.size()==0}">
-            <!--TODO: sacar el center-->
-            <center>
+            <div class="text-center">
                 <h2>No se encontraron resultados</h2>
                 <c:url var="goHome" value="/showDish" />
-            </center>
+            </div>
         </c:if>
-        <div class="grid-container">
+        <div class="grid-container" style="margin:10px;">
             <c:forEach var="dish" items="${dishes}">
                 <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                 <div class="product">
@@ -151,7 +149,7 @@
                             <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />
                         </div>
                         <div class="col">
-                            <button class="button3" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})">Agregar</button>
+                            <button class="button2" style="width:min-content; margin-top:10px;" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})">Agregar</button>
                         </div>
                         <p>Quedan ${dish.stock} porciones</p>
                     </div>
@@ -160,11 +158,11 @@
         </div>
     </div>
     <div class="col-4">
-        <div class="card mt-5">
+        <div class="card" style="margin:10px;">
              <div class="card-body text-center">
                   <h2 class="card-title">Chef: ${user.name}</h2>
                  <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
-                 <img src="${chefImageUrl}" class="img-fluid rounded-circle mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                 <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
                  <div class="col">
                      <button id="compartirBtn" class="button">Compartir Chef</button>
                  </div>

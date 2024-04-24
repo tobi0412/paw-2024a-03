@@ -31,7 +31,7 @@
             <div class="card-header">
                 <h3>Cambiar contraseña</h3>
             </div>
-            <div class="card-body">
+            <div class="card-body mx-auto">
                 <c:url value="/myProfile/changePassword" var="updatePass"/>
                 <form:form action="${updatePass}" method="post" modelAttribute="changePasswordForm">
 
@@ -50,14 +50,16 @@
                         </label>
                         <form:errors path="repeatPassword" element="p" cssClass="error"/>
                     </div>
-
-                    <div class="row">
-                        <div class="position-relative">
-                            <div class="position-absolute top-50 start-50 translate-middle">
-                                <input type="submit" class="button" value="Enviar">
+                    <!--todo sacar el center-->
+                    <center>
+                        <div class="row">
+                            <div class="position-relative">
+                                <div class="position-absolute top-50 start-50 translate-middle">
+                                    <input type="submit" class="button2" style="width:min-content; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #fff; background-color: #ff0101; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;" value="Enviar">
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </center>
                 </form:form>
             </div>
         </div>

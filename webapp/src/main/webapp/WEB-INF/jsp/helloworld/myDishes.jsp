@@ -18,11 +18,10 @@
 <div class="row">
     <div>
         <c:if test="${dishes.size()==0}">
-            <!--TODO: sacar el center-->
-            <center>
+            <div class="text-center">
                 <h2>No se encontraron resultados</h2>
                 <c:url var="goHome" value="/showDish" />
-            </center>
+            </div>
         </c:if>
         <div class="grid-container">
             <c:forEach var="dish" items="${dishes}">
@@ -45,7 +44,7 @@
                         </div>
                             <input type="hidden" id="orderInput" name="idDish" value="${dish.id}">
                             <input type="hidden" id="orderInput" name="idUser" value="${dish.fk_user}">
-                            <input type="submit" class="button" value="Actualizar">
+                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Actualizar">
                         </form:form>
 
                         <c:url value="/changeAvailability" var="availab">
@@ -55,7 +54,7 @@
                         </c:url>
                         <a href="${availab}">
                             <div class="col">
-                                <button class="button3">Available true</button>
+                                <button class="button2" style="width:80%; margin-top:10px;">Habilitar</button>
                             </div>
                         </a>
 
@@ -66,7 +65,7 @@
                         </c:url>
                         <a href="${availab}">
                             <div class="col">
-                                <button class="button3">Available false</button>
+                                <button class="button2" style="width:80%; margin-top:10px;">Deshabilitar</button>
                             </div>
                         </a>
                         <c:url value="/deleteDish" var="delDish">
@@ -75,7 +74,7 @@
                         </c:url>
                         <a href="${delDish}">
                             <div class="col">
-                                <button class="button3">Eliminar</button>
+                                <button class="button2" style="width:80%; margin-top:10px;">Eliminar</button>
                             </div>
                         </a>
 

@@ -20,8 +20,12 @@
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
     <%@ include file="favicon.jsp" %>
 </head>
-<c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
-<body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
+
+<body>
+<div class="imagen-con-borde">
+    <c:url var="landingImg" value="/media/landingPhoto.png" />
+    <img src="${landingImg}" alt="Imagen de la landing page">
+</div>
 <div class="container">
     <div class="d-flex justify-content-center h-100">
         <div class="card">
@@ -40,17 +44,18 @@
                             </label>
                         </div>
 
-                        <div class="row">
-                            <label class="form-label">
-                                <div class="input-group-prepend">
-                                    <input name="password" placeholder="Contraseña" type="password" class="form-control"/>
-                                </div>
-                            </label>
-                        </div>
+                    <div class="row">
+                        <label class="form-label">
+                            <div class="input-group">
+                                <input name="password" id="passwordInput" placeholder="Contraseña" type="password" class="form-control"/>
+                                <button type="button" id="showPasswordBtn" class="btn btn-outline-secondary"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </label>
+                    </div>
 
                         <div class="row">
                             <div class="d-flex justify-content-center">
-                                <input type="submit" class="button" value="Enviar">
+                                <input type="submit" class="button2" style="width:min-content; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #fff; background-color: #ff0101; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;" value="Enviar">
                             </div>
                         </div>
                 </form>
@@ -67,6 +72,23 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var passwordInput = document.getElementById("passwordInput");
+        var showPasswordBtn = document.getElementById("showPasswordBtn");
+
+        passwordInput.type = "password"; // Por defecto, la contraseña está oculta
+
+        showPasswordBtn.addEventListener("click", function() {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text"; // Si está oculta, mostrarla
+            } else {
+                passwordInput.type = "password"; // Si está visible, ocultarla
+            }
+        });
+    });
+</script>
 </body>
 </html>
 

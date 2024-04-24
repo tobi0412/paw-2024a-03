@@ -26,19 +26,15 @@
 }
 
 .button2 {
-    display: inline-block;
-    padding: 15px 15px;
-    font-size: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
     font-weight: bold;
-    text-align: center;
-    text-decoration: none;
+    color: #fff;
+    background-color: #ff0101;
     border: none;
     border-radius: 5px;
-    background-color: #ff0101;
-    color: #fff;
     cursor: pointer;
     transition: background-color 0.3s ease;
-    margin: 15px;
 }
 
 .button3 {

@@ -112,10 +112,9 @@
                     </div>
                 </div>
                 <c:if test="${dishes.size()==0}">
-                    <!--TODO: sacar el center-->
-                    <center>
+                    <div class="text-center">
                         <h2>No se encontraron resultados</h2>
-                    </center>
+                    </div>
                 </c:if>
             </c:if>
             <div class="grid-container">

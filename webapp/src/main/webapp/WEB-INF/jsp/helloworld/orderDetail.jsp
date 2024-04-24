@@ -14,7 +14,7 @@
 </head>
 <body>
 <%@ include file="AppBar.jsp" %>
-        <div class="col-md-6">
+        <div class="col-md-6 mx-auto" style="margin-top:20px">
             <div class="list-group">
                 <c:forEach var="order" items="${orderDetails}">
                     <c:url var="goToSelectedDish" value="/showSelectedDish/${order.id_dish}" />
@@ -26,15 +26,16 @@
                         </div>
                     </div>
                 </c:forEach>
+                <c:url var="goBack" value="/myOrders/${currentUser.id}"/>
+                <!--todo SACAR CENTER -->
+                <center>
+                    <a href="${goBack}">
+                        <button class="button text-center" style="width:min-content">Volver</button>
+                    </a>
+                </center>
             </div>
     </div>
-    <div class="row mt-4">
-        <div class="col">
-            <c:url var="goBack" value="/myOrders/${currentUser.id}"/>
-            <a href="${goBack}">
-                <button class="button">Volver</button>
-            </a>
-        </div>
+
 
         <c:if test="${not empty errorMessage}">
         <h2>${errorMessage}</h2>

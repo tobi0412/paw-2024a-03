@@ -30,7 +30,7 @@
     <div class="row">
         <h6>${currentUser.phone_number}</h6>
     </div>
-        <div class="row">
+        <div class="row text-center">
             <div class="position-relative">
                 <c:url value="/changePassword" var="changePassword" />
                 <a href="changePassword">

@@ -61,7 +61,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/img/**", "/logo/**", "favicon.ico");
+        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**", "favicon.ico");
     }
 
     @Bean
