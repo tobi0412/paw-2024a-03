@@ -51,7 +51,7 @@
                     itemContent.innerHTML = '<div class="fw-bold">' + name + '</div> Cantidad: ' + order[index].cant;
                     badge.textContent = order[index].cant;
 
-
+                    actualizarCampoOrder();
 
                 }
             } else {

@@ -134,60 +134,60 @@
 
             <br/>
             <br/>
-            <div class="row fixed-bottom">
-                <nav aria-label="Page navigation example">
-                    <ul class="pagination justify-content-center">
+<%--            <div class="row fixed-bottom">--%>
+<%--                <nav aria-label="Page navigation example">--%>
+<%--                    <ul class="pagination justify-content-center">--%>
 
-                        <li class="page-item">
-                            <c:url var="prevPage" value="/showDish/${page - 1}">
-                                <c:if test="${not empty selected_cat}">
-                                    <c:param name="category" value="${selected_cat}"/>
-                                </c:if>
-                                <c:forEach var="neighborhoodId" items="${selected_neighbs}">
-                                    <c:param name="neighborhood" value="${neighborhoodId}"/>
-                                </c:forEach>
-                            </c:url>
-                            <c:choose>
-                                <c:when test="${page > 1}">
-                                    <a class="page-link" href="${prevPage}" aria-label="Previous">
-                                        <span aria-hidden="true">&laquo;</span>
-                                    </a>
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="page-link" aria-hidden="true">&laquo;</span>
-                                </c:otherwise>
-                            </c:choose>
-                        </li>
+<%--                        <li class="page-item">--%>
+<%--                            <c:url var="prevPage" value="/showDish/${page - 1}">--%>
+<%--                                <c:if test="${not empty selected_cat}">--%>
+<%--                                    <c:param name="category" value="${selected_cat}"/>--%>
+<%--                                </c:if>--%>
+<%--                                <c:forEach var="neighborhoodId" items="${selected_neighbs}">--%>
+<%--                                    <c:param name="neighborhood" value="${neighborhoodId}"/>--%>
+<%--                                </c:forEach>--%>
+<%--                            </c:url>--%>
+<%--                            <c:choose>--%>
+<%--                                <c:when test="${page > 1}">--%>
+<%--                                    <a class="page-link" href="${prevPage}" aria-label="Previous">--%>
+<%--                                        <span aria-hidden="true">&laquo;</span>--%>
+<%--                                    </a>--%>
+<%--                                </c:when>--%>
+<%--                                <c:otherwise>--%>
+<%--                                    <span class="page-link" aria-hidden="true">&laquo;</span>--%>
+<%--                                </c:otherwise>--%>
+<%--                            </c:choose>--%>
+<%--                        </li>--%>
 
-                        <li class="page-item">
-                            <c:url var="currentPage" value="/showDish/${page}" />
-                            <a class="page-link" href="#" aria-label="Current">${page}</a>
-                        </li>
+<%--                        <li class="page-item">--%>
+<%--                            <c:url var="currentPage" value="/showDish/${page}" />--%>
+<%--                            <a class="page-link" href="#" aria-label="Current">${page}</a>--%>
+<%--                        </li>--%>
 
-                        <li class="page-item">
-                            <c:url var="nextPage" value="/showDish/${page + 1}">
-                                <c:if test="${not empty selected_cat}">
-                                    <c:param name="category" value="${selected_cat}"/>
-                                </c:if>
-                                <c:forEach var="neighborhoodId" items="${selected_neighbs}">
-                                    <c:param name="neighborhood" value="${neighborhoodId}"/>
-                                </c:forEach>
-                            </c:url>
-                            <c:choose>
-                                <c:when test="${dishes.size() > 0}">
-                                    <a class="page-link" href="${nextPage}" aria-label="Next">
-                                        <span aria-hidden="true">&raquo;</span>
-                                    </a>
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="page-link" aria-hidden="true">&raquo;</span>
-                                </c:otherwise>
-                            </c:choose>
-                        </li>
-                    </ul>
-                </nav>
+<%--                        <li class="page-item">--%>
+<%--                            <c:url var="nextPage" value="/showDish/${page + 1}">--%>
+<%--                                <c:if test="${not empty selected_cat}">--%>
+<%--                                    <c:param name="category" value="${selected_cat}"/>--%>
+<%--                                </c:if>--%>
+<%--                                <c:forEach var="neighborhoodId" items="${selected_neighbs}">--%>
+<%--                                    <c:param name="neighborhood" value="${neighborhoodId}"/>--%>
+<%--                                </c:forEach>--%>
+<%--                            </c:url>--%>
+<%--                            <c:choose>--%>
+<%--                                <c:when test="${dishes.size() > 0}">--%>
+<%--                                    <a class="page-link" href="${nextPage}" aria-label="Next">--%>
+<%--                                        <span aria-hidden="true">&raquo;</span>--%>
+<%--                                    </a>--%>
+<%--                                </c:when>--%>
+<%--                                <c:otherwise>--%>
+<%--                                    <span class="page-link" aria-hidden="true">&raquo;</span>--%>
+<%--                                </c:otherwise>--%>
+<%--                            </c:choose>--%>
+<%--                        </li>--%>
+<%--                    </ul>--%>
+<%--                </nav>--%>
 
-            </div>
+<%--            </div>--%>
         </div>
     </div>
     <br/>

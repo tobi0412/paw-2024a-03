@@ -440,6 +440,13 @@ public class HelloWorldController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.GET, path = "/error404")
+    public ModelAndView error404(){
+
+        final ModelAndView mav = new ModelAndView("errors/error404");
+        return mav;
+    }
+
     @ModelAttribute("currentUser")
     public User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
