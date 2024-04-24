@@ -43,12 +43,16 @@
                     var item = document.getElementById("item_" + id);
                     var itemContent = item.querySelector(".ms-2");
                     var badge = item.querySelector(".badge");
+
                     var subtotal = item.querySelector("p");
+                    totalPrice = (totalPrice).toFixed(0);
+                    totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    subtotal.textContent= 'Subtotal: $' + totalPrice;
                     itemContent.innerHTML = '<div class="fw-bold">' + name + '</div> Cantidad: ' + order[index].cant;
                     badge.textContent = order[index].cant;
-                    totalPrice = totalPrice.toFixed(0);
-                    totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-                    subtotal.textContent = 'Subtotal: $' + totalPrice;
+
+
+
                 }
             } else {
                 // Si el elemento no está en el carrito, agregarlo
@@ -99,6 +103,7 @@
         var items = document.querySelectorAll(".list-group-item");
         items.forEach(function (item) {
             var subtotalString = item.querySelector("p").textContent;
+            console.log(subtotalString);
             var subtotal = parseInt(subtotalString.replace("Subtotal: $", "").replace(/\./g, ''));
             total += subtotal;
         });
