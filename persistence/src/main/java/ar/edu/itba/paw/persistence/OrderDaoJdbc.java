@@ -21,8 +21,8 @@ public class OrderDaoJdbc implements OrderDao {
 
     private static final RowMapper<Order> ROW_MAPPER = (rs, rowNum) -> new Order(
             rs.getInt("id_order"),
-            rs.getInt("user"),
-            rs.getInt("chef"),
+            rs.getInt("fk_user"),
+            rs.getInt("fk_chef"),
             rs.getTimestamp("date"),
             rs.getString("status"),
             rs.getString("payment")
@@ -37,15 +37,15 @@ public class OrderDaoJdbc implements OrderDao {
     public OrderDaoJdbc(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(ds)
-                .usingGeneratedKeyColumns("order_id")
+                .usingGeneratedKeyColumns("id_order")
                 .withTableName("orders");
     }
 
     @Override
     public Order create( int user, int chef, String status, Timestamp date, String payment) {
         Map<String, Object> orderData = new HashMap<>();
-        orderData.put("user", user);
-        orderData.put("chef", chef);
+        orderData.put("fk_user", user);
+        orderData.put("fk_chef", chef);
         orderData.put("status", status);
         orderData.put("date", date);
         orderData.put("payment", payment);

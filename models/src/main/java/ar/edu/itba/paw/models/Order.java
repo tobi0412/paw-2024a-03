@@ -15,6 +15,7 @@ public class Order {
     public Order(int id_order, int user,int chef, Timestamp date, String status, String payment) {
         this.id_order = id_order;
         this.user = user;
+        this.chef = chef;
         this.date = date;
         this.status = status;
         this.payment = payment;

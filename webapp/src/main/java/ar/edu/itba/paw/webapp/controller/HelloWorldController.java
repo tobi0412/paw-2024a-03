@@ -369,6 +369,7 @@ public class HelloWorldController {
 
         final ModelAndView mav = new ModelAndView("helloworld/myOrders");
         List<Order> orders = order_service.getOrders(userId);
+        // pasar mas data
         mav.addObject("orders", orders);
         return mav;
     }
@@ -434,7 +435,13 @@ public class HelloWorldController {
         Timestamp time = Timestamp.from(instant);
         Order order = order_service.create(id, id_chef, "a", time, "a");
 
-        order_details_service.create(order.getId_order(), dish_ids, cantidades);
+        System.out.println("DishIDS: "+Arrays.toString(dish_ids)+" cants: "+Arrays.toString(cantidades));
+
+        for(int i = 0;i<jsonArray.size();i++){
+            order_details_service.create(order.getId_order(), dish_ids[i], cantidades[i]);
+        }
+
+//        order_details_service.create(order.getId_order(), dish_ids, cantidades);
         Optional<User> opt_chef = user_service.findById(id_chef);
 
         Map<String, Object> params = new HashMap<>();
