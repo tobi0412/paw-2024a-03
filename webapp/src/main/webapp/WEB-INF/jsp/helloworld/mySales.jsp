@@ -14,22 +14,20 @@
 </head>
 <body>
 <%@ include file="AppBar.jsp" %>
-<c:if test="${dishes.size()==0}">
-    <div class="text-center">
-        <h2>No se encontraron resultados</h2>
-        <c:url var="goHome" value="/showDish" />
-    </div>
-</c:if>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="sale" items="${sales}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/saleDetail/${sale.id_order}" />
-            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
+<%--            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">--%>
+            <div class="product" style="cursor: pointer">
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1">${user[loop.index].name}</h5>
+                    <h5 class="mb-1">${sale.client.name}</h5>
                     <small>${sale.date}</small>
                 </div>
-                    <%--                <p class="mb-1">${order.getItems}</p>--%>
+                <h6>Platos pedidos: </h6>
+                <c:forEach var="subItem" items="${sale.details}">
+                    <p> <b>${subItem.quantity}</b> ${subItem.dish_name}</p>
+                </c:forEach>
             </div>
         </c:forEach>
     </div>

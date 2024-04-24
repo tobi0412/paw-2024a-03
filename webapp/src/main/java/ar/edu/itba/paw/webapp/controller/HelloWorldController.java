@@ -401,27 +401,34 @@ public class HelloWorldController {
     }
 
 
-//    @RequestMapping(method = RequestMethod.GET, path = "/mySales/{userId:\\d+}")
-//    public ModelAndView mySales(@PathVariable("userId")int userId){
-//
-//        final ModelAndView mav = new ModelAndView("helloworld/mySales");
-//        List<Order> orders = order_service.getSales(userId);
-//
-//        mav.addObject("user", user);
-//        mav.addObject("sales", sales);
-//        return mav;
-//    }
+    @RequestMapping(method = RequestMethod.GET, path = "/mySales/{userId:\\d+}")
+    public ModelAndView mySales(@PathVariable("userId")int userId){
 
-//    @RequestMapping(method = RequestMethod.GET, path = "/saleDetail/{saleId:\\d+}")
-//    public ModelAndView mySale(@PathVariable("orderId") int orderId){
-//
-//        final ModelAndView mav = new ModelAndView("helloworld/saleDetail");
-//
-//        List<OrderDetails> orderDetails = order_details_service.getOrderDetails(orderId);
-//        mav.addObject("orderDetails", orderDetails);
-//        return mav;
-//    }
-//
+        final ModelAndView mav = new ModelAndView("helloworld/mySales");
+        List<Order> sales = order_service.getSales(userId);
+        for (Order o : sales){
+            System.out.println("Busco el detail de: "+o.getId_order());
+            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
+            Optional<User> op = user_service.findById(o.getUser());
+            if(op.isPresent()) {
+                o.setClient(op.get());
+            }
+        }
+        mav.addObject("user", getCurrentUser());
+        mav.addObject("sales", sales);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/saleDetail/{saleId:\\d+}")
+    public ModelAndView mySale(@PathVariable("orderId") int orderId){
+
+        final ModelAndView mav = new ModelAndView("helloworld/saleDetail");
+
+        List<OrderDetails> orderDetails = order_details_service.getOrderDetails(orderId);
+        mav.addObject("orderDetails", orderDetails);
+        return mav;
+    }
+
 
 
 

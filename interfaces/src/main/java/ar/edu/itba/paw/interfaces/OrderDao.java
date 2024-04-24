@@ -18,5 +18,6 @@ public interface OrderDao {
 
     String getStatus(int id_order);
 
+    List<Order> getSales(int user_id);
 
 }

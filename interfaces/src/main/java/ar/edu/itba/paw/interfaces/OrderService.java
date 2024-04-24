@@ -15,4 +15,6 @@ public interface OrderService {
     Timestamp getDate(int id_order);
 
     String getStatus(int id_order);
+
+    List<Order> getSales(int user_id);
 }

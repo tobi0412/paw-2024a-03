@@ -28,4 +28,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public String getStatus(int id_order) { return orderDao.getStatus(id_order); }
+
+    @Override
+    public List<Order> getSales(int user_id){
+        return orderDao.getSales(user_id);
+    }
 }

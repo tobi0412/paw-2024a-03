@@ -29,6 +29,8 @@ public class OrderDaoJdbc implements OrderDao {
 
     );
 
+
+
     private final JdbcTemplate jdbcTemplate;
 
     private final SimpleJdbcInsert simpleJdbcInsert;
@@ -75,5 +77,11 @@ public class OrderDaoJdbc implements OrderDao {
     public String getStatus(int id_order) {
         String sql = "SELECT status FROM orders WHERE id_order = ?";
         return jdbcTemplate.queryForObject(sql, String.class, id_order);
+    }
+
+    @Override
+    public List<Order> getSales(int user_id){
+        String sql = "SELECT * FROM orders WHERE fk_chef = ?";
+        return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
     }
 }
