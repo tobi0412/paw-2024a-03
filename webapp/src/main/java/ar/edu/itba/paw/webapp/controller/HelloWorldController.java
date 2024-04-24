@@ -206,31 +206,6 @@ public class HelloWorldController {
         }
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/loginUser")
-    public ModelAndView login(@Valid @ModelAttribute("loginForm") LoginForm form,
-                                  final BindingResult errors) throws IOException {
-
-        if(errors.hasErrors()) {
-            return loginUser(form);
-        }
-        User u = user_service.login(form.getMail(), form.getPassword());
-        if(u != null){
-            // hay q crear una session?
-            return showDishes(null,null);
-        }
-        // Hay q avisar q el login fue fallido
-        return login();
-        //return loginUser(form);
-
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path ="/loginUser")
-    public ModelAndView loginUser(@Valid @ModelAttribute("loginForm") LoginForm form)  {
-
-        return login();
-    }
-
-
 
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();

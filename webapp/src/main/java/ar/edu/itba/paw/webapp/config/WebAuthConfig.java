@@ -43,7 +43,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .usernameParameter("mail")
                 .passwordParameter("password")
                 .loginPage("/login")
-                .defaultSuccessUrl("/showDish", false)
+                .defaultSuccessUrl("/showDish", true)
                 .failureUrl("/login?error")
                 .loginProcessingUrl("/login")
                 .and().rememberMe()
