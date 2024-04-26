@@ -299,7 +299,7 @@ public class HelloWorldController {
             }
         }
         else{
-            mav.addObject("errorMessage", "El plato seleccionado no existe.");
+            mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");
         }
         return mav;
     }

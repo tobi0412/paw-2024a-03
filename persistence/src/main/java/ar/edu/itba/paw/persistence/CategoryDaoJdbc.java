@@ -44,7 +44,7 @@ public class CategoryDaoJdbc implements CategoryDao {
 
     @Override
     public List<Category> getCategoriesAndCant() {
-        final List<Category> list = jdbcTemplate.query("select id_category,c.name,count(*) as cant from category c inner join dish d on c.id_category = d.fk_category group by id_category order by name asc", ROW_MAPPER_WITH_CANT);
+        final List<Category> list = jdbcTemplate.query("select id_category,c.name,count(*) as cant from category c inner join dish d on c.id_category = d.fk_category where status = true group by id_category order by name asc", ROW_MAPPER_WITH_CANT);
         return list;
     }
 
