@@ -49,8 +49,7 @@
                     totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                     subtotal.textContent= 'Subtotal: $' + totalPrice;
                     itemContent.innerHTML = '<div class="fw-bold">' + name + '</div> Cantidad: ' + order[index].cant;
-                    badge.textContent = order[index].cant;
-
+                    //badge.textContent = order[index].cant;
                     actualizarCampoOrder();
 
                 }
@@ -102,6 +101,7 @@
         var total = 0;
         var items = document.querySelectorAll(".list-group-item");
         items.forEach(function (item) {
+            console.log(item.querySelector("p").textContent);
             var subtotalString = item.querySelector("p").textContent;
             console.log(subtotalString);
             var subtotal = parseInt(subtotalString.replace("Subtotal: $", "").replace(/\./g, ''));
