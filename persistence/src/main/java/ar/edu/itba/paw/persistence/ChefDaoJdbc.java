@@ -71,22 +71,33 @@ public class ChefDaoJdbc implements ChefDao {
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }
-
+/*rs.getInt("id_user"),
+            rs.getString("first_name"),
+            rs.getString("last_name"),
+            rs.getString("email"),
+            rs.getInt("phone_number"),
+            rs.getString("password"),
+            rs.getBoolean("is_chef"),
+            rs.getInt("fk_neighborhood"),
+            rs.getString("address"),
+            rs.getInt("fk_image"),
+            rs.getString("description")*/
+//     id_chef | address | fk_neighborhood | description | fk_image | first_name | last_name | email | phone_number | id_user | password | rol | is_chef | id_dish | name | description | stock | status | price | fk_step | fk_category | fk_image | fk_user | deleted
     @Override
     public List<Chef> getChefsByCategory(int[] fk_cat) {
-        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fk_cat) +" AND d.deleted = false AND d.status = true";
+        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fk_cat) +" AND d.deleted = false AND d.status = true";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     @Override
     public List<Chef> getChefsByNeighborhood(int[] fk_neigh) {
-        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.fk_neighborhood IN"+ getNeighborhoods(fk_neigh);
+        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.fk_neighborhood IN"+ getNeighborhoods(fk_neigh);
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     @Override
     public List<Chef> getChefsByCategoryAndNeighborhood(int[] fk_cat, int[] fk_neigh) {
-        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fk_cat) +" AND d.deleted = false AND d.status = true AND c.fk_neighborhood IN"+ getNeighborhoods(fk_neigh);
+        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fk_cat) +" AND d.deleted = false AND d.status = true AND c.fk_neighborhood IN"+ getNeighborhoods(fk_neigh);
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
