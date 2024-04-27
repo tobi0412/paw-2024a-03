@@ -52,6 +52,7 @@ public class DishDaoJdbc implements DishDao {
         dishData.put("fk_step", step);
         dishData.put("fk_category", category);
         dishData.put("fk_image", image);
+        dishData.put("deleted",false);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
         return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, fk_user);
@@ -74,7 +75,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
 
-        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND deleted = false AND users.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -92,7 +93,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND deleted = false AND users.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 

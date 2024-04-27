@@ -73,9 +73,53 @@ public class ChefDaoJdbc implements ChefDao {
     }
 
     @Override
+    public List<Chef> getChefsByCategory(int[] fk_cat) {
+        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fk_cat) +" AND d.deleted = false AND d.status = true";
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
+    public List<Chef> getChefsByNeighborhood(int[] fk_neigh) {
+        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.fk_neighborhood IN"+ getNeighborhoods(fk_neigh);
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
+    public List<Chef> getChefsByCategoryAndNeighborhood(int[] fk_cat, int[] fk_neigh) {
+        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fk_cat) +" AND d.deleted = false AND d.status = true AND c.fk_neighborhood IN"+ getNeighborhoods(fk_neigh);
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
     public Optional<Chef> findChefById(int id) {
         final List<Chef> list = jdbcTemplate.query("SELECT * from  chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.id_chef = ?", new Object[] { id }, ROW_MAPPER);
 
         return list.stream().findFirst();
+    }
+
+    private String getNeighborhoods(int[] fkNeighborhood) {
+        StringBuilder neighborhoods = new StringBuilder("(");
+        for (int i = 0; i < fkNeighborhood.length; i++) {
+            neighborhoods.append(fkNeighborhood[i]);
+            if (i < fkNeighborhood.length - 1) {
+                neighborhoods.append(", ");
+            }
+        }
+        neighborhoods.append(")");
+
+        return neighborhoods.toString();
+    }
+
+    private String getCategories(int[] fkCategories) {
+        StringBuilder categories = new StringBuilder("(");
+        for (int i = 0; i < fkCategories.length; i++) {
+            categories.append(fkCategories[i]);
+            if (i < fkCategories.length - 1) {
+                categories.append(", ");
+            }
+        }
+        categories.append(")");
+
+        return categories.toString();
     }
 }

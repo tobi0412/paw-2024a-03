@@ -32,6 +32,21 @@ public class ChefServiceImpl implements ChefService {
     public List<Chef> getChefs() { return chefDao.getChefs(); }
 
     @Override
+    public List<Chef> getChefsByCategory(int[] fk_cat) {
+        return chefDao.getChefsByCategory(fk_cat);
+    }
+
+    @Override
+    public List<Chef> getChefsByNeighborhood(int[] fk_neigh) {
+        return chefDao.getChefsByNeighborhood(fk_neigh);
+    }
+
+    @Override
+    public List<Chef> getChefsByCategoryAndNeighborhood(int[] fk_cat, int[] fk_neigh) {
+        return chefDao.getChefsByCategoryAndNeighborhood(fk_cat,fk_neigh);
+    }
+
+    @Override
     public Optional<Chef> findChefById(int id) {
         return chefDao.findChefById(id);
     }

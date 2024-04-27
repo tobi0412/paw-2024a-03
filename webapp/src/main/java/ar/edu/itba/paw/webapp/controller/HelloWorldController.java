@@ -215,21 +215,26 @@ public class HelloWorldController {
 
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes;
+        List<Chef> chefs;
 
         if (neighborhood == null && category == null) {
             dishes = dish_service.getDishes(current_page);
+            chefs = chef_service.getChefs();
         }
         else if(neighborhood == null) {
             dishes = dish_service.getDishByCategory(category, current_page);
+            chefs = chef_service.getChefsByCategory(category);
         }
         else if(category == null) {
             dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
+            chefs = chef_service.getChefsByNeighborhood(neighborhood);
         }
         else{
             dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
+            chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
         }
 
-        List<Chef> chefs = chef_service.getChefs();
+
         mav.addObject("chefs", chefs);
 
         List<Category> categories = category_service.getCategoriesAndCant();

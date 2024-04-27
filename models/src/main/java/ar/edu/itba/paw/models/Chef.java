@@ -1,11 +1,14 @@
 package ar.edu.itba.paw.models;
 
+import java.util.List;
+
 public class Chef extends User {
 
     private int fk_neighborhood;
     private String address;
     private int fk_image;
     private String description;
+    private List<Category> category_list;
 
     public Chef(int id, String first_name, String last_name, String email, int phone_number, String password, boolean is_chef, int fk_neighborhood, String address, int fk_image,  String description) {
         super(id,first_name,last_name,email,phone_number,password,is_chef);
@@ -56,5 +59,11 @@ public class Chef extends User {
         this.description = description;
     }
 
+    public List<Category> getCategory_list() {
+        return category_list;
+    }
 
+    public void setCategory_list(List<Category> category_list) {
+        this.category_list = category_list;
+    }
 }
