@@ -6,7 +6,29 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <style>
         .gracias {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            line-height: 1.5;
             color: #d60000;
+        }
+        .platos {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            line-height: 2;
+            color: #000000;
+        }
+        .datos {
+            font-size: 16px;
+            letter-spacing: 1px;
+            line-height: 1.5;
+
+        }
+        .detalles {
+            font-size: 16px;
+            letter-spacing: 1px;
+            line-height: 1.5;
         }
     </style>
 
@@ -15,7 +37,16 @@
 <body>
 
 <h1>Hola <span th:text="${chefName}"> </span>, recibiste un pedido de  <span th:text="${userName}"> </span>!</h1>
-<p>Contactalo por mail a <span th:text="${mail}"> </span> o bien por teléfono a <span th:text="${phone}"/>. Puedes ver tu pedido en la pagina en tu seccion "mis pedidos".</p>
+<p>Podes contactarlo con una de las siguientes opciones:</p>
+<p class="datos">Mail:<span th:text="${mail}"> </span></p>
+<p class="datos"> Teléfono:<span th:text="${phone}"/></p>
+<p>Recordá que podes ver tu pedido en la página en tu sección "mis pedidos". </p>
+<p class="detalles">Detalles del pedido:</p>
+<ul class="platos">
+    <li th:each="detail : ${orderDetails}">
+        <strong th:text="${detail}"></strong>
+    </li>
+</ul>
 <p class="gracias">Gracias por elegirnos para vender tus platos!</p>
 <p class="gracias">LUNCHBOX</p>
 

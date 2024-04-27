@@ -36,4 +36,9 @@ public class OrderDetails {
     public double getDish_price() {
         return dish_price;
     }
+
+    @Override
+    public String toString() {
+        return quantity + " " + dish_name ;
+    }
 }

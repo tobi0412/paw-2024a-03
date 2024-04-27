@@ -501,6 +501,12 @@ public class HelloWorldController {
 
         if(opt_chef.isPresent()){
             User chef = opt_chef.get();
+            List<OrderDetails> list = order_details_service.getOrderDetails(order.getId_order());
+            List<String> stringlist= new ArrayList<>();
+            for(OrderDetails od : list){
+                stringlist.add(od.toString());
+            }
+            params.put("orderDetails", stringlist);
             params.put("chefName", chef.getName());
             params.put("userName", getCurrentUser().getName());
             params.put("mail", getCurrentUser().getEmail());

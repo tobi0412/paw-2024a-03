@@ -57,7 +57,7 @@ public class OrderDaoJdbc implements OrderDao {
 
     @Override
     public List<Order> getOrders(int user_id) {
-        String sql = "SELECT * FROM orders WHERE fk_user = ?";
+        String sql = "SELECT * FROM orders WHERE fk_user = ? ORDER BY date DESC";
         return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
     }
 
@@ -81,7 +81,7 @@ public class OrderDaoJdbc implements OrderDao {
 
     @Override
     public List<Order> getSales(int user_id){
-        String sql = "SELECT * FROM orders WHERE fk_chef = ?";
+        String sql = "SELECT * FROM orders WHERE fk_chef = ? ORDER BY date DESC";
         return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
     }
 }
