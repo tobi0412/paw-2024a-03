@@ -8,23 +8,18 @@ public class User {
     private String email;
     private int phone_number;
     private String password;
-    private int fk_neighborhood;
-    private String address;
-    private int fk_image;
     private boolean is_chef;
 
 
-    public User(int id, String first_name, String last_name, String email, int phone_number, String password, int fk_neighborhood, String address, int fk_image, boolean is_chef) {
+
+    public User(int id, String first_name, String last_name, String email, int phone_number, String password, boolean isChef) {
         this.id = id;
         this.first_name = first_name;
         this.last_name = last_name;
         this.email = email;
         this.phone_number = phone_number;
         this.password =  password;
-        this.fk_neighborhood = fk_neighborhood;
-        this.address = address;
-        this.fk_image=fk_image;
-        this.is_chef=is_chef;
+        this.is_chef = isChef;
     }
 
     public int getId() {
@@ -51,7 +46,6 @@ public class User {
         return phone_number;
     }
 
-
     @Override
     public String toString() {
         return first_name+ " " + last_name;
@@ -66,11 +60,12 @@ public class User {
         this.password = password;
     }
 
-    public int getFk_image() {
-        return fk_image;
+
+    public boolean isIs_chef() {
+        return is_chef;
     }
 
-    public boolean getIs_chef(){
-        return is_chef;
+    public void setIs_chef(boolean is_chef) {
+        this.is_chef = is_chef;
     }
 }

@@ -30,9 +30,6 @@ public class UserDaoJdbc implements UserDao {
             rs.getString("email"),
             rs.getInt("phone_number"),
             rs.getString("password"),
-            rs.getInt("fk_neighborhood"),
-            rs.getString("address"),
-            rs.getInt("fk_image"),
             rs.getBoolean("is_chef")
     );
 
@@ -117,12 +114,12 @@ public class UserDaoJdbc implements UserDao {
         jdbcTemplate.update("UPDATE users SET password = ? WHERE email = ?", password, email);
     }
 
-    @Override
-    public void registerChef(int fk_neighborhood, String address, int fk_image, String mail) {
-        jdbcTemplate.update("UPDATE users SET fk_neighborhood = ?, address = ?, fk_image = ?, is_chef = true WHERE email = ?", fk_neighborhood,address,fk_image,mail);
-    }
-    @Override
-    public List<User> getChefs(){
-        return jdbcTemplate.query("SELECT * from users WHERE is_chef = true", ROW_MAPPER);
-    }
+//    @Override
+//    public void registerChef(int fk_neighborhood, String address, int fk_image, String mail) {
+//        jdbcTemplate.update("UPDATE users SET fk_neighborhood = ?, address = ?, fk_image = ?, is_chef = true WHERE email = ?", fk_neighborhood,address,fk_image,mail);
+//    }
+//    @Override
+//    public List<User> getChefs(){
+//        return jdbcTemplate.query("SELECT * from users WHERE is_chef = true", ROW_MAPPER);
+//    }
 }

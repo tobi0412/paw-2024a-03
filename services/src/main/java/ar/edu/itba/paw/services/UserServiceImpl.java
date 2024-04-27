@@ -24,7 +24,6 @@ public class UserServiceImpl implements UserService {
     }
 
     public User create(String username, String password) {
-        //return login(username,password);
         return login(username, passwordEncoder.encode(password));
     }
 
@@ -57,11 +56,5 @@ public class UserServiceImpl implements UserService {
         userDao.changePassword(email,passwordEncoder.encode(password));
     }
 
-    @Override
-    public void registerChef(int fk_neighborhood, String address, int fk_image, String mail) {
-        userDao.registerChef(fk_neighborhood,address,fk_image,mail);
-    }
-    @Override
-    public List<User> getChefs() { return userDao.getChefs(); }
 
 }

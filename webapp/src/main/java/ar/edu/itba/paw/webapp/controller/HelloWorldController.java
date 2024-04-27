@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -38,10 +39,14 @@ public class HelloWorldController {
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
     private final ImageService image_service;
+    @Autowired
+    @Qualifier("userServiceImpl")
     private final UserService user_service;
+
     private final OrderService order_service;
     private final OrderDetailsService order_details_service;
     private final EmailService email_service;
+    private final ChefService chef_service;
 
     private int current_page = 1;
 
@@ -50,15 +55,16 @@ public class HelloWorldController {
 
 
     @Autowired
-    public HelloWorldController(final UserService us, final DishService dish_service, final ImageService image_service,final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service) {
+    public HelloWorldController(@Qualifier("userServiceImpl") final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
         this.image_service = image_service;
         this.order_service = order_service;
         this.order_details_service = order_details_service;
-        this.user_service = us;
+        this.user_service = user_service;
         this.email_service = email_service;
+        this.chef_service = chef_service;
 //        user_details = (PawUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
@@ -128,7 +134,7 @@ public class HelloWorldController {
         int fk_image = image_service.uploadImage(fileBytes);
 
 
-        user_service.registerChef(form.getFk_neighborhood(),form.getAddress(),fk_image,mail);
+        chef_service.registerChef(getCurrentUser().getId(), form.getFk_neighborhood(),form.getAddress(),fk_image,mail);
         // TODO: llevarlo al profile
         return showDishes(null,null);
     }
@@ -239,7 +245,7 @@ public class HelloWorldController {
             dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
         }
 
-        List<User> chefs = user_service.getChefs();
+        List<Chef> chefs = chef_service.getChefs();
         mav.addObject("chefs", chefs);
 
         List<Category> categories = category_service.getCategoriesAndCant();
@@ -352,7 +358,7 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(@PathVariable("userId")int userId){
 
-        Optional<User> u= user_service.findById(userId);
+        Optional<Chef> u= chef_service.findChefById(userId);
         if(u.isPresent()) {
             final ModelAndView mav = new ModelAndView("helloworld/chefMenu");
             List<Dish> dishes;
@@ -372,9 +378,10 @@ public class HelloWorldController {
         final ModelAndView mav = new ModelAndView("helloworld/myOrders");
         List<Order> orders = order_service.getOrders(current.getId());
         List<User> chefs = new ArrayList<>();
+        Optional<User> chef;
         for(Order order : orders) {
             order.setDetails(order_details_service.getOrderDetails(order.getId_order()));
-            Optional<User> chef = user_service.findById(order.getChef());
+            chef = user_service.findById(order.getChef());
             if(chef.isPresent()) {
                 chefs.add(chef.get());
             }
@@ -404,9 +411,10 @@ public class HelloWorldController {
         User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("helloworld/mySales");
         List<Order> sales = order_service.getSales(current.getId());
+        Optional<User> op;
         for (Order o : sales){
             o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
-            Optional<User> op = user_service.findById(o.getUser());
+            op = user_service.findById(o.getUser());
             if(op.isPresent()) {
                 o.setClient(op.get());
             }

@@ -12,8 +12,6 @@ public interface UserDao {
     boolean mailAvailable(final String mail);
     Optional<User> findByMail(String username);
     void changePassword(String email,String password);
-    void registerChef(int fk_neighborhood, String address, int fk_image, String mail);
 
-    List<User>getChefs();
 }
 

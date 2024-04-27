@@ -1,0 +1,71 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.interfaces.ChefDao;
+import ar.edu.itba.paw.interfaces.UserDao;
+import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementCreator;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class ChefDaoJdbc implements ChefDao {
+    private static final RowMapper<Chef> ROW_MAPPER = (rs, rowNum) -> new Chef(
+            rs.getInt("id_user"),
+            rs.getString("first_name"),
+            rs.getString("last_name"),
+            rs.getString("email"),
+            rs.getInt("phone_number"),
+            rs.getString("password"),
+            rs.getBoolean("is_chef"),
+            rs.getInt("fk_neighborhood"),
+            rs.getString("address"),
+            rs.getInt("fk_image"),
+            rs.getString("description")
+    );
+
+
+    private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert simpleJdbcInsert;
+
+    @Autowired
+    public ChefDaoJdbc(final DataSource ds) {
+        jdbcTemplate = new JdbcTemplate(ds);
+        simpleJdbcInsert = new SimpleJdbcInsert(ds)
+                        .withTableName("chef");
+    }
+
+
+
+
+    @Override
+    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String mail) {
+
+    }
+
+    @Override
+    public List<Chef> getChefs(){
+        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user";
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+
+    }
+
+    @Override
+    public Optional<Chef> findChefById(int id) {
+        final List<Chef> list = jdbcTemplate.query("SELECT * from  chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.id_chef = ?", new Object[] { id }, ROW_MAPPER);
+
+        return list.stream().findFirst();
+    }
+}

@@ -168,6 +168,7 @@
                   <h2 class="card-title">Chef: ${user.name}</h2>
                  <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
                  <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                 <p>${user.description}</p>
                  <div class="col">
                      <button id="compartirBtn" class="button">Compartir Chef</button>
                  </div>
