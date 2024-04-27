@@ -185,7 +185,7 @@ public class HelloWorldController {
             return login();
         }
 
-        return myProfile(getCurrentUser().getId());
+        return myProfile();
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/myProfile/changePassword")
@@ -195,22 +195,6 @@ public class HelloWorldController {
         return mav;
     }
 
-
-
-
-
-    public ModelAndView myProfile(){
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String mail = auth.getName(); // Nombre de usuario, en este caso el email
-
-        Optional<User> u = user_service.findByMail(mail);
-        if(u.isPresent()) {
-            User user = u.get();
-            return myProfile(user.getId());
-        }else{
-            return login();
-        }
-    }
 
 
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
@@ -432,12 +416,25 @@ public class HelloWorldController {
 
 
 
-    @RequestMapping(method = RequestMethod.GET, path = "/myProfile/{userId:\\d+}")
-    public ModelAndView myProfile(@PathVariable("userId") int userId){
+    @RequestMapping(method = RequestMethod.GET, path = "/myProfile")
+    public ModelAndView myProfile(){
 
         final ModelAndView mav = new ModelAndView("helloworld/myProfile");
         return mav;
     }
+
+//    public ModelAndView myProfile(){
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        String mail = auth.getName(); // Nombre de usuario, en este caso el email
+//
+//        Optional<User> u = user_service.findByMail(mail);
+//        if(u.isPresent()) {
+//            User user = u.get();
+//            return myProfile(user.getId());
+//        }else{
+//            return login();
+//        }
+//    }
 
     @RequestMapping(method = RequestMethod.GET, path = "/error404")
     public ModelAndView error404(){
@@ -447,11 +444,16 @@ public class HelloWorldController {
     }
 
     @ModelAttribute("currentUser")
-    public User getCurrentUser() {
+    public Chef getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName(); // Nombre de usuario, en este caso el email
-
-        return user_service.findByMail(mail).orElseGet(()-> null );
+        User user = user_service.findByMail(mail).orElseGet(()-> null );
+        if(user != null && user.isIs_chef()){
+            return chef_service.findChefById(user.getId()).orElseGet(()->null);
+        }else if(user != null){
+            return new Chef(user,-1,"",-1,"");
+        }
+        return null;
     }
 
     //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas

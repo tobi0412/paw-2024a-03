@@ -21,8 +21,19 @@
     <div>
         <c:if test="${dishes.size()==0}">
             <div class="text-center">
-                <h2>No se encontraron resultados</h2>
+                <h2>No tienes platos!</h2>
                 <c:url var="goHome" value="/showDish" />
+                <c:url var="create" value="/createDish" />
+                <a href="${goHome}">
+                    <div class="col">
+                        <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
+                    </div>
+                </a>
+                <a href="${create}">
+                    <div class="col">
+                        <button class="button2" style="width:80%; margin-top:10px;">Crear un plato</button>
+                    </div>
+                </a>
             </div>
         </c:if>
         <div class="grid-container" style="margin: 15px;">

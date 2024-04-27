@@ -15,10 +15,17 @@
 </head>
 <body>
 <%@ include file="AppBar.jsp" %>
-    <c:if test="${dishes.size()==0}">
+    <c:if test="${orders.size()==0}">
         <div class="text-center">
-            <h2>No se encontraron resultados</h2>
-            <c:url var="goHome" value="/showDish" />
+            <div class="text-center">
+                <h2>No tienes ninguna orden todavia</h2>
+                <c:url var="goHome" value="/showDish" />
+                <a href="${goHome}">
+                    <div class="col">
+                        <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
+                    </div>
+                </a>
+            </div>
         </div>
     </c:if>
 <h4 style="text-align: center;">Mis pedidos</h4>

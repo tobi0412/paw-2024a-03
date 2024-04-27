@@ -31,7 +31,7 @@
                             Cuenta
                         </a>
                         <ul class="dropdown-menu">
-                            <c:url var="myProfile" value="/myProfile/${currentUser.id}" />
+                            <c:url var="myProfile" value="/myProfile" />
                             <li><a class="dropdown-item" href="${myProfile}">Mi perfil</a></li>
                             <c:if test="${currentUser.is_chef == true}">
                                 <c:url var="myDishes" value="/myDishes" />

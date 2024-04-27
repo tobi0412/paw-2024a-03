@@ -17,6 +17,17 @@
 
 <h4 style="text-align: center;">Mis ventas</h4>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
+    <c:if test="${sales.size() == 0}">
+        <div class="text-center">
+            <h2>No tienes ventas todavia</h2>
+            <c:url var="goHome" value="/showDish" />
+            <a href="${goHome}">
+                <div class="col">
+                    <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
+                </div>
+            </a>
+        </div>
+    </c:if>
     <div class="list-group">
         <c:forEach var="sale" items="${sales}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/saleDetail/${sale.id_order}" />

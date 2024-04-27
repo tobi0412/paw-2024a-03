@@ -16,24 +16,33 @@
 <div class="container-createDish">
     <h2>Mi Perfil</h2>
     <c:if test="${currentUser.is_chef == true}">
+        <h3>CHEF</h3>
         <div style="max-width: 100%; height: 120px; overflow: hidden;">
             <c:url value="/getImage/${currentUser.fk_image}" var="imageUrl" />
             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
         </div>
     </c:if>
     <div class="row">
-        <h6>${currentUser.name}</h6>
+        <h6> <b>Nombre: </b> ${currentUser.name}</h6>
     </div>
     <div class="row">
-        <h6>${currentUser.email}</h6>
+        <h6><b>Mail: </b>${currentUser.email}</h6>
     </div>
     <div class="row">
-        <h6>${currentUser.phone_number}</h6>
+        <h6><b>Telefono: </b>${currentUser.phone_number}</h6>
     </div>
+    <c:if test="${currentUser.is_chef == true}">
+        <div class="row">
+            <h6> <b>Descripcion: </b> ${currentUser.description}</h6>
+        </div>
+        <div class="row">
+            <h6><b>Direccion: </b>${currentUser.address}</h6>
+        </div>
+    </c:if>
         <div class="row text-center">
             <div class="position-relative">
-                <c:url value="/changePassword" var="changePassword" />
-                <a href="changePassword">
+                <c:url value="/myProfile/changePassword" var="changePassword" />
+                <a href="${changePassword}">
                     <button class="button2">Cambiar Contraseña</button>
                 </a>
             </div>
