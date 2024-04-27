@@ -21,8 +21,7 @@ public class DishServiceImpl implements DishService {
     public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user) {
         return dishDao.create(name, category, description, stock, status, price, step,  image, fk_user);
     }
-    @Override
-    public void delete(int dish_id) { dishDao.delete(dish_id); }
+
     @Override
     public List<Dish> getDishes(int page) {
         return dishDao.getDishes(page);
@@ -73,6 +72,11 @@ public class DishServiceImpl implements DishService {
     @Override
     public void updateStock(int userId,int newStock,int dishId){
         dishDao.updateStock(userId,newStock,dishId);
+    }
+
+    @Override
+    public void deleteDish(int userId, int dishId) {
+        dishDao.deleteDish(userId,dishId);
     }
 
     @Override

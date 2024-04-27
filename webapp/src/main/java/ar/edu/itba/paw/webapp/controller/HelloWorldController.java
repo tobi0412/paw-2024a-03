@@ -333,16 +333,10 @@ public class HelloWorldController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/deleteDish")
     public ModelAndView deleteDish(
-            @RequestParam(value = "userId", required = true) int userId,
             @RequestParam(value = "dishId", required = true) int dishId) {
-        User current = getCurrentUser();
-        if (current.getId() == userId) {
-            dish_service.delete(dishId);
+            dish_service.deleteDish(getCurrentUser().getId(),dishId);
             return myDishes();
-        } else {
-            // mandar a permiso denegado
-            return landing();
-        }
+
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/changeAvailability")

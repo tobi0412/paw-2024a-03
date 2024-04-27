@@ -20,8 +20,10 @@
                     </li>
                 </c:if>
                 <c:if test="${currentUser == null}">
-                    <c:url var="login" value="/login}" />
-                    <li><a class="dropdown-item" href="${login}" style="color:white">Iniciar Sesion</a></li>
+                    <c:url var="login" value="/login" />
+                    <li><a class="dropdown-item" href="${login}" style="color:white; margin-right: 15px;">Iniciar Sesion</a></li>
+                    <c:url var="register" value="/register" />
+                    <li><a class="dropdown-item" href="${register}" style="color:white">Registrarse</a></li>
                 </c:if>
                 <c:if test="${currentUser != null}">
                     <li class="nav-item dropdown">

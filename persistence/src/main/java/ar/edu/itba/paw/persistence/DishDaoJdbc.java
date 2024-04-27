@@ -56,21 +56,17 @@ public class DishDaoJdbc implements DishDao {
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
         return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, fk_user);
     }
-    @Override
-    public void delete(int dish_id) {
-        jdbcTemplate.update("DELETE FROM dish WHERE id_dish = ?", dish_id);
-    }
 
     @Override
     public List<Dish> getDishes(int page) {
-        String sql = "SELECT * FROM dish WHERE status = TRUE LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }
 
     @Override
     public Optional<Dish> getDishById(int dish_id) {
-        final List<Dish> list = jdbcTemplate.query("SELECT * FROM dish WHERE id_dish = ? ", new Object[] { dish_id }, ROW_MAPPER);
+        final List<Dish> list = jdbcTemplate.query("SELECT * FROM dish WHERE deleted = false AND id_dish = ? ", new Object[] { dish_id }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 
@@ -78,7 +74,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
 
-        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND users.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND deleted = false AND users.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -88,7 +84,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByCategory(int[] category, int page) {
 
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -96,7 +92,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND users.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish inner join users on dish.fk_user = users.id_user  WHERE status = TRUE AND deleted = false AND users.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -115,13 +111,13 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByUser(int fk_user) {
-        String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user+" AND status = true";
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user+" AND status = true AND deleted = false";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     @Override
     public List<Dish> getDishByUserWithoutStatus(int fk_user) {
-        String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user;
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user+" AND deleted = false";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
@@ -192,6 +188,12 @@ public class DishDaoJdbc implements DishDao {
         categories.append(")");
 
         return categories.toString();
+    }
+
+    @Override
+    public void deleteDish(int userId,int dishId){
+        String updateSql = "UPDATE dish SET deleted = true WHERE id_dish = ? and fk_user = ?";
+        jdbcTemplate.update(updateSql, dishId, userId);
     }
 
 }

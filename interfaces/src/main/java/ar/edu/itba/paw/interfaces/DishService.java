@@ -7,7 +7,6 @@ import java.util.Optional;
 
 public interface DishService {
     public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user);
-    void delete(int dish_id);
     List<Dish> getDishes(int page);
 
     Optional<Dish> getDishById(int dish_id);
@@ -26,7 +25,7 @@ public interface DishService {
     int getCantDishByNeighborhood (int fk);
     int getCantDishByCategory (int fk);
     void updateStock(int userId,int newStock,int dishId);
-
     List<Dish> getDishByUserWithoutStatus(int fk_user);
+    void deleteDish(int userId,int dishId);
 }
 
