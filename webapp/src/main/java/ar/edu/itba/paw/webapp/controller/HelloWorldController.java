@@ -132,9 +132,9 @@ public class HelloWorldController {
 
         byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
         int fk_image = image_service.uploadImage(fileBytes);
-
-
-        chef_service.registerChef(getCurrentUser().getId(), form.getFk_neighborhood(),form.getAddress(),fk_image,mail);
+        User user = getCurrentUser();
+        user_service.setIsChef(user.getId());
+        chef_service.registerChef(user.getId(), form.getFk_neighborhood(),form.getAddress(),fk_image,form.getDescription());
         // TODO: llevarlo al profile
         return showDishes(null,null);
     }

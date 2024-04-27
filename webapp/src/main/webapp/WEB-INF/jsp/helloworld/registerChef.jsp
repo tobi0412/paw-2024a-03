@@ -41,6 +41,13 @@
                         </form:select>
                     </div>
                 </div>
+                <div class="row">
+                    <label for="description">
+                        <spring:message code="helloworld.createDish.description"/>
+                        <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
+                    </label>
+                    <form:errors path="description" element="p" cssClass="error"/>
+                </div>
 
                 <div class="row">
                     <label for="image">Foto:</label>

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ChefDao {
-    void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String mail);
+    void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String description);
     List<Chef>getChefs();
     Optional<Chef> findChefById(int id);
 }

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.interfaces.ChefDao;
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,7 +18,9 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -51,8 +54,15 @@ public class ChefDaoJdbc implements ChefDao {
 
 
     @Override
-    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String mail) {
+    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String description) {
+        Map<String, Object> dishData = new HashMap<>();
+        dishData.put("id_chef", id_user);
+        dishData.put("description", description);
+        dishData.put("address", address);
+        dishData.put("fk_neighborhood", fk_neighborhood);
+        dishData.put("fk_image", fk_image);
 
+        simpleJdbcInsert.execute(dishData);
     }
 
     @Override

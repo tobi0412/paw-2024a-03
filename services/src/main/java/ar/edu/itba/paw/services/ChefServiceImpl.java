@@ -24,8 +24,8 @@ public class ChefServiceImpl implements ChefService {
     }
 
     @Override
-    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String mail) {
-        chefDao.registerChef(id_user,fk_neighborhood,address,fk_image,mail);
+    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String description) {
+        chefDao.registerChef(id_user,fk_neighborhood,address,fk_image,description);
     }
 
     @Override

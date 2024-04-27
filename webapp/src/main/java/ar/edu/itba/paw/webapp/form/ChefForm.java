@@ -14,6 +14,9 @@ public class ChefForm {
 
     private int fk_neighborhood;
 
+    @NotEmpty
+    private String description;
+
     @NotNull(message = "La imagen es requerida.")
     @Image
     private MultipartFile image;
@@ -40,6 +43,14 @@ public class ChefForm {
 
     public void setImage(MultipartFile image) {
         this.image = image;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }
 

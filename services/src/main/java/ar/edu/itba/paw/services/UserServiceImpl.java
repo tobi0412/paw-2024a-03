@@ -56,5 +56,9 @@ public class UserServiceImpl implements UserService {
         userDao.changePassword(email,passwordEncoder.encode(password));
     }
 
+    @Override
+    public void setIsChef(int id_user){
+        userDao.setIsChef(id_user);
+    }
 
 }

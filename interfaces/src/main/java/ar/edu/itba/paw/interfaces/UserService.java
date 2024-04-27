@@ -12,6 +12,6 @@ public interface UserService {
     boolean mailAvailable(final String mail);
     Optional<User> findByMail(String username);
     void changePassword(String email,String password);
-
+    public void setIsChef(int id_user);
 
 }
