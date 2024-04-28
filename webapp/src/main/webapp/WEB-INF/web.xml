@@ -5,6 +5,26 @@
   xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
   <display-name>LunchBox</display-name>
 
+  <error-page>
+    <error-code>403</error-code>
+    <location>/errors/403</location>
+  </error-page>
+
+  <error-page>
+    <error-code>404</error-code>
+    <location>/errors/404</location>
+  </error-page>
+
+  <error-page>
+    <error-code>405</error-code>
+    <location>/errors/405</location>
+  </error-page>
+
+  <error-page>
+    <error-code>500</error-code>
+    <location>/errors/500</location>
+  </error-page>
+
   <context-param>
     <param-name>contextClass</param-name>
     <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>

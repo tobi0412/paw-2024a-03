@@ -6,8 +6,8 @@
 </head>
 <body>
 <div class="imagen-con-borde">
-    <c:url var="405-error" value="/media/405-error.png" />
-    <img src="${405-error}" alt="Error 405.">
+    <c:url var="403-error" value="/media/403-error.png" />
+    <img src="${403-error}" alt="Error 403.">
 </div>
 <div>
     <h3>La página a la que ha intentado acceder es privada. Lamentamos los inconvenientes.</h3>

@@ -5,7 +5,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 
-public class PawUserDetails extends User {
+public class  PawUserDetails extends User {
 
 
     public PawUserDetails(String username, String password, Collection<? extends GrantedAuthority> authorities) {

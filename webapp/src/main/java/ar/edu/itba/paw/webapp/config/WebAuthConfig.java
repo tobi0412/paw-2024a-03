@@ -56,7 +56,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout")
                 .and().exceptionHandling()
-                .accessDeniedPage("/403")
+                .accessDeniedPage("/errors/403")
                 .and().csrf().disable();
     }
 

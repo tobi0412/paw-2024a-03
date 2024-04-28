@@ -441,12 +441,6 @@ public class HelloWorldController {
 //        }
 //    }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/error404")
-    public ModelAndView error404(){
-
-        final ModelAndView mav = new ModelAndView("errors/error404");
-        return mav;
-    }
 
     @ModelAttribute("currentUser")
     public Chef getCurrentUser() {
@@ -487,7 +481,7 @@ public class HelloWorldController {
         int id_chef;
         Optional<Dish> o = dish_service.getDishById(dish_ids[0]);
         if(!o.isPresent()){
-            return new ModelAndView("errors/error405");
+            return new ModelAndView("error403");
         }
         Dish d = o.get();
         id_chef = d.getFk_user();
