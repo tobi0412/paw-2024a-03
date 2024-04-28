@@ -117,6 +117,12 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
+    public List<Dish> searchDishesByName(String text) {
+        String sql = "SELECT * FROM dish WHERE name like '%"+ text +"%' AND status = true AND deleted = false";
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
     public List<Dish> getDishByUserWithoutStatus(int fk_user) {
         String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user+" AND deleted = false";
         return jdbcTemplate.query(sql, ROW_MAPPER);

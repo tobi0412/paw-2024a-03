@@ -61,6 +61,11 @@ public class DishServiceImpl implements DishService {
     public List<Dish> getDishByUser(int fk_user) { return dishDao.getDishByUser(fk_user);}
 
     @Override
+    public List<Dish> searchDishesByName(String text) {
+        return dishDao.searchDishesByName(text);
+    }
+
+    @Override
     public void setAvailability(int dish_id, boolean status) { dishDao.setAvailability(dish_id, status);}
 
     @Override

@@ -1,5 +1,6 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <html>
 <head>
@@ -13,6 +14,22 @@
 <%@ include file="AppBar.jsp" %>
 
 <div class="container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <c:url value="/searchDish" var="searchDish"/>
+                <form:form action="${searchDish}" method="post" modelAttribute="search" enctype="multipart/form-data">
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" path="text" name="text" placeholder="Filtrar por nombre de plato" />
+                        <div class="input-group-append">
+                            <button class="button" type="submit">Enviar</button>
+                        </div>
+                    </div>
+                </form:form>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-2">
             <form method="get">
@@ -60,22 +77,24 @@
         </div>
         <div class="col-10">
         <!-- Grilla de chefs-->
-            <h4>Cocineros:</h4>
-            <div class="grid-container">
-                <c:forEach var="chef" items="${chefs}">
-                    <c:if test="${chef.id != currentUser.id}">
-                        <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
-                        <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
-                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                <c:url value="/getImage/${chef.fk_image}" var="imageUrl" />
-                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                            </div>
+            <c:if test="${chefs.size() > 0}">
+                <h4>Cocineros:</h4>
+                <div class="grid-container">
+                    <c:forEach var="chef" items="${chefs}">
+                        <c:if test="${chef.id != currentUser.id}">
+                            <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
+                            <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
+                                <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                    <c:url value="/getImage/${chef.fk_image}" var="imageUrl" />
+                                    <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                </div>
 
-                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
-                        </div>
-                    </c:if>
-                </c:forEach>
-            </div>
+                                <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
+                            </div>
+                        </c:if>
+                    </c:forEach>
+                </div>
+            </c:if>
 
         <!-- Grilla de productos -->
             <h4>Platos:</h4>

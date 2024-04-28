@@ -252,6 +252,31 @@ public class HelloWorldController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.POST, path = "/searchDish")
+    public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
+                                       final BindingResult errors)  {
+
+        System.out.println("El texto a buscar es: "+form.getText());
+        final ModelAndView mav = new ModelAndView("helloworld/showDish");
+        List<Dish> dishes = dish_service.searchDishesByName(form.getText());
+        List<Chef> chefs = new ArrayList<>();
+
+
+        mav.addObject("chefs", chefs);
+
+        List<Category> categories = category_service.getCategoriesAndCant();
+        mav.addObject("categories", categories);
+
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
+        mav.addObject("neighborhoods", neighborhoods);
+
+        mav.addObject("page", current_page);
+
+        mav.addObject("dishes", dishes);
+        return mav;
+    }
+
     @RequestMapping(method = RequestMethod.GET, path = "/showDish")
     public ModelAndView showDishes(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,

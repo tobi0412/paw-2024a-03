@@ -19,6 +19,7 @@ public interface DishDao {
     List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page);
 
     List<Dish> getDishByUser(int fk_user);
+    List<Dish> searchDishesByName(String text);
 
     void setAvailability(int dish_id, boolean status);
 
