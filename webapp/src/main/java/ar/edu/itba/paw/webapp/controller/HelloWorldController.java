@@ -11,6 +11,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -33,7 +34,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 @Controller
 public class HelloWorldController {
-
 
     private final DishService dish_service;
     private final CategoryService category_service;
@@ -65,7 +65,8 @@ public class HelloWorldController {
         this.user_service = user_service;
         this.email_service = email_service;
         this.chef_service = chef_service;
-//        user_details = (PawUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        //        super(user_service,dish_service,image_service, category_service,neighborhood_service,order_service,order_details_service,email_service,chef_service);
+        //        user_details = (PawUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -256,7 +257,6 @@ public class HelloWorldController {
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
                                        final BindingResult errors)  {
 
-        System.out.println("El texto a buscar es: "+form.getText());
         final ModelAndView mav = new ModelAndView("helloworld/showDish");
         List<Dish> dishes = dish_service.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
@@ -285,21 +285,18 @@ public class HelloWorldController {
       return showDishes(0, neighborhood, category);
     }
 
-//    @Async
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {
-        byte[] bytes = image_service.getImage(imageId);
+        byte[] bytes = image_service.getImage(Math.toIntExact(imageId));
         ByteArrayResource resource = new ByteArrayResource(bytes);
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG);
-
-
-       return ResponseEntity.ok()
+        return ResponseEntity.ok()
                 .headers(headers)
                 .contentLength(bytes.length)
                 .body(resource);
     }
-
 
     @RequestMapping(method = RequestMethod.GET, path = "/showSelectedDish/{dishId:\\d+}")
     public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId){
@@ -466,25 +463,24 @@ public class HelloWorldController {
 //        }
 //    }
 
-
+//Hay algun problema con el diseño de esto
     @ModelAttribute("currentUser")
-    public Chef getCurrentUser() {
+    public User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String mail = auth.getName(); // Nombre de usuario, en este caso el email
+        String mail = auth.getName();
         User user = user_service.findByMail(mail).orElseGet(()-> null );
         if(user != null && user.isIs_chef()){
             return chef_service.findChefById(user.getId()).orElseGet(()->null);
-        }else if(user != null){
-            return new Chef(user,-1,"",-1,"");
         }
-        return null;
+        return user;
     }
+
+
 
     //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
     @RequestMapping(method = RequestMethod.POST, path ="/makeOrder")
     public ModelAndView makeOrder(@ModelAttribute("json") String j) {
 
-        System.out.println("Desde el controller:" + j);
 
         int id = getCurrentUser().getId();
 
@@ -514,8 +510,6 @@ public class HelloWorldController {
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
         Order order = order_service.create(id, id_chef, "a", time, "a");
-
-        System.out.println("DishIDS: "+Arrays.toString(dish_ids)+" cants: "+Arrays.toString(cantidades));
 
         for(int i = 0;i<jsonArray.size();i++){
             order_details_service.create(order.getId_order(), dish_ids[i], cantidades[i]);

@@ -34,7 +34,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
-                .requestMatchers("/", "/register","/login").anonymous()
+                .requestMatchers("/", "/register","/login","/getImage/{imageId}","/showDish").anonymous()
 //                .requestMatchers("/myprofile").hasAnyRole("user")
 //                .requestMatchers("/post/edit").hasAnyRole("editor")
 //                 requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
@@ -62,7 +62,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**", "favicon.ico");
+        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**", "favicon.ico", "/getImage/", "/favicon.ico", "/errors/403");
     }
 
     @Bean
