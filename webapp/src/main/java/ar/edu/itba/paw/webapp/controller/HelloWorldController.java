@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawUserDetails;
+//import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -363,18 +364,17 @@ public class HelloWorldController {
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(@PathVariable("userId")int userId){
 
-        Optional<Chef> u= chef_service.findChefById(userId);
-        if(u.isPresent()) {
-            final ModelAndView mav = new ModelAndView("helloworld/chefMenu");
-            List<Dish> dishes;
-            dishes = dish_service.getDishByUser(userId);
-            mav.addObject("user", u.get());
+        // Cambiar la excepcion x alguna mas puntual
+        // TODO: REPLICAR ESTE COMPORTAMIENTO PARA TODOS LOS OPTIONAL
+        Chef u= chef_service.findChefById(userId).orElseThrow(RuntimeException::new);
+        final ModelAndView mav = new ModelAndView("helloworld/chefMenu");
+        List<Dish> dishes;
+        dishes = dish_service.getDishByUser(userId);
+        mav.addObject("user", u);
 
-            mav.addObject("dishes", dishes);
-            return mav;
-        }else {
-            return showDishes(null,null);
-        }
+        mav.addObject("dishes", dishes);
+        return mav;
+
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/myOrders")

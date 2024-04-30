@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+//import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,7 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
+
     public User create(String username, String password) {
         return login(username, passwordEncoder.encode(password));
     }
@@ -36,6 +38,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User login(String mail, String password){return userDao.login(mail,passwordEncoder.encode(password));}
 
+//    @Transactional
     @Override
     public User register(String first_name, String last_name, String email, String password, String phone) {
         return userDao.register(first_name,last_name,email,passwordEncoder.encode(password),phone);

@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+//import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+//import java.util.function.Supplier;
 
 @Repository
 public class UserDaoJdbc implements UserDao {
@@ -44,6 +46,55 @@ public class UserDaoJdbc implements UserDao {
                         .withTableName("users");
     }
 
+//    private static class UserDaoTransaction implements UserDao{
+//        UserDao realDao;
+//
+//        private <T> T runAsTransaction (Supplier<T> sup){
+//            jdbcTemplate.execute("BEGIN TRANSACTION ");
+//            try{
+//                return sup.get();
+//            }catch (Exception e){
+//                jdbcTemplate.execute("ROLLBACK ");
+//            }finally {
+//                jdbcTemplate.execute("COMMIT ");
+//            }
+//        }
+//
+//        @Override
+//        public Optional<User> findById(int id) {
+//            return runAsTransaction(()->realDao.findById(id));
+//        }
+//
+//        @Override
+//        public User login(String mail, String password) {
+//            return null;
+//        }
+//
+//        @Override
+//        public User register(String first_name, String last_name, String email, String password, String phone) {
+//            return null;
+//        }
+//
+//        @Override
+//        public boolean mailAvailable(String mail) {
+//            return false;
+//        }
+//
+//        @Override
+//        public Optional<User> findByMail(String username) {
+//            return Optional.empty();
+//        }
+//
+//        @Override
+//        public void changePassword(String email, String password) {
+//
+//        }
+//
+//        @Override
+//        public void setIsChef(int id_user) {
+//
+//        }
+//    }
 
     @Override
     public Optional<User> findById(int id) {

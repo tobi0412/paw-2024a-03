@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -8,12 +9,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -27,9 +31,11 @@ import javax.sql.DataSource;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
+//@EnableCaching
+@EnableAsync
 @Configuration
 @EnableWebMvc
-@EnableAsync
+//@EnableTransactionManagement
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence" })
 public class WebConfig extends WebMvcConfigurerAdapter {
 
@@ -47,6 +53,10 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return viewResolver;
     }
 
+//    @Bean
+//    public PlatformTransactionManager transactionManager (final DataSource ds){
+//        return new DataSourceTransactionManager(ds);
+//    }
     @Bean
     public MessageSource messageSource(){
         final ReloadableResourceBundleMessageSource ms = new ReloadableResourceBundleMessageSource();
@@ -65,16 +75,16 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return resolver;
     }
 
-    @Bean(name = "asyncExecutor")
-    public ThreadPoolTaskExecutor asyncExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(15);
-        executor.setMaxPoolSize(50);
-        executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("Async-");
-        executor.initialize();
-        return executor;
-    }
+//    @Bean(name = "asyncExecutor")
+//    public ThreadPoolTaskExecutor asyncExecutor() {
+//        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+//        executor.setCorePoolSize(15);
+//        executor.setMaxPoolSize(50);
+//        executor.setQueueCapacity(100);
+//        executor.setThreadNamePrefix("Async-");
+//        executor.initialize();
+//        return executor;
+//    }
 
     @Bean
     public DataSource dataSource(){
