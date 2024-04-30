@@ -52,11 +52,16 @@
                             </div>
                         </label>
                     </div>
-
+                    <label>
+                        <input type="checkbox" name="rememberme" />
+                        Recordar
+                    </label>
                         <div class="row">
                             <div class="d-flex justify-content-center">
                                 <input type="submit" class="button2" style="width:min-content; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #fff; background-color: #ff0101; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;" value="Iniciar sesion">
                             </div>
+                        </div>
+                        <div>
                         </div>
                 </form>
 
