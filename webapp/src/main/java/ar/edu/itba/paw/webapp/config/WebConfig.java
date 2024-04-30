@@ -35,12 +35,12 @@ import java.util.concurrent.TimeUnit;
 @EnableAsync
 @Configuration
 @EnableWebMvc
-//@EnableTransactionManagement
+@EnableTransactionManagement
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence" })
 public class WebConfig extends WebMvcConfigurerAdapter {
 
-    @Value("classpath:sql/schema.sql")
-    private Resource schemaSql;
+//    @Value("classpath:sql/schema.sql")
+//    private Resource schemaSql;
 
     @Bean
     public ViewResolver viewResolver() {
@@ -53,10 +53,10 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return viewResolver;
     }
 
-//    @Bean
-//    public PlatformTransactionManager transactionManager (final DataSource ds){
-//        return new DataSourceTransactionManager(ds);
-//    }
+    @Bean
+    public PlatformTransactionManager transactionManager (final DataSource ds){
+        return new DataSourceTransactionManager(ds);
+    }
     @Bean
     public MessageSource messageSource(){
         final ReloadableResourceBundleMessageSource ms = new ReloadableResourceBundleMessageSource();
@@ -120,7 +120,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     protected DatabasePopulator dsPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
 
-        populator.addScript(schemaSql);
+        //populator.addScript(schemaSql);
 
         return populator;
     }

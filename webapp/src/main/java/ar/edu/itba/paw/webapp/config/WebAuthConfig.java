@@ -49,7 +49,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and().rememberMe()
                     .rememberMeParameter("rememberme")
                     .userDetailsService(userDetailsService)
-                    .key("/webapp/src/main/resources/key.txt")
+                    .key("d0lRwv2KvaAXhsnbxDnodnDXzQNoR9Xgd199CnYo2cw=")
                     .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
                     .logoutUrl("/logout")
