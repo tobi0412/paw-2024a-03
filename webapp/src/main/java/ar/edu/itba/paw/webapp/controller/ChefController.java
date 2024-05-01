@@ -37,7 +37,6 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
-    // Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
     public ModelAndView mySales(){
         User current = getCurrentUser();

@@ -2,10 +2,13 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,9 +31,9 @@ public class ChefMenuController extends MainAbstractController{
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(@PathVariable("userId")int userId){
 
-        // Cambiar la excepcion x alguna mas puntual
+
         // TODO: REPLICAR ESTE COMPORTAMIENTO PARA TODOS LOS OPTIONAL
-        Chef u= chef_service.findChefById(userId).orElseThrow(RuntimeException::new);
+        Chef u= chef_service.findChefById(userId).orElseThrow(UserNotFoundException::new);
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes;
         dishes = dish_service.getDishByUser(userId);
@@ -64,11 +67,7 @@ public class ChefMenuController extends MainAbstractController{
             }
         }
         int id_chef;
-        Optional<Dish> o = dish_service.getDishById(dish_ids[0]);
-        if(!o.isPresent()){
-            return new ModelAndView("error403");
-        }
-        Dish d = o.get();
+        Dish d = dish_service.getDishById(dish_ids[0]).orElseThrow(DishNotFoundException::new);
         id_chef = d.getFk_user();
         //todo hacer que el status sea un fk a "Confirmada", "En camino", "Entregada" y con el Pago tambien
         Instant instant = Instant.now();
@@ -80,33 +79,24 @@ public class ChefMenuController extends MainAbstractController{
         }
 
 //        order_details_service.create(order.getId_order(), dish_ids, cantidades);
-        Optional<User> opt_chef = user_service.findById(id_chef);
+        User chef = user_service.findById(id_chef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
         Map<String, Object> params = new HashMap<>();
         Locale locale = new Locale("es");
 
-        if(opt_chef.isPresent()){
-            User chef = opt_chef.get();
-            List<OrderDetails> list = order_details_service.getOrderDetails(order.getId_order());
-            List<String> stringlist= new ArrayList<>();
-            for(OrderDetails od : list){
-                stringlist.add(od.toString());
-            }
-            params.put("orderDetails", stringlist);
-            params.put("chefName", chef.getName());
-            params.put("userName", getCurrentUser().getName());
-            params.put("mail", getCurrentUser().getEmail());
-            params.put("phone", getCurrentUser().getPhone_number());
-            email_service.sendOrderEmail(chef.getEmail(), locale, params);
-
+        List<OrderDetails> list = order_details_service.getOrderDetails(order.getId_order());
+        List<String> stringlist= new ArrayList<>();
+        for(OrderDetails od : list){
+            stringlist.add(od.toString());
         }
+        params.put("orderDetails", stringlist);
+        params.put("chefName", chef.getName());
+        params.put("userName", getCurrentUser().getName());
+        params.put("mail", getCurrentUser().getEmail());
+        params.put("phone", getCurrentUser().getPhone_number());
+        email_service.sendOrderEmail(chef.getEmail(), locale, params);
 
-//        ModelAndView modelAndView = ProfileController.myOrders();
-//        return modelAndView;
-
-        // Tiene q devolver lo de arriba
-
-        return dishesByChef(id_chef);
+        return new ModelAndView("redirect:/profile/myOrders");
     }
 
 }

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.Authentication;
@@ -87,7 +88,7 @@ public abstract class MainAbstractController {
         String mail = auth.getName();
         User user = user_service.findByMail(mail).orElseGet(()-> null );
         if(user != null && user.isIs_chef()){
-            return chef_service.findChefById(user.getId()).orElseGet(()->null);
+            return chef_service.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
         }
         return user;
     }
