@@ -28,7 +28,7 @@
             </div>
 
             <div class="col">
-                <c:url var="goBack" value="/showDish"/>
+                <c:url var="goBack" value="/landing"/>
                 <a href="${goBack}">
                     <button class=" button w-100">Volver al inicio</button>
                 </a>

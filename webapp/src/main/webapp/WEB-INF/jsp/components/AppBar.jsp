@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-lg" style="background-color: #ff0101">
     <div class="container-fluid">
-        <c:url var="goHome" value="/showDish" />
+        <c:url var="goHome" value="/landing" />
         <a class="navbar-brand" href="${goHome}" style="color:white">LunchBox</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>

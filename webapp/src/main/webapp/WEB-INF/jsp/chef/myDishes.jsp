@@ -22,7 +22,7 @@
         <c:if test="${dishes.size()==0}">
             <div class="text-center">
                 <h2>No tienes platos!</h2>
-                <c:url var="goHome" value="/showDish" />
+                <c:url var="goHome" value="/landing" />
                 <c:url var="create" value="/dish/createDish" />
                 <a href="${goHome}">
                     <div class="col">

@@ -11,7 +11,7 @@
 </div>
 <div>
     <h3>Hemos tenido un problema con nuestros servidores. Lamentamos los inconvenientes.</h3>
-    <c:url var="goBack" value="/showDish"/>
+    <c:url var="goBack" value="/landing"/>
     <a href="${goBack}">
         <button class="button">Volver al Inicio</button>
     </a>

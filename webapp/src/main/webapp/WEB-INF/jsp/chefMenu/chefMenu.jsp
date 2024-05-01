@@ -133,7 +133,7 @@
         <c:if test="${dishes.size()==0}">
             <div class="text-center">
                 <h2>No se encontraron resultados</h2>
-                <c:url var="goHome" value="/showDish" />
+                <c:url var="goHome" value="/landing" />
             </div>
         </c:if>
         <div class="grid-container" style="margin:10px;">

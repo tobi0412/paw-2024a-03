@@ -11,7 +11,7 @@
 </div>
 <div>
     <h3>La página a la que ha intentado acceder es privada. Lamentamos los inconvenientes.</h3>
-    <c:url var="goBack" value="/showDish"/>
+    <c:url var="goBack" value="/landing"/>
     <a href="${goBack}">
         <button class="button">Volver al Inicio</button>
     </a>

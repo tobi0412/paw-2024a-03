@@ -19,7 +19,7 @@
         <div class="text-center">
             <div class="text-center">
                 <h2>No tienes ninguna orden todavia</h2>
-                <c:url var="goHome" value="/showDish" />
+                <c:url var="goHome" value="/landing" />
                 <a href="${goHome}">
                     <div class="col">
                         <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>

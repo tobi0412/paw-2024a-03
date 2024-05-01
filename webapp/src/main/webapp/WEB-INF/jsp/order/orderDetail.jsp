@@ -39,7 +39,7 @@
 
         <c:if test="${not empty errorMessage}">
         <h2>${errorMessage}</h2>
-            <c:url var="goBack" value="/showDish"/>
+            <c:url var="goBack" value="/landing"/>
         <a href="${goBack}">
             <button>Volver al inicio</button>
         </a>
