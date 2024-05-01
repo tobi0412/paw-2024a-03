@@ -139,7 +139,7 @@
             </c:if>
             <div class="grid-container">
                 <c:forEach var="dish" items="${dishes}">
-                    <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
+                    <c:url var="goToSelectedDish" value="/order/showSelectedDish/${dish.id}" />
                     <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                             <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />

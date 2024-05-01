@@ -23,7 +23,7 @@
             <div class="text-center">
                 <h2>No tienes platos!</h2>
                 <c:url var="goHome" value="/showDish" />
-                <c:url var="create" value="/createDish" />
+                <c:url var="create" value="/dish/createDish" />
                 <a href="${goHome}">
                     <div class="col">
                         <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
@@ -50,7 +50,7 @@
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
                     </div>
                     <div class="row">
-                        <c:url value="/updateStockDish" var="reg"/>
+                        <c:url value="/chef/updateStockDish" var="reg"/>
                         <form:form action="${reg}" method="post" modelAttribute="updateStockForm" enctype="multipart/form-data">
                             <div class="col">
                                 <input type="number" id="stock_${dish.id}" name="stock" placeholder="Nuevo Stock" />
@@ -61,7 +61,7 @@
                         </form:form>
 
 
-                        <c:url value="/changeAvailability" var="availabTrue">
+                        <c:url value="/chef/changeAvailability" var="availabTrue">
                             <c:param name="dishId" value="${dish.id}" />
                             <c:param name="available" value="true" />
                         </c:url>
@@ -73,7 +73,7 @@
                             </a>
                         </c:if>
 
-                        <c:url value="/changeAvailability" var="availabFalse">
+                        <c:url value="/chef/changeAvailability" var="availabFalse">
                             <c:param name="dishId" value="${dish.id}" />
                             <c:param name="available" value="false" />
                         </c:url>

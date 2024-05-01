@@ -24,11 +24,6 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-
-    public User create(String username, String password) {
-        return login(username, passwordEncoder.encode(password));
-    }
-
     @Override
     public Optional<User> findById(int id) {
         return userDao.findById(id);

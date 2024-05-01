@@ -22,7 +22,7 @@
 
         <div class="container-createDish">
             <h2>Crear plato</h2>
-            <c:url value="/createDish" var="dish"/>
+            <c:url value="/dish/createDish" var="dish"/>
             <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
                 <div class="row">
                         <label for="name" class="form-label">

@@ -17,7 +17,7 @@
         <div class="col-md-6 mx-auto" style="margin-top:20px">
             <div class="list-group">
                 <c:forEach var="order" items="${orderDetails}">
-                    <c:url var="goToSelectedDish" value="/showSelectedDish/${order.id_dish}" />
+                    <c:url var="goToSelectedDish" value="/order/showSelectedDish/${order.id_dish}" />
                     <div class="product d-flex justify-content-center" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
                             <h5 class="mb-1">${order.dish_name}</h5>
@@ -26,7 +26,7 @@
                         </div>
                     </div>
                 </c:forEach>
-                <c:url var="goBack" value="/myOrders"/>
+                <c:url var="goBack" value="/profile/myOrders/"/>
                 <!--todo SACAR CENTER -->
                 <center>
                     <a href="${goBack}">

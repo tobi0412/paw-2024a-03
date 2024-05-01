@@ -22,7 +22,7 @@
 
         <div class="container-createDish">
             <h2>Registrarse como Chef</h2>
-            <c:url value="/registerChef" var="reg"/>
+            <c:url value="/profile/registerChef/" var="reg"/>
             <form:form action="${reg}" method="post" modelAttribute="ChefForm" enctype="multipart/form-data">
                 <div class="row">
                         <label for="address" class="form-label">

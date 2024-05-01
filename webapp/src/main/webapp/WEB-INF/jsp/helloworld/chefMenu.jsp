@@ -182,7 +182,7 @@
 
         </ol>
         <h4>Total: $<b id="precio-total"> 0 </b></h4>
-        <c:url value="/makeOrder" var="makeOrder"/>
+        <c:url value="/chefMenu/makeOrder" var="makeOrder"/>
         <form:form action="${makeOrder}" method="post" modelAttribute="json">
             <input type="hidden" id="orderInput" name="json" value="">
             <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>

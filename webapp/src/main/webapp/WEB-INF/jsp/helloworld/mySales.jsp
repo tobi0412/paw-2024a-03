@@ -30,7 +30,7 @@
     </c:if>
     <div class="list-group">
         <c:forEach var="sale" items="${sales}" varStatus="loop">
-            <c:url var="goToSelectedOrder" value="/saleDetail/${sale.id_order}" />
+            <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.id_order}" />
 <%--            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">--%>
 <%--            AGREGAR ESTO DSP: style="cursor: pointer"--%>
             <div class="product" >

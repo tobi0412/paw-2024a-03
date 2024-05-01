@@ -9,13 +9,13 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <c:if test="${currentUser.is_chef == true}">
                     <li class="nav-item">
-                        <c:url var="createDish" value="/createDish" />
+                        <c:url var="createDish" value="/dish/createDish" />
                         <a class="nav-link active" aria-current="page" href="${createDish}" style="color:white">Crear Plato</a>
                     </li>
                 </c:if>
                 <c:if test="${currentUser.is_chef == false}">
                     <li class="nav-item">
-                        <c:url var="registerChef" value="/registerChef" />
+                        <c:url var="registerChef" value="/profile/registerChef" />
                         <a class="nav-link active" aria-current="page" href="${registerChef}" style="color:white">Quiero Cocinar</a>
                     </li>
                 </c:if>
@@ -31,15 +31,15 @@
                             Cuenta
                         </a>
                         <ul class="dropdown-menu">
-                            <c:url var="myProfile" value="/myProfile" />
+                            <c:url var="myProfile" value="/profile/myProfile" />
                             <li><a class="dropdown-item" href="${myProfile}">Mi perfil</a></li>
                             <c:if test="${currentUser.is_chef == true}">
-                                <c:url var="myDishes" value="/myDishes" />
+                                <c:url var="myDishes" value="/chef/myDishes" />
                                 <li><a class="dropdown-item" href="${myDishes}">Mis platos</a></li>
-                                <c:url var="mySales" value="/mySales" />
+                                <c:url var="mySales" value="/chef/mySales" />
                                 <li><a class="dropdown-item" href="${mySales}">Mis ventas</a></li>
                             </c:if>
-                            <c:url var="myOrders" value="/myOrders" />
+                            <c:url var="myOrders" value="/profile/myOrders" />
                             <li><a class="dropdown-item" href="${myOrders}">Mis pedidos</a></li>
                             <c:if test="${currentUser != null}">
                                 <c:url var="logout" value="/logout" />

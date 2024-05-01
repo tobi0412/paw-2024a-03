@@ -1,9 +1,16 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @Controller
 public abstract class MainAbstractController {
@@ -11,19 +18,17 @@ public abstract class MainAbstractController {
     protected final CategoryService category_service;
     protected final NeighborhoodService neighborhood_service;
     protected final ImageService image_service;
-    @Autowired
-    @Qualifier("userServiceImpl")
-    protected final UserService user_service;
 
+    protected final UserService user_service;
     protected final OrderService order_service;
     protected final OrderDetailsService order_details_service;
     protected final EmailService email_service;
     protected final ChefService chef_service;
 
-
+    protected int current_page = 1;
 
     @Autowired
-    public MainAbstractController(@Qualifier("userServiceImpl") final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
+    public MainAbstractController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
@@ -70,5 +75,20 @@ public abstract class MainAbstractController {
 
     public ChefService getChef_service() {
         return chef_service;
+    }
+
+    protected byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
+        return file.getBytes();
+    }
+
+    @ModelAttribute("currentUser")
+    public User getCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String mail = auth.getName();
+        User user = user_service.findByMail(mail).orElseGet(()-> null );
+        if(user != null && user.isIs_chef()){
+            return chef_service.findChefById(user.getId()).orElseGet(()->null);
+        }
+        return user;
     }
 }

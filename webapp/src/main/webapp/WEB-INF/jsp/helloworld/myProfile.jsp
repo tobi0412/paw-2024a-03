@@ -41,7 +41,7 @@
     </c:if>
         <div class="row text-center">
             <div class="position-relative">
-                <c:url value="/myProfile/changePassword" var="changePassword" />
+                <c:url value="/profile/changePassword" var="changePassword" />
                 <a href="${changePassword}">
                     <button class="button2">Cambiar Contraseña</button>
                 </a>

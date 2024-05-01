@@ -18,7 +18,7 @@
 <div class="container">
     <h1 class="title"> <b>LunchBox</b></h1>
     <h3 class="subtitle">El sitio para comprar comida sana y casera, como si fuera de la abuela.</h3>
-    <c:url var="createDishURL" value="/createDish" />
+    <c:url var="createDishURL" value="/dish/createDish" />
     <a href="${createDishURL}">
         <button class="button">Soy Cocinero</button>
     </a>
