@@ -16,11 +16,6 @@
   </error-page>
 
   <error-page>
-    <error-code>405</error-code>
-    <location>/errors/405</location>
-  </error-page>
-
-  <error-page>
     <error-code>500</error-code>
     <location>/errors/500</location>
   </error-page>
@@ -35,8 +30,6 @@
         ar.edu.itba.paw.webapp.config.WebConfig,
         ar.edu.itba.paw.webapp.config.EmailConfig,
         ar.edu.itba.paw.webapp.config.WebAuthConfig
-
-      <!-- todo ver por que con esto no anda ar.edu.itba.paw.webapp.config.WebAuthConfig -->
     </param-value>
   </context-param>
 
