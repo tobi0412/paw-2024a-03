@@ -6,8 +6,8 @@
 </head>
 <body>
 <div class="imagen-con-borde">
-    <c:url var="500-error" value="/media/500-error.png" />
-    <img src="${500-error}" alt="Error 500.">
+    <c:url var="error" value="/media/500-error.png" />
+    <img src="${error}" alt="Error 500.">
 </div>
 <div>
     <h3>Hemos tenido un problema con nuestros servidores. Lamentamos los inconvenientes.</h3>

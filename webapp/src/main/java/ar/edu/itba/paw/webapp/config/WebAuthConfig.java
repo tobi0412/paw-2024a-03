@@ -34,22 +34,23 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                     .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
-                    .requestMatchers("/", "/register","/login","/getImage/{imageId}","/showDish").anonymous()
-//                .requestMatchers("/myprofile").hasAnyRole("user")
-//                .requestMatchers("/post/edit").hasAnyRole("editor")
-//                 requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
+                    .requestMatchers("/getImage/{imageId}","/showDish/").permitAll()
+                    .requestMatchers("/", "/register","/login"/*,"/getImage/{imageId}","/showDish/"*/).anonymous()
+//                    .requestMatchers("/showDish").hasAnyRole("ROLE_USER")
+//                    .requestMatchers("/post/edit").hasAnyRole("editor")
+//                    .requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
                     .anyRequest().authenticated()
                 .and().formLogin()
                     .usernameParameter("mail")
                     .passwordParameter("password")
                     .loginPage("/login")
-                    .defaultSuccessUrl("/showDish", true)
+                    .defaultSuccessUrl("/showDish/", true)
                     .failureUrl("/login?error")
                     .loginProcessingUrl("/login")
                 .and().rememberMe()
                     .rememberMeParameter("rememberme")
                     .userDetailsService(userDetailsService)
-                    .key("d0lRwv2KvaAXhsnbxDnodnDXzQNoR9Xgd199CnYo2cw=")
+                    .key("/webapp/src/main/resources/key.txt")
                     .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
                     .logoutUrl("/logout")
@@ -61,7 +62,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**", "favicon.ico", "/getImage/", "/favicon.ico", "/errors/403");
+        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**", "favicon.ico", "/getImage/",  "/errors/403");
     }
 
     @Bean

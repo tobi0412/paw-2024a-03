@@ -2,12 +2,12 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-    <title>Error-404</title>
+    <title>Error-403</title>
 </head>
 <body>
 <div class="imagen-con-borde">
-    <c:url var="403-error" value="/media/403-error.png" />
-    <img src="${403-error}" alt="Error 403.">
+    <c:url var="error" value="/media/403-error.png" />
+    <img src="${error}" alt="Error 403.">
 </div>
 <div>
     <h3>La página a la que ha intentado acceder es privada. Lamentamos los inconvenientes.</h3>
