@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
 
 @ControllerAdvice
-public class ErrorHandlingAdvice {
+public class ExceptionHandlingAdvice {
     @ExceptionHandler(UserNotFoundException.class)
     public ModelAndView userNotFound(){
         return new ModelAndView("exception/userNotFound");
