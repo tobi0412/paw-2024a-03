@@ -137,7 +137,36 @@
             </div>
         </c:if>
         <div class="grid-container" style="margin:10px;">
+            <c:set var="currentStep" value="" />
             <c:forEach var="dish" items="${dishes}">
+                <!-- Verificar si el paso actual es diferente al anterior -->
+                <c:if test="${dish.fk_step ne currentStep}">
+                    <!-- Mostrar el encabezado correspondiente -->
+                    <c:choose>
+                        <c:when test="${dish.fk_step eq 1}">
+                        <div class="row">
+                            <h2>Entradas</h2>
+                            <br/>
+                        </div>
+                        </c:when>
+                        <c:when test="${dish.fk_step eq 2}">
+                            <div class="row">
+                                <h2>Platos Principales</h2>
+                                <br/>
+                            </div>
+                        </c:when>
+                        <c:when test="${dish.fk_step eq 3}">
+                            <div class="row">
+                                <h2>Postres</h2>
+                                <br/>
+                            </div>
+                        </c:when>
+                    </c:choose>
+                    <!-- Actualizar el valor del paso actual -->
+                    <c:set var="currentStep" value="${dish.fk_step}" />
+                </c:if>
+
+                <!-- Aquí va el código para mostrar cada plato -->
                 <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                 <div class="product">
                     <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
@@ -160,6 +189,7 @@
                     </div>
                 </div>
             </c:forEach>
+
         </div>
     </div>
     <div class="col-4">

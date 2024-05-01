@@ -10,7 +10,6 @@ public class Dish {
     private int stock;
     private boolean status;
     private Double price;
-
     private int fk_step;
     private int fk_category;
     private int fk_image;
