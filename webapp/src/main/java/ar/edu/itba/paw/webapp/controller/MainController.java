@@ -54,7 +54,7 @@ public class MainController extends MainAbstractController {
             current_page = 1;
         }
 
-        final ModelAndView mav = new ModelAndView("landing");
+        final ModelAndView mav = new ModelAndView("main/landing");
         List<Dish> dishes;
         List<Chef> chefs;
 
@@ -96,7 +96,7 @@ public class MainController extends MainAbstractController {
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
                                    final BindingResult errors)  {
 
-        final ModelAndView mav = new ModelAndView("landing");
+        final ModelAndView mav = new ModelAndView("main/landing");
         List<Dish> dishes = dish_service.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
 
