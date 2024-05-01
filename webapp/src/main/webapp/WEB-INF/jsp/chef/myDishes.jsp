@@ -12,11 +12,11 @@
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <%@ include file="favicon.jsp" %>
+    <%@ include file="../components/favicon.jsp" %>
 </head>
 
 <body>
-<%@ include file="AppBar.jsp" %>
+<%@ include file="../components/AppBar.jsp" %>
 <div class="row">
     <div>
         <c:if test="${dishes.size()==0}">

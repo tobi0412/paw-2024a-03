@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,7 +29,7 @@ public class ChefController extends MainAbstractController{
     @RequestMapping(method = RequestMethod.GET, path = "/chef/myDishes")
     public ModelAndView myDishes(){
         User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("helloworld/myDishes");
+        final ModelAndView mav = new ModelAndView("chef/myDishes");
         List<Dish> dishes;
         dishes = dish_service.getDishByUserWithoutStatus(current.getId());
 
@@ -42,7 +41,7 @@ public class ChefController extends MainAbstractController{
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
     public ModelAndView mySales(){
         User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("helloworld/mySales");
+        final ModelAndView mav = new ModelAndView("chef/mySales");
         List<Order> sales = order_service.getSales(current.getId());
         Optional<User> op;
         for (Order o : sales){

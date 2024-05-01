@@ -31,7 +31,7 @@ public class ChefMenuController extends MainAbstractController{
         // Cambiar la excepcion x alguna mas puntual
         // TODO: REPLICAR ESTE COMPORTAMIENTO PARA TODOS LOS OPTIONAL
         Chef u= chef_service.findChefById(userId).orElseThrow(RuntimeException::new);
-        final ModelAndView mav = new ModelAndView("helloworld/chefMenu");
+        final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes;
         dishes = dish_service.getDishByUser(userId);
         mav.addObject("user", u);

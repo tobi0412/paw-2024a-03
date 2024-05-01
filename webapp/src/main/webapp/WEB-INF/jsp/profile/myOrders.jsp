@@ -1,45 +1,44 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
 <head>
-    <title>Mis Ventas</title>
+    <title>Mis Pedidos</title>
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
     <c:url var="cssDishUrl" value="/css/showDish.css" />
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <%@ include file="favicon.jsp" %>
+    <%@ include file="../components/favicon.jsp" %>
 </head>
 <body>
-<%@ include file="AppBar.jsp" %>
-
-<h4 style="text-align: center;">Mis ventas</h4>
-<div class="col-md-6 mx-auto" style="margin-top:20px">
-    <c:if test="${sales.size() == 0}">
+<%@ include file="../components/AppBar.jsp" %>
+    <c:if test="${orders.size()==0}">
         <div class="text-center">
-            <h2>No tienes ventas todavia</h2>
-            <c:url var="goHome" value="/showDish" />
-            <a href="${goHome}">
-                <div class="col">
-                    <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
-                </div>
-            </a>
+            <div class="text-center">
+                <h2>No tienes ninguna orden todavia</h2>
+                <c:url var="goHome" value="/showDish" />
+                <a href="${goHome}">
+                    <div class="col">
+                        <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
+                    </div>
+                </a>
+            </div>
         </div>
     </c:if>
+<h4 style="text-align: center;">Mis pedidos</h4>
+<div class="col-md-6 mx-auto" style="margin-top:20px">
     <div class="list-group">
-        <c:forEach var="sale" items="${sales}" varStatus="loop">
-            <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.id_order}" />
-<%--            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">--%>
-<%--            AGREGAR ESTO DSP: style="cursor: pointer"--%>
-            <div class="product" >
+        <c:forEach var="order" items="${orders}" varStatus="loop">
+            <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.id_order}" />
+            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1">${sale.client.name}</h5>
-                    <small>${sale.date}</small>
+                    <h5 class="mb-1">${chefs[loop.index].name}</h5>
+                    <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                 </div>
-                <h6>Platos pedidos: </h6>
-                <c:forEach var="subItem" items="${sale.details}">
+                <c:forEach var="subItem" items="${order.details}">
                     <p> <b>${subItem.quantity}</b> ${subItem.dish_name}</p>
                 </c:forEach>
             </div>

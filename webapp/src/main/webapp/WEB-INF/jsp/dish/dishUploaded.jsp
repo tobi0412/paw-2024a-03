@@ -7,7 +7,7 @@
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
     <title>LunchBox</title>
-    <%@ include file="favicon.jsp" %>
+    <%@ include file="../components/favicon.jsp" %>
 </head>
 <body>
 

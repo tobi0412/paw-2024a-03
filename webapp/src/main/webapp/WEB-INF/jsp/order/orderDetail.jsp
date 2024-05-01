@@ -10,10 +10,10 @@
     <c:url var="cssDishUrl" value="/css/showDish.css" />
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <%@ include file="favicon.jsp" %>
+    <%@ include file="../components/favicon.jsp" %>
 </head>
 <body>
-<%@ include file="AppBar.jsp" %>
+<%@ include file="../components/AppBar.jsp" %>
         <div class="col-md-6 mx-auto" style="margin-top:20px">
             <div class="list-group">
                 <c:forEach var="order" items="${orderDetails}">

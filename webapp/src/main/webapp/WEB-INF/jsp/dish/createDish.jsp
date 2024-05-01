@@ -15,40 +15,66 @@
         <title>LunchBox</title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-        <%@ include file="favicon.jsp" %>
+        <%@ include file="../components/favicon.jsp" %>
     </head>
     <c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
     <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 
         <div class="container-createDish">
-            <h2>Registrarse como Chef</h2>
-            <c:url value="/profile/registerChef/" var="reg"/>
-            <form:form action="${reg}" method="post" modelAttribute="ChefForm" enctype="multipart/form-data">
+            <h2>Crear plato</h2>
+            <c:url value="/dish/createDish" var="dish"/>
+            <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
                 <div class="row">
-                        <label for="address" class="form-label">
-                            Direccion
-                            <form:input path="address" placeholder="Direccion" type="text" class="form-control"/>
+                        <label for="name" class="form-label">
+                            <spring:message code="helloworld.createDish.dishName"/>
+                            <form:input path="name" placeholder="Nombre" type="text" class="form-control"/>
                         </label>
-                        <form:errors path="address" element="p" cssClass="error"/>
+                        <form:errors path="name" element="p" cssClass="error"/>
                 </div>
+
+                <div class="row">
+                        <label for="description">
+                            <spring:message code="helloworld.createDish.description"/>
+                            <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
+                        </label>
+                        <form:errors path="description" element="p" cssClass="error"/>
+                </div>
+
 
                 <div class="row">
                     <div class="col">
-                        <form:select path="fk_neighborhood">
-                            <c:forEach var="neighborhood" items="${neighborhoods}">
-                                <option value="${neighborhood.id}">${neighborhood.name}</option>
+                        <label for="category">Categoría:</label>
+                        <select id="category" name="category">
+                            <c:forEach var="category" items="${categories}">
+                                <option value="${category.id}">${category.name}</option>
                             </c:forEach>
-                        </form:select>
+                        </select>
+                    </div>
+
+                    <div class="col">
+                        <label for="step">Paso:</label>
+                        <select id="step" name="step">
+                            <option value="1">Entrada</option>
+                            <option value="2">Plato Principal</option>
+                            <option value="3">Postre</option>
+                        </select>
                     </div>
                 </div>
+                <br/>
                 <div class="row">
-                    <label for="description">
-                        <spring:message code="helloworld.createDish.description"/>
-                        <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
-                    </label>
-                    <form:errors path="description" element="p" cssClass="error"/>
+                    <div class="col">
+                        <label for="stock">Stock:
+                            <form:input path="stock" type="number" placeholder="Stock" />
+                        </label>
+                        <form:errors path="stock" element="p" cssClass="error"/>
+                    </div>
+                    <div class="col">
+                        <label for="price">Precio:
+                            <form:input path="price" placeholder="Precio" type="number"/>
+                        </label>
+                        <form:errors path="price" element="p" cssClass="error" />
+                    </div>
                 </div>
-
                 <div class="row">
                     <label for="image">Foto:</label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
@@ -61,7 +87,6 @@
                         <div class="position-absolute top-50 start-50 translate-middle">
                             <input type="submit" class="button" value="Enviar">
                         </div>
-
                     </div>
                 </div>
             </form:form>

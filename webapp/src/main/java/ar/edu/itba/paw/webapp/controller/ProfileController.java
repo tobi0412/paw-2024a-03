@@ -6,27 +6,14 @@ import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
-import ar.edu.itba.paw.models.Dish;
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.*;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -59,7 +46,7 @@ public class ProfileController extends MainAbstractController {
     @RequestMapping(method = RequestMethod.GET, path ="/profile/registerChef")
     public ModelAndView registerChef(@ModelAttribute("ChefForm") ChefForm form) {
 
-        final ModelAndView mav = new ModelAndView("helloworld/registerChef");
+        final ModelAndView mav = new ModelAndView("profile/registerChef");
 
         List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
         mav.addObject("neighborhoods", neighborhoods);
@@ -100,7 +87,7 @@ public class ProfileController extends MainAbstractController {
     }
     @RequestMapping(method = RequestMethod.GET, path="/profile/changePassword")
     public ModelAndView changePassword(@ModelAttribute("changePasswordForm") ChangePasswordForm form){
-        ModelAndView mav = new ModelAndView("helloworld/changePassword");
+        ModelAndView mav = new ModelAndView("profile/changePassword");
         //mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
         return mav;
     }
@@ -108,14 +95,14 @@ public class ProfileController extends MainAbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myProfile")
     public ModelAndView myProfile(){
 
-        final ModelAndView mav = new ModelAndView("helloworld/myProfile");
+        final ModelAndView mav = new ModelAndView("profile/myProfile");
         return mav;
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
     public ModelAndView myOrders(){
         User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("helloworld/myOrders");
+        final ModelAndView mav = new ModelAndView("profile/myOrders");
         List<Order> orders = order_service.getOrders(current.getId());
         List<User> chefs = new ArrayList<>();
         Optional<User> chef;

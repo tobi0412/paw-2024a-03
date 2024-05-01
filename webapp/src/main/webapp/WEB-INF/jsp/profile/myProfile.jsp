@@ -11,7 +11,7 @@
     <link href="${cssUrl}" rel="stylesheet"/>
 </head>
 <body>
-<%@ include file="AppBar.jsp" %>
+<%@ include file="../components/AppBar.jsp" %>
 
 <div class="container-createDish">
     <h2>Mi Perfil</h2>

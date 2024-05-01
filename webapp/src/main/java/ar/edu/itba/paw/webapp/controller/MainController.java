@@ -12,24 +12,15 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.*;
-
-import org.springframework.security.core.context.SecurityContextHolder;
 
 
 @Controller
@@ -51,7 +42,7 @@ public class MainController extends MainAbstractController {
 
 
 
-    @RequestMapping(method = RequestMethod.GET, path = "/showDish/{page:\\d+}")
+    @RequestMapping(method = RequestMethod.GET, path = "/landing/{page:\\d+}")
     public ModelAndView showDishes(
             @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
@@ -63,7 +54,7 @@ public class MainController extends MainAbstractController {
             current_page = 1;
         }
 
-        final ModelAndView mav = new ModelAndView("helloworld/showDish");
+        final ModelAndView mav = new ModelAndView("landing");
         List<Dish> dishes;
         List<Chef> chefs;
 
@@ -105,7 +96,7 @@ public class MainController extends MainAbstractController {
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
                                    final BindingResult errors)  {
 
-        final ModelAndView mav = new ModelAndView("helloworld/showDish");
+        final ModelAndView mav = new ModelAndView("landing");
         List<Dish> dishes = dish_service.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
 
@@ -124,7 +115,7 @@ public class MainController extends MainAbstractController {
         mav.addObject("dishes", dishes);
         return mav;
     }
-    @RequestMapping(method = RequestMethod.GET, path = "/showDish")
+    @RequestMapping(method = RequestMethod.GET, path = "/landing")
     public ModelAndView showDishes(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
             @RequestParam(value = "category", required = false) int[] category) {
@@ -146,7 +137,7 @@ public class MainController extends MainAbstractController {
 
     @RequestMapping(method = RequestMethod.GET, path="/login")
     public ModelAndView login(){
-        ModelAndView mav = new ModelAndView("helloworld/login");
+        ModelAndView mav = new ModelAndView("main/login");
         mav.addObject("loginForm", new LoginForm()); // Agregar el objeto loginForm a la solicitud
         return mav;
     }
@@ -169,7 +160,7 @@ public class MainController extends MainAbstractController {
     // Main
     @RequestMapping(method = RequestMethod.GET, path ="/register")
     public ModelAndView register(@ModelAttribute("userForm") UserForm form)  {
-        return new ModelAndView("helloworld/createUser");
+        return new ModelAndView("main/createUser");
     }
 
 

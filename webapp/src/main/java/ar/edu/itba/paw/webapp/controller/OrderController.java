@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.OrderDetails;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +23,7 @@ public class OrderController extends MainAbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/order/orderDetail/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId){
 
-        final ModelAndView mav = new ModelAndView("helloworld/orderDetail");
+        final ModelAndView mav = new ModelAndView("order/orderDetail");
 
         List<OrderDetails> orderDetails = order_details_service.getOrderDetails(orderId);
         mav.addObject("orderDetails", orderDetails);

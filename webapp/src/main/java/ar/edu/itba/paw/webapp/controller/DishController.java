@@ -7,26 +7,15 @@ import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.*;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -80,7 +69,7 @@ public class DishController extends MainAbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/dish/createDish")
     public ModelAndView createDish(@ModelAttribute("dishform") DishForm form) {
 
-        final ModelAndView mav = new ModelAndView("helloworld/createDish");
+        final ModelAndView mav = new ModelAndView("dish/createDish");
         List<Category> categories = category_service.getCategories();
         mav.addObject("categories", categories);
 
@@ -94,7 +83,7 @@ public class DishController extends MainAbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/dish/showSelectedDish/{dishId:\\d+}")
     public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId) {
 
-        final ModelAndView mav = new ModelAndView("helloworld/showSelectedDish");
+        final ModelAndView mav = new ModelAndView("dish/showSelectedDish");
 
         Optional<Dish> dishOptional = dish_service.getDishById(dishId);
         if (dishOptional.isPresent()) {
