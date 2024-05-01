@@ -34,8 +34,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                     .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
-                    .requestMatchers("/getImage/{imageId}","/showDish/").permitAll()
-                    .requestMatchers("/", "/register","/login"/*,"/getImage/{imageId}","/showDish/"*/).anonymous()
+                // TODO: VOLVER A HACERLO DSP DE SEPARAR EL CONTROLLER
+                    .requestMatchers("/getImage/{imageId}","/showDish/","/").permitAll()
+                    .requestMatchers("/register","/login").anonymous()
 //                    .requestMatchers("/showDish").hasAnyRole("ROLE_USER")
 //                    .requestMatchers("/post/edit").hasAnyRole("editor")
 //                    .requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
