@@ -21,6 +21,8 @@ public interface DishDao {
     List<Dish> getDishByUser(int fk_user);
     List<Dish> searchDishesByName(String text);
 
+    List<Dish> getDishByUserAndCategories(int userId,int []category);
+
     void setAvailability(int dish_id, boolean status);
 
     int increaseStock(int dish_id, int stock);

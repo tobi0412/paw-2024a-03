@@ -10,10 +10,7 @@ import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.sql.Timestamp;
@@ -29,17 +26,27 @@ public class ChefMenuController extends MainAbstractController{
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
-    public ModelAndView dishesByChef(@PathVariable("userId")int userId){
+    public ModelAndView dishesByChef(
+            @PathVariable("userId")int userId,
+            @RequestParam(value = "category", required = false) int[] category){
 
 
         // TODO: REPLICAR ESTE COMPORTAMIENTO PARA TODOS LOS OPTIONAL
         Chef u= chef_service.findChefById(userId).orElseThrow(UserNotFoundException::new);
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes;
-        dishes = dish_service.getDishByUser(userId);
-        mav.addObject("user", u);
+        if(category == null) {
+            dishes = dish_service.getDishByUser(userId);
+        }else{
+            dishes = dish_service.getDishByUserAndCategories(userId,category);
+        }
+        List<Category> categories = category_service.getCategoriesAndCantFromChef(userId);
 
+        mav.addObject("categories",categories);
+        mav.addObject("user", u);
         mav.addObject("dishes", dishes);
+        mav.addObject("selected_cats", category);
+
         return mav;
 
     }

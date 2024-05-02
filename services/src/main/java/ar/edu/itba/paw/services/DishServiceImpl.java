@@ -85,6 +85,11 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    public List<Dish> getDishByUserAndCategories(int userId,int []category) {
+        return dishDao.getDishByUserAndCategories(userId,category);
+    }
+
+    @Override
     public List<Dish> getDishByUserWithoutStatus(int fk_user){
         return dishDao.getDishByUserWithoutStatus(fk_user);
     }

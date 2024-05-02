@@ -97,7 +97,13 @@ public class DishDaoJdbc implements DishDao {
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
+    }
 
+    @Override
+    public List<Dish> getDishByUserAndCategories(int userId,int []category) {
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_user ="+userId+" AND deleted = false AND fk_category IN " + getCategories(category);
+
+        return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     public int getCantDishByNeighborhood(int fkNeighborhood) {
@@ -115,6 +121,8 @@ public class DishDaoJdbc implements DishDao {
         String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user+" AND status = true AND deleted = false ORDER BY fk_step ASC";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
+
+
 
     @Override
     public List<Dish> searchDishesByName(String text) {

@@ -90,6 +90,7 @@ public class MainController extends MainAbstractController {
         mav.addObject("page", current_page);
 
         mav.addObject("dishes", dishes);
+        mav.addObject("isSearch",false);
         return mav;
     }
     @RequestMapping(method = RequestMethod.POST, path = "/searchDish")
@@ -113,6 +114,8 @@ public class MainController extends MainAbstractController {
         mav.addObject("page", current_page);
 
         mav.addObject("dishes", dishes);
+        mav.addObject("isSearch",true);
+        mav.addObject("searchResult",form.getText());
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/landing")

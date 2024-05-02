@@ -9,4 +9,6 @@ public interface CategoryDao {
     List<Category> getCategories();
 
     List<Category> getCategoriesAndCant();
+
+    List<Category> getCategoriesAndCantFromChef(int fkChef);
 }

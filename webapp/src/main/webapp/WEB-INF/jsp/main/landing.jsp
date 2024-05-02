@@ -32,6 +32,7 @@
     </div>
 
     <div class="row">
+        <c:if test="${!isSearch}">
         <div class="col-2">
             <form method="get">
                 <div class="row">
@@ -76,7 +77,14 @@
                 </c:if>
             </form>
         </div>
-        <div class="col-10">
+        </c:if>
+        <c:if test="${!isSearch}">
+            <div class="col-10">
+        </c:if>
+        <c:if test="${isSearch}">
+             <div class="col-12">
+                 <h3>Resultado de busqueda para <i>${searchResult}</i></h3>
+        </c:if>
         <!-- Grilla de chefs-->
             <c:if test="${chefs.size() > 0}">
                 <h4>Cocineros:</h4>

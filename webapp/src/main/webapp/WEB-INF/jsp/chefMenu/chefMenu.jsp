@@ -129,7 +129,46 @@
 </c:if>
 <c:if test="${user.is_chef == true}">
 <div class="row">
-    <div class="col-8">
+    <div class="col-2">
+        <form method="get">
+            <div class="row">
+                <h6>Filtrar por Categoría:</h6>
+            </div>
+            <div class="row">
+                <div class="form-check lista-scroll">
+                    <c:forEach var="category" items="${categories}">
+                        <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
+                        <c:forEach var="selected_cat" items="${selected_cats}">
+                               <c:if test="${selected_cat == category.id}">checked</c:if>
+                        </c:forEach>>
+                        <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
+                    </c:forEach>
+                </div>
+
+            </div>
+            <div class="row">
+                <br>
+            </div>
+
+            <button class="apply-button">Aplicar Filtros</button>
+            <c:if test="${not empty selected_cats}">
+                <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
+            </c:if>
+        </form>
+    </div>
+    <div class="col-7">
+        <c:forEach var="category" items="${categories}">
+            <c:forEach var="selected_cat" items="${selected_cats}">
+                <c:if test="${selected_cat == category.id}">
+                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
+                            ${category.name}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+                        </svg>
+                    </button>
+                </c:if>
+            </c:forEach>
+        </c:forEach>
         <c:if test="${dishes.size()==0}">
             <div class="text-center">
                 <h2>No se encontraron resultados</h2>
@@ -139,32 +178,32 @@
         <div class="grid-container" style="margin:10px;">
             <c:set var="currentStep" value="" />
             <c:forEach var="dish" items="${dishes}">
-                <!-- Verificar si el paso actual es diferente al anterior -->
-                <c:if test="${dish.fk_step ne currentStep}">
-                    <!-- Mostrar el encabezado correspondiente -->
-                    <c:choose>
-                        <c:when test="${dish.fk_step eq 1}">
-                        <div class="row">
-                            <h2>Entradas</h2>
-                            <br/>
-                        </div>
-                        </c:when>
-                        <c:when test="${dish.fk_step eq 2}">
-                            <div class="row">
-                                <h2>Platos Principales</h2>
-                                <br/>
-                            </div>
-                        </c:when>
-                        <c:when test="${dish.fk_step eq 3}">
-                            <div class="row">
-                                <h2>Postres</h2>
-                                <br/>
-                            </div>
-                        </c:when>
-                    </c:choose>
-                    <!-- Actualizar el valor del paso actual -->
-                    <c:set var="currentStep" value="${dish.fk_step}" />
-                </c:if>
+<%--                <!-- Verificar si el paso actual es diferente al anterior -->--%>
+<%--                <c:if test="${dish.fk_step ne currentStep}">--%>
+<%--                    <!-- Mostrar el encabezado correspondiente -->--%>
+<%--                    <c:choose>--%>
+<%--                        <c:when test="${dish.fk_step eq 1}">--%>
+<%--                        <div class="row">--%>
+<%--                            <h2>Entradas</h2>--%>
+<%--                            <br/>--%>
+<%--                        </div>--%>
+<%--                        </c:when>--%>
+<%--                        <c:when test="${dish.fk_step eq 2}">--%>
+<%--                            <div class="row">--%>
+<%--                                <h2>Platos Principales</h2>--%>
+<%--                                <br/>--%>
+<%--                            </div>--%>
+<%--                        </c:when>--%>
+<%--                        <c:when test="${dish.fk_step eq 3}">--%>
+<%--                            <div class="row">--%>
+<%--                                <h2>Postres</h2>--%>
+<%--                                <br/>--%>
+<%--                            </div>--%>
+<%--                        </c:when>--%>
+<%--                    </c:choose>--%>
+<%--                    <!-- Actualizar el valor del paso actual -->--%>
+<%--                    <c:set var="currentStep" value="${dish.fk_step}" />--%>
+<%--                </c:if>--%>
 
                 <!-- Aquí va el código para mostrar cada plato -->
                 <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
@@ -192,7 +231,7 @@
 
         </div>
     </div>
-    <div class="col-4">
+    <div class="col-3">
         <div class="card" style="margin:10px;">
              <div class="card-body text-center">
                   <h2 class="card-title">Chef: ${user.name}</h2>
@@ -226,7 +265,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 <script>
-    document.getElementById('compartirBtn').addEventListener('click', function() {
+    document.getElementById('compartirBtn').addEventListener('click', function () {
         // Obtener la URL actual del navegador
         var url = window.location.href;
 
@@ -246,6 +285,33 @@
         alert('La URL se ha copiado al portapapeles.');
     });
 
+    function removeFilterFromURL(paramName, paramValue) {
+        // Obtiene la URL actual
+        var url = new URL(window.location.href);
+        // Obtiene los parámetros de la URL
+        var searchParams = new URLSearchParams(url.search);
+        // Elimina el parámetro de filtro especificado de los parámetros de la URL
+        searchParams.delete(paramName, paramValue);
+        // Actualiza la búsqueda de la URL con los parámetros modificados
+        url.search = searchParams.toString();
+        // Navega a la nueva URL sin el parámetro de filtro
+        window.location.href = url.toString();
+    }
+
+    function removeFilters(paramName1, paramName2) {
+        // Obtiene la URL actual
+        var url = new URL(window.location.href);
+        // Obtiene los parámetros de la URL
+        var searchParams = new URLSearchParams(url.search);
+        // Elimina el parámetro de filtro especificado de los parámetros de la URL
+        searchParams.delete(paramName1);
+        searchParams.delete(paramName2);
+        // Actualiza la búsqueda de la URL con los parámetros modificados
+        url.search = searchParams.toString();
+        // Navega a la nueva URL sin el parámetro de filtro
+        window.location.href = url.toString();
+        event.preventDefault();
+    }
 </script>
 </body>
 </html>
