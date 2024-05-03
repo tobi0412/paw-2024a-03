@@ -27,7 +27,8 @@
                 <div class="row">
                         <label for="name" class="form-label">
                             <spring:message code="dish.createDish.dishName"/>
-                            <form:input path="name" placeholder="Nombre" type="text" class="form-control"/>
+                            <spring:message code="dish.createDish.dishName.placeholder" var="placeholderText" />
+                            <form:input path="name" placeholder="${placeholderText}" type="text" class="form-control"/>
                         </label>
                         <form:errors path="name" element="p" cssClass="error"/>
                 </div>
@@ -35,7 +36,8 @@
                 <div class="row">
                         <label for="description">
                             <spring:message code="dish.createDish.description"/>
-                            <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
+                            <spring:message code="dish.createDish.description.placeholder" var="placeholderText" />
+                            <form:textarea path="description" placeholder="${placeholderText}" class="form-control w-100"/>
                         </label>
                         <form:errors path="description" element="p" cssClass="error"/>
                 </div>
@@ -54,31 +56,44 @@
                     </div>
 
                     <div class="col">
-                        <label for="step">Paso:</label>
+                        <label for="step">
+                            <spring:message code="dish.createDish.step"/>
+                        </label>
                         <select id="step" name="step">
-                            <option value="1">Entrada</option>
-                            <option value="2">Plato Principal</option>
-                            <option value="3">Postre</option>
+                            <option value="1">
+                                <spring:message code="dish.createDish.step1"/>
+                            </option>
+                            <option value="2">
+                                <spring:message code="dish.createDish.step2"/>
+                            </option>
+                            <option value="3">
+                                <spring:message code="dish.createDish.step3"/>
+                            </option>
                         </select>
                     </div>
                 </div>
                 <br/>
                 <div class="row">
                     <div class="col">
-                        <label for="stock">Stock:
+                        <label for="stock">
+                            <spring:message code="dish.createDish.stock"/>
                             <form:input path="stock" type="number" placeholder="Stock" />
                         </label>
                         <form:errors path="stock" element="p" cssClass="error"/>
                     </div>
                     <div class="col">
-                        <label for="price">Precio:
-                            <form:input path="price" placeholder="Precio" type="number"/>
+                        <label for="price">
+                            <spring:message code="dish.createDish.price"/>
+                            <spring:message code="dish.createDish.price.placeholder" var="placeholderText" />
+                            <form:input path="price" placeholder="${placeholderText}" type="number"/>
                         </label>
                         <form:errors path="price" element="p" cssClass="error" />
                     </div>
                 </div>
                 <div class="row">
-                    <label for="image">Foto:</label>
+                    <label for="image">
+                        <spring:message code="dish.createDish.image"/>
+                    </label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
                     <form:input path="image" id="image" name="image" type="file" accept=".jpg" style="margin-bottom: 40px"/>
                     <form:errors path="image" element="p" cssClass="error" />
@@ -87,7 +102,7 @@
                 <div class="row">
                     <div class="position-relative">
                         <div class="position-absolute top-50 start-50 translate-middle">
-                            <input type="submit" class="button" value="Enviar">
+                            <input type="submit" class="button" value="<spring:message code="dish.createDish.send"/> ">
                         </div>
                     </div>
                 </div>
