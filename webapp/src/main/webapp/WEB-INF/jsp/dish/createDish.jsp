@@ -26,7 +26,7 @@
             <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
                 <div class="row">
                         <label for="name" class="form-label">
-                            <spring:message code="helloworld.createDish.dishName"/>
+                            <spring:message code="dish.createDish.dishName"/>
                             <form:input path="name" placeholder="Nombre" type="text" class="form-control"/>
                         </label>
                         <form:errors path="name" element="p" cssClass="error"/>
@@ -34,7 +34,7 @@
 
                 <div class="row">
                         <label for="description">
-                            <spring:message code="helloworld.createDish.description"/>
+                            <spring:message code="dish.createDish.description"/>
                             <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
                         </label>
                         <form:errors path="description" element="p" cssClass="error"/>
@@ -43,7 +43,9 @@
 
                 <div class="row">
                     <div class="col">
-                        <label for="category">Categoría:</label>
+                        <label for="category">
+                            <spring:message code="dish.createDish.category"/>
+                        </label>
                         <select id="category" name="category">
                             <c:forEach var="category" items="${categories}">
                                 <option value="${category.id}">${category.name}</option>
