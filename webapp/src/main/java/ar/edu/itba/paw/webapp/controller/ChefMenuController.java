@@ -4,15 +4,19 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.form.SearchForm;
+import ar.edu.itba.paw.webapp.form.SearchInChefForm;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
@@ -25,6 +29,19 @@ public class ChefMenuController extends MainAbstractController{
         super(user_service, dish_service, image_service, category_service, neighborhood_service, order_service, order_details_service, email_service, chef_service);
     }
 
+
+    @RequestMapping(method = RequestMethod.POST, path = "chefMenu/searchDish")
+    public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchInChefForm form,
+                                   final BindingResult errors)  {
+        Chef u= chef_service.findChefById(form.getIdChef()).orElseThrow(UserNotFoundException::new);
+        final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
+        List<Dish> dishes = dish_service.searchDishesByNameAndChef(form.getText(),form.getIdChef());
+        mav.addObject("user", u);
+        mav.addObject("dishes", dishes);
+        mav.addObject("isSearch",true);
+        mav.addObject("searchResult",form.getText());
+        return mav;
+    }
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(
             @PathVariable("userId")int userId,
@@ -46,6 +63,7 @@ public class ChefMenuController extends MainAbstractController{
         mav.addObject("user", u);
         mav.addObject("dishes", dishes);
         mav.addObject("selected_cats", category);
+        mav.addObject("isSearch",false);
 
         return mav;
 

@@ -127,138 +127,163 @@
 <c:if test="${user.is_chef == false}">
     <h2>Está página es inválida</h2>
 </c:if>
+
 <c:if test="${user.is_chef == true}">
-<div class="row">
-    <div class="col-2">
-        <form method="get">
-            <div class="row">
-                <h6>Filtrar por Categoría:</h6>
+
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <c:url value="/chefMenu/searchDish" var="searchDish"/>
+                    <form:form action="${searchDish}" method="post" modelAttribute="search" enctype="multipart/form-data">
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" path="text" name="text" placeholder="Filtrar por nombre de plato" />
+                            <input type="hidden" class="form-control" path="idChef" name="idChef" value="${user.id}" />
+
+                            <div class="input-group-append">
+                                <button class="button" type="submit">Buscar</button>
+                            </div>
+                        </div>
+                    </form:form>
+                </div>
             </div>
-            <div class="row">
-                <div class="form-check lista-scroll">
-                    <c:forEach var="category" items="${categories}">
-                        <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
-                        <c:forEach var="selected_cat" items="${selected_cats}">
-                               <c:if test="${selected_cat == category.id}">checked</c:if>
-                        </c:forEach>>
-                        <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
-                    </c:forEach>
+
+        <div class="row">
+            <c:if test="${!isSearch}">
+                <div class="col-2">
+            <form method="get">
+                <div class="row">
+                    <h6>Filtrar por Categoría:</h6>
+                </div>
+                <div class="row">
+                    <div class="form-check lista-scroll">
+                        <c:forEach var="category" items="${categories}">
+                            <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
+                            <c:forEach var="selected_cat" items="${selected_cats}">
+                                   <c:if test="${selected_cat == category.id}">checked</c:if>
+                            </c:forEach>>
+                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
+                        </c:forEach>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <br>
                 </div>
 
-            </div>
-            <div class="row">
-                <br>
-            </div>
-
-            <button class="apply-button">Aplicar Filtros</button>
-            <c:if test="${not empty selected_cats}">
-                <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
-            </c:if>
-        </form>
-    </div>
-    <div class="col-7">
-        <c:forEach var="category" items="${categories}">
-            <c:forEach var="selected_cat" items="${selected_cats}">
-                <c:if test="${selected_cat == category.id}">
-                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
-                            ${category.name}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                        </svg>
-                    </button>
+                <button class="apply-button">Aplicar Filtros</button>
+                <c:if test="${not empty selected_cats}">
+                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
                 </c:if>
+            </form>
+        </div>
+                <div class="col-7">
+            </c:if>
+            <c:if test="${isSearch}">
+                <div class="col-9">
+                    <h3>Resultado de busqueda para <i>${searchResult}</i></h3>
+            </c:if>
+            <c:forEach var="category" items="${categories}">
+                <c:forEach var="selected_cat" items="${selected_cats}">
+                    <c:if test="${selected_cat == category.id}">
+                        <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
+                                ${category.name}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+                            </svg>
+                        </button>
+                    </c:if>
+                </c:forEach>
             </c:forEach>
-        </c:forEach>
-        <c:if test="${dishes.size()==0}">
-            <div class="text-center">
-                <h2>No se encontraron resultados</h2>
-                <c:url var="goHome" value="/landing" />
-            </div>
-        </c:if>
-        <div class="grid-container" style="margin:10px;">
-            <c:set var="currentStep" value="" />
-            <c:forEach var="dish" items="${dishes}">
-<%--                <!-- Verificar si el paso actual es diferente al anterior -->--%>
-<%--                <c:if test="${dish.fk_step ne currentStep}">--%>
-<%--                    <!-- Mostrar el encabezado correspondiente -->--%>
-<%--                    <c:choose>--%>
-<%--                        <c:when test="${dish.fk_step eq 1}">--%>
-<%--                        <div class="row">--%>
-<%--                            <h2>Entradas</h2>--%>
-<%--                            <br/>--%>
-<%--                        </div>--%>
-<%--                        </c:when>--%>
-<%--                        <c:when test="${dish.fk_step eq 2}">--%>
-<%--                            <div class="row">--%>
-<%--                                <h2>Platos Principales</h2>--%>
-<%--                                <br/>--%>
-<%--                            </div>--%>
-<%--                        </c:when>--%>
-<%--                        <c:when test="${dish.fk_step eq 3}">--%>
-<%--                            <div class="row">--%>
-<%--                                <h2>Postres</h2>--%>
-<%--                                <br/>--%>
-<%--                            </div>--%>
-<%--                        </c:when>--%>
-<%--                    </c:choose>--%>
-<%--                    <!-- Actualizar el valor del paso actual -->--%>
-<%--                    <c:set var="currentStep" value="${dish.fk_step}" />--%>
-<%--                </c:if>--%>
-
-                <!-- Aquí va el código para mostrar cada plato -->
-                <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
-                <div class="product">
-                    <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
-                    <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                        </div>
-
-                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />
-                        </div>
-                        <div class="col">
-                            <button class="button2" style="width:min-content; margin-top:10px;" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})">Agregar</button>
-                        </div>
-                        <p>Quedan ${dish.stock} porciones</p>
-                    </div>
+            <c:if test="${dishes.size()==0}">
+                <div class="text-center">
+                    <h2>No se encontraron resultados</h2>
+                    <c:url var="goHome" value="/landing" />
                 </div>
-            </c:forEach>
+            </c:if>
+            <div class="grid-container" style="margin:10px;">
+                <c:set var="currentStep" value="" />
+                <c:forEach var="dish" items="${dishes}">
+    <%--                <!-- Verificar si el paso actual es diferente al anterior -->--%>
+    <%--                <c:if test="${dish.fk_step ne currentStep}">--%>
+    <%--                    <!-- Mostrar el encabezado correspondiente -->--%>
+    <%--                    <c:choose>--%>
+    <%--                        <c:when test="${dish.fk_step eq 1}">--%>
+    <%--                        <div class="row">--%>
+    <%--                            <h2>Entradas</h2>--%>
+    <%--                            <br/>--%>
+    <%--                        </div>--%>
+    <%--                        </c:when>--%>
+    <%--                        <c:when test="${dish.fk_step eq 2}">--%>
+    <%--                            <div class="row">--%>
+    <%--                                <h2>Platos Principales</h2>--%>
+    <%--                                <br/>--%>
+    <%--                            </div>--%>
+    <%--                        </c:when>--%>
+    <%--                        <c:when test="${dish.fk_step eq 3}">--%>
+    <%--                            <div class="row">--%>
+    <%--                                <h2>Postres</h2>--%>
+    <%--                                <br/>--%>
+    <%--                            </div>--%>
+    <%--                        </c:when>--%>
+    <%--                    </c:choose>--%>
+    <%--                    <!-- Actualizar el valor del paso actual -->--%>
+    <%--                    <c:set var="currentStep" value="${dish.fk_step}" />--%>
+    <%--                </c:if>--%>
 
+                    <!-- Aquí va el código para mostrar cada plato -->
+                    <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
+                    <div class="product">
+                        <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                        <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                            </div>
+
+                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
+                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />
+                            </div>
+                            <div class="col">
+                                <button class="button2" style="width:min-content; margin-top:10px;" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})">Agregar</button>
+                            </div>
+                            <p>Quedan ${dish.stock} porciones</p>
+                        </div>
+                    </div>
+                </c:forEach>
+
+            </div>
         </div>
-    </div>
-    <div class="col-3">
-        <div class="card" style="margin:10px;">
-             <div class="card-body text-center">
-                  <h2 class="card-title">Chef: ${user.name}</h2>
-                 <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
-                 <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
-                 <p>${user.description}</p>
-                 <div class="col">
-                     <button id="compartirBtn" class="button">Compartir Chef</button>
+        <div class="col-3">
+            <div class="card" style="margin:10px;">
+                 <div class="card-body text-center">
+                      <h2 class="card-title">Chef: ${user.name}</h2>
+                     <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
+                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                     <p>${user.description}</p>
+                     <div class="col">
+                         <button id="compartirBtn" class="button">Compartir Chef</button>
+                     </div>
                  </div>
-             </div>
+            </div>
+
+
+            <h3>Mi carrito: </h3>
+            <ol class="list-group list-group-numbered" id="carrito">
+
+
+            </ol>
+            <h4>Total: $<b id="precio-total"> 0 </b></h4>
+            <c:url value="/chefMenu/makeOrder" var="makeOrder"/>
+            <form:form action="${makeOrder}" method="post" modelAttribute="json">
+                <input type="hidden" id="orderInput" name="json" value="">
+                <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>
+
+            </form:form>
         </div>
-
-
-        <h3>Mi carrito: </h3>
-        <ol class="list-group list-group-numbered" id="carrito">
-
-
-        </ol>
-        <h4>Total: $<b id="precio-total"> 0 </b></h4>
-        <c:url value="/chefMenu/makeOrder" var="makeOrder"/>
-        <form:form action="${makeOrder}" method="post" modelAttribute="json">
-            <input type="hidden" id="orderInput" name="json" value="">
-            <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>
-
-        </form:form>
     </div>
-</div>
+
 </c:if>
 
 

@@ -19,8 +19,8 @@ public interface DishService {
 
     List<Dish> getDishByUser(int fk_user);
     List<Dish> searchDishesByName(String text);
-
     List<Dish> getDishByUserAndCategories(int userId,int []category);
+    List<Dish> searchDishesByNameAndChef(String text,int idChef);
     void setAvailability(int dish_id, boolean status);
     int increaseStock(int dish_id, int stock);
     int decreaseStock(int dish_id, int stock);

@@ -90,6 +90,11 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    public List<Dish> searchDishesByNameAndChef(String text, int idChef) {
+        return dishDao.searchDishesByNameAndChef(text,idChef);
+    }
+
+    @Override
     public List<Dish> getDishByUserWithoutStatus(int fk_user){
         return dishDao.getDishByUserWithoutStatus(fk_user);
     }

@@ -20,7 +20,7 @@ public interface DishDao {
 
     List<Dish> getDishByUser(int fk_user);
     List<Dish> searchDishesByName(String text);
-
+    List<Dish> searchDishesByNameAndChef(String text,int idChef);
     List<Dish> getDishByUserAndCategories(int userId,int []category);
 
     void setAvailability(int dish_id, boolean status);
