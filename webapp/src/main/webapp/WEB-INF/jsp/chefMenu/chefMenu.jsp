@@ -15,7 +15,14 @@
 </head>
 <script>
     var order = [];
-
+    function validateSearch() {
+        var searchInput = document.getElementById('search-input').value.trim();
+        if (searchInput === '') {
+            return false; // Impide que se envíe el formulario
+        }
+        // Si se ha ingresado texto, el formulario se enviará normalmente
+        return true;
+    }
 
     function actualizarCampoOrder() {
         // Obtener el campo oculto
@@ -133,9 +140,9 @@
             <div class="row justify-content-center">
                 <div class="col-md-6">
                     <c:url value="/chefMenu/searchDish" var="searchDish"/>
-                    <form:form action="${searchDish}" method="post" modelAttribute="search" enctype="multipart/form-data">
+                    <form:form action="${searchDish}" method="post" modelAttribute="search" onsubmit="return validateSearch()" enctype="multipart/form-data">
                         <div class="input-group mb-3">
-                            <input type="text" class="form-control" path="text" name="text" placeholder="Filtrar por nombre de plato" />
+                            <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
                             <input type="hidden" class="form-control" path="idChef" name="idChef" value="${user.id}" />
 
                             <div class="input-group-append">
@@ -202,33 +209,34 @@
             <div class="grid-container" style="margin:10px;">
                 <c:set var="currentStep" value="" />
                 <c:forEach var="dish" items="${dishes}">
-    <%--                <!-- Verificar si el paso actual es diferente al anterior -->--%>
-    <%--                <c:if test="${dish.fk_step ne currentStep}">--%>
-    <%--                    <!-- Mostrar el encabezado correspondiente -->--%>
-    <%--                    <c:choose>--%>
-    <%--                        <c:when test="${dish.fk_step eq 1}">--%>
-    <%--                        <div class="row">--%>
-    <%--                            <h2>Entradas</h2>--%>
-    <%--                            <br/>--%>
-    <%--                        </div>--%>
-    <%--                        </c:when>--%>
-    <%--                        <c:when test="${dish.fk_step eq 2}">--%>
-    <%--                            <div class="row">--%>
-    <%--                                <h2>Platos Principales</h2>--%>
-    <%--                                <br/>--%>
-    <%--                            </div>--%>
-    <%--                        </c:when>--%>
-    <%--                        <c:when test="${dish.fk_step eq 3}">--%>
-    <%--                            <div class="row">--%>
-    <%--                                <h2>Postres</h2>--%>
-    <%--                                <br/>--%>
-    <%--                            </div>--%>
-    <%--                        </c:when>--%>
-    <%--                    </c:choose>--%>
-    <%--                    <!-- Actualizar el valor del paso actual -->--%>
-    <%--                    <c:set var="currentStep" value="${dish.fk_step}" />--%>
-    <%--                </c:if>--%>
-
+                    <!-- Verificar si el paso actual es diferente al anterior -->
+                    <c:if test="${!isSearch}">
+                        <c:if test="${dish.fk_step ne currentStep}">
+                            <!-- Mostrar el encabezado correspondiente -->
+                            <c:choose>
+                                <c:when test="${dish.fk_step eq 1}">
+                                <div class="row">
+                                    <h2>Entradas</h2>
+                                    <br/>
+                                </div>
+                                </c:when>
+                                <c:when test="${dish.fk_step eq 2}">
+                                    <div class="row">
+                                        <h2>Platos Principales</h2>
+                                        <br/>
+                                    </div>
+                                </c:when>
+                                <c:when test="${dish.fk_step eq 3}">
+                                    <div class="row">
+                                        <h2>Postres</h2>
+                                        <br/>
+                                    </div>
+                                </c:when>
+                            </c:choose>
+                            <!-- Actualizar el valor del paso actual -->
+                            <c:set var="currentStep" value="${dish.fk_step}" />
+                        </c:if>
+                    </c:if>
                     <!-- Aquí va el código para mostrar cada plato -->
                     <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                     <div class="product">
@@ -290,6 +298,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 <script>
+
     document.getElementById('compartirBtn').addEventListener('click', function () {
         // Obtener la URL actual del navegador
         var url = window.location.href;

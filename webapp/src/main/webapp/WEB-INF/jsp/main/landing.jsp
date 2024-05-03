@@ -19,9 +19,9 @@
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <c:url value="/searchDish" var="searchDish"/>
-                <form:form action="${searchDish}" method="post" modelAttribute="search" enctype="multipart/form-data">
+                <form:form action="${searchDish}" method="post" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
                     <div class="input-group mb-3">
-                        <input type="text" class="form-control" path="text" name="text" placeholder="Filtrar por nombre de plato" />
+                        <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
                         <div class="input-group-append">
                             <button class="button" type="submit">Buscar</button>
                         </div>
@@ -227,6 +227,16 @@
 <%--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--%>
 
 <script>
+
+    function validateSearch() {
+        var searchInput = document.getElementById('search-input').value.trim();
+        if (searchInput === '') {
+            return false; // Impide que se envíe el formulario
+        }
+        // Si se ha ingresado texto, el formulario se enviará normalmente
+        return true;
+    }
+
     function removeFilterFromURL(paramName, paramValue) {
         // Obtiene la URL actual
         var url = new URL(window.location.href);
