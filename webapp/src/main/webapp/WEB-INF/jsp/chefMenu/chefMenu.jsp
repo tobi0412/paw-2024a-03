@@ -32,7 +32,7 @@
     }
 
     function agregar(name, cant, id, price, stock) {
-
+        var toastElement = document.getElementById('noStockToast');
         if (cant > 0) {
             // Verificar si el elemento ya está en el carrito
             var index = order.findIndex(item => item.id === id);
@@ -42,7 +42,8 @@
                 if(order[index].cant > parseInt(stock)){
                     let disp = parseInt(stock) - order[index].cant;
                     disp += parseInt(cant);
-                    alert("No hay stock disponible para "+order[index].cant+" unidades, quedan disponibles "+disp+" unidades");
+                    var Toast = new bootstrap.Toast(toastElement);
+                    Toast.show();
                     order[index].cant -= parseInt(cant);
                 }else{
 
@@ -63,7 +64,8 @@
             } else {
                 // Si el elemento no está en el carrito, agregarlo
                 if(parseInt(cant) > parseInt(stock)){
-                    alert("No hay suficiente stock, stock disponible: "+stock);
+                    var Toast2 = new bootstrap.Toast(toastElement);
+                    Toast2.show();
                 }else {
                     order.push({id: id, cant: parseInt(cant)});
                     var totalPrice = cant * price; // Calcula el precio total
@@ -296,8 +298,23 @@
             </form:form>
         </div>
     </div>
-
 </c:if>
+                <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="noStockToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000" data-bs-autohide="true" style="background-color: #ff0101;">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            No hay suficiente stock.
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="copiedToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000" data-bs-autohide="true" style="background-color: #ff0101;">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            La URL se ha copiado al portapapeles.
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
 
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
@@ -321,7 +338,8 @@
         document.body.removeChild(input);
 
         // Mostrar un mensaje de éxito (opcional)
-        alert('La URL se ha copiado al portapapeles.');
+        var Toast3 = new bootstrap.Toast(document.getElementById('copedToast'));
+        Toast3.show();
     });
 
     function removeFilterFromURL(paramName, paramValue) {
