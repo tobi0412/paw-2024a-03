@@ -101,9 +101,9 @@ public class ChefController extends MainAbstractController{
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
     public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
         if(form.getNewStatus() == 2){
-            // avisar x mail q fue aceptado
+            // avisar x mail q fue rechaza
         }else if(form.getNewStatus() == 3){
-            // avisar x mail q fue rechazado
+            // avisar x mail q fue aceptado
         }else if(form.getNewStatus() == 5){
             // avisar x mail q el pedido esta listo para retirar
         }

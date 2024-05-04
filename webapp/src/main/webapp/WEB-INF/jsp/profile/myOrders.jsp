@@ -42,6 +42,23 @@
                 <c:forEach var="subItem" items="${order.details}">
                     <p> <b>${subItem.quantity}</b> ${subItem.dish_name}</p>
                 </c:forEach>
+                <c:if test="${order.status eq 'Pendiente de pago'}">
+                    <c:url value="/profile/updateStatusPayment" var="reg"/>
+                    <div class="col-md-6">
+                        <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
+                            <input type="hidden" name="idDish" value="${order.id_order}">
+                            <input type="hidden" name="newStatus" value="4">
+                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Marcar como pago">
+                        </form:form>
+                        </div>
+                    <div class="col-md-6">
+                        <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
+                            <input type="hidden" name="idDish" value="${order.id_order}">
+                            <input type="hidden" name="newStatus" value="2">
+                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Cancelar pedido">
+                        </form:form>
+                    </div>
+                </c:if>
             </div>
         </c:forEach>
     </div>
