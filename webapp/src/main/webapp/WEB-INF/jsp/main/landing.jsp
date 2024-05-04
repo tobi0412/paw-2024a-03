@@ -99,6 +99,10 @@
                                 </div>
 
                                 <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
+
+                                <c:forEach var="cat" items="${chef.category_list}">
+                                    <span class="badge rounded-pill bg-primary">${cat.name}</span>
+                                </c:forEach>
                             </div>
                         </c:if>
                     </c:forEach>
@@ -147,7 +151,7 @@
             </c:if>
             <div class="grid-container">
                 <c:forEach var="dish" items="${dishes}">
-                    <c:url var="goToSelectedDish" value="/order/showSelectedDish/${dish.id}" />
+                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                     <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                             <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />

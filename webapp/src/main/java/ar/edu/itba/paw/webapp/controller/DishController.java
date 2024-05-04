@@ -83,7 +83,6 @@ public class DishController extends MainAbstractController {
     //Dish
     @RequestMapping(method = RequestMethod.GET, path = "/dish/showSelectedDish/{dishId:\\d+}")
     public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId) {
-
         final ModelAndView mav = new ModelAndView("dish/showSelectedDish");
 
         Optional<Dish> dishOptional = dish_service.getDishById(dishId);
@@ -92,9 +91,11 @@ public class DishController extends MainAbstractController {
             mav.addObject("dish", dish);
             List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
             mav.addObject("neighborhoods", neighborhoods);
-            RuntimeException ChefNotFoundException = new RuntimeException();
-            User chef = chef_service.findChefById(dish.getFk_user()).orElseThrow(()-> ChefNotFoundException);
-            mav.addObject("chef", chef);
+
+
+            mav.addObject("chef", chef_service.findChefById(dish.getFk_user()).orElseThrow(ChefNotFoundException::new));
+            System.out.println("agregue el chef a la vista");
+
 
         } else {
             mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");

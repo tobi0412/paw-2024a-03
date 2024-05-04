@@ -32,4 +32,9 @@ public class CategoryServiceImpl implements CategoryService {
     public List<Category> getCategoriesAndCantFromChef(int fkChef){
         return categoryDao.getCategoriesAndCantFromChef(fkChef);
     }
+
+    @Override
+    public List<Category> getCategoriesFromChef (int fkChef){
+        return categoryDao.getCategoriesFromChef(fkChef);
+    }
 }

@@ -75,6 +75,9 @@ public class MainController extends MainAbstractController {
             chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
         }
 
+        for(Chef c : chefs){
+            c.setCategory_list(category_service.getCategoriesFromChef(c.getId()));
+        }
 
         mav.addObject("chefs", chefs);
 

@@ -54,8 +54,15 @@ public class CategoryDaoJdbc implements CategoryDao {
         return list;
     }
 
+    @Override
     public List<Category> getCategoriesAndCantFromChef(int fkChef){
         final List<Category> list = jdbcTemplate.query("select id_category,c.name,count(*) as cant from category c inner join dish d on c.id_category = d.fk_category where status = true and d.fk_user = "+fkChef+" group by id_category order by name asc" , ROW_MAPPER_WITH_CANT);
+        return list;
+    }
+
+    @Override
+    public List<Category> getCategoriesFromChef (int fkChef){
+        final List<Category> list = jdbcTemplate.query("SELECT DISTINCT c.name, c.id_category FROM category c inner join dish u ON u.fk_category = c.id_category WHERE u.fk_user = "+fkChef , ROW_MAPPER);
         return list;
     }
 }
