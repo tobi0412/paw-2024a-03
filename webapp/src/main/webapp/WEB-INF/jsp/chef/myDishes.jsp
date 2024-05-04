@@ -47,17 +47,19 @@
                         </div>
 
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
+                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message code="chef.myDishes.price" arguments="${dish.price}" htmlEscape="true"/></p>
                     </div>
                     <div class="row">
                         <c:url value="/chef/updateStockDish" var="reg"/>
                         <form:form action="${reg}" method="post" modelAttribute="updateStockForm" enctype="multipart/form-data">
                             <div class="col">
-                                <input type="number" id="stock_${dish.id}" name="stock" placeholder="Nuevo Stock" />
+                                <spring:message code="chef.myDishes.stock" var="stock"/>
+                                <spring:message code="chef.myDishes.update" var="update"/>
+                                <input type="number" id="stock_${dish.id}" name="stock" placeholder="${stock}" />
                             </div>
                             <input type="hidden" id="orderInput_${dish.id}" name="idDish" value="${dish.id}">
                             <input type="hidden" id="orderInput_${dish.id}" name="idUser" value="${dish.id}">
-                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Actualizar">
+                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="${update}">
                         </form:form>
 
 
@@ -68,7 +70,8 @@
                         <c:if test="${!dish.status}">
                             <a href="${availabTrue}">
                                 <div class="col">
-                                    <button class="button2" style="width:80%; margin-top:10px;">Habilitar</button>
+                                    <spring:message code="chef.myDishes.enable" var="enable"/>
+                                    <button class="button2" style="width:80%; margin-top:10px;">${enable}</button>
                                 </div>
                             </a>
                         </c:if>
@@ -80,7 +83,8 @@
                         <c:if test="${dish.status}">
                             <a href="${availabFalse}">
                                 <div class="col">
-                                    <button class="button2" style="width:80%; margin-top:10px;">Deshabilitar</button>
+                                    <spring:message code="chef.myDishes.disable" var="disable"/>
+                                    <button class="button2" style="width:80%; margin-top:10px;">${disable}</button>
                                 </div>
                             </a>
                         </c:if>
@@ -94,12 +98,12 @@
 <%--                            </div>--%>
 <%--                        </a>--%>
                         <button type="button" class="button2" style="width:80%; margin-top:10px;" onclick="setID(${dish.id})" data-toggle="modal" data-target="#confirmacionModal" data-dishid="${dish.id}">
-                            Eliminar
+                            <spring:message code="chef.myDishes.delete"/>
                         </button>
 
-                        <p>Quedan ${dish.stock} porciones</p>
+                        <p><spring:message code="chef.myDishes.remaining" arguments="${dish.stock}" htmlEscape="true"/> </p>
                         <c:if test="${!dish.status}">
-                            <p>Deshabilitado</p>
+                            <p><spring:message code="chef.myDishes.disabled"/></p>
                         </c:if>
                     </div>
                 </div>
@@ -111,23 +115,23 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="confirmacionModalLabel">Confirmación de Eliminación</h5>
+                    <h5 class="modal-title" id="confirmacionModalLabel"><spring:message code="chef.myDishes.confirmation1"/> </h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <p>¿Está seguro que desea eliminar este plato?</p>
+                    <p><spring:message code="chef.myDishes.confirmation2"/> </p>
                 </div>
                 <div class="modal-footer">
                     <!-- Botón para cancelar -->
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"><spring:message code="chef.myDishes.cancel"/> </button>
                     <!-- Botón para eliminar el plato -->
                     <c:url value="/deleteDish" var="delDish">
                         <c:param name="dishId" value="${dish.id}" />
                     </c:url>
                     <a href="${delDish}">
-                        <button type="button" class="btn btn-danger">Sí, Eliminar</button>
+                        <button type="button" class="btn btn-danger"><spring:message code="chef.myDishes.delete"/></button>
                     </a>
                 </div>
             </div>
@@ -136,7 +140,7 @@
     <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="wrongInputToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
         <div class="d-flex">
             <div class="toast-body">
-                El stock debe ser un número entero y positivo.
+               <spring:message code="chef.myDishes.toast"/>
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>

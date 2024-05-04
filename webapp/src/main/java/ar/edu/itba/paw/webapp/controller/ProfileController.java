@@ -99,6 +99,17 @@ public class ProfileController extends MainAbstractController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.POST, path = "/profile/updateStatusPayment")
+    public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
+        if(form.getNewStatus() == 4){
+            // avisar x mail al chef q fue pago
+        }else if(form.getNewStatus() == 3){
+            // avisar x mail q fue cancelado
+        }
+        order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+        return new ModelAndView("redirect:/profile/myOrders");
+    }
+
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
     public ModelAndView myOrders(){
         User current = getCurrentUser();

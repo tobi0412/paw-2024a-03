@@ -48,19 +48,20 @@ public class OrderDaoJdbc implements OrderDao {
         Map<String, Object> orderData = new HashMap<>();
         orderData.put("fk_user", user);
         orderData.put("fk_chef", chef);
-        orderData.put("status", status);
         orderData.put("date", date);
         orderData.put("payment", payment);
+        orderData.put("fk_code_payment", 1);
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(orderData);
-        return new Order((Integer) generatedId, user, chef, date, status, payment);
+        return new Order((Integer) generatedId, user, chef, date,"Pendiente de confirmación", payment);
     }
 
     @Override
     public List<Order> getOrders(int user_id) {
-        String sql = "SELECT * FROM orders WHERE fk_user = ? ORDER BY date DESC";
+        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_user = ? AND fk_code_payment <> 2 ORDER BY date DESC";
         return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
     }
 
+    // TODO: ver si esta bien aca
     @Override
     public String getCookName(int chef) {
         String sql = "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM users WHERE id_user = ?";
@@ -75,19 +76,19 @@ public class OrderDaoJdbc implements OrderDao {
 
     @Override
     public String getStatus(int id_order) {
-        String sql = "SELECT status FROM orders WHERE id_order = ?";
+        String sql = "SELECT s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE id_order = ?";
         return jdbcTemplate.queryForObject(sql, String.class, id_order);
     }
 
     @Override
-    public List<Order> getSales(int user_id){
-        String sql = "SELECT * FROM orders WHERE fk_chef = ? ORDER BY date DESC";
-        return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
+    public List<Order> getOrdersByFkOrderPayment(int user_id, int fk){
+        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = ? ORDER BY o.fk_code_payment ASC";
+        return jdbcTemplate.query(sql, ROW_MAPPER, user_id, fk);
     }
 
     @Override
     public void updatePaymentStatus(int id_order, int new_status) {
-        String sql = "UPDATE dish SET status = ? WHERE id_dish = ?";
+        String sql = "UPDATE orders SET fk_code_payment = ? WHERE id_order = ?";
         jdbcTemplate.update(sql, new_status, id_order);
     }
 }

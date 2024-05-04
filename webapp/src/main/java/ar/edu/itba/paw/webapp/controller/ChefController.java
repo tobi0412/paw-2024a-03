@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
+import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -37,11 +39,11 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
-    public ModelAndView mySales(){
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/myPending")
+    public ModelAndView myPending(){
         User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("chef/mySales");
-        List<Order> sales = order_service.getSales(current.getId());
+        final ModelAndView mav = new ModelAndView("chef/myPending");
+        List<Order> sales = order_service.getOrdersPendingConf(current.getId());
         Optional<User> op;
         for (Order o : sales){
             o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
@@ -55,6 +57,66 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/myPaidOrders")
+    public ModelAndView myPaidOrders(){
+        User current = getCurrentUser();
+        final ModelAndView mav = new ModelAndView("chef/myPaidOrders");
+        List<Order> sales = order_service.getPaidOrders(current.getId());
+        Optional<User> op;
+        for (Order o : sales){
+            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
+            op = user_service.findById(o.getUser());
+            if(op.isPresent()) {
+                o.setClient(op.get());
+            }
+        }
+        mav.addObject("user", current);
+        mav.addObject("sales", sales);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/myFinishedOrders")
+    public ModelAndView myFinishedOrders(){
+        User current = getCurrentUser();
+        final ModelAndView mav = new ModelAndView("chef/myFinishedOrders");
+        List<Order> sales = order_service.getFinishedOrders(current.getId());
+        Optional<User> op;
+        for (Order o : sales){
+            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
+            op = user_service.findById(o.getUser());
+            if(op.isPresent()) {
+                o.setClient(op.get());
+            }
+        }
+        mav.addObject("user", current);
+        mav.addObject("sales", sales);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
+    public ModelAndView mySales(){
+        return null;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
+    public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
+        if(form.getNewStatus() == 2){
+            // avisar x mail q fue rechaza
+        }else if(form.getNewStatus() == 3){
+            // avisar x mail q fue aceptado
+        }else if(form.getNewStatus() == 5){
+            // avisar x mail q el pedido esta listo para retirar
+        }
+        order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+        if(form.getNewStatus() <=3) {
+            return new ModelAndView("redirect:/chef/myPending");
+            //return myDishes();
+        }else{
+            // ver donde lo dirigo
+            return new ModelAndView("redirect:/chef/myPaidOrders");
+        }
+    }
+
     //Chef
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish")
     public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form/*, final BindingResult errors*/){
@@ -63,14 +125,16 @@ public class ChefController extends MainAbstractController{
 //            myDishes();
 //        }
         dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
-        return myDishes();
+        return new ModelAndView("redirect:/chef/myDishes");
+        //return myDishes();
     }
     //Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish")
     public ModelAndView deleteDish(
             @RequestParam(value = "dishId", required = true) int dishId) {
         dish_service.deleteDish(getCurrentUser().getId(),dishId);
-        return myDishes();
+        return new ModelAndView("redirect:/chef/myDishes");
+        //return myDishes();
 
     }
     //Chef
@@ -80,6 +144,7 @@ public class ChefController extends MainAbstractController{
             @RequestParam(value = "available", required = true) boolean available) {
         User current = getCurrentUser();
         dish_service.setAvailability(dishId,available);
-        return myDishes();
+        return new ModelAndView("redirect:/chef/myDishes");
+//        return myDishes();
     }
 }

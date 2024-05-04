@@ -30,8 +30,18 @@ public class OrderServiceImpl implements OrderService {
     public String getStatus(int id_order) { return orderDao.getStatus(id_order); }
 
     @Override
-    public List<Order> getSales(int user_id){
-        return orderDao.getSales(user_id);
+    public List<Order> getOrdersPendingConf(int user_id){
+        return orderDao.getOrdersByFkOrderPayment(user_id,1);
+    }
+
+    @Override
+    public List<Order> getPaidOrders(int user_id){
+        return orderDao.getOrdersByFkOrderPayment(user_id,4);
+    }
+
+    @Override
+    public List<Order> getFinishedOrders(int user_id){
+        return orderDao.getOrdersByFkOrderPayment(user_id,5);
     }
 
     @Override
