@@ -17,6 +17,9 @@ public interface OrderService {
     String getStatus(int id_order);
 
     List<Order> getOrdersPendingConf(int user_id);
+    List<Order> getPaidOrders(int user_id);
+    List<Order> getFinishedOrders(int user_id);
+
 
     void updatePaymentStatus (int id_order, int new_status);
 }

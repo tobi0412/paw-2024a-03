@@ -57,6 +57,42 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/myPaidOrders")
+    public ModelAndView myPaidOrders(){
+        User current = getCurrentUser();
+        final ModelAndView mav = new ModelAndView("chef/myPaidOrders");
+        List<Order> sales = order_service.getPaidOrders(current.getId());
+        Optional<User> op;
+        for (Order o : sales){
+            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
+            op = user_service.findById(o.getUser());
+            if(op.isPresent()) {
+                o.setClient(op.get());
+            }
+        }
+        mav.addObject("user", current);
+        mav.addObject("sales", sales);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/myFinishedOrders")
+    public ModelAndView myFinishedOrders(){
+        User current = getCurrentUser();
+        final ModelAndView mav = new ModelAndView("chef/myFinishedOrders");
+        List<Order> sales = order_service.getFinishedOrders(current.getId());
+        Optional<User> op;
+        for (Order o : sales){
+            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
+            op = user_service.findById(o.getUser());
+            if(op.isPresent()) {
+                o.setClient(op.get());
+            }
+        }
+        mav.addObject("user", current);
+        mav.addObject("sales", sales);
+        return mav;
+    }
+
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
     public ModelAndView mySales(){
         return null;
@@ -64,18 +100,20 @@ public class ChefController extends MainAbstractController{
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
     public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
-//        User current = getCurrentUser();
-//        if(current.getId() != dish_service.getDishById(form.getIdDish()).orElseThrow(DishNotFoundException::new).getFk_user()){
-//            throw new DishNotFoundException();
-//        }
-//        System.out.println("Actualizo la orden de id: "+form.getIdDish()+" al estado: "+form.getNewStatus());
+        if(form.getNewStatus() == 2){
+            // avisar x mail q fue aceptado
+        }else if(form.getNewStatus() == 3){
+            // avisar x mail q fue rechazado
+        }else if(form.getNewStatus() == 5){
+            // avisar x mail q el pedido esta listo para retirar
+        }
         order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
         if(form.getNewStatus() <=3) {
             return new ModelAndView("redirect:/chef/myPending");
             //return myDishes();
         }else{
             // ver donde lo dirigo
-            return null;
+            return new ModelAndView("redirect:/chef/myPaidOrders");
         }
     }
 

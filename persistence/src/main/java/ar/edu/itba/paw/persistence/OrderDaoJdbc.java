@@ -81,9 +81,9 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public List<Order> getOrdersPendingConf(int user_id){
-        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = 1 ORDER BY o.fk_code_payment ASC";
-        return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
+    public List<Order> getOrdersByFkOrderPayment(int user_id, int fk){
+        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = ? ORDER BY o.fk_code_payment ASC";
+        return jdbcTemplate.query(sql, ROW_MAPPER, user_id, fk);
     }
 
     @Override

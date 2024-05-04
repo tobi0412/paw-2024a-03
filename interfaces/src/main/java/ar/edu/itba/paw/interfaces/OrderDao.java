@@ -18,7 +18,8 @@ public interface OrderDao {
 
     String getStatus(int id_order);
 
-    List<Order> getOrdersPendingConf(int user_id);
+    List<Order> getOrdersByFkOrderPayment(int user_id, int FkOrderPayment);
+
 
     void updatePaymentStatus (int id_order, int new_status);
 

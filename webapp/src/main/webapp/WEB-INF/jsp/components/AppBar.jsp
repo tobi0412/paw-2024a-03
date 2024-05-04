@@ -38,8 +38,10 @@
                                 <li><a class="dropdown-item" href="${myDishes}">Mis platos</a></li>
                                 <c:url var="mySales" value="/chef/myPending" />
                                 <li><a class="dropdown-item" href="${mySales}">Pendientes a confirmacion</a></li>
-                                <c:url var="mySales" value="/chef/mySales" />
-                                <li><a class="dropdown-item" href="${mySales}">Mis ventas</a></li>
+                                <c:url var="myPaid" value="/chef/myPaidOrders" />
+                                <li><a class="dropdown-item" href="${myPaid}">Pedidos pagos</a></li>
+                                <c:url var="finished" value="/chef/myFinishedOrders" />
+                                <li><a class="dropdown-item" href="${finished}">Pedidos finalizados</a></li>
                             </c:if>
                             <c:url var="myOrders" value="/profile/myOrders" />
                             <li><a class="dropdown-item" href="${myOrders}">Mis pedidos</a></li>
