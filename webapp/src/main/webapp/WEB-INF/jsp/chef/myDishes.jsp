@@ -133,6 +133,14 @@
             </div>
         </div>
     </div>
+    <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="wrongInputToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
+        <div class="d-flex">
+            <div class="toast-body">
+                El stock debe ser un número entero y positivo.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
 
 
 </div>
@@ -151,7 +159,8 @@
         var stockValue = parseInt(stockInput.value);
 
         if (isNaN(stockValue) || stockValue <= 0 || stockValue % 1 !== 0) {
-            alert("El stock debe ser un número entero y positivo.");
+            var copiedToast = new bootstrap.Toast(document.getElementById('wrongInputToast'));
+            copiedToast.show();
             event.preventDefault(); // Evitar que el formulario se envíe si la validación falla
         }
     });
