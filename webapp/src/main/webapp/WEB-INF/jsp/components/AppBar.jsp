@@ -36,6 +36,8 @@
                             <c:if test="${currentUser.is_chef == true}">
                                 <c:url var="myDishes" value="/chef/myDishes" />
                                 <li><a class="dropdown-item" href="${myDishes}">Mis platos</a></li>
+                                <c:url var="mySales" value="/chef/myPending" />
+                                <li><a class="dropdown-item" href="${mySales}">Pendientes a confirmacion</a></li>
                                 <c:url var="mySales" value="/chef/mySales" />
                                 <li><a class="dropdown-item" href="${mySales}">Mis ventas</a></li>
                             </c:if>

@@ -36,6 +36,7 @@
             <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
                 <div class="d-flex w-100 justify-content-between">
                     <h5 class="mb-1">${chefs[loop.index].name}</h5>
+                    <span class="badge rounded-pill bg-dark">${order.status}</span>
                     <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                 </div>
                 <c:forEach var="subItem" items="${order.details}">
