@@ -15,15 +15,15 @@
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
-<h4 style="text-align: center;">Mis ventas</h4>
+<h4 style="text-align: center;"><spring:message code="chef.mySales.mySales"/></h4>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <c:if test="${sales.size() == 0}">
         <div class="text-center">
-            <h2>No tienes ventas todavia</h2>
+            <h2><spring:message code="chef.mySales.noSales"/></h2>
             <c:url var="goHome" value="/landing" />
             <a href="${goHome}">
                 <div class="col">
-                    <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
+                    <button class="button2" style="width:80%; margin-top:10px;"><spring:message code="chef.mySales.backHome"/></button>
                 </div>
             </a>
         </div>
