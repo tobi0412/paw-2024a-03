@@ -39,10 +39,10 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/myPending")
-    public ModelAndView myPending(){
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
+    public ModelAndView mySales(){
+        final ModelAndView mav = new ModelAndView("chef/mySales");
         User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("chef/myPending");
         List<Order> sales = order_service.getOrdersPendingConf(current.getId());
         Optional<User> op;
         for (Order o : sales){
@@ -57,47 +57,6 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/myPaidOrders")
-    public ModelAndView myPaidOrders(){
-        User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("chef/myPaidOrders");
-        List<Order> sales = order_service.getPaidOrders(current.getId());
-        Optional<User> op;
-        for (Order o : sales){
-            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
-            op = user_service.findById(o.getUser());
-            if(op.isPresent()) {
-                o.setClient(op.get());
-            }
-        }
-        mav.addObject("user", current);
-        mav.addObject("sales", sales);
-        return mav;
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/myFinishedOrders")
-    public ModelAndView myFinishedOrders(){
-        User current = getCurrentUser();
-        final ModelAndView mav = new ModelAndView("chef/myFinishedOrders");
-        List<Order> sales = order_service.getFinishedOrders(current.getId());
-        Optional<User> op;
-        for (Order o : sales){
-            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
-            op = user_service.findById(o.getUser());
-            if(op.isPresent()) {
-                o.setClient(op.get());
-            }
-        }
-        mav.addObject("user", current);
-        mav.addObject("sales", sales);
-        return mav;
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
-    public ModelAndView mySales(){
-        return null;
-    }
-
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
     public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
         if(form.getNewStatus() == 2){
@@ -109,11 +68,11 @@ public class ChefController extends MainAbstractController{
         }
         order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
         if(form.getNewStatus() <=3) {
-            return new ModelAndView("redirect:/chef/myPending");
+            return new ModelAndView("redirect:/chef/mySales");
             //return myDishes();
         }else{
             // ver donde lo dirigo
-            return new ModelAndView("redirect:/chef/myPaidOrders");
+            return new ModelAndView("redirect:/chef/mySales");
         }
     }
 

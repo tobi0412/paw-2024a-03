@@ -1,0 +1,63 @@
+<%@page contentType="text/html;charset=UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<html>
+<head>
+    <c:url var="cssUrl" value="/css/style.css" />
+    <link href="${cssUrl}" rel="stylesheet"/>
+    <c:url var="cssDishUrl" value="/css/showDish.css" />
+    <link href="${cssDishUrl}" rel="stylesheet"/>
+    <title>Mis Ventas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <%@ include file="../components/favicon.jsp" %>
+    <style>
+        .nav-pills .nav-link.active {
+            background-color: #fd0101;
+            color: white;
+            margin-left: 10px;
+            margin-right: 10px;
+        }
+
+        .nav-pills .nav-link:not(.active) {
+            color: #fd0101;
+        }
+
+        .panel{
+            background-color: white;
+        }
+
+        h3 {
+            text-align: center; /* Alinea el título al centro */
+            margin-bottom: 20px; /* Ajusta el margen inferior del título */
+        }
+    </style>
+</head>
+<body>
+<%@ include file="../components/AppBar.jsp" %>
+<div class="d-flex align-items-start">
+    <div class="nav flex-column nav-pills me-3 panel mt-2 ms-2" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+        <h3>Panel de control</h3>
+        <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Pendientes a confirmacion</button>
+        <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Pedidos pagos</button>
+        <button class="nav-link" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
+    </div>
+    <div class="tab-content" id="v-pills-tabContent">
+        <!-- Pendientes a confirmación  -->
+        <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+            <%@ include file="myPending.jsp" %>
+        </div>
+        <!-- Pedidos pagos  -->
+        <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+            <%@ include file="myPaidOrders.jsp" %>
+        </div>
+        <!-- Pedidos finalizados  -->
+        <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+            <%@ include file="myFinishedOrders.jsp" %>
+        </div>
+
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+</body>
+</html>
