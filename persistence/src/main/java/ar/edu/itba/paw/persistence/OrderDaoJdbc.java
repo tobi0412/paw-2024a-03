@@ -84,4 +84,10 @@ public class OrderDaoJdbc implements OrderDao {
         String sql = "SELECT * FROM orders WHERE fk_chef = ? ORDER BY date DESC";
         return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
     }
+
+    @Override
+    public void updatePaymentStatus(int id_order, int new_status) {
+        String sql = "UPDATE dish SET status = ? WHERE id_dish = ?";
+        jdbcTemplate.update(sql, new_status, id_order);
+    }
 }

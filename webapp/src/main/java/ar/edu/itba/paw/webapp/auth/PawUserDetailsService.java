@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -35,11 +36,11 @@ public class PawUserDetailsService implements UserDetailsService {
         }
 
         // todo: arreglar
-        List<GrantedAuthority> roles = Arrays.asList(
-                new SimpleGrantedAuthority("ROLE_USER"),
-                new SimpleGrantedAuthority("ROLE_GRANDMA"),
-                new SimpleGrantedAuthority("ROLE_ADMIN")
-        );
+        List<GrantedAuthority> roles = new ArrayList<>();
+        roles.add(new SimpleGrantedAuthority("ROLE_TONY"));
+        if(user.isIs_chef()){
+            roles.add(new SimpleGrantedAuthority("ROLE_CHEF"));
+        }
         return new PawUserDetails(user.getEmail(),user.getPassword(), roles);
 
     }

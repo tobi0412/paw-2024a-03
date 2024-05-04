@@ -48,8 +48,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 // TODO: VOLVER A HACERLO DSP DE SEPARAR EL CONTROLLER
                     .requestMatchers("/getImage/{imageId}","/landing/","/").permitAll()
                     .requestMatchers("/register","/login").anonymous()
-//                    .requestMatchers("/landing").hasAnyRole("ROLE_USER")
-//                    .requestMatchers("/post/edit").hasAnyRole("editor")
+//                    .requestMatchers("/profile/changePassword").hasAnyRole("ROLE_TONY")
+//                    .requestMatchers("/chef/mySales").hasAnyRole("ROLE_CHEF")
 //                    .requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
                     .anyRequest().authenticated()
                 .and().formLogin()

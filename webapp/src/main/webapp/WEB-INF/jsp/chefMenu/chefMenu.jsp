@@ -5,8 +5,8 @@
 <html>
 <head>
     <title>Menu de ${user.name}</title>
-    <c:url var="cssUrl" value="/css/style.css" />
-    <link href="${cssUrl}" rel="stylesheet"/>
+<%--    <c:url var="cssUrl" value="/css/style.css" />--%>
+<%--    <link href="${cssUrl}" rel="stylesheet"/>--%>
     <c:url var="cssDishUrl" value="/css/showDish.css" />
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -139,6 +139,9 @@
 
             <div class="row justify-content-center">
                 <div class="col-md-6">
+                    <br/>
+                    <br/>
+                    <br/>
                     <c:url value="/chefMenu/searchDish" var="searchDish"/>
                     <form:form action="${searchDish}" method="post" modelAttribute="search" onsubmit="return validateSearch()" enctype="multipart/form-data">
                         <div class="input-group mb-3">
@@ -254,7 +257,9 @@
                                 <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />
                             </div>
                             <div class="col">
-                                <button class="button2" style="width:min-content; margin-top:10px;" onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})">Agregar</button>
+                                <button class="button2"  onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                    Agregar
+                                </button>
                             </div>
                             <p>Quedan ${dish.stock} porciones</p>
                         </div>

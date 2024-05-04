@@ -94,7 +94,6 @@ public class DishController extends MainAbstractController {
 
 
             mav.addObject("chef", chef_service.findChefById(dish.getFk_user()).orElseThrow(ChefNotFoundException::new));
-            System.out.println("agregue el chef a la vista");
 
 
         } else {

@@ -33,4 +33,10 @@ public class OrderServiceImpl implements OrderService {
     public List<Order> getSales(int user_id){
         return orderDao.getSales(user_id);
     }
+
+    @Override
+    public void updatePaymentStatus(int id_order, int new_status) {
+        orderDao.updatePaymentStatus(id_order,new_status);
+    }
+
 }

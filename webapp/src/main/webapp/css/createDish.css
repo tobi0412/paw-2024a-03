@@ -68,3 +68,15 @@ input[type="submit"]:hover {
 .error{
     color:red;
 }
+
+.button2 {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    background-color: #ff0101;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}

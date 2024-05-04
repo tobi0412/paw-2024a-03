@@ -20,4 +20,6 @@ public interface OrderDao {
 
     List<Order> getSales(int user_id);
 
+    void updatePaymentStatus (int id_order, int new_status);
+
 }
