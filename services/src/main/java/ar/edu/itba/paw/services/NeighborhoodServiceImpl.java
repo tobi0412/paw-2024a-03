@@ -24,7 +24,7 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
     }
 
     @Override
-    public List<Neighborhood> getNeighborhoodsAndCant() {
-        return neighborhoodDao.getNeighborhoodsAndCant();
+    public List<Neighborhood> getNeighborhoodsAndCant(int user) {
+        return neighborhoodDao.getNeighborhoodsAndCant(user);
     }
 }

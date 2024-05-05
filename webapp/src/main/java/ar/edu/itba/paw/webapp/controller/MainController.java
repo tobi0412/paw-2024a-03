@@ -79,11 +79,11 @@ public class MainController extends MainAbstractController {
 
         mav.addObject("chefs", chefs);
 
-        List<Category> categories = category_service.getCategoriesAndCant();
+        List<Category> categories = category_service.getCategoriesAndCant(getCurrentUser().getId());
         mav.addObject("categories", categories);
 
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant(getCurrentUser().getId());
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("selected_cats", category);
@@ -105,11 +105,11 @@ public class MainController extends MainAbstractController {
 
         mav.addObject("chefs", chefs);
 
-        List<Category> categories = category_service.getCategoriesAndCant();
+        List<Category> categories = category_service.getCategoriesAndCant(getCurrentUser().getId());
         mav.addObject("categories", categories);
 
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant(getCurrentUser().getId());
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("page", current_page);
