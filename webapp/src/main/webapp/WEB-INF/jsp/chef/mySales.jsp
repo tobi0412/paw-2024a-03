@@ -64,10 +64,10 @@
         <c:url var="goTo3" value="/chef/mySales/3" />
         <a href="${goTo3}">
             <c:if test="${code == 3}">
-                <button class="nav-link active" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
+                <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
             </c:if>
             <c:if test="${code != 3}">
-                <button class="nav-link" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
+                <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
             </c:if>
         </a>
     </div>

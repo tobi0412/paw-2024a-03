@@ -1,14 +1,7 @@
-<h4 style="text-align: center;">Pedidos recibidos</h4>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <c:if test="${sales.size() == 0}">
         <div class="text-center">
-            <h2>No tienes pedidos pendientes de confirmacion</h2>
-            <c:url var="goHome" value="/landing" />
-            <a href="${goHome}">
-                <div class="col">
-                    <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
-                </div>
-            </a>
+            <h2>No tienes pedidos finalizados</h2>
         </div>
     </c:if>
 </div>

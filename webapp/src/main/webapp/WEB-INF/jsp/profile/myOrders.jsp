@@ -22,12 +22,13 @@
                 <c:url var="goHome" value="/landing" />
                 <a href="${goHome}">
                     <div class="col">
-                        <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
+                        <button class="button2" style="margin-top:10px;">Volver al inicio</button>
                     </div>
                 </a>
             </div>
         </div>
     </c:if>
+<c:if test="${orders.size()!=0}">
 <h4 style="text-align: center;">Mis pedidos</h4>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <div class="list-group">
@@ -63,6 +64,7 @@
         </c:forEach>
     </div>
 </div>
+</c:if>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>

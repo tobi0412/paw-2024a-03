@@ -25,14 +25,14 @@
                 <h2>No tienes platos!</h2>
                 <c:url var="goHome" value="/landing" />
                 <c:url var="create" value="/dish/createDish" />
-                <a href="${goHome}">
-                    <div class="col">
-                        <button class="button2" style="width:80%; margin-top:10px;">Volver al inicio</button>
-                    </div>
-                </a>
                 <a href="${create}">
                     <div class="col">
-                        <button class="button2" style="width:80%; margin-top:10px;">Crear un plato</button>
+                        <button class="button2" style="margin-top:10px;">Crear un plato</button>
+                    </div>
+                </a>
+                <a href="${goHome}">
+                    <div class="col">
+                        <button class="button2" style="margin-top:10px;">Volver al inicio</button>
                     </div>
                 </a>
             </div>
