@@ -38,18 +38,18 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public List<Dish> getDishByNeighbourhood(int [] fkBarrio, int page) {
-       return dishDao.getDishByNeighborhood(fkBarrio, page);
+    public List<Dish> getDishByNeighbourhood(int [] fkBarrio, int page, int user) {
+       return dishDao.getDishByNeighborhood(fkBarrio, page, user);
     }
 
     @Override
-    public List<Dish> getDishByCategory(int[] category, int page) {
-        return dishDao.getDishByCategory(category, page);
+    public List<Dish> getDishByCategory(int[] category, int page, int user) {
+        return dishDao.getDishByCategory(category, page, user);
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page) {
-        return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
+    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user) {
+        return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page, user);
     }
 
     @Override

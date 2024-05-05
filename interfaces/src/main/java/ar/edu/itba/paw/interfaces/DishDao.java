@@ -13,11 +13,11 @@ public interface DishDao {
 
     Optional<Dish> getDishById(int dish_id);
 
-    List<Dish> getDishByNeighborhood(int[] fkNeighborhood,int page);
+    List<Dish> getDishByNeighborhood(int[] fkNeighborhood,int page, int user);
 
-    List<Dish> getDishByCategory(int[] category, int page);
+    List<Dish> getDishByCategory(int[] category, int page, int user);
 
-    List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page);
+    List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user);
 
     List<Dish> getDishByUser(int fk_user);
     List<Dish> searchDishesByName(String text);

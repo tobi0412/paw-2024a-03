@@ -80,25 +80,25 @@ public class DishDaoJdbc implements DishDao {
 
     //TODO ver bien el parametro de barrio
     @Override
-    public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
+    public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page, int user) {
 
-        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
   }
 
     @Override
-    public List<Dish> getDishByCategory(int[] category, int page) {
+    public List<Dish> getDishByCategory(int[] category, int page, int user) {
 
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + getCategories(category) + "AND fk_user !="+user+  " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }
 
     @Override
-    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user){
+        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category)+ "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 

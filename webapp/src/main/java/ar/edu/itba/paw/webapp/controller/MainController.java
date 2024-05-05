@@ -63,15 +63,15 @@ public class MainController extends MainAbstractController {
             chefs = chef_service.getChefs();
         }
         else if(neighborhood == null) {
-            dishes = dish_service.getDishByCategory(category, current_page);
+            dishes = dish_service.getDishByCategory(category, current_page, getCurrentUser().getId());
             chefs = chef_service.getChefsByCategory(category);
         }
         else if(category == null) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
+            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page, getCurrentUser().getId());
             chefs = chef_service.getChefsByNeighborhood(neighborhood);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page, getCurrentUser().getId());
             chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
         }
 
