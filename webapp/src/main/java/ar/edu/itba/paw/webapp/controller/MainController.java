@@ -37,10 +37,8 @@ public class MainController extends MainAbstractController {
 
     @RequestMapping(method = RequestMethod.GET, path="/")
     public ModelAndView landing(){
-        return showDishes(null,null);
+        return new ModelAndView("redirect:/landing/");
     }
-
-
 
     @RequestMapping(method = RequestMethod.GET, path = "/landing/{page:\\d+}")
     public ModelAndView showDishes(

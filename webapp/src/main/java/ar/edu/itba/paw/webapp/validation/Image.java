@@ -11,7 +11,7 @@ import java.lang.annotation.*;
 public @interface Image {
 
 
-    public String message() default "La imagen debe estar en formato JPG.";
+    public String message() default "La imagen debe estar en formato .JPG .JPEG o .PNG";
 
     Class<?>[] groups() default {};
 

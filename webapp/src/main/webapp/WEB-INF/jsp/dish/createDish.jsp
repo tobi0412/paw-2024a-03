@@ -95,7 +95,7 @@
                         <spring:message code="dish.createDish.image"/>
                     </label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
-                    <form:input path="image" id="image" name="image" type="file" accept=".jpg" style="margin-bottom: 40px"/>
+                    <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png" style="margin-bottom: 40px"/>
                     <form:errors path="image" element="p" cssClass="error" />
                 </div>
 
