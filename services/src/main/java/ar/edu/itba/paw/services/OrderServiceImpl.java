@@ -3,6 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.OrderDao;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.models.Order;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
@@ -14,44 +16,77 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderDao orderDao;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
+
     public OrderServiceImpl(OrderDao orderDao) { this.orderDao = orderDao; }
-    @Override
-    public Order create( int user, int chef, String status, Timestamp date, String payment) { return orderDao.create( user, chef, status, date, payment);}
 
     @Override
-    public List<Order> getOrders(int user_id) { return orderDao.getOrders(user_id); }
+    public Order create( int user, int chef, String status, Timestamp date, String payment) {
+        LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. STATUS: {}. DATE: {}. PAYMENT: {}")
+                .addArgument(user)
+                .addArgument(chef)
+                .addArgument(status)
+                .addArgument(date)
+                .addArgument(payment)
+                .log();
+        return orderDao.create( user, chef, status, date, payment);
+    }
 
     @Override
-    public String getCookName(int chef) { return orderDao.getCookName(chef); }
+    public List<Order> getOrders(int user_id) {
+        LOGGER.atDebug().setMessage("Getting orders for user: {}").addArgument(user_id).log();
+        return orderDao.getOrders(user_id);
+    }
 
     @Override
-    public Timestamp getDate(int id_order) { return orderDao.getDate(id_order); }
+    public String getCookName(int chef) {
+        LOGGER.atDebug().setMessage("Getting chef name for ID: {}").addArgument(chef).log();
+
+        return orderDao.getCookName(chef);
+    }
 
     @Override
-    public String getStatus(int id_order) { return orderDao.getStatus(id_order); }
+    public Timestamp getDate(int id_order) {
+        LOGGER.atDebug().setMessage("Getting date for order with ID: {}").addArgument(id_order).log();
+        return orderDao.getDate(id_order);
+    }
+
+    @Override
+    public String getStatus(int id_order) {
+        LOGGER.atDebug().setMessage("Getting status for order with ID: {}").addArgument(id_order).log();
+        return orderDao.getStatus(id_order);
+    }
 
     @Override
     public List<Order> getOrdersPendingConf(int user_id){
+        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(user_id).log();
         return orderDao.getOrdersByFkOrderPayment(user_id,1);
     }
 
     @Override
     public List<Order> getPaidOrders(int user_id){
+        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(user_id).log();
         return orderDao.getOrdersByFkOrderPayment(user_id,4);
     }
 
     @Override
     public List<Order> getFinishedOrders(int user_id){
+        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(user_id).log();
         return orderDao.getOrdersByFkOrderPayment(user_id,5);
     }
 
     @Override
     public Optional<Order> getOrderById(int id) {
+        LOGGER.atDebug().setMessage("Getting order with ID: {}").addArgument(id).log();
         return orderDao.getOrderById(id);
     }
 
     @Override
     public void updatePaymentStatus(int id_order, int new_status) {
+        LOGGER.atDebug().setMessage("Updating payment status for order with ID: {}. New status: {}")
+                .addArgument(id_order)
+                .addArgument(new_status)
+                .log();
         orderDao.updatePaymentStatus(id_order,new_status);
     }
 
