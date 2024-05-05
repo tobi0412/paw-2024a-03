@@ -56,7 +56,8 @@
                             <div>
                                 <spring:message code="chef.myDishes.stock" var="stock"/>
                                 <spring:message code="chef.myDishes.update" var="update"/>
-                                <form:input path="stock" type="number" id="stock_${dish.id}" name="stock" placeholder="${stock}" />
+                                <label>Nuevo stock:</label>
+                                <form:input path="stock" type="number" id="stock_${dish.id}" name="stock" value="${stock}" />
                                 <form:errors path="stock" element="p" cssStyle="color:red"/>
                             </div>
                             <input type="hidden" id="orderInput_${dish.id}" name="idDish" value="${dish.id}">
@@ -122,6 +123,7 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
+
                 <div class="modal-body">
                     <p><spring:message code="chef.myDishes.confirmation2"/> </p>
                 </div>
@@ -129,31 +131,37 @@
                     <!-- Botón para cancelar -->
                     <button type="button" class="btn btn-secondary" data-dismiss="modal"><spring:message code="chef.myDishes.cancel"/> </button>
                     <!-- Botón para eliminar el plato -->
-                    <c:url value="/deleteDish" var="delDish">
-                        <c:param name="dishId" value="${dish.id}" />
-                    </c:url>
+                    <c:url value="/chef/deleteDish/${dish.id}" var="delDish"/>
                     <a href="${delDish}">
-                        <button type="button" class="btn btn-danger"><spring:message code="chef.myDishes.delete"/></button>
+                        <button type="button" onclick="activarTostado()" class="btn btn-danger"><spring:message code="chef.myDishes.delete"/></button>
                     </a>
                 </div>
             </div>
         </div>
     </div>
-    <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="wrongInputToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
-        <div class="d-flex">
-            <div class="toast-body">
-               <spring:message code="chef.myDishes.toast"/>
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    </div>
+
+
+
 
 
 </div>
+<div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
+    <div class="d-flex">
+        <div class="toast-body">
+            El plato se ha eliminado con exito
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+</div>
 <script>
+    function activarTostado (){
+        var deletedDish = new bootstrap.Toast(document.getElementById('deletedDish'));
+        deletedDish.show();
+    }
+
     function setID (id) {
         var dishId = id; // Extraer el valor del atributo personalizado
-        var deleteUrl = '/deleteDish?dishId=' + dishId;
+        var deleteUrl = '/chef/deleteDish/' + dishId;
         $('#confirmacionModal .modal-footer a').attr('href', deleteUrl);
     }
 </script>

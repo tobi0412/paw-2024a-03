@@ -91,20 +91,19 @@ public class ChefController extends MainAbstractController{
         }
         order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
         if(form.getNewStatus() <=3) {
-            return new ModelAndView("redirect:/chef/mySales");
+            return new ModelAndView("redirect:/chef/mySales/1");
             //return myDishes();
         }else{
             // ver donde lo dirigo
-            return new ModelAndView("redirect:/chef/mySales");
+            return new ModelAndView("redirect:/chef/mySales/2");
         }
     }
 
     //Chef
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish")
-    public ModelAndView deleteDish(
-            @RequestParam(value = "dishId", required = true) int dishId) {
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish/{dishId:\\d+}")
+    public ModelAndView deleteDish( @PathVariable int dishId) {
         dish_service.deleteDish(getCurrentUser().getId(),dishId);
-        return new ModelAndView("redirect:/chef/myDishes");
+        return new ModelAndView("redirect:/chef/myDishes?deleted=1");
         //return myDishes();
 
     }
