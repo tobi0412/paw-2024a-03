@@ -14,7 +14,7 @@
 </div>
 <div class="row">
         <div class="col-md-8">
-            <div class="list-group">
+            <div class="grid-container">
                 <h4>Pedidos ya entregados</h4>
                 <c:forEach var="sale" items="${sales}" varStatus="loop">
                     <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.id_order}" />

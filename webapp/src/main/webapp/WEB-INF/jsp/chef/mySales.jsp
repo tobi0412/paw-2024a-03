@@ -30,16 +30,46 @@
             text-align: center; /* Alinea el título al centro */
             margin-bottom: 20px; /* Ajusta el margen inferior del título */
         }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 <div class="d-flex align-items-start">
     <div class="nav flex-column nav-pills me-3 panel mt-2 ms-2" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-        <h3>Panel de control</h3>
-        <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Pendientes a confirmacion</button>
-        <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Pedidos pagos</button>
-        <button class="nav-link" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
+        <h3 class="mt-2">Panel de control</h3>
+        <c:url var="goTo1" value="/chef/mySales/1" />
+        <a href="${goTo1}">
+            <c:if test="${code == 1}">
+                <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Pendientes a confirmacion</button>
+            </c:if>
+            <c:if test="${code != 1}">
+                <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Pendientes a confirmacion</button>
+            </c:if>
+        </a>
+        <c:url var="goTo2" value="/chef/mySales/2" />
+        <a href="${goTo2}">
+            <c:if test="${code == 2}">
+                <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Pedidos pagos</button>
+            </c:if>
+            <c:if test="${code != 2}">
+                <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Pedidos pagos</button>
+            </c:if>
+        </a>
+        <c:url var="goTo3" value="/chef/mySales/3" />
+        <a href="${goTo3}">
+            <c:if test="${code == 3}">
+                <button class="nav-link active" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
+            </c:if>
+            <c:if test="${code != 3}">
+                <button class="nav-link" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">Pedidos finalizados</button>
+            </c:if>
+        </a>
     </div>
     <div class="tab-content" id="v-pills-tabContent">
         <!-- Pendientes a confirmación  -->

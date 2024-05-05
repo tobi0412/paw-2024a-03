@@ -9,13 +9,11 @@ import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,11 +37,23 @@ public class ChefController extends MainAbstractController{
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
-    public ModelAndView mySales(){
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
+    public ModelAndView mySales(@PathVariable(value = "code", required = true) int code){
         final ModelAndView mav = new ModelAndView("chef/mySales");
+        List<Order> sales;
         User current = getCurrentUser();
-        List<Order> sales = order_service.getOrdersPendingConf(current.getId());
+        if(code == 1) {
+            sales = order_service.getOrdersPendingConf(current.getId());
+        }
+        else if(code == 2) {
+            sales = order_service.getPaidOrders(current.getId());
+        }
+        else if(code == 3) {
+            sales = order_service.getFinishedOrders(current.getId());
+        }
+        else{
+            return new ModelAndView("redirect:/errors/error404");
+        }
         Optional<User> op;
         for (Order o : sales){
             o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
