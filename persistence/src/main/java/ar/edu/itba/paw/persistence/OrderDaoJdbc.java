@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.OrderDao;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -15,6 +16,7 @@ import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class OrderDaoJdbc implements OrderDao {
@@ -84,6 +86,12 @@ public class OrderDaoJdbc implements OrderDao {
     public List<Order> getOrdersByFkOrderPayment(int user_id, int fk){
         String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = ? ORDER BY o.fk_code_payment ASC";
         return jdbcTemplate.query(sql, ROW_MAPPER, user_id, fk);
+    }
+
+    @Override
+    public Optional<Order> getOrderById(int id) {
+        final List<Order> list = jdbcTemplate.query("SELECT * from orders WHERE id_order = ?", new Object[] { id }, ROW_MAPPER);
+        return list.stream().findFirst();
     }
 
     @Override

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -42,6 +43,11 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public List<Order> getFinishedOrders(int user_id){
         return orderDao.getOrdersByFkOrderPayment(user_id,5);
+    }
+
+    @Override
+    public Optional<Order> getOrderById(int id) {
+        return orderDao.getOrderById(id);
     }
 
     @Override

@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,6 +83,9 @@ public class ChefController extends MainAbstractController{
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
     public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
+        Order order = order_service.getOrderById(form.getIdDish()).orElseThrow(DishNotFoundException::new);
+        User user = user_service.findById(order.getUser()).orElseThrow(UserNotFoundException::new);
+        // ACA ESTA EL USER PARA Q LE MANDES MAIL
         if(form.getNewStatus() == 2){
             // avisar x mail q fue rechaza
         }else if(form.getNewStatus() == 3){
