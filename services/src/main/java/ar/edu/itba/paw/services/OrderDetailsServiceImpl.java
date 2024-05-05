@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.interfaces.OrderDetailsDao;
 import ar.edu.itba.paw.interfaces.OrderDetailsService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,11 +12,36 @@ import java.util.List;
 public class OrderDetailsServiceImpl implements OrderDetailsService {
     private final OrderDetailsDao orderDetailsDao;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(OrderDetailsServiceImpl.class);
+
+
     public OrderDetailsServiceImpl(OrderDetailsDao orderDetailsDao) { this.orderDetailsDao = orderDetailsDao; }
 
-    public OrderDetails create(int id_order, int id_dish, int quantity) { return orderDetailsDao.create(id_order, id_dish, quantity); }
+    @Override
+    public OrderDetails create(int id_order, int id_dish, int quantity) {
+        LOGGER.atDebug().setMessage("Creating detail for order with ID: {}. Dish: {}, Quantity: {}")
+                .addArgument(id_order)
+                .addArgument(id_dish)
+                .addArgument(quantity)
+                .log();
 
-    public void create(int id_order, int[] id_dish, int[] quantity) { orderDetailsDao.create(id_order, id_dish, quantity); }
+        return orderDetailsDao.create(id_order, id_dish, quantity);
+    }
 
-    public List<OrderDetails> getOrderDetails(int id_order) { return orderDetailsDao.getOrderDetails(id_order); }
+    @Override
+    public void create(int id_order, int[] id_dish, int[] quantity) {
+        LOGGER.atDebug().setMessage("Creating details for order with ID: {}. Dishes: {}, Quantities: {}")
+                .addArgument(id_order)
+                .addArgument(id_dish)
+                .addArgument(quantity)
+                .log();
+
+        orderDetailsDao.create(id_order, id_dish, quantity);
+    }
+
+    @Override
+    public List<OrderDetails> getOrderDetails(int id_order) {
+        LOGGER.atDebug().setMessage("Getting details for order with ID: {}").addArgument(id_order).log();
+        return orderDetailsDao.getOrderDetails(id_order);
+    }
 }
