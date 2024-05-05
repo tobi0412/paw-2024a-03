@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.OrderDetailsDao;
 import ar.edu.itba.paw.interfaces.OrderDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderDetailsServiceImpl.class);
 
-
+    @Autowired
     public OrderDetailsServiceImpl(OrderDetailsDao orderDetailsDao) { this.orderDetailsDao = orderDetailsDao; }
 
     @Override

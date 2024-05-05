@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.models.Order;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
@@ -18,6 +19,7 @@ public class OrderServiceImpl implements OrderService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
+    @Autowired
     public OrderServiceImpl(OrderDao orderDao) { this.orderDao = orderDao; }
 
     @Override

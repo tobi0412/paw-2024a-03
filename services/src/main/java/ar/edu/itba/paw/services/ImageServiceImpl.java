@@ -14,6 +14,7 @@ public class ImageServiceImpl implements ImageService {
     public ImageServiceImpl(ImageDao imageDao) {
         this.imageDao = imageDao;
     }
+
     @Override
     public int uploadImage(byte[] image) {
         return imageDao.uploadImage(image);

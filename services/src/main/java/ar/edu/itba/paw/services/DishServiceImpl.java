@@ -21,6 +21,7 @@ public class DishServiceImpl implements DishService {
     public DishServiceImpl(DishDao dishDao) {
         this.dishDao = dishDao;
     }
+
     @Override
     public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user) {
         LOGGER.atDebug().setMessage("Creating dish {}.").addArgument(name).log();
