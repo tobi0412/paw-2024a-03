@@ -66,6 +66,13 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
+    public List<Dish> getDishes(int page, int user) {
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_user !="+user+" LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
+        return jdbcTemplate.query(sql, ROW_MAPPER);
+
+    }
+
+    @Override
     public Optional<Dish> getDishById(int dish_id) {
         final List<Dish> list = jdbcTemplate.query("SELECT * FROM dish WHERE deleted = false AND id_dish = ? ", new Object[] { dish_id }, ROW_MAPPER);
         return list.stream().findFirst();
@@ -78,9 +85,7 @@ public class DishDaoJdbc implements DishDao {
         String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
-
-
-    }
+  }
 
     @Override
     public List<Dish> getDishByCategory(int[] category, int page) {

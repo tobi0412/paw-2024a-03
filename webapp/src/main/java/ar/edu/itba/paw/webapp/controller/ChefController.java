@@ -9,6 +9,7 @@ import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -27,7 +28,7 @@ public class ChefController extends MainAbstractController{
 
     //Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/myDishes")
-    public ModelAndView myDishes(){
+    public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form){
         User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("chef/myDishes");
         List<Dish> dishes;
@@ -35,6 +36,18 @@ public class ChefController extends MainAbstractController{
 
         mav.addObject("dishes", dishes);
         return mav;
+    }
+
+    //Chef
+    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish")
+    public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form, final BindingResult errors){
+        User current = getCurrentUser();
+        if(errors.hasErrors()){
+            myDishes(form);
+        }
+        dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
+        return new ModelAndView("redirect:/chef/myDishes");
+
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
@@ -86,17 +99,6 @@ public class ChefController extends MainAbstractController{
         }
     }
 
-    //Chef
-    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish")
-    public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form/*, final BindingResult errors*/){
-        User current = getCurrentUser();
-//        if(errors.hasErrors()){
-//            myDishes();
-//        }
-        dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
-        return new ModelAndView("redirect:/chef/myDishes");
-        //return myDishes();
-    }
     //Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish")
     public ModelAndView deleteDish(

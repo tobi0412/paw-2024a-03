@@ -59,7 +59,7 @@ public class MainController extends MainAbstractController {
         List<Chef> chefs;
 
         if (neighborhood == null && category == null) {
-            dishes = dish_service.getDishes(current_page);
+            dishes = dish_service.getDishes(current_page, getCurrentUser().getId());
             chefs = chef_service.getChefs();
         }
         else if(neighborhood == null) {

@@ -101,7 +101,7 @@
                                 <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
 
                                 <c:forEach var="cat" items="${chef.category_list}">
-                                    <span class="badge rounded-pill bg-danger">${cat.name}</span>
+                                    <span class="badge rounded-pill" style="background-color: #fd0101">${cat.name}</span>
                                 </c:forEach>
                             </div>
                         </c:if>

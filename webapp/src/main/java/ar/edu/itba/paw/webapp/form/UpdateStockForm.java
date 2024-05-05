@@ -8,7 +8,9 @@ import javax.validation.constraints.Size;
 public class UpdateStockForm {
     @PositiveOrZero
     private int stock;
+
     private int idDish;
+
     private int idUser;
 
     public int getIdUser() {

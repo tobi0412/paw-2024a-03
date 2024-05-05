@@ -16,7 +16,7 @@
 <div class="container-createDish">
     <h2>Mi Perfil</h2>
     <c:if test="${currentUser.is_chef == true}">
-        <h3>CHEF</h3>
+        <span class="badge rounded-pill text-center d-block mx-auto mb-2" style="width: fit-content; background-color: #fd0101">CHEF</span>
         <div style="max-width: 100%; height: 120px; overflow: hidden;">
             <c:url value="/getImage/${currentUser.fk_image}" var="imageUrl" />
             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">

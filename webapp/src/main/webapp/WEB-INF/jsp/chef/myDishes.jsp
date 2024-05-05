@@ -1,7 +1,8 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@page contentType="text/html;charset=UTF-8"%>
+
 <html>
 <head>
     <title>Mis Platos</title>
@@ -49,13 +50,14 @@
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message code="chef.myDishes.price" arguments="${dish.price}" htmlEscape="true"/></p>
                     </div>
-                    <div class="row">
+                    <div class>
                         <c:url value="/chef/updateStockDish" var="reg"/>
                         <form:form action="${reg}" method="post" modelAttribute="updateStockForm" enctype="multipart/form-data">
-                            <div class="col">
+                            <div>
                                 <spring:message code="chef.myDishes.stock" var="stock"/>
                                 <spring:message code="chef.myDishes.update" var="update"/>
-                                <input type="number" id="stock_${dish.id}" name="stock" placeholder="${stock}" />
+                                <form:input path="stock" type="number" id="stock_${dish.id}" name="stock" placeholder="${stock}" />
+                                <form:errors path="stock" element="p" cssStyle="color:red"/>
                             </div>
                             <input type="hidden" id="orderInput_${dish.id}" name="idDish" value="${dish.id}">
                             <input type="hidden" id="orderInput_${dish.id}" name="idUser" value="${dish.id}">
@@ -69,7 +71,7 @@
                         </c:url>
                         <c:if test="${!dish.status}">
                             <a href="${availabTrue}">
-                                <div class="col">
+                                <div>
                                     <spring:message code="chef.myDishes.enable" var="enable"/>
                                     <button class="button2" style="width:80%; margin-top:10px;">${enable}</button>
                                 </div>
@@ -82,7 +84,7 @@
                         </c:url>
                         <c:if test="${dish.status}">
                             <a href="${availabFalse}">
-                                <div class="col">
+                                <div>
                                     <spring:message code="chef.myDishes.disable" var="disable"/>
                                     <button class="button2" style="width:80%; margin-top:10px;">${disable}</button>
                                 </div>

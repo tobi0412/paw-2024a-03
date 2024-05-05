@@ -9,6 +9,7 @@ public interface DishDao {
 
     public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user);
     List<Dish> getDishes(int page);
+    List<Dish> getDishes(int page, int user);
 
     Optional<Dish> getDishById(int dish_id);
 

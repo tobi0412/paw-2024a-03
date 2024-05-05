@@ -28,6 +28,11 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    public List<Dish> getDishes(int page, int user){
+        return dishDao.getDishes(page, user);
+    }
+
+    @Override
     public Optional<Dish> getDishById(int dish_id) {
         return dishDao.getDishById(dish_id);
     }
