@@ -9,6 +9,7 @@
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <title>Mis Ventas</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <link href="https://getbootstrap.com/docs/5.2/assets/css/docs.css" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
     <style>
         .nav-pills .nav-link.active {
@@ -73,21 +74,43 @@
     </div>
     <div class="tab-content" id="v-pills-tabContent">
         <!-- Pendientes a confirmación  -->
-        <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
-            <%@ include file="myPending.jsp" %>
-        </div>
+        <c:if test="${code == 1}">
+            <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                <%@ include file="myPending.jsp" %>
+            </div>
+        </c:if>
+        <c:if test="${code != 1}">
+            <div class="tab-pane fade" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                <%@ include file="myPending.jsp" %>
+            </div>
+        </c:if>
         <!-- Pedidos pagos  -->
-        <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
-            <%@ include file="myPaidOrders.jsp" %>
-        </div>
+        <c:if test="${code == 2}">
+            <div class="tab-pane show active" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+                <%@ include file="myPaidOrders.jsp" %>
+            </div>
+        </c:if>
+        <c:if test="${code != 2}">
+            <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+                <%@ include file="myPaidOrders.jsp" %>
+            </div>
+        </c:if>
         <!-- Pedidos finalizados  -->
-        <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
-            <%@ include file="myFinishedOrders.jsp" %>
-        </div>
+        <c:if test="${code == 3}">
+            <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                <%@ include file="myFinishedOrders.jsp" %>
+            </div>
+        </c:if>
+        <c:if test="${code != 3}">
+            <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                <%@ include file="myFinishedOrders.jsp" %>
+            </div>
+        </c:if>
 
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
