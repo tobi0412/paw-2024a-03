@@ -86,7 +86,7 @@ public abstract class MainAbstractController {
     public User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName();
-        User user = user_service.findByMail(mail).orElseGet(()-> null );
+        User user = user_service.findByMail(mail).orElseGet(()-> null);
         if(user != null && user.isIs_chef()){
             return chef_service.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
         }

@@ -2,8 +2,10 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.form.OrderOneDishForm;
 import ar.edu.itba.paw.webapp.form.SearchForm;
 import ar.edu.itba.paw.webapp.form.SearchInChefForm;
 import com.google.gson.Gson;
@@ -97,7 +99,7 @@ public class ChefMenuController extends MainAbstractController{
         //todo hacer que el status sea un fk a "Confirmada", "En camino", "Entregada" y con el Pago tambien
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = order_service.create(id, id_chef, "a", time, "a");
+        Order order = order_service.create(id, id_chef, time, "a");
 
         for(int i = 0;i<jsonArray.size();i++){
             order_details_service.create(order.getId_order(), dish_ids[i], cantidades[i]);
@@ -105,6 +107,40 @@ public class ChefMenuController extends MainAbstractController{
 
 //        order_details_service.create(order.getId_order(), dish_ids, cantidades);
         User chef = user_service.findById(id_chef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
+
+        Map<String, Object> params = new HashMap<>();
+        Locale locale = new Locale("es");
+
+        List<OrderDetails> list = order_details_service.getOrderDetails(order.getId_order());
+        List<String> stringlist= new ArrayList<>();
+        for(OrderDetails od : list){
+            stringlist.add(od.toString());
+        }
+        params.put("orderDetails", stringlist);
+        params.put("chefName", chef.getName());
+        params.put("userName", getCurrentUser().getName());
+        params.put("mail", getCurrentUser().getEmail());
+        params.put("phone", getCurrentUser().getPhone_number());
+        email_service.sendOrderEmail(chef.getEmail(), locale, params);
+
+        return new ModelAndView("redirect:/profile/myOrders");
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/orderOneDish")
+    public ModelAndView orderOneDish(@Valid @ModelAttribute("order") OrderOneDishForm form) {
+
+        int id = getCurrentUser().getId();
+
+        Dish d = dish_service.getDishById(form.getId_dish()).orElseThrow(DishNotFoundException::new);
+        int id_chef = d.getFk_user();
+
+        Instant instant = Instant.now();
+        Timestamp time = Timestamp.from(instant);
+        Order order = order_service.create(id, id_chef, time, "a");
+
+        order_details_service.create(order.getId_order(), form.getId_dish(), form.getCant());
+
+        User chef = user_service.findById(id_chef).orElseThrow(ChefNotFoundException::new);
 
         Map<String, Object> params = new HashMap<>();
         Locale locale = new Locale("es");

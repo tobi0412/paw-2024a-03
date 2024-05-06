@@ -23,15 +23,14 @@ public class OrderServiceImpl implements OrderService {
     public OrderServiceImpl(OrderDao orderDao) { this.orderDao = orderDao; }
 
     @Override
-    public Order create( int user, int chef, String status, Timestamp date, String payment) {
-        LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. STATUS: {}. DATE: {}. PAYMENT: {}")
+    public Order create( int user, int chef, Timestamp date, String payment) {
+        LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(user)
                 .addArgument(chef)
-                .addArgument(status)
                 .addArgument(date)
                 .addArgument(payment)
                 .log();
-        return orderDao.create( user, chef, status, date, payment);
+        return orderDao.create( user, chef, date, payment);
     }
 
     @Override

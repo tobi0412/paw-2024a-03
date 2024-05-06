@@ -1,6 +1,7 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
 <html>
     <head>
         <c:url var="cssDishUrl" value="/css/showDish.css" />
@@ -43,12 +44,15 @@
                         <button id="compartirBtn" class="w-100 button">Compartir</button>
                     </div>
                     <div class="col">
-                        <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
-                        <a href="${goToChef}">
-                            <button type="button" class="w-100 button">
-                                Hacer pedido
-                            </button>
-                        </a>
+                        <button type="button" class="w-100 button" data-toggle="modal" data-target="#confirmacionModal">
+                            Realizar pedido
+                        </button>
+<%--                        <c:url var="goToChef" value="/chefMenu/${chef.id}"/>--%>
+<%--                        <a href="${goToChef}">--%>
+<%--                            <button type="button" class="w-100 button">--%>
+<%--                                Hacer pedido--%>
+<%--                            </button>--%>
+<%--                        </a>--%>
                     </div>
 
                 </c:if>
@@ -61,6 +65,7 @@
                 </c:if>
             </div>
         </div>
+
     <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="copiedToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
         <div class="d-flex">
             <div class="toast-body">
@@ -69,8 +74,50 @@
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
     </div>
+
+    <div class="modal fade" id="confirmacionModal" tabindex="-1" role="dialog" aria-labelledby="confirmacionModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmacionModalLabel">Realizar pedido </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <c:url value="/chefMenu/orderOneDish" var="makeOrder"/>
+                <form:form action="${makeOrder}" method="post" modelAttribute="order">
+                    <form:input type="number" path="cant" name="cant" placeholder="Cantidad"/>
+                    <form:input type="hidden" path="id_dish" name="id_dish" value="${dish.id}"/>
+                    <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>
+                </form:form>
+                <hr/>
+                <h3>Desea ver mas platos del chef?</h3>
+                <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
+                <a href="${goToChef}">
+                    <button type="button" class="button">
+                        Ir al chef
+                    </button>
+                </a>
+
+
+                <div class="modal-footer">
+                    <!-- Botón para cancelar -->
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
     <script>
         document.getElementById('compartirBtn').addEventListener('click', function() {
             // Obtener la URL actual del navegador
