@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.interfaces.ImageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +12,9 @@ public class ImageServiceImpl implements ImageService {
 
     private final ImageDao imageDao;
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
+
+
     @Autowired
     public ImageServiceImpl(ImageDao imageDao) {
         this.imageDao = imageDao;
@@ -17,10 +22,14 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public int uploadImage(byte[] image) {
+        LOGGER.atDebug().setMessage("Uploading image").log();
+
         return imageDao.uploadImage(image);
     }
     @Override
     public byte[] getImage(int fkImage) {
+        LOGGER.atDebug().setMessage("Getting image {}").addArgument(fkImage).log();
+
         return imageDao.getImage(fkImage);
     }
 }

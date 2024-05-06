@@ -49,9 +49,9 @@ public class EmailServiceImpl implements EmailService {
             helper.setText(htmlBody, true);
             emailSender.send(message);
 
-            LOGGER.info("Sent email to {} with body length {} and subject {}", to, htmlBody.length(), subject);
+            LOGGER.atDebug().setMessage("Sent email to {} with body length {} and subject {}").addArgument(to).addArgument(htmlBody.length()).addArgument(subject).log();
         } catch (MessagingException e) {
-            LOGGER.error("Failed to send email to {} with subject {}", to, subject, e);
+            LOGGER.atError().setMessage("Failed to send email to {} with subject {}").addArgument(to).addArgument(subject).log();
         }
     }
 
