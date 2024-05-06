@@ -16,8 +16,9 @@
     <img src="${landingImg}" alt="Imagen de la landing page">
 </div>
 <div class="container">
+    <spring:message code="dish.dishUploaded.thankYou" var="thanks" />
     <h1 class="title"> <b>LunchBox</b></h1>
-    <h3 class="subtitle">¡Gracias por compartir tu contenido en LunchBox! Si alguien muestra interés en tu plato, se contactará contigo.</h3>
+    <h3 class="subtitle">${thanks}</h3>
     <c:url var="backToHome" value="/" />
     <a href="${backToHome}">
         <button class="button">Volver al Inicio</button>

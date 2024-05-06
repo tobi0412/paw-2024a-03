@@ -10,20 +10,20 @@
                 <c:if test="${currentUser.is_chef == true}">
                     <li class="nav-item">
                         <c:url var="createDish" value="/dish/createDish" />
-                        <a class="nav-link active" aria-current="page" href="${createDish}" style="color:white">Crear Plato</a>
+                        <a class="nav-link active" aria-current="page" href="${createDish}" style="color:white"><spring:message code="components.AppBar.createDish"/></a>
                     </li>
                 </c:if>
                 <c:if test="${currentUser.is_chef == false}">
                     <li class="nav-item">
                         <c:url var="registerChef" value="/profile/registerChef" />
-                        <a class="nav-link active" aria-current="page" href="${registerChef}" style="color:white">Quiero Cocinar</a>
+                        <a class="nav-link active" aria-current="page" href="${registerChef}" style="color:white"><spring:message code="components.AppBar.iWantToCook"/></a>
                     </li>
                 </c:if>
                 <c:if test="${currentUser == null}">
                     <c:url var="login" value="/login" />
-                    <li><a class="dropdown-item" href="${login}" style="color:white; margin-right: 15px;">Iniciar Sesion</a></li>
+                    <li><a class="dropdown-item" href="${login}" style="color:white; margin-right: 15px;"><spring:message code="components.AppBar.login"/></a></li>
                     <c:url var="register" value="/register" />
-                    <li><a class="dropdown-item" href="${register}" style="color:white">Registrarse</a></li>
+                    <li><a class="dropdown-item" href="${register}" style="color:white"><spring:message code="components.AppBar.signUp"/></a></li>
                 </c:if>
                 <c:if test="${currentUser != null}">
                     <li class="nav-item dropdown">
@@ -32,19 +32,19 @@
                         </a>
                         <ul class="dropdown-menu">
                             <c:url var="myProfile" value="/profile/myProfile" />
-                            <li><a class="dropdown-item" href="${myProfile}">Mi perfil</a></li>
+                            <li><a class="dropdown-item" href="${myProfile}"><spring:message code="components.AppBar.myProfile"/></a></li>
                             <c:if test="${currentUser.is_chef == true}">
                                 <c:url var="myDishes" value="/chef/myDishes" />
-                                <li><a class="dropdown-item" href="${myDishes}">Mis platos</a></li>
+                                <li><a class="dropdown-item" href="${myDishes}"><spring:message code="components.AppBar.myDishes"/></a></li>
                                 <c:url var="mySales" value="/chef/mySales/1" />
-                                <li><a class="dropdown-item" href="${mySales}">Mis ventas</a></li>
+                                <li><a class="dropdown-item" href="${mySales}"><spring:message code="components.AppBar.mySales"/></a></li>
                             </c:if>
                             <c:url var="myOrders" value="/profile/myOrders" />
-                            <li><a class="dropdown-item" href="${myOrders}">Mis pedidos</a></li>
+                            <li><a class="dropdown-item" href="${myOrders}"><spring:message code="components.AppBar.myOrders"/></a></li>
                             <c:if test="${currentUser != null}">
                                 <c:url var="logout" value="/logout" />
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="${logout}">Cerrar sesion</a></li>
+                                <li><a class="dropdown-item" href="${logout}"><spring:message code="components.AppBar.logout"/></a></li>
                             </c:if>
                         </ul>
                     </li>
