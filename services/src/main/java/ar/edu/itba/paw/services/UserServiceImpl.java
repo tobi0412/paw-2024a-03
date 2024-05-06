@@ -38,7 +38,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User login(String mail, String password) {
-        LOGGER.atDebug().setMessage("Login in user with mail: {}").addArgument(mail).log();
+        LOGGER.atDebug().setMessage("Login user with mail: {}").addArgument(mail).log();
         return userDao.login(mail,passwordEncoder.encode(password));
     }
 
