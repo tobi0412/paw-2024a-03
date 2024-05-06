@@ -44,7 +44,7 @@ public class ChefController extends MainAbstractController{
     public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form, final BindingResult errors){
         User current = getCurrentUser();
         if(errors.hasErrors()){
-            myDishes(form);
+            return myDishes(form);
         }
         dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
         return new ModelAndView("redirect:/chef/myDishes");
