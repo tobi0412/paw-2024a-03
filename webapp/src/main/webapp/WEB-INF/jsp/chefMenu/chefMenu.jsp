@@ -205,12 +205,15 @@
                     </c:if>
                 </c:forEach>
             </c:forEach>
+
             <c:if test="${dishes.size()==0}">
                 <div class="text-center">
                     <h2>No se encontraron resultados</h2>
                     <c:url var="goHome" value="/landing" />
                 </div>
             </c:if>
+
+
             <div class="grid-container" style="margin:10px;">
                 <c:set var="currentStep" value="" />
                 <c:forEach var="dish" items="${dishes}">
@@ -243,12 +246,12 @@
                         </c:if>
                     </c:if>
                     <!-- Aquí va el código para mostrar cada plato -->
-                    <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
                     <div class="product">
-                        <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
-                        <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                        <c:url value="/getImage/${dish.fk_image}" var="chefImageUrl" />
+                        <div data-bs-toggle="modal"  onclick="mostrarModal('${dish.name}', ${dish.price}, ${dish.stock}, '${dish.description}','${chefImageUrl}')" style="cursor: pointer">
                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+
+                                <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                             </div>
 
                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
@@ -266,10 +269,12 @@
                             <p>Quedan ${dish.stock} porciones</p>
                         </div>
                     </div>
+
                 </c:forEach>
 
             </div>
         </div>
+
         <div class="col-3">
             <div class="card" style="margin:10px;">
                  <div class="card-body text-center">
@@ -316,10 +321,55 @@
                     </div>
                 </div>
 
+                <div class="modal fade" id="dishModal" tabindex="-1" aria-labelledby="dishModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="dishModalLabel"><span id="modalDishName"></span></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <img src="" alt="Imagen" class="img-fluid">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Precio:</strong> <span id="modalDishPrice"></span></p>
+                                        <p><strong>Quedan:</strong> <span id="modalDishStock"></span></p>
+                                        <!-- Otros detalles del plato aquí -->
+                                        <hr>
+                                        <!-- Descripción del plato -->
+                                        <p><span id="modalDishDescription"></span></p>
+                                        <!-- Ingredientes, instrucciones, u otros detalles -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <!-- Otros botones de acción aquí -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+
+
+                <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 <script>
+
+    function mostrarModal(nombre, precio, stock, descripcion, img) {
+        // Actualizar el contenido del modal con la información del plato seleccionado
+        document.getElementById("modalDishName").textContent = nombre;
+        document.getElementById("modalDishPrice").textContent = "$" + precio;
+        document.getElementById("modalDishStock").textContent = "Quedan: " + stock + " porciones";
+        document.getElementById("modalDishDescription").textContent = descripcion;
+        var imgElement = document.querySelector("#dishModal .modal-body .col-md-6 img");
+        imgElement.src = img;
+        // Mostrar el modal
+        var dishModal = new bootstrap.Modal(document.getElementById('dishModal'));
+        dishModal.show();
+    }
 
     document.getElementById('compartirBtn').addEventListener('click', function () {
         // Obtener la URL actual del navegador

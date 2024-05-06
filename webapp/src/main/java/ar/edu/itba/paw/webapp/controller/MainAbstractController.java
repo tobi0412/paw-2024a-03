@@ -3,6 +3,8 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.Authentication;
@@ -15,11 +17,11 @@ import java.io.IOException;
 
 @Controller
 public abstract class MainAbstractController {
+    private final static Logger LOGGER = LoggerFactory.getLogger(MainAbstractController.class);
     protected final DishService dish_service;
     protected final CategoryService category_service;
     protected final NeighborhoodService neighborhood_service;
     protected final ImageService image_service;
-
     protected final UserService user_service;
     protected final OrderService order_service;
     protected final OrderDetailsService order_details_service;
@@ -88,6 +90,7 @@ public abstract class MainAbstractController {
         String mail = auth.getName();
         User user = user_service.findByMail(mail).orElseGet(()-> null);
         if(user != null && user.isIs_chef()){
+            LOGGER.atDebug().setMessage("The user {} is chef").addArgument(user.getName()).log();
             return chef_service.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
         }
         return user;

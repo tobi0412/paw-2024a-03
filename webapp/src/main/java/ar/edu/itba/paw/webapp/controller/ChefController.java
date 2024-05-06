@@ -8,6 +8,8 @@ import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -22,33 +24,33 @@ import java.util.Optional;
 @Controller
 public class ChefController extends MainAbstractController{
 
+    private final static Logger LOGGER = LoggerFactory.getLogger(ChefController.class);
     @Autowired
     public ChefController( final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
         super(user_service, dish_service, image_service, category_service, neighborhood_service, order_service, order_details_service, email_service, chef_service);
     }
 
-    //Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/myDishes")
     public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form){
         User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("chef/myDishes");
         List<Dish> dishes;
         dishes = dish_service.getDishByUserWithoutStatus(current.getId());
-
+        LOGGER.atDebug().setMessage("Showing my dishes").log();
         mav.addObject("dishes", dishes);
         return mav;
     }
 
-    //Chef
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish")
     public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form, final BindingResult errors){
         User current = getCurrentUser();
         if(errors.hasErrors()){
+            LOGGER.atInfo().setMessage("An error has ocurred, redirect to myDishes").log();
             return myDishes(form);
         }
         dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
+        LOGGER.atDebug().setMessage("Update stock and recirect to myDishes").log();
         return new ModelAndView("redirect:/chef/myDishes");
-
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
@@ -66,6 +68,7 @@ public class ChefController extends MainAbstractController{
             sales = order_service.getFinishedOrders(current.getId());
         }
         else{
+            LOGGER.atError().setMessage("An error has ocurred, 404").log();
             return new ModelAndView("redirect:/errors/error404");
         }
         Optional<User> op;
@@ -76,6 +79,7 @@ public class ChefController extends MainAbstractController{
                 o.setClient(op.get());
             }
         }
+        LOGGER.atDebug().setMessage("Getting {} from my sales").addArgument(code).log();
         mav.addObject("user", current);
         mav.addObject("sales", sales);
         return mav;
@@ -94,6 +98,7 @@ public class ChefController extends MainAbstractController{
             // avisar x mail q el pedido esta listo para retirar
         }
         order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+        LOGGER.atDebug().setMessage("Update status payment").log();
         if(form.getNewStatus() <=3) {
             return new ModelAndView("redirect:/chef/mySales/1");
             //return myDishes();
@@ -107,6 +112,7 @@ public class ChefController extends MainAbstractController{
     @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish/{dishId:\\d+}")
     public ModelAndView deleteDish( @PathVariable int dishId) {
         dish_service.deleteDish(getCurrentUser().getId(),dishId);
+        LOGGER.atDebug().setMessage("Dish {} deleted").addArgument(dishId).log();
         return new ModelAndView("redirect:/chef/myDishes?deleted=1");
         //return myDishes();
 
@@ -116,7 +122,7 @@ public class ChefController extends MainAbstractController{
     public ModelAndView changeAvailability(
             @RequestParam(value = "dishId", required = true) int dishId,
             @RequestParam(value = "available", required = true) boolean available) {
-        User current = getCurrentUser();
+        LOGGER.atDebug().setMessage("Change availability dish {} to {}").addArgument(dishId).addArgument(available).log();
         dish_service.setAvailability(dishId,available);
         return new ModelAndView("redirect:/chef/myDishes");
 //        return myDishes();

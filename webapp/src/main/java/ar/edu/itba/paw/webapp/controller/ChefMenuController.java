@@ -11,6 +11,8 @@ import ar.edu.itba.paw.webapp.form.SearchInChefForm;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
@@ -25,7 +27,7 @@ import java.util.*;
 
 @Controller
 public class ChefMenuController extends MainAbstractController{
-
+    private final static Logger LOGGER = LoggerFactory.getLogger(ChefMenuController.class);
     @Autowired
     public ChefMenuController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
         super(user_service, dish_service, image_service, category_service, neighborhood_service, order_service, order_details_service, email_service, chef_service);
@@ -36,6 +38,7 @@ public class ChefMenuController extends MainAbstractController{
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchInChefForm form,
                                    final BindingResult errors)  {
         Chef u= chef_service.findChefById(form.getIdChef()).orElseThrow(UserNotFoundException::new);
+        LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(form.getIdChef()).log();
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes = dish_service.searchDishesByNameAndChef(form.getText(),form.getIdChef());
         mav.addObject("user", u);
@@ -60,7 +63,7 @@ public class ChefMenuController extends MainAbstractController{
             dishes = dish_service.getDishByUserAndCategories(userId,category);
         }
         List<Category> categories = category_service.getCategoriesAndCantFromChef(userId);
-
+        LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
         mav.addObject("categories",categories);
         mav.addObject("user", u);
         mav.addObject("dishes", dishes);
