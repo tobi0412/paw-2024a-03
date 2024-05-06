@@ -31,6 +31,12 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    public List<Category> getCategoriesAndCant() {
+        LOGGER.atDebug().setMessage("Getting categories and quantity").log();
+        return categoryDao.getCategoriesAndCant();
+    }
+
+    @Override
     public List<Category> getCategoriesAndCant(int user) {
         LOGGER.atDebug().setMessage("Getting categories and quantity not considering user: {}").addArgument(user).log();
 

@@ -22,7 +22,7 @@
     <h3 class="subtitle">${thanks}</h3>
     <c:url var="backToHome" value="/" />
     <a href="${backToHome}">
-        <button class="button">Volver al Inicio</button>
+        <button class="button"><spring:message code="dish.dishUploaded.gobacktohome"></button>
     </a>
 
 </div>

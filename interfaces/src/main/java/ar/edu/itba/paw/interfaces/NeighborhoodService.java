@@ -7,5 +7,6 @@ import java.util.List;
 public interface NeighborhoodService {
 
     List<Neighborhood> getNeighborhoods();
+    List<Neighborhood> getNeighborhoodsAndCant();
     List<Neighborhood> getNeighborhoodsAndCant(int user);
 }

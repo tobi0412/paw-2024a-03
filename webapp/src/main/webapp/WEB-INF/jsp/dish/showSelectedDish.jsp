@@ -37,11 +37,11 @@
                     <div class="col">
                         <c:url var="goBack" value="/landing"/>
                         <a href="${goBack}">
-                            <button class="w-100 button">Volver</button>
+                            <button class="w-100 button"><spring:message code="myDishes.showSelectedDish.goBack"/></button>
                         </a>
                     </div>
                     <div class="col">
-                        <button id="compartirBtn" class="w-100 button">Compartir</button>
+                        <button id="compartirBtn" class="w-100 button"><spring:message code="myDishes.showSelectedDish.share"/></button>
                     </div>
                     <div class="col">
                         <button type="button" class="w-100 button" data-toggle="modal" data-target="#confirmacionModal">
@@ -60,7 +60,7 @@
                     <h2>${errorMessage}</h2>
                     <c:url var="goBack" value="/landing"/>
                     <a href="${goBack}">
-                        <button>Volver al inicio</button>
+                        <button><spring:message code="myDishes.showSelectedDish.goBack"/></button>
                     </a>
                 </c:if>
             </div>

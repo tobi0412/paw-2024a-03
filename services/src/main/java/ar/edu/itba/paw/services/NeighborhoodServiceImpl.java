@@ -31,6 +31,12 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
     }
 
     @Override
+    public List<Neighborhood> getNeighborhoodsAndCant() {
+        LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity").log();
+
+        return neighborhoodDao.getNeighborhoodsAndCant();
+    }
+    @Override
     public List<Neighborhood> getNeighborhoodsAndCant(int user) {
         LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity for user: {}").addArgument(user).log();
 
