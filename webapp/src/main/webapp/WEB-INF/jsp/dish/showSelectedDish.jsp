@@ -29,9 +29,13 @@
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.name}"/></h3>
                         <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<c:out value="${dish.price}"/></h4>
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.description}"/></p>
+<%--                        <c:url value="/chefMenu/orderOneDish" var="makeOrder"/>--%>
+<%--                        <form:form action="${makeOrder}" method="post" modelAttribute="orderForm">--%>
+<%--                            <form:input type="number" path="cant" placeholder="Cantidad"/>--%>
+<%--                            <form:input type="hidden" path="idDish" value="${dish.id}"/>--%>
+<%--                            <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>--%>
+<%--                        </form:form>--%>
                     </div>
-
-
                 </div>
                 <div class="row mt-4">
                     <div class="col">
@@ -84,13 +88,6 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-
-                <c:url value="/chefMenu/orderOneDish" var="makeOrder"/>
-                <form:form action="${makeOrder}" method="post" modelAttribute="order">
-                    <form:input type="number" path="cant" name="cant" placeholder="Cantidad"/>
-                    <form:input type="hidden" path="id_dish" name="id_dish" value="${dish.id}"/>
-                    <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>
-                </form:form>
                 <hr/>
                 <h3>Desea ver mas platos del chef?</h3>
                 <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
