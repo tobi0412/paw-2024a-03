@@ -27,10 +27,11 @@
     <img src="${landingImg}" alt="Imagen de la landing page" style="width:100%; height:100%; object-fit: cover;">
 </div>
 <div class="container">
+    <spring:message code="main.login.login" var="login"/>
     <div class="d-flex justify-content-center h-100">
         <div class="card">
             <div class="card-header">
-                <h3>Iniciar Sesión</h3>
+                <h3>${login}</h3>
             </div>
             <div class="card-body">
                 <c:url value="/login" var="login"/>
@@ -39,7 +40,8 @@
                         <div class="row">
                             <label class="form-label">
                                 <div class="input-group-prepend">
-                                    <input name="mail" placeholder="Mail" type="text" class="form-control"/>
+                                    <spring:message code="main.login.email" var="mail"/>
+                                    <input name="mail" placeholder=${mail} type="text" class="form-control"/>
                                 </div>
                             </label>
                         </div>
@@ -47,18 +49,20 @@
                     <div class="row">
                         <label class="form-label">
                             <div class="input-group">
-                                <input name="password" id="passwordInput" placeholder="Contraseña" type="password" class="form-control"/>
+                                <spring:message code="main.login.password" var="password"/>
+                                <input name="password" id="passwordInput" placeholder=${password} type="password" class="form-control"/>
                                 <button type="button" id="showPasswordBtn" class="btn btn-outline-secondary"><i class="fas fa-eye"></i></button>
                             </div>
                         </label>
                     </div>
                     <label>
                         <input type="checkbox" name="rememberme" />
-                        Recordar
+                        <spring:message code="main.login.remember"/>
                     </label>
                         <div class="row">
                             <div class="d-flex justify-content-center">
-                                <input type="submit" class="button2" style="width:min-content; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #fff; background-color: #ff0101; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;" value="Iniciar sesion">
+                                <spring:message code="main.login.login" var="login1"/>
+                                <input type="submit" class="button2" style="width:min-content; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #fff; background-color: #ff0101; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;" value="${login1}">
                             </div>
                         </div>
                         <div>
@@ -70,7 +74,8 @@
                 <div class="d-flex justify-content-center links">
                     <c:url var="register" value="/register"/>
                     <a href="${register}">
-                        ¿No tienes una cuenta? ¡Registrate gratis!
+                        <spring:message code="main.login.register"/>
+
                     </a>
                 </div>
             </div>
@@ -96,4 +101,3 @@
 </script>
 </body>
 </html>
-
