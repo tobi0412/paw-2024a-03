@@ -55,27 +55,46 @@ public class MainController extends MainAbstractController {
         final ModelAndView mav = new ModelAndView("main/landing");
         List<Dish> dishes;
         List<Chef> chefs;
-        int id;
+        List<Category> categories;
+        List<Neighborhood> neighborhoods;
         if(getCurrentUser() == null) {
-            id = 0;
+            if (neighborhood == null && category == null) {
+                dishes = dish_service.getDishes(current_page);
+                chefs = chef_service.getChefs();
+            }
+            else if(neighborhood == null) {
+                dishes = dish_service.getDishByCategory(category, current_page);
+                chefs = chef_service.getChefsByCategory(category);
+            }
+            else if(category == null) {
+                dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
+                chefs = chef_service.getChefsByNeighborhood(neighborhood);
+            }
+            else{
+                dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
+                chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
+            }
+            categories = category_service.getCategoriesAndCant();
+            neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
         } else {
-            id = getCurrentUser().getId();
-        }
         if (neighborhood == null && category == null) {
-            dishes = dish_service.getDishes(current_page, id);
+            dishes = dish_service.getDishes(current_page, getCurrentUser().getId());
             chefs = chef_service.getChefs();
         }
         else if(neighborhood == null) {
-            dishes = dish_service.getDishByCategory(category, current_page, id);
+            dishes = dish_service.getDishByCategory(category, current_page, getCurrentUser().getId());
             chefs = chef_service.getChefsByCategory(category);
         }
         else if(category == null) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page, id);
+            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page, getCurrentUser().getId());
             chefs = chef_service.getChefsByNeighborhood(neighborhood);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page, id);
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page,getCurrentUser().getId());
             chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
+        }
+            categories = category_service.getCategoriesAndCant(getCurrentUser().getId());
+            neighborhoods = neighborhood_service.getNeighborhoodsAndCant(getCurrentUser().getId());
         }
 
         for(Chef c : chefs){
@@ -83,12 +102,7 @@ public class MainController extends MainAbstractController {
         }
 
         mav.addObject("chefs", chefs);
-
-        List<Category> categories = category_service.getCategoriesAndCant(id);
         mav.addObject("categories", categories);
-
-
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant(id);
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("selected_cats", category);

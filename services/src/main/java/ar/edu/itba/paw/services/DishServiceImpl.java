@@ -47,6 +47,26 @@ public class DishServiceImpl implements DishService {
         LOGGER.atDebug().setMessage("Getting dish with ID: {}.").addArgument(dish_id).log();
         return dishDao.getDishById(dish_id);
     }
+    @Override
+    public List<Dish> getDishByNeighbourhood(int [] fkBarrio, int page) {
+        LOGGER.atDebug().setMessage("Getting dishes by neighborhood: {} ").addArgument(fkBarrio).log();
+        return dishDao.getDishByNeighborhood(fkBarrio, page);
+    }
+
+    @Override
+    public List<Dish> getDishByCategory(int[] category, int page) {
+        LOGGER.atDebug().setMessage("Getting dishes by category: {} ").addArgument(category).log();
+        return dishDao.getDishByCategory(category, page);
+    }
+
+    @Override
+    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page) {
+        LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {}")
+                .addArgument(category)
+                .addArgument(neighborhood)
+                .log();
+        return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
+    }
 
     @Override
     public List<Dish> getDishByNeighbourhood(int [] fkBarrio, int page, int user) {
