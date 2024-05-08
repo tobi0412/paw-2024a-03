@@ -67,7 +67,7 @@ public class ChefDaoJdbc implements ChefDao {
 
     @Override
     public List<Chef> getChefs(){
-        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user";
+        String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE s.id_user IN (SELECT DISTINCT fk_user FROM dish)";
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }

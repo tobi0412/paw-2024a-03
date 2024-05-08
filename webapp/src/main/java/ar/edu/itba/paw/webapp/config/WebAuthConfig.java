@@ -49,7 +49,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                     .antMatchers("/getImage/{imageId}","/landing/","/").permitAll()
                     .antMatchers("/register","/login").anonymous()
                     .antMatchers("/profile/changePassword").hasAnyRole("TONY")
-                    .antMatchers("/chef/mySales").hasAnyRole("CHEF")
+                    .antMatchers("/chef/mySales/{code}","/chef/myDishes","/chef/updateStockDish","/chef/updateStatusPayment","/chef/deleteDish/{dishId}","/chef/changeAvailability").hasAnyRole("CHEF")
 //                    .requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
                     .anyRequest().authenticated()
                 .and().formLogin()

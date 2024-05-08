@@ -1,11 +1,10 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Dish;
-import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.form.DishForm;
 import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.slf4j.Logger;
@@ -127,4 +126,20 @@ public class ChefController extends MainAbstractController{
         return new ModelAndView("redirect:/chef/myDishes");
 //        return myDishes();
     }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/editDish/{dishId:\\d+}")
+    public ModelAndView editDish(@PathVariable int dishId, @ModelAttribute("dishform") DishForm form) {
+        LOGGER.atDebug().setMessage("Edit dish dish {} ").addArgument(dishId).log();
+        final ModelAndView mav = new ModelAndView("dish/editDish");
+        List<Category> categories = category_service.getCategories();
+        mav.addObject("categories", categories);
+
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        mav.addObject("neighborhoods", neighborhoods);
+
+        mav.addObject("dish",dish_service.getDishById(dishId).orElseThrow(DishNotFoundException::new));
+        return mav;
+    }
+
+
 }

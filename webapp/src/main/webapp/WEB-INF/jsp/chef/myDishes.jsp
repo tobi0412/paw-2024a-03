@@ -39,10 +39,16 @@
         </c:if>
         <div class="grid-container" style="margin: 15px;">
             <c:forEach var="dish" items="${dishes}">
-                <c:url var="goToSelectedDish" value="/showSelectedDish/${dish.id}" />
+                <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                 <div class="product">
                     <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
                     <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                        <c:url var="edit" value="/chef/editDish/${dish.id}" />
+                        <a href="${edit}">
+                            <span class="badge rounded-pill" style="background-color: #fd0101">
+                                <i class="fas fa-pencil-alt"></i>
+                            </span>
+                        </a>
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                         </div>
