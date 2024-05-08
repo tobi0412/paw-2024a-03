@@ -150,7 +150,11 @@ public class DishDaoJdbc implements DishDao {
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
-
+    @Override
+    public void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, int image){
+        String sql = "UPDATE dish SET name = ?, fk_category = ?, description = ?, stock = ?, price = ?, fk_step = ?, fk_image = ? WHERE id_dish = ?";
+        jdbcTemplate.update(sql, name,category,description,stock,price,step,image, dish_id);
+    }
 
     @Override
     public List<Dish> searchDishesByName(String text) {

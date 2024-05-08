@@ -35,7 +35,6 @@ public class PawUserDetailsService implements UserDetailsService {
              loadUserByUsername(user.getEmail());
         }
 
-        // todo: arreglar
         List<GrantedAuthority> roles = new ArrayList<>();
         roles.add(new SimpleGrantedAuthority("ROLE_TONY"));
         if(user.isIs_chef()){

@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
@@ -23,32 +24,29 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 
 @Controller
-public class DishController extends MainAbstractController {
-
-/*    private final DishService dish_service;
+public class DishController {
+    private final DishService dish_service;
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
     private final ImageService image_service;
-    @Autowired
-    @Qualifier("userServiceImpl")
     private final UserService user_service;
+    private final ChefService chef_service;
 
-    private final OrderService order_service;
-    private final OrderDetailsService order_details_service;
-    private final EmailService email_service;
-    private final ChefService chef_service;*/
-
-
-    // En algún método de tu controlador
-    PawUserDetails user_details;
-
+    protected int current_page = 1;
 
     @Autowired
-    public DishController(@Qualifier("userServiceImpl") final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
-        super(user_service, dish_service, image_service, category_service, neighborhood_service, order_service, order_details_service, email_service, chef_service);
+    public DishController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final ChefService chef_service) {
+        this.dish_service = dish_service;
+        this.category_service = category_service;
+        this.neighborhood_service = neighborhood_service;
+        this.image_service = image_service;
+        this.user_service = user_service;
+        this.chef_service = chef_service;
     }
 
-
+    private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
+        return file.getBytes();
+    }
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
                                    final BindingResult errors) throws IOException {

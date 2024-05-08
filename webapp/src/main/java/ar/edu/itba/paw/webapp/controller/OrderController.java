@@ -12,13 +12,19 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.List;
 
 @Controller
-public class OrderController extends MainAbstractController {
+public class OrderController {
+
+
+    private final OrderDetailsService order_details_service;
+
+
 
     @Autowired
-    public OrderController( final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
-        super(user_service, dish_service, image_service, category_service, neighborhood_service, order_service, order_details_service, email_service, chef_service);
-    }
+    public OrderController(final OrderDetailsService order_details_service) {
 
+        this.order_details_service = order_details_service;
+
+    }
     //Orders
     @RequestMapping(method = RequestMethod.GET, path = "/order/orderDetail/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId){

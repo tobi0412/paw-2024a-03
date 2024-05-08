@@ -24,15 +24,29 @@ import java.util.*;
 
 
 @Controller
-public class MainController extends MainAbstractController {
+public class MainController  {
 
     PawUserDetails user_details;
 
+    private final DishService dish_service;
+    private final CategoryService category_service;
+    private final NeighborhoodService neighborhood_service;
+    private final ImageService image_service;
+    private final UserService user_service;
+    private final ChefService chef_service;
+
+    protected int current_page = 1;
 
     @Autowired
-    public MainController(@Qualifier("userServiceImpl") final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
-        super(user_service,dish_service,image_service, category_service,neighborhood_service,order_service,order_details_service,email_service,chef_service);
+    public MainController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service,  final ChefService chef_service) {
+        this.dish_service = dish_service;
+        this.category_service = category_service;
+        this.neighborhood_service = neighborhood_service;
+        this.image_service = image_service;
+        this.user_service = user_service;
+        this.chef_service = chef_service;
     }
+
 
 
     @RequestMapping(method = RequestMethod.GET, path="/")
@@ -44,7 +58,8 @@ public class MainController extends MainAbstractController {
     public ModelAndView showDishes(
             @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category) {
+            @RequestParam(value = "category", required = false) int[] category,
+            @ModelAttribute("currentUser") User current) {
 
         current_page = page;
 
@@ -57,7 +72,7 @@ public class MainController extends MainAbstractController {
         List<Chef> chefs;
         List<Category> categories;
         List<Neighborhood> neighborhoods;
-        if(getCurrentUser() == null) {
+        if(current == null) {
             if (neighborhood == null && category == null) {
                 dishes = dish_service.getDishes(current_page);
                 chefs = chef_service.getChefs();
@@ -78,23 +93,23 @@ public class MainController extends MainAbstractController {
             neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
         } else {
         if (neighborhood == null && category == null) {
-            dishes = dish_service.getDishes(current_page, getCurrentUser().getId());
+            dishes = dish_service.getDishes(current_page, current.getId());
             chefs = chef_service.getChefs();
         }
         else if(neighborhood == null) {
-            dishes = dish_service.getDishByCategory(category, current_page, getCurrentUser().getId());
+            dishes = dish_service.getDishByCategory(category, current_page, current.getId());
             chefs = chef_service.getChefsByCategory(category);
         }
         else if(category == null) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page, getCurrentUser().getId());
+            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page, current.getId());
             chefs = chef_service.getChefsByNeighborhood(neighborhood);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page,getCurrentUser().getId());
+            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page,current.getId());
             chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
         }
-            categories = category_service.getCategoriesAndCant(getCurrentUser().getId());
-            neighborhoods = neighborhood_service.getNeighborhoodsAndCant(getCurrentUser().getId());
+            categories = category_service.getCategoriesAndCant(current.getId());
+            neighborhoods = neighborhood_service.getNeighborhoodsAndCant(current.getId());
         }
 
         for(Chef c : chefs){
@@ -115,7 +130,8 @@ public class MainController extends MainAbstractController {
     }
     @RequestMapping(method = RequestMethod.POST, path = "/searchDish")
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
-                                   final BindingResult errors)  {
+                                   final BindingResult errors,
+                                   @ModelAttribute("currentUser") User current)  {
 
         final ModelAndView mav = new ModelAndView("main/landing");
         List<Dish> dishes = dish_service.searchDishesByName(form.getText());
@@ -124,11 +140,11 @@ public class MainController extends MainAbstractController {
 
         mav.addObject("chefs", chefs);
 
-        List<Category> categories = category_service.getCategoriesAndCant(getCurrentUser().getId());
+        List<Category> categories = category_service.getCategoriesAndCant(current.getId());
         mav.addObject("categories", categories);
 
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant(getCurrentUser().getId());
+        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant(current.getId());
         mav.addObject("neighborhoods", neighborhoods);
 
         mav.addObject("page", current_page);
@@ -141,9 +157,10 @@ public class MainController extends MainAbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/landing")
     public ModelAndView showDishes(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category) {
+            @RequestParam(value = "category", required = false) int[] category,
+            @ModelAttribute("currentUser") User current) {
 
-        return showDishes(0, neighborhood, category);
+        return showDishes(0, neighborhood, category,current);
     }
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {

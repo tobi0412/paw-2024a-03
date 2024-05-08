@@ -49,8 +49,8 @@ public class Dish {
         return status;
     }
 
-    public String getPrice() {
-        return this.getFormatedPrice();
+    public Double getPrice() {
+        return price;
     }
 
     public int getFk_step() {

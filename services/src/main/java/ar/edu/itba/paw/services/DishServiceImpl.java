@@ -35,6 +35,10 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    public void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, int image){
+        dishDao.updateDish(dish_id, name, category, description, stock, price, step, image);
+    }
+    @Override
     public List<Dish> getDishes(int page, int user){
         LOGGER.atDebug().setMessage("Getting dishes except for user: {}. Page: {}.")
                 .addArgument(user)

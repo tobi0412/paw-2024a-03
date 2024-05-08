@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface DishDao {
 
-    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user);
+    Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user);
     List<Dish> getDishes(int page);
     List<Dish> getDishes(int page, int user);
 
@@ -28,7 +28,7 @@ public interface DishDao {
     List<Dish> searchDishesByName(String text);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
     List<Dish> getDishByUserAndCategories(int userId,int []category);
-
+    void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, int image);
     void setAvailability(int dish_id, boolean status);
 
     int increaseStock(int dish_id, int stock);

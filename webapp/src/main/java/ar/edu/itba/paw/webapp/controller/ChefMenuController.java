@@ -25,11 +25,27 @@ import java.time.Instant;
 import java.util.*;
 
 @Controller
-public class ChefMenuController extends MainAbstractController{
+public class ChefMenuController {
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefMenuController.class);
+    private final DishService dish_service;
+    private final CategoryService category_service;
+    private final UserService user_service;
+    private final OrderService order_service;
+    private final OrderDetailsService order_details_service;
+    private final EmailService email_service;
+    private final ChefService chef_service;
+
+    protected int current_page = 1;
+
     @Autowired
-    public ChefMenuController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
-        super(user_service, dish_service, image_service, category_service, neighborhood_service, order_service, order_details_service, email_service, chef_service);
+    public ChefMenuController(final UserService user_service, final DishService dish_service, final CategoryService category_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
+        this.dish_service = dish_service;
+        this.category_service = category_service;
+        this.order_service = order_service;
+        this.order_details_service = order_details_service;
+        this.user_service = user_service;
+        this.email_service = email_service;
+        this.chef_service = chef_service;
     }
 
 
@@ -75,10 +91,10 @@ public class ChefMenuController extends MainAbstractController{
 
     //ChefMenu
     @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/makeOrder")
-    public ModelAndView makeOrder(@ModelAttribute("json") String j) {
+    public ModelAndView makeOrder(@ModelAttribute("json") String j, @ModelAttribute("currentUser") User current) {
 //TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
 
-        int id = getCurrentUser().getId();
+        int id = current.getId();
 
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
@@ -107,7 +123,6 @@ public class ChefMenuController extends MainAbstractController{
             order_details_service.create(order.getId_order(), dish_ids[i], cantidades[i]);
         }
 
-//        order_details_service.create(order.getId_order(), dish_ids, cantidades);
         User chef = user_service.findById(id_chef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
         Map<String, Object> params = new HashMap<>();
@@ -120,9 +135,9 @@ public class ChefMenuController extends MainAbstractController{
         }
         params.put("orderDetails", stringlist);
         params.put("chefName", chef.getName());
-        params.put("userName", getCurrentUser().getName());
-        params.put("mail", getCurrentUser().getEmail());
-        params.put("phone", getCurrentUser().getPhone_number());
+        params.put("userName", current.getName());
+        params.put("mail", current.getEmail());
+        params.put("phone", current.getPhone_number());
         email_service.sendOrderEmail(chef.getEmail(), locale, params);
 
         return new ModelAndView("redirect:/profile/myOrders");
