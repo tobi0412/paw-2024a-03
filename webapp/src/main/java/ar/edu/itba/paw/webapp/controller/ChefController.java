@@ -61,10 +61,7 @@ public class ChefController {
                                         @PathVariable(value = "dishId", required = true) int dishId,
                                         final BindingResult errors,
                                         @ModelAttribute("currentUser") User current){
-        if(errors.hasErrors()){
-            LOGGER.atInfo().setMessage("An error has ocurred, redirect to myDishes").log();
-            return updateStockDish(form,dishId,current);
-        }
+
         dishService.updateStock(current.getId(), form.getStock(), dishId);
         LOGGER.atDebug().setMessage("Update stock and recirect to myDishes").log();
         return new ModelAndView("redirect:/chef/myDishes");

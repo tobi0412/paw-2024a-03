@@ -142,6 +142,9 @@ public class DishServiceImpl implements DishService {
                 .addArgument(newStock)
                 .addArgument(dishId)
                 .log();
+        if(newStock<0){
+            newStock = 0;
+        }
         dishDao.updateStock(userId,newStock,dishId);
     }
 

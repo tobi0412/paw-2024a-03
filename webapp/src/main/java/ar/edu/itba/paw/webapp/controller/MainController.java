@@ -66,8 +66,6 @@ public class MainController  {
 
         final ModelAndView mav = new ModelAndView("main/landing");
 
-
-
         int id = -1;
         if(current != null) {
             id = current.getId();
