@@ -10,7 +10,8 @@
     <link href="${cssUrl}" rel="stylesheet"/>
     <c:url var="cssDishUrl" value="/css/showDish.css" />
     <link href="${cssDishUrl}" rel="stylesheet"/>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://getbootstrap.com/docs/5.2/assets/css/docs.css" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
 </head>
 <body>
@@ -34,15 +35,12 @@
     <div class="list-group">
         <c:forEach var="order" items="${orders}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.idOrder}" />
-            <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
+            <div class="product list-group-item list-group-item-action" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
                 <div class="d-flex w-100 justify-content-between">
                     <h5 class="mb-1">${chefs[loop.index].name}</h5>
                     <span class="badge rounded-pill bg-dark">${order.status}</span>
                     <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                 </div>
-                <c:forEach var="subItem" items="${order.details}">
-                    <p> <b>${subItem.quantity}</b> ${subItem.dishName}</p>
-                </c:forEach>
                 <c:if test="${order.status eq 'Pendiente de pago'}">
                     <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
                     <div class="col-md-6">
@@ -65,5 +63,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
