@@ -28,25 +28,20 @@ public class DishController {
     private final DishService dish_service;
     private final CategoryService category_service;
     private final NeighborhoodService neighborhood_service;
-    private final ImageService image_service;
     private final UserService user_service;
     private final ChefService chef_service;
 
     protected int current_page = 1;
 
     @Autowired
-    public DishController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final ChefService chef_service) {
+    public DishController(final UserService user_service, final DishService dish_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final ChefService chef_service) {
         this.dish_service = dish_service;
         this.category_service = category_service;
         this.neighborhood_service = neighborhood_service;
-        this.image_service = image_service;
         this.user_service = user_service;
         this.chef_service = chef_service;
     }
 
-    private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
-        return file.getBytes();
-    }
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
                                    final BindingResult errors) throws IOException {
@@ -58,9 +53,7 @@ public class DishController {
 
         Optional<User> u = user_service.findByMail(mail);
         User user = u.get();
-        byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
-        int fk_image = image_service.uploadImage(fileBytes);
-        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), fk_image, user.getId());
+        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), user.getId());
         return showSelectedDish(dish.getId());
     }
 

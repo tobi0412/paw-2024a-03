@@ -2,30 +2,36 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.DishDao;
 import ar.edu.itba.paw.interfaces.DishService;
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.models.Dish;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 @Service
 public class DishServiceImpl implements DishService {
 
     private final DishDao dishDao;
+    private final ImageService imageService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(DishServiceImpl.class);
 
     @Autowired
-    public DishServiceImpl(DishDao dishDao) {
+    public DishServiceImpl(DishDao dishDao, ImageService imageService) {
         this.dishDao = dishDao;
+        this.imageService = imageService;
     }
 
     @Override
-    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user) {
+    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, MultipartFile image, int fk_user) throws IOException {
         LOGGER.atDebug().setMessage("Creating dish {}.").addArgument(name).log();
-        return dishDao.create(name, category, description, stock, status, price, step,  image, fk_user);
+        int fkImg = imageService.uploadImage(image);
+        return dishDao.create(name, category, description, stock, status, price, step,  fkImg, fk_user);
     }
 
     @Override

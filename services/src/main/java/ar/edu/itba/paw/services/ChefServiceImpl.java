@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.ChefDao;
-import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.UserDao;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
@@ -12,7 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,18 +19,21 @@ import java.util.Optional;
 public class ChefServiceImpl implements ChefService {
 
     private final ChefDao chefDao;
+    private final ImageService imageService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
-    public ChefServiceImpl(ChefDao chefDao) {
+    public ChefServiceImpl(ChefDao chefDao, ImageService imageService) {
         this.chefDao = chefDao;
+        this.imageService=imageService;
     }
 
     @Override
-    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String description) {
+    public void registerChef(int id_user, int fk_neighborhood, String address, MultipartFile image, String description) throws IOException {
         LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(id_user).log();
-        chefDao.registerChef(id_user,fk_neighborhood,address,fk_image,description);
+        int fkImg = imageService.uploadImage(image);
+        chefDao.registerChef(id_user,fk_neighborhood,address,fkImg,description);
     }
 
     @Override

@@ -1,12 +1,14 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Dish;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
 public interface DishService {
-    Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user);
+    Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, MultipartFile image, int fk_user) throws IOException;
     List<Dish> getDishes(int page);
     List<Dish> getDishes(int page, int user);
 

@@ -6,6 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @Repository
 public class ImageServiceImpl implements ImageService {
@@ -20,11 +23,12 @@ public class ImageServiceImpl implements ImageService {
         this.imageDao = imageDao;
     }
 
+    private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
+        return file.getBytes();
+    }
     @Override
-    public int uploadImage(byte[] image) {
-        LOGGER.atDebug().setMessage("Uploading image").log();
-
-        return imageDao.uploadImage(image);
+    public int uploadImage(MultipartFile file) throws IOException {
+        return imageDao.uploadImage(convertMultipartFileToByteArray(file));
     }
     @Override
     public byte[] getImage(int fkImage) {

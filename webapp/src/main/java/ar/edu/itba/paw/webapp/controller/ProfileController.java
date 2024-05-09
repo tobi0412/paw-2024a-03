@@ -24,7 +24,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 public class ProfileController {
 
     private final NeighborhoodService neighborhood_service;
-    private final ImageService image_service;
     private final UserService user_service;
     private final OrderService order_service;
     private final OrderDetailsService order_details_service;
@@ -33,18 +32,15 @@ public class ProfileController {
     protected int current_page = 1;
 
     @Autowired
-    public ProfileController(final UserService user_service, final ImageService image_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final ChefService chef_service) {
+    public ProfileController(final UserService user_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final ChefService chef_service) {
         this.neighborhood_service = neighborhood_service;
-        this.image_service = image_service;
         this.order_service = order_service;
         this.order_details_service = order_details_service;
         this.user_service = user_service;
         this.chef_service = chef_service;
     }
 
-    private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
-        return file.getBytes();
-    }
+
     @RequestMapping(method = RequestMethod.GET, path ="/profile/registerChef")
     public ModelAndView registerChef(@ModelAttribute("ChefForm") ChefForm form) {
 
@@ -66,10 +62,9 @@ public class ProfileController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName(); // Nombre de usuario, en este caso el email
 
-        byte[] fileBytes = convertMultipartFileToByteArray(form.getImage());
-        int fk_image = image_service.uploadImage(fileBytes);
+
         user_service.setIsChef(current.getId());
-        chef_service.registerChef(current.getId(), form.getFk_neighborhood(),form.getAddress(),fk_image,form.getDescription());
+        chef_service.registerChef(current.getId(), form.getFk_neighborhood(),form.getAddress(),form.getImage(),form.getDescription());
         return myProfile();
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")
