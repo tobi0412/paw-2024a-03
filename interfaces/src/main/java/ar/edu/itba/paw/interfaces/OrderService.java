@@ -8,19 +8,13 @@ import java.util.Optional;
 
 public interface OrderService {
     Order create( int user, int chef, Timestamp date, String payment);
-
-    List<Order> getOrders(int user_id);
-
+    List<Order> getOrders(int userId);
     String getCookName(int chef);
-
-    Timestamp getDate(int id_order);
-
-    String getStatus(int id_order);
-
-    List<Order> getOrdersPendingConf(int user_id);
-    List<Order> getPaidOrders(int user_id);
-    List<Order> getFinishedOrders(int user_id);
-
+    Timestamp getDate(int idOrder);
+    String getStatus(int idOrder);
+    List<Order> getOrdersPendingConf(int userId);
+    List<Order> getPaidOrders(int userId);
+    List<Order> getFinishedOrders(int userId);
     Optional<Order> getOrderById(int id);
-    void updatePaymentStatus (int id_order, int new_status);
+    void updatePaymentStatus (int idOrder, int newStatus);
 }

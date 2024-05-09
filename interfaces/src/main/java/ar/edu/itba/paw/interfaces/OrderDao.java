@@ -11,18 +11,18 @@ import java.util.Optional;
 public interface OrderDao {
     Order create( int user, int chef, Timestamp date, String payment);
 
-    List<Order> getOrders(int user_id);
+    List<Order> getOrders(int userId);
 
     String getCookName(int chef);
 
-    Timestamp getDate(int id_order);
+    Timestamp getDate(int idOrder);
 
-    String getStatus(int id_order);
+    String getStatus(int idOrder);
 
-    List<Order> getOrdersByFkOrderPayment(int user_id, int FkOrderPayment);
+    List<Order> getOrdersByFkOrderPayment(int userId, int FkOrderPayment);
 
     Optional<Order> getOrderById(int id);
 
-    void updatePaymentStatus (int id_order, int new_status);
+    void updatePaymentStatus (int idOrder, int newStatus);
 
 }

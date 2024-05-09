@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ChefDao {
-    void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String description);
+    void registerChef(int idUser, int fkNeighborhood, String address, int fkImage, String description);
     List<Chef>getChefs();
-    List<Chef>getChefsByCategory(int[] fk_cat);
-    List<Chef>getChefsByNeighborhood(int[] fk_neigh);
-    List<Chef>getChefsByCategoryAndNeighborhood(int[] fk_cat, int[] fk_neigh);
+    List<Chef>getChefsByCategory(int[] fkCat);
+    List<Chef>getChefsByNeighborhood(int[] fkNeigh);
+    List<Chef>getChefsByCategoryAndNeighborhood(int[] fkCat, int[] fkNeigh);
     Optional<Chef> findChefById(int id);
 }
 

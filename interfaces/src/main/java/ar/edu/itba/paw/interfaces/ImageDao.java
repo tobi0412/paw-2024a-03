@@ -5,5 +5,5 @@ import java.io.File;
 public interface ImageDao {
     int uploadImage (byte[] image);
 
-    byte[]  getImage (int fkImage);
+    byte[] getImage (int fkImage);
 }
