@@ -42,14 +42,17 @@ public class ChefMenuController {
     }
 
 
-    @RequestMapping(method = RequestMethod.POST, path = "chefMenu/{chefId:\\d+}/searchDish")
+    @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
     public ModelAndView searchDish(@PathVariable("chefId")int chefId,
                                    @Valid @ModelAttribute("search") SearchInChefForm form,
                                    final BindingResult errors)  {
+        System.out.println("Buscando el txt: "+form.getText()+" del id: "+chefId);
+
         Chef u= chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
         LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(chefId).log();
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes = dishService.searchDishesByNameAndChef(form.getText(),chefId);
+        System.out.println("Cant dishes: "+dishes.size());
         mav.addObject("user", u);
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",true);

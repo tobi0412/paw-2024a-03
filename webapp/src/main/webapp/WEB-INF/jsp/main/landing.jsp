@@ -20,7 +20,7 @@
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <c:url value="/searchDish" var="searchDish"/>
-                <form:form action="${searchDish}" method="post" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
+                <form:form action="${searchDish}" method="get" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
                     <div class="input-group mb-3">
                         <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
                         <div class="input-group-append">

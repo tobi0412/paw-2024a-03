@@ -97,7 +97,7 @@ public class MainController  {
         mav.addObject("nextPage",!dishes1.isEmpty());
         return mav;
     }
-    @RequestMapping(method = RequestMethod.POST, path = "/searchDish")
+    @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
                                    final BindingResult errors,
                                    @ModelAttribute("currentUser") User current)  {
@@ -172,21 +172,6 @@ public class MainController  {
         return new ModelAndView("main/createUser");
     }
 
-
-
-
-    //    public ModelAndView myProfile(){
-//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        String mail = auth.getName(); // Nombre de usuario, en este caso el email
-//
-//        Optional<User> u = user_service.findByMail(mail);
-//        if(u.isPresent()) {
-//            User user = u.get();
-//            return myProfile(user.getId());
-//        }else{
-//            return login();
-//        }
-//    }
 
 
 }
