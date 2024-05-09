@@ -29,21 +29,15 @@ public class ChefMenuController {
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefMenuController.class);
     private final DishService dishService;
     private final CategoryService categoryService;
-    private final UserService userService;
     private final OrderService orderService;
-    private final OrderDetailsService orderDetailsService;
-    private final EmailService emailService;
     private final ChefService chefService;
 
 
     @Autowired
-    public ChefMenuController(final UserService userService, final DishService dishService, final CategoryService categoryService, final OrderService orderService, final OrderDetailsService orderDetailsService, final EmailService emailService, final ChefService chefService) {
+    public ChefMenuController( final DishService dishService, final CategoryService categoryService, final OrderService orderService, final ChefService chefService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.orderService = orderService;
-        this.orderDetailsService = orderDetailsService;
-        this.userService = userService;
-        this.emailService = emailService;
         this.chefService = chefService;
     }
 
@@ -105,30 +99,7 @@ public class ChefMenuController {
 
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = orderService.create(id, idChef, time, "a",dishIds,cantidades);
-
-//        for(int i = 0;i<jsonArray.size();i++){
-//            orderDetailsService.create(order.getIdOrder(), dishIds[i], cantidades[i]);
-//        }
-
-
-        // Sacarlo de aca
-        User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
-
-        Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
-
-        List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
-        List<String> stringlist= new ArrayList<>();
-        for(OrderDetails od : list){
-            stringlist.add(od.toString());
-        }
-        params.put("orderDetails", stringlist);
-        params.put("chefName", chef.getName());
-        params.put("userName", current.getName());
-        params.put("mail", current.getEmail());
-        params.put("phone", current.getPhoneNumber());
-        emailService.sendOrderEmail(chef.getEmail(), locale, params);
+        orderService.create(id, idChef, time, "a",dishIds,cantidades);
 
         return new ModelAndView("redirect:/profile/myOrders");
     }

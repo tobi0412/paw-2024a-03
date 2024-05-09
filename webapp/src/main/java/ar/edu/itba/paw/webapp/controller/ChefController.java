@@ -109,16 +109,7 @@ public class ChefController {
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
                                             @PathVariable(value = "newStatus", required = true) int newStatus){
-//        TODO ESTO DEBERIA IR EN EL SERVICE
-//                User user = userService.findById(order.getUser()).orElseThrow(UserNotFoundException::new);
-//         ACA ESTA EL USER PARA Q LE MANDES MAIL - PASARLO AL SERVICE
-//        if(form.getNewStatus() == 2){
-//            // avisar x mail q fue rechaza
-//        }else if(form.getNewStatus() == 3){
-//            // avisar x mail q fue aceptado
-//        }else if(form.getNewStatus() == 5){
-//            // avisar x mail q el pedido esta listo para retirar
-//        }
+
 
         orderService.updatePaymentStatus(idOrder,newStatus);
 
