@@ -90,7 +90,7 @@ public class OrderDaoJdbc implements OrderDao {
 
     @Override
     public Optional<Order> getOrderById(int id) {
-        final List<Order> list = jdbcTemplate.query("SELECT * from orders WHERE id_order = ?", new Object[] { id }, ROW_MAPPER);
+        final List<Order> list = jdbcTemplate.query("SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status from orders INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE id_order = ?", new Object[] { id }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 

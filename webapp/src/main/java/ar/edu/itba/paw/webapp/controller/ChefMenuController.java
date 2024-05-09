@@ -104,7 +104,6 @@ public class ChefMenuController {
 
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        System.out.println("X crear la order");
         Order order = orderService.create(id, idChef, time, "a",dishIds,cantidades);
 
 //        for(int i = 0;i<jsonArray.size();i++){

@@ -106,25 +106,27 @@ public class ChefController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
-    public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
-        Order order = orderService.getOrderById(form.getIdDish()).orElseThrow(DishNotFoundException::new);
-        User user = userService.findById(order.getUser()).orElseThrow(UserNotFoundException::new);
-        // ACA ESTA EL USER PARA Q LE MANDES MAIL
-        if(form.getNewStatus() == 2){
-            // avisar x mail q fue rechaza
-        }else if(form.getNewStatus() == 3){
-            // avisar x mail q fue aceptado
-        }else if(form.getNewStatus() == 5){
-            // avisar x mail q el pedido esta listo para retirar
-        }
-        orderService.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
+    public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
+                                            @PathVariable(value = "newStatus", required = true) int newStatus){
+//        TODO ESTO DEBERIA IR EN EL SERVICE
+//                User user = userService.findById(order.getUser()).orElseThrow(UserNotFoundException::new);
+//         ACA ESTA EL USER PARA Q LE MANDES MAIL - PASARLO AL SERVICE
+//        if(form.getNewStatus() == 2){
+//            // avisar x mail q fue rechaza
+//        }else if(form.getNewStatus() == 3){
+//            // avisar x mail q fue aceptado
+//        }else if(form.getNewStatus() == 5){
+//            // avisar x mail q el pedido esta listo para retirar
+//        }
+
+        orderService.updatePaymentStatus(idOrder,newStatus);
+
         LOGGER.atDebug().setMessage("Update status payment").log();
-        if(form.getNewStatus() <=3) {
+
+        if(newStatus <=3) {
             return new ModelAndView("redirect:/chef/mySales/1");
-            //return myDishes();
         }else{
-            // ver donde lo dirigo
             return new ModelAndView("redirect:/chef/mySales/2");
         }
     }

@@ -21,10 +21,8 @@
                         </c:forEach>
                         <div class="row">
                             <div class="col-md-12 col-sm-12">
-                                <c:url value="/chef/updateStatusPayment" var="reg"/>
-                                <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                    <input type="hidden" name="idDish" value="${sale.idOrder}">
-                                    <input type="hidden" name="newStatus" value="5">
+                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
+                                <form:form action="${reg}" method="post" enctype="multipart/form-data">
                                     <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Listo para retirar">
                                 </form:form>
                             </div>

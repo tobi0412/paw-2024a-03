@@ -69,7 +69,7 @@ public class OrderDetailsDaoJdbc implements OrderDetailsDao {
                 }
             });
         } catch (DataAccessException e) {
-            System.out.println("No pude insertar yentre al catch");
+            // Log de error o exception
         }
     }
 

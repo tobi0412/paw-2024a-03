@@ -38,11 +38,12 @@ public class OrderController {
 
     // Orders
     @RequestMapping(method = RequestMethod.GET, path = "/order/saleDetail/{saleId:\\d+}")
-    public ModelAndView mySale(@PathVariable("orderId") int orderId){
+    public ModelAndView mySale(@PathVariable("saleId") int saleId){
 
-        final ModelAndView mav = new ModelAndView("helloworld/saleDetail");
+        final ModelAndView mav = new ModelAndView("order/saleDetail");
+//        final ModelAndView mav = new ModelAndView("order/orderDetail");
 
-        List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(orderId);
+        List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(saleId);
         mav.addObject("orderDetails", orderDetails);
         return mav;
     }
