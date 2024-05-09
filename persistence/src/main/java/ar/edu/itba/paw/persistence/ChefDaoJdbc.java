@@ -54,13 +54,13 @@ public class ChefDaoJdbc implements ChefDao {
 
 
     @Override
-    public void registerChef(int id_user, int fk_neighborhood, String address, int fk_image, String description) {
+    public void registerChef(int idUser, int fkNeighborhood, String address, int fkImage, String description) {
         Map<String, Object> dishData = new HashMap<>();
-        dishData.put("id_chef", id_user);
+        dishData.put("id_chef", idUser);
         dishData.put("description", description);
         dishData.put("address", address);
-        dishData.put("fk_neighborhood", fk_neighborhood);
-        dishData.put("fk_image", fk_image);
+        dishData.put("fk_neighborhood", fkNeighborhood);
+        dishData.put("fk_image", fkImage);
 
         simpleJdbcInsert.execute(dishData);
     }

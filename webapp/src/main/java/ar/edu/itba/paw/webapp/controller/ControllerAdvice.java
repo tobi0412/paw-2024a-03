@@ -11,22 +11,22 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @org.springframework.web.bind.annotation.ControllerAdvice
 public class ControllerAdvice {
 
-    private final UserService user_service;
+    private final UserService userService;
 
-    private final ChefService chef_service;
+    private final ChefService chefService;
     @Autowired
-    public ControllerAdvice(UserService user_service,ChefService chef_service){
-        this.user_service = user_service;
-        this.chef_service = chef_service;
+    public ControllerAdvice(UserService userService, ChefService chefService){
+        this.userService = userService;
+        this.chefService = chefService;
     }
 
     @ModelAttribute("currentUser")
     public User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName();
-        User user = user_service.findByMail(mail).orElse(null);
+        User user = userService.findByMail(mail).orElse(null);
         if(user != null && user.isIsChef()){
-            return chef_service.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
+            return chefService.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
         }
         return user;
     }

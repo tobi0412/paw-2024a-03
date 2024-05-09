@@ -21,21 +21,20 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @Controller
 public class ProfileController {
 
-    private final NeighborhoodService neighborhood_service;
-    private final UserService user_service;
-    private final OrderService order_service;
-    private final OrderDetailsService order_details_service;
-    private final ChefService chef_service;
+    private final NeighborhoodService neighborhoodService;
+    private final UserService userService;
+    private final OrderService orderService;
+    private final OrderDetailsService orderDetailsService;
+    private final ChefService chefService;
 
-    protected int current_page = 1;
 
     @Autowired
-    public ProfileController(final UserService user_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service, final ChefService chef_service) {
-        this.neighborhood_service = neighborhood_service;
-        this.order_service = order_service;
-        this.order_details_service = order_details_service;
-        this.user_service = user_service;
-        this.chef_service = chef_service;
+    public ProfileController(final UserService userService, final NeighborhoodService neighborhoodService, final OrderService orderService, final OrderDetailsService orderDetailsService, final ChefService chefService) {
+        this.neighborhoodService = neighborhoodService;
+        this.orderService = orderService;
+        this.orderDetailsService = orderDetailsService;
+        this.userService = userService;
+        this.chefService = chefService;
     }
 
 
@@ -44,7 +43,7 @@ public class ProfileController {
 
         final ModelAndView mav = new ModelAndView("profile/registerChef");
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
         mav.addObject("neighborhoods", neighborhoods);
 
         return mav;
@@ -61,8 +60,8 @@ public class ProfileController {
         String mail = auth.getName(); // Nombre de usuario, en este caso el email
 
 
-        user_service.setIsChef(current.getId());
-        chef_service.registerChef(current.getId(), form.getFkNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
+        userService.setIsChef(current.getId());
+        chefService.registerChef(current.getId(), form.getFkNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
         return myProfile();
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")
@@ -75,7 +74,7 @@ public class ProfileController {
         if(errors.hasErrors()) {
             return changePassword(form);
         }
-        user_service.changePassword(current.getEmail(), form.getPassword());
+        userService.changePassword(current.getEmail(), form.getPassword());
 
 
         return myProfile();
@@ -101,19 +100,19 @@ public class ProfileController {
         }else if(form.getNewStatus() == 3){
             // avisar x mail q fue cancelado
         }
-        order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+        orderService.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
         return new ModelAndView("redirect:/profile/myOrders");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
     public ModelAndView myOrders(@ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("profile/myOrders");
-        List<Order> orders = order_service.getOrders(current.getId());
+        List<Order> orders = orderService.getOrders(current.getId());
         List<User> chefs = new ArrayList<>();
         Optional<User> chef;
         for(Order order : orders) {
-            order.setDetails(order_details_service.getOrderDetails(order.getIdOrder()));
-            chef = user_service.findById(order.getChef());
+            order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+            chef = userService.findById(order.getChef());
             if(chef.isPresent()) {
                 chefs.add(chef.get());
             }

@@ -40,7 +40,7 @@ public class DishDaoJdbc implements DishDao {
     }
 
     @Override
-    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fk_user){    // TODO: CARGAR IMAGEN Y SUBIR EL ID
+    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fkUser){    // TODO: CARGAR IMAGEN Y SUBIR EL ID
 
         Map<String, Object> dishData = new HashMap<>();
         dishData.put("name", name);
@@ -48,14 +48,14 @@ public class DishDaoJdbc implements DishDao {
         dishData.put("stock", stock);
         dishData.put("status", status);
         dishData.put("price", price);
-        dishData.put("fk_user",fk_user);
+        dishData.put("fk_user",fkUser);
         dishData.put("fk_step", step);
         dishData.put("fk_category", category);
         dishData.put("fk_image", image);
         dishData.put("deleted",false);
 
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(dishData);
-        return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, fk_user);
+        return new Dish((Integer) generatedId, name, description, stock, status, price,step, category, image, fkUser);
     }
 
     @Override

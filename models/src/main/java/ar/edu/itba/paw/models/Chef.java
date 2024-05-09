@@ -35,8 +35,8 @@ public class Chef extends User {
         return fkNeighborhood;
     }
 
-    public void setFkNeighborhood(int fk_neighborhood) {
-        this.fkNeighborhood = fk_neighborhood;
+    public void setFkNeighborhood(int fkNeighborhood) {
+        this.fkNeighborhood = fkNeighborhood;
     }
 
     public String getAddress() {

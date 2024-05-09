@@ -23,23 +23,22 @@ import java.util.Optional;
 public class ChefController {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefController.class);
-    private final DishService dish_service;
-    private final CategoryService category_service;
-    private final NeighborhoodService neighborhood_service;
-    private final UserService user_service;
-    private final OrderService order_service;
-    private final OrderDetailsService order_details_service;
+    private final DishService dishService;
+    private final CategoryService categoryService;
+    private final NeighborhoodService neighborhoodService;
+    private final UserService userService;
+    private final OrderService orderService;
+    private final OrderDetailsService orderDetailsService;
 
-    protected int current_page = 1;
 
     @Autowired
-    public ChefController(final UserService user_service, final DishService dish_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final OrderService order_service, final OrderDetailsService order_details_service) {
-        this.dish_service = dish_service;
-        this.category_service = category_service;
-        this.neighborhood_service = neighborhood_service;
-        this.order_service = order_service;
-        this.order_details_service = order_details_service;
-        this.user_service = user_service;
+    public ChefController(final UserService userService, final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService, final OrderDetailsService orderDetailsService) {
+        this.dishService = dishService;
+        this.categoryService = categoryService;
+        this.neighborhoodService = neighborhoodService;
+        this.orderService = orderService;
+        this.orderDetailsService = orderDetailsService;
+        this.userService = userService;
 
     }
 
@@ -50,7 +49,7 @@ public class ChefController {
     public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form, @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/myDishes");
         List<Dish> dishes;
-        dishes = dish_service.getDishByUserWithoutStatus(current.getId());
+        dishes = dishService.getDishByUserWithoutStatus(current.getId());
         LOGGER.atDebug().setMessage("Showing my dishes").log();
         mav.addObject("dishes", dishes);
         return mav;
@@ -62,7 +61,7 @@ public class ChefController {
             LOGGER.atInfo().setMessage("An error has ocurred, redirect to myDishes").log();
             return myDishes(form, current);
         }
-        dish_service.updateStock(current.getId(), form.getStock(), form.getIdDish());
+        dishService.updateStock(current.getId(), form.getStock(), form.getIdDish());
         LOGGER.atDebug().setMessage("Update stock and recirect to myDishes").log();
         return new ModelAndView("redirect:/chef/myDishes");
     }
@@ -72,13 +71,13 @@ public class ChefController {
         final ModelAndView mav = new ModelAndView("chef/mySales");
         List<Order> sales;
         if(code == 1) {
-            sales = order_service.getOrdersPendingConf(current.getId());
+            sales = orderService.getOrdersPendingConf(current.getId());
         }
         else if(code == 2) {
-            sales = order_service.getPaidOrders(current.getId());
+            sales = orderService.getPaidOrders(current.getId());
         }
         else if(code == 3) {
-            sales = order_service.getFinishedOrders(current.getId());
+            sales = orderService.getFinishedOrders(current.getId());
         }
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();
@@ -86,8 +85,8 @@ public class ChefController {
         }
         Optional<User> op;
         for (Order o : sales){
-            o.setDetails(order_details_service.getOrderDetails(o.getIdOrder()));
-            op = user_service.findById(o.getUser());
+            o.setDetails(orderDetailsService.getOrderDetails(o.getIdOrder()));
+            op = userService.findById(o.getUser());
             if(op.isPresent()) {
                 o.setClient(op.get());
             }
@@ -100,8 +99,8 @@ public class ChefController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment")
     public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
-        Order order = order_service.getOrderById(form.getIdDish()).orElseThrow(DishNotFoundException::new);
-        User user = user_service.findById(order.getUser()).orElseThrow(UserNotFoundException::new);
+        Order order = orderService.getOrderById(form.getIdDish()).orElseThrow(DishNotFoundException::new);
+        User user = userService.findById(order.getUser()).orElseThrow(UserNotFoundException::new);
         // ACA ESTA EL USER PARA Q LE MANDES MAIL
         if(form.getNewStatus() == 2){
             // avisar x mail q fue rechaza
@@ -110,7 +109,7 @@ public class ChefController {
         }else if(form.getNewStatus() == 5){
             // avisar x mail q el pedido esta listo para retirar
         }
-        order_service.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+        orderService.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
         LOGGER.atDebug().setMessage("Update status payment").log();
         if(form.getNewStatus() <=3) {
             return new ModelAndView("redirect:/chef/mySales/1");
@@ -124,7 +123,7 @@ public class ChefController {
     //Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish/{dishId:\\d+}")
     public ModelAndView deleteDish( @PathVariable int dishId, @ModelAttribute("currentUser") User current) {
-        dish_service.deleteDish(current.getId(),dishId);
+        dishService.deleteDish(current.getId(),dishId);
         LOGGER.atDebug().setMessage("Dish {} deleted").addArgument(dishId).log();
         return new ModelAndView("redirect:/chef/myDishes?deleted=1");
 
@@ -135,7 +134,7 @@ public class ChefController {
             @RequestParam(value = "dishId", required = true) int dishId,
             @RequestParam(value = "available", required = true) boolean available) {
         LOGGER.atDebug().setMessage("Change availability dish {} to {}").addArgument(dishId).addArgument(available).log();
-        dish_service.setAvailability(dishId,available);
+        dishService.setAvailability(dishId,available);
         return new ModelAndView("redirect:/chef/myDishes");
 //        return myDishes();
     }
@@ -144,12 +143,12 @@ public class ChefController {
     public ModelAndView editDish(@PathVariable int dishId, @ModelAttribute("dishform") DishForm form) {
         LOGGER.atDebug().setMessage("Edit dish dish {} ").addArgument(dishId).log();
         final ModelAndView mav = new ModelAndView("dish/editDish");
-        List<Category> categories = category_service.getCategories();
+        List<Category> categories = categoryService.getCategories();
         mav.addObject("categories", categories);
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
         mav.addObject("neighborhoods", neighborhoods);
-        Dish dish = dish_service.getDishById(dishId).orElseThrow(DishNotFoundException::new);
+        Dish dish = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         mav.addObject("dish",dish);
 
         form.setName(dish.getName());

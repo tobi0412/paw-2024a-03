@@ -15,14 +15,14 @@ import java.util.List;
 public class OrderController {
 
 
-    private final OrderDetailsService order_details_service;
+    private final OrderDetailsService orderDetailsService;
 
 
 
     @Autowired
-    public OrderController(final OrderDetailsService order_details_service) {
+    public OrderController(final OrderDetailsService orderDetailsService) {
 
-        this.order_details_service = order_details_service;
+        this.orderDetailsService = orderDetailsService;
 
     }
     //Orders
@@ -31,7 +31,7 @@ public class OrderController {
 
         final ModelAndView mav = new ModelAndView("order/orderDetail");
 
-        List<OrderDetails> orderDetails = order_details_service.getOrderDetails(orderId);
+        List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(orderId);
         mav.addObject("orderDetails", orderDetails);
         return mav;
     }
@@ -42,7 +42,7 @@ public class OrderController {
 
         final ModelAndView mav = new ModelAndView("helloworld/saleDetail");
 
-        List<OrderDetails> orderDetails = order_details_service.getOrderDetails(orderId);
+        List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(orderId);
         mav.addObject("orderDetails", orderDetails);
         return mav;
     }

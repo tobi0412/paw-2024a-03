@@ -25,25 +25,23 @@ import java.util.*;
 @Controller
 public class MainController  {
 
-    PawUserDetails user_details;
+    private final DishService dishService;
+    private final CategoryService categoryService;
+    private final NeighborhoodService neighborhoodService;
+    private final ImageService imageService;
+    private final UserService userService;
+    private final ChefService chefService;
 
-    private final DishService dish_service;
-    private final CategoryService category_service;
-    private final NeighborhoodService neighborhood_service;
-    private final ImageService image_service;
-    private final UserService user_service;
-    private final ChefService chef_service;
-
-    protected int current_page = 1;
+    protected int currentPage = 1;
 
     @Autowired
-    public MainController(final UserService user_service, final DishService dish_service, final ImageService image_service, final CategoryService category_service, final NeighborhoodService neighborhood_service,  final ChefService chef_service) {
-        this.dish_service = dish_service;
-        this.category_service = category_service;
-        this.neighborhood_service = neighborhood_service;
-        this.image_service = image_service;
-        this.user_service = user_service;
-        this.chef_service = chef_service;
+    public MainController(final UserService userService, final DishService dishService, final ImageService imageService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService) {
+        this.dishService = dishService;
+        this.categoryService = categoryService;
+        this.neighborhoodService = neighborhoodService;
+        this.imageService = imageService;
+        this.userService = userService;
+        this.chefService = chefService;
     }
 
 
@@ -60,10 +58,10 @@ public class MainController  {
             @RequestParam(value = "category", required = false) int[] category,
             @ModelAttribute("currentUser") User current) {
 
-        current_page = page;
+        currentPage = page;
 
-        if(current_page < 1){
-            current_page = 1;
+        if(currentPage < 1){
+            currentPage = 1;
         }
 
         final ModelAndView mav = new ModelAndView("main/landing");
@@ -73,46 +71,46 @@ public class MainController  {
         List<Neighborhood> neighborhoods;
         if(current == null) {
             if (neighborhood == null && category == null) {
-                dishes = dish_service.getDishes(current_page);
-                chefs = chef_service.getChefs();
+                dishes = dishService.getDishes(currentPage);
+                chefs = chefService.getChefs();
             }
             else if(neighborhood == null) {
-                dishes = dish_service.getDishByCategory(category, current_page);
-                chefs = chef_service.getChefsByCategory(category);
+                dishes = dishService.getDishByCategory(category, currentPage);
+                chefs = chefService.getChefsByCategory(category);
             }
             else if(category == null) {
-                dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page);
-                chefs = chef_service.getChefsByNeighborhood(neighborhood);
+                dishes = dishService.getDishByNeighbourhood(neighborhood, currentPage);
+                chefs = chefService.getChefsByNeighborhood(neighborhood);
             }
             else{
-                dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page);
-                chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
+                dishes = dishService.getDishByCategoryandNeighborhood(category, neighborhood, currentPage);
+                chefs = chefService.getChefsByCategoryAndNeighborhood(category,neighborhood);
             }
-            categories = category_service.getCategoriesAndCant();
-            neighborhoods = neighborhood_service.getNeighborhoodsAndCant();
+            categories = categoryService.getCategoriesAndCant();
+            neighborhoods = neighborhoodService.getNeighborhoodsAndCant();
         } else {
         if (neighborhood == null && category == null) {
-            dishes = dish_service.getDishes(current_page, current.getId());
-            chefs = chef_service.getChefs();
+            dishes = dishService.getDishes(currentPage, current.getId());
+            chefs = chefService.getChefs();
         }
         else if(neighborhood == null) {
-            dishes = dish_service.getDishByCategory(category, current_page, current.getId());
-            chefs = chef_service.getChefsByCategory(category);
+            dishes = dishService.getDishByCategory(category, currentPage, current.getId());
+            chefs = chefService.getChefsByCategory(category);
         }
         else if(category == null) {
-            dishes = dish_service.getDishByNeighbourhood(neighborhood,current_page, current.getId());
-            chefs = chef_service.getChefsByNeighborhood(neighborhood);
+            dishes = dishService.getDishByNeighbourhood(neighborhood, currentPage, current.getId());
+            chefs = chefService.getChefsByNeighborhood(neighborhood);
         }
         else{
-            dishes = dish_service.getDishByCategoryandNeighborhood(category, neighborhood, current_page,current.getId());
-            chefs = chef_service.getChefsByCategoryAndNeighborhood(category,neighborhood);
+            dishes = dishService.getDishByCategoryandNeighborhood(category, neighborhood, currentPage,current.getId());
+            chefs = chefService.getChefsByCategoryAndNeighborhood(category,neighborhood);
         }
-            categories = category_service.getCategoriesAndCant(current.getId());
-            neighborhoods = neighborhood_service.getNeighborhoodsAndCant(current.getId());
+            categories = categoryService.getCategoriesAndCant(current.getId());
+            neighborhoods = neighborhoodService.getNeighborhoodsAndCant(current.getId());
         }
 
         for(Chef c : chefs){
-            c.setCategoryList(category_service.getCategoriesFromChef(c.getId()));
+            c.setCategoryList(categoryService.getCategoriesFromChef(c.getId()));
         }
 
         mav.addObject("chefs", chefs);
@@ -121,7 +119,7 @@ public class MainController  {
 
         mav.addObject("selectedCats", category);
         mav.addObject("selectedNeighbs", neighborhood);
-        mav.addObject("page", current_page);
+        mav.addObject("page", currentPage);
 
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",false);
@@ -133,20 +131,20 @@ public class MainController  {
                                    @ModelAttribute("currentUser") User current)  {
 
         final ModelAndView mav = new ModelAndView("main/landing");
-        List<Dish> dishes = dish_service.searchDishesByName(form.getText());
+        List<Dish> dishes = dishService.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
 
 
         mav.addObject("chefs", chefs);
 
-        List<Category> categories = category_service.getCategoriesAndCant(current.getId());
+        List<Category> categories = categoryService.getCategoriesAndCant(current.getId());
         mav.addObject("categories", categories);
 
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoodsAndCant(current.getId());
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(current.getId());
         mav.addObject("neighborhoods", neighborhoods);
 
-        mav.addObject("page", current_page);
+        mav.addObject("page", currentPage);
 
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",true);
@@ -163,7 +161,7 @@ public class MainController  {
     }
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {
-        byte[] bytes = image_service.getImage(Math.toIntExact(imageId));
+        byte[] bytes = imageService.getImage(Math.toIntExact(imageId));
         ByteArrayResource resource = new ByteArrayResource(bytes);
 
         HttpHeaders headers = new HttpHeaders();
@@ -191,7 +189,7 @@ public class MainController  {
             return register(form);
         }
 
-        user_service.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
+        userService.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
 
         return login();
 

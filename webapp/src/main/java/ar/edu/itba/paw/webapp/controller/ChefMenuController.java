@@ -25,35 +25,34 @@ import java.util.*;
 @Controller
 public class ChefMenuController {
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefMenuController.class);
-    private final DishService dish_service;
-    private final CategoryService category_service;
-    private final UserService user_service;
-    private final OrderService order_service;
-    private final OrderDetailsService order_details_service;
-    private final EmailService email_service;
-    private final ChefService chef_service;
+    private final DishService dishService;
+    private final CategoryService categoryService;
+    private final UserService userService;
+    private final OrderService orderService;
+    private final OrderDetailsService orderDetailsService;
+    private final EmailService emailService;
+    private final ChefService chefService;
 
-    protected int current_page = 1;
 
     @Autowired
-    public ChefMenuController(final UserService user_service, final DishService dish_service, final CategoryService category_service, final OrderService order_service, final OrderDetailsService order_details_service, final EmailService email_service, final ChefService chef_service) {
-        this.dish_service = dish_service;
-        this.category_service = category_service;
-        this.order_service = order_service;
-        this.order_details_service = order_details_service;
-        this.user_service = user_service;
-        this.email_service = email_service;
-        this.chef_service = chef_service;
+    public ChefMenuController(final UserService userService, final DishService dishService, final CategoryService categoryService, final OrderService orderService, final OrderDetailsService orderDetailsService, final EmailService emailService, final ChefService chefService) {
+        this.dishService = dishService;
+        this.categoryService = categoryService;
+        this.orderService = orderService;
+        this.orderDetailsService = orderDetailsService;
+        this.userService = userService;
+        this.emailService = emailService;
+        this.chefService = chefService;
     }
 
 
     @RequestMapping(method = RequestMethod.POST, path = "chefMenu/searchDish")
     public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchInChefForm form,
                                    final BindingResult errors)  {
-        Chef u= chef_service.findChefById(form.getIdChef()).orElseThrow(UserNotFoundException::new);
+        Chef u= chefService.findChefById(form.getIdChef()).orElseThrow(UserNotFoundException::new);
         LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(form.getIdChef()).log();
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
-        List<Dish> dishes = dish_service.searchDishesByNameAndChef(form.getText(),form.getIdChef());
+        List<Dish> dishes = dishService.searchDishesByNameAndChef(form.getText(),form.getIdChef());
         mav.addObject("user", u);
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",true);
@@ -67,15 +66,15 @@ public class ChefMenuController {
 
 
         // TODO: REPLICAR ESTE COMPORTAMIENTO PARA TODOS LOS OPTIONAL
-        Chef u= chef_service.findChefById(userId).orElseThrow(UserNotFoundException::new);
+        Chef u= chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes;
         if(category == null) {
-            dishes = dish_service.getDishByUser(userId);
+            dishes = dishService.getDishByUser(userId);
         }else{
-            dishes = dish_service.getDishByUserAndCategories(userId,category);
+            dishes = dishService.getDishByUserAndCategories(userId,category);
         }
-        List<Category> categories = category_service.getCategoriesAndCantFromChef(userId);
+        List<Category> categories = categoryService.getCategoriesAndCantFromChef(userId);
         LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
         mav.addObject("categories",categories);
         mav.addObject("user", u);
@@ -96,37 +95,37 @@ public class ChefMenuController {
 
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
-        int[] dish_ids = new int[jsonArray.size()];
+        int[] dishIds = new int[jsonArray.size()];
         int[] cantidades = new int[jsonArray.size()];
 
         for (int i = 0; i < jsonArray.size(); i++) {
 
             JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
-            dish_ids[i] = jsonObject.get("id").getAsInt();
+            dishIds[i] = jsonObject.get("id").getAsInt();
             cantidades[i] = jsonObject.get("cant").getAsInt();
-            int newStock = dish_service.decreaseStock(dish_ids[i],cantidades[i]);
+            int newStock = dishService.decreaseStock(dishIds[i],cantidades[i]);
             if(newStock == -1){
                 // TODO: NO HAY SUFICIENTE STOCK
             }
         }
-        int id_chef;
-        Dish d = dish_service.getDishById(dish_ids[0]).orElseThrow(DishNotFoundException::new);
-        id_chef = d.getFkUser();
+        int idChef;
+        Dish d = dishService.getDishById(dishIds[0]).orElseThrow(DishNotFoundException::new);
+        idChef = d.getFkUser();
         //todo hacer que el status sea un fk a "Confirmada", "En camino", "Entregada" y con el Pago tambien
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = order_service.create(id, id_chef, time, "a");
+        Order order = orderService.create(id, idChef, time, "a");
 
         for(int i = 0;i<jsonArray.size();i++){
-            order_details_service.create(order.getIdOrder(), dish_ids[i], cantidades[i]);
+            orderDetailsService.create(order.getIdOrder(), dishIds[i], cantidades[i]);
         }
 
-        User chef = user_service.findById(id_chef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
+        User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
         Map<String, Object> params = new HashMap<>();
         Locale locale = new Locale("es");
 
-        List<OrderDetails> list = order_details_service.getOrderDetails(order.getIdOrder());
+        List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
         List<String> stringlist= new ArrayList<>();
         for(OrderDetails od : list){
             stringlist.add(od.toString());
@@ -136,7 +135,7 @@ public class ChefMenuController {
         params.put("userName", current.getName());
         params.put("mail", current.getEmail());
         params.put("phone", current.getPhoneNumber());
-        email_service.sendOrderEmail(chef.getEmail(), locale, params);
+        emailService.sendOrderEmail(chef.getEmail(), locale, params);
 
         return new ModelAndView("redirect:/profile/myOrders");
     }

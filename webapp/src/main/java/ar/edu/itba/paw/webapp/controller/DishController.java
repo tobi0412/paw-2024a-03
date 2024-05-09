@@ -22,21 +22,20 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 @Controller
 public class DishController {
-    private final DishService dish_service;
-    private final CategoryService category_service;
-    private final NeighborhoodService neighborhood_service;
-    private final UserService user_service;
-    private final ChefService chef_service;
+    private final DishService dishService;
+    private final CategoryService categoryService;
+    private final NeighborhoodService neighborhoodService;
+    private final UserService userService;
+    private final ChefService chefService;
 
-    protected int current_page = 1;
 
     @Autowired
-    public DishController(final UserService user_service, final DishService dish_service, final CategoryService category_service, final NeighborhoodService neighborhood_service, final ChefService chef_service) {
-        this.dish_service = dish_service;
-        this.category_service = category_service;
-        this.neighborhood_service = neighborhood_service;
-        this.user_service = user_service;
-        this.chef_service = chef_service;
+    public DishController(final UserService userService, final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService) {
+        this.dishService = dishService;
+        this.categoryService = categoryService;
+        this.neighborhoodService = neighborhoodService;
+        this.userService = userService;
+        this.chefService = chefService;
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
@@ -48,9 +47,9 @@ public class DishController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName(); // Nombre de usuario, en este caso el email
 
-        Optional<User> u = user_service.findByMail(mail);
+        Optional<User> u = userService.findByMail(mail);
         User user = u.get();
-        final Dish dish = dish_service.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), user.getId());
+        final Dish dish = dishService.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), user.getId());
         return showSelectedDish(dish.getId());
     }
 
@@ -59,10 +58,10 @@ public class DishController {
     public ModelAndView createDish(@ModelAttribute("dishform") DishForm form) {
 
         final ModelAndView mav = new ModelAndView("dish/createDish");
-        List<Category> categories = category_service.getCategories();
+        List<Category> categories = categoryService.getCategories();
         mav.addObject("categories", categories);
 
-        List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
         mav.addObject("neighborhoods", neighborhoods);
 
         return mav;
@@ -73,15 +72,15 @@ public class DishController {
     public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId) {
         final ModelAndView mav = new ModelAndView("dish/showSelectedDish");
 
-        Optional<Dish> dishOptional = dish_service.getDishById(dishId);
+        Optional<Dish> dishOptional = dishService.getDishById(dishId);
         if (dishOptional.isPresent()) {
             Dish dish = dishOptional.get();
             mav.addObject("dish", dish);
-            List<Neighborhood> neighborhoods = neighborhood_service.getNeighborhoods();
+            List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
             mav.addObject("neighborhoods", neighborhoods);
 
 
-            mav.addObject("chef", chef_service.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
+            mav.addObject("chef", chefService.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
 
 
         } else {
