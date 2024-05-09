@@ -41,14 +41,53 @@
             <c:forEach var="dish" items="${dishes}">
                 <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                 <div class="product">
+                    <div class="dropdown">
+                        <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
+                                <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                            </svg>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><c:url var="edit" value="/chef/editDish/${dish.id}" />
+                                <a href="${edit}"> <spring:message code="chef.myDishes.editDish"/>
+                                </a>
+                            </li>
+                            <li>
+                                <c:url value="/chef/changeAvailability" var="availabTrue">
+                                    <c:param name="dishId" value="${dish.id}" />
+                                    <c:param name="available" value="true" />
+                                </c:url>
+                                <c:if test="${!dish.status}">
+                                    <a href="${availabTrue}">
+                                        <div>
+                                            <spring:message code="chef.myDishes.enable" var="enable"/>
+                                            <button class="button2" style="width:80%; margin-top:10px;">${enable}</button>
+                                        </div>
+                                    </a>
+                                </c:if>
+
+                                <c:url value="/chef/changeAvailability" var="availabFalse">
+                                    <c:param name="dishId" value="${dish.id}" />
+                                    <c:param name="available" value="false" />
+                                </c:url>
+                                <c:if test="${dish.status}">
+                                    <a href="${availabFalse}">
+                                        <div>
+                                            <spring:message code="chef.myDishes.disable" var="disable"/>
+                                            <button class="button2" style="width:80%; margin-top:10px;">${disable}</button>
+                                        </div>
+                                    </a>
+                                </c:if>
+                            </li>
+                            <li>
+                                <button type="button" class="button2" style="width:80%; margin-top:10px;" onclick="setID(${dish.id})" data-toggle="modal" data-target="#confirmacionModal" data-dishid="${dish.id}">
+                                <spring:message code="chef.myDishes.delete"/>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                     <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
                     <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                        <c:url var="edit" value="/chef/editDish/${dish.id}" />
-                        <a href="${edit}">
-                            <span class="badge rounded-pill" style="background-color: #fd0101">
-                                <i class="fas fa-pencil-alt"></i>
-                            </span>
-                        </a>
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                         </div>
@@ -70,45 +109,6 @@
                             <input type="hidden" id="orderInput_${dish.id}" name="idUser" value="${dish.id}">
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="${update}">
                         </form:form>
-
-
-                        <c:url value="/chef/changeAvailability" var="availabTrue">
-                            <c:param name="dishId" value="${dish.id}" />
-                            <c:param name="available" value="true" />
-                        </c:url>
-                        <c:if test="${!dish.status}">
-                            <a href="${availabTrue}">
-                                <div>
-                                    <spring:message code="chef.myDishes.enable" var="enable"/>
-                                    <button class="button2" style="width:80%; margin-top:10px;">${enable}</button>
-                                </div>
-                            </a>
-                        </c:if>
-
-                        <c:url value="/chef/changeAvailability" var="availabFalse">
-                            <c:param name="dishId" value="${dish.id}" />
-                            <c:param name="available" value="false" />
-                        </c:url>
-                        <c:if test="${dish.status}">
-                            <a href="${availabFalse}">
-                                <div>
-                                    <spring:message code="chef.myDishes.disable" var="disable"/>
-                                    <button class="button2" style="width:80%; margin-top:10px;">${disable}</button>
-                                </div>
-                            </a>
-                        </c:if>
-<%--                        TODO: hacerlo bien--%>
-<%--                        <c:url value="/deleteDish" var="delDish">--%>
-<%--                            <c:param name="dishId" value="${dish.id}" />--%>
-<%--                        </c:url>--%>
-<%--                        <a href="${delDish}">--%>
-<%--                            <div class="col">--%>
-<%--                                <button class="button2" style="width:80%; margin-top:10px;">Eliminar</button>--%>
-<%--                            </div>--%>
-<%--                        </a>--%>
-                        <button type="button" class="button2" style="width:80%; margin-top:10px;" onclick="setID(${dish.id})" data-toggle="modal" data-target="#confirmacionModal" data-dishid="${dish.id}">
-                            <spring:message code="chef.myDishes.delete"/>
-                        </button>
 
                         <p><spring:message code="chef.myDishes.remaining" arguments="${dish.stock}" htmlEscape="true"/> </p>
                         <c:if test="${!dish.status}">
