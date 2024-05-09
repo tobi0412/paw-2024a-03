@@ -93,14 +93,16 @@ public class ProfileController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/profile/updateStatusPayment")
-    public ModelAndView updateStatusPayment(@Valid @ModelAttribute("updateStatusPayment") UpdateStatusPayment form){
-        if(form.getNewStatus() == 4){
-            // avisar x mail al chef q fue pago
-        }else if(form.getNewStatus() == 3){
-            // avisar x mail q fue cancelado
-        }
-        orderService.updatePaymentStatus(form.getIdDish(), form.getNewStatus());
+    @RequestMapping(method = RequestMethod.POST, path = "/profile/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
+    public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
+                                            @PathVariable(value = "newStatus", required = true) int newStatus){
+        // lo del mail debe ir al service
+        //        if(newStatus == 4){
+//            // avisar x mail al chef q fue pago
+//        }else if(newStatus == 3){
+//            // avisar x mail q fue cancelado
+//        }
+        orderService.updatePaymentStatus(idOrder, newStatus);
         return new ModelAndView("redirect:/profile/myOrders");
     }
 

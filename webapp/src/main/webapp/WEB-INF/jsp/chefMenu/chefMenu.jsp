@@ -144,11 +144,10 @@
                     <br/>
                     <br/>
                     <br/>
-                    <c:url value="/chefMenu/searchDish" var="searchDish"/>
+                    <c:url value="/chefMenu/${user.id}/searchDish" var="searchDish"/>
                     <form:form action="${searchDish}" method="post" modelAttribute="search" onsubmit="return validateSearch()" enctype="multipart/form-data">
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
-                            <input type="hidden" class="form-control" path="idChef" name="idChef" value="${user.id}" />
 
                             <div class="input-group-append">
                                 <button class="button" type="submit">Buscar</button>
