@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
+import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -15,6 +16,8 @@ import ar.edu.itba.paw.models.Dish;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,20 +30,22 @@ public class DishController {
     private final NeighborhoodService neighborhoodService;
     private final UserService userService;
     private final ChefService chefService;
+    private final OrderService orderService;
 
 
     @Autowired
-    public DishController(final UserService userService, final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService) {
+    public DishController(final UserService userService, final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService, final OrderService orderService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
         this.userService = userService;
         this.chefService = chefService;
+        this.orderService = orderService;
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
-                                   final BindingResult errors) throws IOException {
+                                   final BindingResult errors ) throws IOException {
         if (errors.hasErrors()) {
             return createDish(form);
         }
@@ -50,7 +55,8 @@ public class DishController {
         Optional<User> u = userService.findByMail(mail);
         User user = u.get();
         final Dish dish = dishService.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), user.getId());
-        return showSelectedDish(dish.getId());
+        OrderOneDishForm o = new OrderOneDishForm();
+        return showSelectedDish(dish.getId(),o);
     }
 
     //Dish
@@ -67,9 +73,14 @@ public class DishController {
         return mav;
     }
 
-    //Dish
-    @RequestMapping(method = RequestMethod.GET, path = "/dish/showSelectedDish/{dishId:\\d+}")
-    public ModelAndView showSelectedDish(@PathVariable("dishId") int dishId) {
+
+
+    @RequestMapping(method = RequestMethod.GET, path ="/dish/showSelectedDish/{dishId:\\d+}")
+    public ModelAndView showSelectedDish(
+            @PathVariable("dishId")int dishId,
+            @ModelAttribute("orderForm") OrderOneDishForm form
+            ) {
+
         final ModelAndView mav = new ModelAndView("dish/showSelectedDish");
 
         Optional<Dish> dishOptional = dishService.getDishById(dishId);
@@ -87,5 +98,53 @@ public class DishController {
             mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");
         }
         return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/dish/showSelectedDish/{dishId:\\d+}")
+    public ModelAndView showSelectedDish(
+            @PathVariable("dishId")int dishId,
+            @Valid @ModelAttribute("orderForm") OrderOneDishForm form,
+            BindingResult error,
+            @ModelAttribute("currentUser") User current) {
+        Dish d = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
+        int stock =d.getStock();
+
+        if(form.getCant() > stock){
+            error.rejectValue("cant", "cant.exceeded", "La cantidad no puede superar el stock maximo ("+stock+")");
+        }
+        if(error.hasErrors()){
+            return showSelectedDish(dishId,form);
+        }
+
+        int id = current.getId();
+
+
+        int idChef = d.getFkUser();
+
+        Instant instant = Instant.now();
+        Timestamp time = Timestamp.from(instant);
+        Order order = orderService.create(id, idChef, time, "a",dishId,form.getCant());
+
+        // LO DE MANDAR MAIL SACARLO DE ACA
+       /* User chef = userService.findById(idChef).orElseThrow(ChefNotFoundException::new);
+
+        Map<String, Object> params = new HashMap<>();
+        Locale locale = new Locale("es");
+
+        List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
+        List<String> stringlist= new ArrayList<>();
+        for(OrderDetails od : list){
+            stringlist.add(od.toString());
+        }
+        params.put("orderDetails", stringlist);
+        params.put("chefName", chef.getName());
+        params.put("userName", current.getName());
+        params.put("mail", current.getEmail());
+        params.put("phone", current.getPhoneNumber());
+*/
+        // TODO: hacer q el mail se mande desde el service
+        //email_service.sendOrderEmail(chef.getEmail(), locale, params);
+
+        return new ModelAndView("redirect:/profile/myOrders");
     }
 }

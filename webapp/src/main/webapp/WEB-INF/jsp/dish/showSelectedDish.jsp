@@ -29,12 +29,19 @@
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.name}"/></h3>
                         <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<c:out value="${dish.price}"/></h4>
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.description}"/></p>
-<%--                        <c:url value="/chefMenu/orderOneDish" var="makeOrder"/>--%>
-<%--                        <form:form action="${makeOrder}" method="post" modelAttribute="orderForm">--%>
-<%--                            <form:input type="number" path="cant" placeholder="Cantidad"/>--%>
-<%--                            <form:input type="hidden" path="idDish" value="${dish.id}"/>--%>
-<%--                            <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>--%>
-<%--                        </form:form>--%>
+                        <hr/>
+                        <h3>Pedir plato: </h3>
+                        <c:url value="/dish/showSelectedDish/${dish.id}" var="makeOrder"/>
+                        <form:form action="${makeOrder}" method="post" modelAttribute="orderForm">
+                            <label> Cantidad:
+                                <form:input type="number" path="cant" placeholder="Cantidad"/>
+                            </label>
+
+                            <input type="submit" class="button" value="Pedir" id="pedirBtn">
+
+                            <form:errors path="cant" element="p" cssStyle="color: #d60000"/>
+                        </form:form>
+                        <span>Stock restante: ${dish.stock}</span>
                     </div>
                 </div>
                 <div class="row mt-4">
@@ -48,15 +55,12 @@
                         <button id="compartirBtn" class="w-100 button"><spring:message code="myDishes.showSelectedDish.share"/></button>
                     </div>
                     <div class="col">
-                        <button type="button" class="w-100 button" data-toggle="modal" data-target="#confirmacionModal">
-                            Realizar pedido
-                        </button>
-<%--                        <c:url var="goToChef" value="/chefMenu/${chef.id}"/>--%>
-<%--                        <a href="${goToChef}">--%>
-<%--                            <button type="button" class="w-100 button">--%>
-<%--                                Hacer pedido--%>
-<%--                            </button>--%>
-<%--                        </a>--%>
+                        <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
+                        <a href="${goToChef}">
+                            <button type="button" class="w-100 button">
+                                Ver mas platos del chef
+                            </button>
+                        </a>
                     </div>
 
                 </c:if>

@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.OrderDao;
+import ar.edu.itba.paw.interfaces.OrderDetailsService;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.models.Order;
 import org.slf4j.Logger;
@@ -16,21 +17,39 @@ import java.util.Optional;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderDao orderDao;
+    private final OrderDetailsService orderDetailsService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
-    public OrderServiceImpl(OrderDao orderDao) { this.orderDao = orderDao; }
+    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService) {
+        this.orderDao = orderDao;
+        this.orderDetailsService = orderDetailsService;
+    }
 
     @Override
-    public Order create( int user, int chef, Timestamp date, String payment) {
+    public Order create( int user, int chef, Timestamp date, String payment, int[] idDish, int[] cants) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(user)
                 .addArgument(chef)
                 .addArgument(date)
                 .addArgument(payment)
                 .log();
-        return orderDao.create( user, chef, date, payment);
+        Order order = orderDao.create( user, chef, date, payment);
+        orderDetailsService.create(order.getIdOrder(),idDish,cants);
+        return order;
+    }
+    @Override
+    public Order create( int user, int chef, Timestamp date, String payment, int idDish, int cants) {
+        LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
+                .addArgument(user)
+                .addArgument(chef)
+                .addArgument(date)
+                .addArgument(payment)
+                .log();
+        Order order = orderDao.create( user, chef, date, payment);
+        orderDetailsService.create(order.getIdOrder(),idDish,cants);
+        return order;
     }
 
     @Override

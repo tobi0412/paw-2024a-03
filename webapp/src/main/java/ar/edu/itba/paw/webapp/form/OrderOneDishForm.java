@@ -1,12 +1,11 @@
 package ar.edu.itba.paw.webapp.form;
 
-import javax.validation.constraints.PositiveOrZero;
+import javax.validation.constraints.Positive;
 
 public class OrderOneDishForm {
 
-    @PositiveOrZero
+    @Positive
     private int cant;
-    private int idDish;
 
     public int getCant() {
         return cant;
@@ -16,13 +15,7 @@ public class OrderOneDishForm {
         this.cant = cant;
     }
 
-    public int getIdDish() {
-        return idDish;
-    }
 
-    public void setIdDish(int idDish) {
-        this.idDish = idDish;
-    }
 
 
 

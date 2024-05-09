@@ -2,8 +2,10 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.form.OrderOneDishForm;
 import ar.edu.itba.paw.webapp.form.SearchInChefForm;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -81,7 +83,6 @@ public class ChefMenuController {
         mav.addObject("dishes", dishes);
         mav.addObject("selectedCats", category);
         mav.addObject("isSearch",false);
-
         return mav;
 
     }
@@ -89,37 +90,33 @@ public class ChefMenuController {
     //ChefMenu
     @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/makeOrder")
     public ModelAndView makeOrder(@ModelAttribute("json") String j, @ModelAttribute("currentUser") User current) {
-//TODO: enviar a una vist de postOrder, mostrarle algun codigo de pedido y alguna boludes mas
+
 
         int id = current.getId();
-
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
         int[] dishIds = new int[jsonArray.size()];
         int[] cantidades = new int[jsonArray.size()];
-
         for (int i = 0; i < jsonArray.size(); i++) {
-
             JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
             dishIds[i] = jsonObject.get("id").getAsInt();
             cantidades[i] = jsonObject.get("cant").getAsInt();
-            int newStock = dishService.decreaseStock(dishIds[i],cantidades[i]);
-            if(newStock == -1){
-                // TODO: NO HAY SUFICIENTE STOCK
-            }
         }
         int idChef;
         Dish d = dishService.getDishById(dishIds[0]).orElseThrow(DishNotFoundException::new);
         idChef = d.getFkUser();
-        //todo hacer que el status sea un fk a "Confirmada", "En camino", "Entregada" y con el Pago tambien
+
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = orderService.create(id, idChef, time, "a");
+        System.out.println("X crear la order");
+        Order order = orderService.create(id, idChef, time, "a",dishIds,cantidades);
 
-        for(int i = 0;i<jsonArray.size();i++){
-            orderDetailsService.create(order.getIdOrder(), dishIds[i], cantidades[i]);
-        }
+//        for(int i = 0;i<jsonArray.size();i++){
+//            orderDetailsService.create(order.getIdOrder(), dishIds[i], cantidades[i]);
+//        }
 
+
+        // Sacarlo de aca
         User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
         Map<String, Object> params = new HashMap<>();
@@ -140,47 +137,6 @@ public class ChefMenuController {
         return new ModelAndView("redirect:/profile/myOrders");
     }
 
-//    @RequestMapping(method = RequestMethod.GET, path ="/chefMenu/orderOneDish")
-//    public ModelAndView orderOneDish(@ModelAttribute("orderForm") OrderOneDishForm form) {
-//        return new ModelAndView("redirect:/dish/showSelectedDish/" +form.getIdDish());
-//    }
-//
-//    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/orderOneDish")
-//    public ModelAndView orderOneDish(@Valid @ModelAttribute("orderForm") OrderOneDishForm form, BindingResult error) {
-//
-//        if(error.hasErrors()){
-//            return orderOneDish(form);
-//        }
-//
-//        int id = getCurrentUser().getId();
-//
-//        Dish d = dish_service.getDishById(form.getIdDish()).orElseThrow(DishNotFoundException::new);
-//        int id_chef = d.getFk_user();
-//
-//        Instant instant = Instant.now();
-//        Timestamp time = Timestamp.from(instant);
-//        Order order = order_service.create(id, id_chef, time, "a");
-//
-//        order_details_service.create(order.getId_order(), form.getIdDish(), form.getCant());
-//
-//        User chef = user_service.findById(id_chef).orElseThrow(ChefNotFoundException::new);
-//
-//        Map<String, Object> params = new HashMap<>();
-//        Locale locale = new Locale("es");
-//
-//        List<OrderDetails> list = order_details_service.getOrderDetails(order.getId_order());
-//        List<String> stringlist= new ArrayList<>();
-//        for(OrderDetails od : list){
-//            stringlist.add(od.toString());
-//        }
-//        params.put("orderDetails", stringlist);
-//        params.put("chefName", chef.getName());
-//        params.put("userName", getCurrentUser().getName());
-//        params.put("mail", getCurrentUser().getEmail());
-//        params.put("phone", getCurrentUser().getPhone_number());
-//        email_service.sendOrderEmail(chef.getEmail(), locale, params);
-//
-//        return new ModelAndView("redirect:/profile/myOrders");
-//    }
-//
+
+
 }

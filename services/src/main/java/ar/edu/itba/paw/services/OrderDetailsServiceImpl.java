@@ -1,4 +1,5 @@
 package ar.edu.itba.paw.services;
+import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.interfaces.OrderDetailsDao;
 import ar.edu.itba.paw.interfaces.OrderDetailsService;
@@ -12,11 +13,15 @@ import java.util.List;
 @Service
 public class OrderDetailsServiceImpl implements OrderDetailsService {
     private final OrderDetailsDao orderDetailsDao;
+    private final DishService dishService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderDetailsServiceImpl.class);
 
     @Autowired
-    public OrderDetailsServiceImpl(OrderDetailsDao orderDetailsDao) { this.orderDetailsDao = orderDetailsDao; }
+    public OrderDetailsServiceImpl(OrderDetailsDao orderDetailsDao, DishService dishService) {
+        this.orderDetailsDao = orderDetailsDao;
+        this.dishService = dishService;
+    }
 
     @Override
     public OrderDetails create(int id_order, int id_dish, int quantity) {
@@ -26,6 +31,11 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
                 .addArgument(quantity)
                 .log();
 
+        int newStock=this.dishService.decreaseStock(id_dish,quantity);
+        if(newStock<0){
+            dishService.increaseStock(id_dish,quantity);
+            return null;
+        }
         return orderDetailsDao.create(id_order, id_dish, quantity);
     }
 

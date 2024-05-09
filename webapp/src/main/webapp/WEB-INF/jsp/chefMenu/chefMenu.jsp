@@ -133,11 +133,11 @@
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
-<c:if test="${user.chef == false}">
+<c:if test="${user.isChef == false}">
     <h2>Está página es inválida</h2>
 </c:if>
 
-<c:if test="${user.chef == true}">
+<c:if test="${user.isChef == true}">
 
             <div class="row justify-content-center">
                 <div class="col-md-6">

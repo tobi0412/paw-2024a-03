@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderService {
-    Order create( int user, int chef, Timestamp date, String payment);
+    Order create( int user, int chef, Timestamp date, String payment, int[] idDish, int[] cants);
+    Order create( int user, int chef, Timestamp date, String payment, int idDish, int cant);
     List<Order> getOrders(int userId);
     String getCookName(int chef);
     Timestamp getDate(int idOrder);
