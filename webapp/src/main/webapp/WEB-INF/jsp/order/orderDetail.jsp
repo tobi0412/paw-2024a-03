@@ -16,21 +16,24 @@
 <%@ include file="../components/AppBar.jsp" %>
         <div class="col-md-6 mx-auto" style="margin-top:20px">
             <div class="list-group">
+                <c:set var="totalPrice" value="0"/>
                 <c:forEach var="order" items="${orderDetails}">
-                    <c:url var="goToSelectedDish" value="/order/showSelectedDish/${order.idDish}" />
-                    <div class="product d-flex justify-content-center" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.idDish}" />
+                    <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
                             <h5 class="mb-1">${order.dishName}</h5>
                             <h6>Cantidad:${order.quantity}</h6>
                             <h6>$${order.dishPrice * order.quantity}</h6>
+                            <c:set var="totalPrice" value="${totalPrice + (order.dishPrice * order.quantity)}" />
                         </div>
                     </div>
                 </c:forEach>
+                <h3>Total: $${totalPrice}</h3>
                 <c:url var="goBack" value="/profile/myOrders/"/>
                 <!--todo SACAR CENTER -->
                 <center>
                     <a href="${goBack}">
-                        <button class="button text-center" style="width:min-content">Volver</button>
+                        <button class="button2 text-center mt-4" style="width:min-content">Volver</button>
                     </a>
                 </center>
             </div>
