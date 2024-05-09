@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ public class CategoryServiceImpl implements CategoryService {
         this.categoryDao = categoryDao;
     }
 
+    @Transactional (readOnly = true)
     @Override
     public List<Category> getCategories() {
         LOGGER.atDebug().setMessage("Getting all categories").log();
@@ -30,25 +32,24 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryDao.getCategories();
     }
 
-    @Override
-    public List<Category> getCategoriesAndCant() {
-        LOGGER.atDebug().setMessage("Getting categories and quantity").log();
-        return categoryDao.getCategoriesAndCant();
-    }
-
+    @Transactional (readOnly = true)
     @Override
     public List<Category> getCategoriesAndCant(int user) {
         LOGGER.atDebug().setMessage("Getting categories and quantity not considering user: {}").addArgument(user).log();
 
+        if(user == -1){
+            return categoryDao.getCategoriesAndCant();
+        }
+
         return categoryDao.getCategoriesAndCant(user);
     }
-
+    @Transactional (readOnly = true)
     @Override
     public List<Category> getCategoriesAndCantFromChef(int fkChef){
         LOGGER.atDebug().setMessage("Getting categories and quantity from chef: {}").addArgument(fkChef).log();
         return categoryDao.getCategoriesAndCantFromChef(fkChef);
     }
-
+    @Transactional (readOnly = true)
     @Override
     public List<Category> getCategoriesFromChef (int fkChef){
         LOGGER.atDebug().setMessage("Getting categories from chef: {}").addArgument(fkChef).log();

@@ -66,16 +66,12 @@ public class ChefMenuController {
             @PathVariable("userId")int userId,
             @RequestParam(value = "category", required = false) int[] category){
 
-
-        // TODO: REPLICAR ESTE COMPORTAMIENTO PARA TODOS LOS OPTIONAL
         Chef u= chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         List<Dish> dishes;
-        if(category == null) {
-            dishes = dishService.getDishByUser(userId);
-        }else{
-            dishes = dishService.getDishByUserAndCategories(userId,category);
-        }
+
+        dishes = dishService.getDishByUser(userId,category);
+
         List<Category> categories = categoryService.getCategoriesAndCantFromChef(userId);
         LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
         mav.addObject("categories",categories);

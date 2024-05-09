@@ -69,45 +69,17 @@ public class MainController  {
         List<Chef> chefs;
         List<Category> categories;
         List<Neighborhood> neighborhoods;
-        if(current == null) {
-            if (neighborhood == null && category == null) {
-                dishes = dishService.getDishes(currentPage);
-                chefs = chefService.getChefs();
-            }
-            else if(neighborhood == null) {
-                dishes = dishService.getDishByCategory(category, currentPage);
-                chefs = chefService.getChefsByCategory(category);
-            }
-            else if(category == null) {
-                dishes = dishService.getDishByNeighbourhood(neighborhood, currentPage);
-                chefs = chefService.getChefsByNeighborhood(neighborhood);
-            }
-            else{
-                dishes = dishService.getDishByCategoryandNeighborhood(category, neighborhood, currentPage);
-                chefs = chefService.getChefsByCategoryAndNeighborhood(category,neighborhood);
-            }
-            categories = categoryService.getCategoriesAndCant();
-            neighborhoods = neighborhoodService.getNeighborhoodsAndCant();
-        } else {
-        if (neighborhood == null && category == null) {
-            dishes = dishService.getDishes(currentPage, current.getId());
-            chefs = chefService.getChefs();
+        int id = -1;
+        if(current != null) {
+            id = current.getId();
         }
-        else if(neighborhood == null) {
-            dishes = dishService.getDishByCategory(category, currentPage, current.getId());
-            chefs = chefService.getChefsByCategory(category);
-        }
-        else if(category == null) {
-            dishes = dishService.getDishByNeighbourhood(neighborhood, currentPage, current.getId());
-            chefs = chefService.getChefsByNeighborhood(neighborhood);
-        }
-        else{
-            dishes = dishService.getDishByCategoryandNeighborhood(category, neighborhood, currentPage,current.getId());
-            chefs = chefService.getChefsByCategoryAndNeighborhood(category,neighborhood);
-        }
-            categories = categoryService.getCategoriesAndCant(current.getId());
-            neighborhoods = neighborhoodService.getNeighborhoodsAndCant(current.getId());
-        }
+
+        dishes = dishService.getDishes(category, neighborhood,currentPage,id);
+        chefs = chefService.getChefs(category,neighborhood);
+
+        categories = categoryService.getCategoriesAndCant(id);
+        neighborhoods = neighborhoodService.getNeighborhoodsAndCant(id);
+
 
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c.getId()));

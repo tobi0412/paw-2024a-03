@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
         this.dishService = dishService;
     }
 
+    @Transactional(readOnly = false)
     @Override
     public OrderDetails create(int id_order, int id_dish, int quantity) {
         LOGGER.atDebug().setMessage("Creating detail for order with ID: {}. Dish: {}, Quantity: {}")
@@ -39,6 +41,7 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
         return orderDetailsDao.create(id_order, id_dish, quantity);
     }
 
+    @Transactional (readOnly = false)
     @Override
     public void create(int id_order, int[] id_dish, int[] quantity) {
         LOGGER.atDebug().setMessage("Creating details for order with ID: {}. Dishes: {}, Quantities: {}")
@@ -50,6 +53,7 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
         orderDetailsDao.create(id_order, id_dish, quantity);
     }
 
+    @Transactional (readOnly = true)
     @Override
     public List<OrderDetails> getOrderDetails(int id_order) {
         LOGGER.atDebug().setMessage("Getting details for order with ID: {}").addArgument(id_order).log();

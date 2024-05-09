@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
         this.neighborhoodDao = neighborhoodDao;
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<Neighborhood> getNeighborhoods(){
         LOGGER.atDebug().setMessage("Getting neighborhoods").log();
@@ -30,15 +32,15 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
         return neighborhoodDao.getNeighborhoods();
     }
 
-    @Override
-    public List<Neighborhood> getNeighborhoodsAndCant() {
-        LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity").log();
 
-        return neighborhoodDao.getNeighborhoodsAndCant();
-    }
+    @Transactional (readOnly = true)
     @Override
     public List<Neighborhood> getNeighborhoodsAndCant(int user) {
         LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity for user: {}").addArgument(user).log();
+
+        if(user == 1){
+            return neighborhoodDao.getNeighborhoodsAndCant();
+        }
 
         return neighborhoodDao.getNeighborhoodsAndCant(user);
     }

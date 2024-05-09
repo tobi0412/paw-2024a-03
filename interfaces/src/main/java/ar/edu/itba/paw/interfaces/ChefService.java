@@ -11,9 +11,6 @@ import java.util.Optional;
 public interface ChefService {
 
     void registerChef(int idUser, int fkNeighborhood, String address, MultipartFile image, String description) throws IOException;
-    List<Chef> getChefs();
-    List<Chef>getChefsByCategory(int[] fkCat);
-    List<Chef>getChefsByNeighborhood(int[] fkNeigh);
-    List<Chef>getChefsByCategoryAndNeighborhood(int[] fkCat, int[] fkNeigh);
+    List<Chef>getChefs(int[] fkCat, int[] fkNeigh);
     Optional<Chef> findChefById(int id);
 }

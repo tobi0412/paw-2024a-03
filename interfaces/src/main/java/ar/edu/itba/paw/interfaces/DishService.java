@@ -9,25 +9,12 @@ import java.util.Optional;
 
 public interface DishService {
     Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, MultipartFile image, int fkUser) throws IOException;
-    List<Dish> getDishes(int page);
-    List<Dish> getDishes(int page, int user);
 
     Optional<Dish> getDishById(int dishId);
 
-    List<Dish> getDishByNeighbourhood(int[] fkBarrio, int page);
-
-    List<Dish> getDishByCategory(int category[], int page);
-    List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page);
-
-    List<Dish> getDishByNeighbourhood(int[] fkBarrio, int page, int user);
-
-    List<Dish> getDishByCategory(int category[], int page, int user);
-
-    List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user);
-
-    List<Dish> getDishByUser(int fkUser);
+    List<Dish> getDishes(int[] category, int[] neighborhood, int page,int userId);
     List<Dish> searchDishesByName(String text);
-    List<Dish> getDishByUserAndCategories(int userId,int []category);
+    List<Dish> getDishByUser(int userId,int []category);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
     void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, int image);
     void setAvailability(int dishId, boolean status);

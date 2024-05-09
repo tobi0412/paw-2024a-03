@@ -40,12 +40,12 @@ public class NeighborhoodDaoJdbc implements NeighborhoodDao {
 
     @Override
     public List<Neighborhood> getNeighborhoodsAndCant() {
-        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,n.name, count(*) as cant from neighborhood n INNER JOIN chef c on c.fk_neighborhood = n.id_neighborhood inner join users u on u.id_user = c.id_chef  inner join dish d on d.fk_user = u.id_user where d.deleted = false group by id_neighborhood order by name asc", ROW_MAPPER_WITH_CANT);
+        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,n.name, count(*) as cant from neighborhood n INNER JOIN chef c on c.fk_neighborhood = n.id_neighborhood inner join users u on u.id_user = c.id_chef  inner join dish d on d.fk_user = u.id_user where d.status = true AND d.deleted = false group by id_neighborhood order by name asc", ROW_MAPPER_WITH_CANT);
         return list;
     }
     @Override
     public List<Neighborhood> getNeighborhoodsAndCant(int user) {
-        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,n.name, count(*) as cant from neighborhood n INNER JOIN chef c on c.fk_neighborhood = n.id_neighborhood inner join users u on u.id_user = c.id_chef  inner join dish d on d.fk_user = u.id_user  where d.deleted = false "+ "AND d.fk_user !=" + user + " group by id_neighborhood order by name asc", ROW_MAPPER_WITH_CANT);
+        final List<Neighborhood> list = jdbcTemplate.query("select id_neighborhood,n.name, count(*) as cant from neighborhood n INNER JOIN chef c on c.fk_neighborhood = n.id_neighborhood inner join users u on u.id_user = c.id_chef  inner join dish d on d.fk_user = u.id_user  where d.status = true AND d.deleted = false "+ "AND d.fk_user !=" + user + " group by id_neighborhood order by name asc", ROW_MAPPER_WITH_CANT);
         return list;
     }
 

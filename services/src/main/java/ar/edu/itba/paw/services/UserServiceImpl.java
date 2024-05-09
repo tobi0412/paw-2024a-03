@@ -29,6 +29,7 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
+    @Transactional (readOnly = true)
     @Override
     public Optional<User> findById(int id) {
         LOGGER.atDebug().setMessage("Searching user {}").addArgument(id).log();
@@ -36,13 +37,14 @@ public class UserServiceImpl implements UserService {
     }
 
 
+    @Transactional (readOnly = true)
     @Override
     public User login(String mail, String password) {
         LOGGER.atDebug().setMessage("Login user with mail: {}").addArgument(mail).log();
         return userDao.login(mail,passwordEncoder.encode(password));
     }
 
-    @Transactional
+    @Transactional (readOnly = false)
     @Override
     public User register(String first_name, String last_name, String email, String password, String phone) {
         LOGGER.atDebug()
@@ -55,24 +57,28 @@ public class UserServiceImpl implements UserService {
         return userDao.register(first_name,last_name,email,passwordEncoder.encode(password),phone);
     }
 
+    @Transactional (readOnly = true)
     @Override
     public boolean mailAvailable(final String mail){
         LOGGER.atDebug().setMessage("Checking if mail {} is available").addArgument(mail).log();
         return userDao.mailAvailable(mail);
     }
 
+    @Transactional (readOnly = true)
     @Override
     public Optional<User> findByMail(String username) {
         LOGGER.atDebug().setMessage("Searching user with mail {}").addArgument(username).log();
         return userDao.findByMail(username);
     }
 
+    @Transactional (readOnly = false)
     @Override
     public void changePassword(String email,String password){
         LOGGER.atDebug().setMessage("Changing password for user with email: {}").addArgument(email).log();
         userDao.changePassword(email,passwordEncoder.encode(password));
     }
 
+    @Transactional (readOnly = false)
     @Override
     public void setIsChef(int id_user){
         LOGGER.atDebug().setMessage("Set chef for user with id: {}").addArgument(id_user).log();

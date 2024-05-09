@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -28,41 +29,28 @@ public class ChefServiceImpl implements ChefService {
         this.chefDao = chefDao;
         this.imageService=imageService;
     }
-
+    @Transactional(readOnly = false)
     @Override
     public void registerChef(int id_user, int fk_neighborhood, String address, MultipartFile image, String description) throws IOException {
         LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(id_user).log();
         int fkImg = imageService.uploadImage(image);
         chefDao.registerChef(id_user,fk_neighborhood,address,fkImg,description);
     }
-
+    @Transactional (readOnly = true)
     @Override
-    public List<Chef> getChefs() {
+    public List<Chef> getChefs(int[] fkCat, int[] fkNeigh) {
         LOGGER.atDebug().setMessage("Getting all chefs").log();
-        return chefDao.getChefs();
+        if(fkCat == null && fkNeigh == null) {
+            return chefDao.getChefs();
+        }else if(fkCat!=null && fkNeigh == null){
+            return chefDao.getChefsByCategory(fkCat);
+        }else if(fkCat == null){
+            return chefDao.getChefsByNeighborhood(fkNeigh);
+        }
+        return chefDao.getChefsByCategoryAndNeighborhood(fkCat,fkNeigh);
     }
 
-    @Override
-    public List<Chef> getChefsByCategory(int[] fk_cat) {
-        LOGGER.atDebug().setMessage("Getting chefs with categories {}").addArgument(fk_cat).log();
-        return chefDao.getChefsByCategory(fk_cat);
-    }
-
-    @Override
-    public List<Chef> getChefsByNeighborhood(int[] fk_neigh) {
-        LOGGER.atDebug().setMessage("Getting chefs with neighborhoods {}").addArgument(fk_neigh).log();
-        return chefDao.getChefsByNeighborhood(fk_neigh);
-    }
-
-    @Override
-    public List<Chef> getChefsByCategoryAndNeighborhood(int[] fk_cat, int[] fk_neigh) {
-        LOGGER.atDebug().setMessage("Getting chefs with neighborhoods {} and categories {}")
-                .addArgument(fk_neigh)
-                .addArgument(fk_cat)
-                .log();
-        return chefDao.getChefsByCategoryAndNeighborhood(fk_cat,fk_neigh);
-    }
-
+    @Transactional (readOnly = true)
     @Override
     public Optional<Chef> findChefById(int id) {
         LOGGER.atDebug().setMessage("Getting chef with ID: {}").addArgument(id).log();
