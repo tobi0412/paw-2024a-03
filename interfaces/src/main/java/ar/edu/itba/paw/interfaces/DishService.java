@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Menu;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -14,7 +15,9 @@ public interface DishService {
 
     List<Dish> getDishes(int[] category, int[] neighborhood, int page,int userId);
     List<Dish> searchDishesByName(String text);
-    List<Dish> getDishByUser(int userId,int []category);
+    List<Dish> getDishByUser(int userId, int []category);
+    Menu getMenuByChef(int chefId);
+    Menu getMenuByChef(int chefId, int[] category);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
 //    boolean nextPage(int currentPage);
     void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, int image);

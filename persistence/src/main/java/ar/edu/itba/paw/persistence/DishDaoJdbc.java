@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.DishDao;
 import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Menu;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -150,6 +151,27 @@ public class DishDaoJdbc implements DishDao {
     public List<Dish> getDishByUser(int fk_user) {
         String sql = "SELECT * FROM dish WHERE fk_user = "+ fk_user+" AND status = true AND deleted = false ORDER BY fk_step ASC";
         return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    @Override
+    public Menu getMenuByChef(int chefId){
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 1  ORDER BY fk_step ASC";
+        String sql2 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 2 ORDER BY fk_step ASC";
+        String sql3 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 3 ORDER BY fk_step ASC";
+
+        return new Menu(jdbcTemplate.query(sql, ROW_MAPPER), jdbcTemplate.query(sql2, ROW_MAPPER), jdbcTemplate.query(sql3, ROW_MAPPER));
+    }
+
+    @Override
+    public Menu getMenuByChef(int chefId, int[] category){
+        if(category==null){
+            return getMenuByChef(chefId);
+        }
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 1 AND fk_category IN " + getCategories(category) + " ORDER BY fk_step ASC";
+        String sql2 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 2 AND fk_category IN " + getCategories(category) + " ORDER BY fk_step ASC";
+        String sql3 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 3 AND fk_category IN " + getCategories(category) + "ORDER BY fk_step ASC";
+
+        return new Menu(jdbcTemplate.query(sql, ROW_MAPPER), jdbcTemplate.query(sql2, ROW_MAPPER), jdbcTemplate.query(sql3, ROW_MAPPER));
     }
 
     @Override

@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.DishDao;
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Menu;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -187,5 +188,17 @@ public class DishServiceImpl implements DishService {
                 .addArgument(fk_user)
                 .log();
         return dishDao.getDishByUserWithoutStatus(fk_user);
+    }
+
+    @Transactional (readOnly = true)
+    @Override
+    public Menu getMenuByChef(int chefId){
+        return dishDao.getMenuByChef(chefId);
+    }
+
+    @Transactional (readOnly = true)
+    @Override
+    public Menu getMenuByChef(int chefId, int[] category){
+        return dishDao.getMenuByChef(chefId, category);
     }
 }

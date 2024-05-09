@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Menu;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +26,9 @@ public interface DishDao {
     List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user);
 
     List<Dish> getDishByUser(int fkUser);
+    Menu getMenuByChef(int chefId);
+    Menu getMenuByChef(int chefId, int[] category);
+
     List<Dish> searchDishesByName(String text);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
     List<Dish> getDishByUserAndCategories(int userId,int []category);

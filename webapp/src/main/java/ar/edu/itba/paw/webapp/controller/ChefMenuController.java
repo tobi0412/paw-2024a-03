@@ -63,15 +63,17 @@ public class ChefMenuController {
 
         Chef u= chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
-        List<Dish> dishes;
 
-        dishes = dishService.getDishByUser(userId,category);
+        Menu menu = dishService.getMenuByChef(userId, category);;
+        mav.addObject("entries", menu.getEntries());
+        mav.addObject("mainDishes", menu.getMainDishes());
+        mav.addObject("desserts", menu.getDesserts());
 
         List<Category> categories = categoryService.getCategoriesAndCantFromChef(userId);
         LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
         mav.addObject("categories",categories);
         mav.addObject("user", u);
-        mav.addObject("dishes", dishes);
+
         mav.addObject("selectedCats", category);
         mav.addObject("isSearch",false);
         return mav;
