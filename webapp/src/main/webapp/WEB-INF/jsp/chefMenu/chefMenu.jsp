@@ -221,6 +221,8 @@
 
 
             </c:if>
+
+             <c:if test="${!isSearch}">
             <c:forEach var="category" items="${categories}">
                 <c:forEach var="selectedCat" items="${selectedCats}">
                     <c:if test="${selectedCat == category.id}">
@@ -261,7 +263,12 @@
                             </c:if>
                         </ul>
                     </nav>
-                    <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
+                    <div style="
+        height: 600px; /* Altura fija */
+        overflow: auto; /* Para habilitar el scrolling */
+        border: 1px solid #ccc; /* Solo para visualización */
+        padding: 10px; /* Espacio interior */
+    " data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                     <c:if test="${entries.size() > 0}">
                             <h4 id="scrollspyHeading1">Entradas</h4>
                             <div class="grid-container">
@@ -353,164 +360,10 @@
                             </div>
                     </c:if>
                     </div>
+             </c:if>
                     </div>
 
 
-<%--                    <c:if test="${entries.size() > 0}">--%>
-<%--                        <div class="row">--%>
-<%--                            <h2>Entradas</h2>--%>
-<%--                        </div>--%>
-<%--                        <div class="grid-container">--%>
-<%--                            <c:forEach var="entry" items="${entries}">--%>
-<%--                                <div class="product">--%>
-<%--                                    <c:url value="/getImage/${entry.fkImage}" var="chefImageUrl" />--%>
-<%--                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${entry.name}', ${entry.price}, ${entry.stock}, '${entry.description}','${chefImageUrl}')" style="cursor: pointer">--%>
-<%--                                        <div style="max-width: 100%; height: 120px; overflow: hidden;">--%>
-
-<%--                                            <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
-<%--                                        </div>--%>
-
-<%--                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${entry.name}</h3>--%>
-<%--                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>--%>
-<%--                                    </div>--%>
-<%--                                    <div class="row">--%>
-<%--                                        <div class="col">--%>
-<%--                                            <input type="number" id="cantidadInput${entry.id}" placeholder="Cantidad" />--%>
-<%--                                        </div>--%>
-<%--                                        <div class="col">--%>
-<%--                                            <button class="button2 mt-2"  onclick="agregar('${entry.name}', document.getElementById('cantidadInput${entry.id}').value, ${entry.id}, parseInt('${entry.price}'.replace(/\./g, '')), ${entry.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">--%>
-<%--                                                Agregar--%>
-<%--                                            </button>--%>
-<%--                                        </div>--%>
-<%--                                        <p>Quedan ${entry.stock} porciones</p>--%>
-<%--                                    </div>--%>
-<%--                                </div>--%>
-<%--                            </c:forEach>--%>
-<%--                        </div>--%>
-<%--                    </c:if>--%>
-<%--                    <c:if test="${mainDishes.size() > 0}">--%>
-<%--                        <div class="row">--%>
-<%--                            <h2>Platos Principales</h2>--%>
-<%--                        </div>--%>
-<%--                        <div class="grid-container">--%>
-<%--                            <c:forEach var="mainDish" items="${mainDishes}">--%>
-<%--                                <div class="product">--%>
-<%--                                    <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl" />--%>
-<%--                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.price}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">--%>
-<%--                                        <div style="max-width: 100%; height: 120px; overflow: hidden;">--%>
-
-<%--                                            <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
-<%--                                        </div>--%>
-
-<%--                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>--%>
-<%--                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.price}</p>--%>
-<%--                                    </div>--%>
-<%--                                    <div class="row">--%>
-<%--                                        <div class="col">--%>
-<%--                                            <input type="number" id="cantidadInput${mainDish.id}" placeholder="Cantidad" />--%>
-<%--                                        </div>--%>
-<%--                                        <div class="col">--%>
-<%--                                            <button class="button2 mt-2"  onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">--%>
-<%--                                                Agregar--%>
-<%--                                            </button>--%>
-<%--                                        </div>--%>
-<%--                                        <p>Quedan ${mainDish.stock} porciones</p>--%>
-<%--                                    </div>--%>
-<%--                                </div>--%>
-<%--                            </c:forEach>--%>
-<%--                        </div>--%>
-<%--                    </c:if>--%>
-
-<%--                    <c:if test="${desserts.size() > 0}">--%>
-<%--                        <div class="row">--%>
-<%--                            <h2>Postres</h2>--%>
-<%--                        </div>--%>
-<%--                        <div class="grid-container">--%>
-<%--                            <c:forEach var="dessert" items="${desserts}">--%>
-<%--                                <div class="product">--%>
-<%--                                    <c:url value="/getImage/${dessert.fkImage}" var="chefImageUrl" />--%>
-<%--                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${dessert.name}', ${dessert.price}, ${dessert.stock}, '${dessert.description}','${chefImageUrl}')" style="cursor: pointer">--%>
-<%--                                        <div style="max-width: 100%; height: 120px; overflow: hidden;">--%>
-
-<%--                                            <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
-<%--                                        </div>--%>
-
-<%--                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dessert.name}</h3>--%>
-<%--                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dessert.price}</p>--%>
-<%--                                    </div>--%>
-<%--                                    <div class="row">--%>
-<%--                                        <div class="col">--%>
-<%--                                            <input type="number" id="cantidadInput${dessert.id}" placeholder="Cantidad" />--%>
-<%--                                        </div>--%>
-<%--                                        <div class="col">--%>
-<%--                                            <button class="button2 mt-2"  onclick="agregar('${dessert.name}', document.getElementById('cantidadInput${dessert.id}').value, ${dessert.id}, parseInt('${dessert.price}'.replace(/\./g, '')), ${dessert.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">--%>
-<%--                                                Agregar--%>
-<%--                                            </button>--%>
-<%--                                        </div>--%>
-<%--                                        <p>Quedan ${dessert.stock} porciones</p>--%>
-<%--                                    </div>--%>
-<%--                                </div>--%>
-<%--                            </c:forEach>--%>
-<%--                        </div>--%>
-<%--                    </c:if>--%>
-
-<%--            <div class="grid-container" style="margin:10px;">--%>
-<%--                <c:set var="currentStep" value="" />--%>
-<%--                <c:forEach var="dish" items="${dishes}">--%>
-<%--                    <!-- Verificar si el paso actual es diferente al anterior -->--%>
-<%--                    <c:if test="${!isSearch}">--%>
-<%--                        <c:if test="${dish.fkStep ne currentStep}">--%>
-<%--                            <!-- Mostrar el encabezado correspondiente -->--%>
-<%--                            <c:choose>--%>
-<%--                                <c:when test="${dish.fkStep eq 1}">--%>
-<%--                                <div class="row">--%>
-<%--                                    <h2>Entradas</h2>--%>
-<%--                                </div>--%>
-<%--                                </c:when>--%>
-<%--                                <c:when test="${dish.fkStep eq 2}">--%>
-<%--                                    <div class="row">--%>
-<%--                                        <h2>Platos Principales</h2>--%>
-<%--                                    </div>--%>
-<%--                                </c:when>--%>
-<%--                                <c:when test="${dish.fkStep eq 3}">--%>
-<%--                                    <div class="row">--%>
-<%--                                        <h2>Postres</h2>--%>
-<%--                                    </div>--%>
-<%--                                </c:when>--%>
-<%--                            </c:choose>--%>
-<%--                            <!-- Actualizar el valor del paso actual -->--%>
-<%--                            <c:set var="currentStep" value="${dish.fkStep}" />--%>
-<%--                        </c:if>--%>
-<%--                    </c:if>--%>
-<%--                    <!-- Aquí va el código para mostrar cada plato -->--%>
-<%--                    <div class="product">--%>
-<%--                        <c:url value="/getImage/${dish.fkImage}" var="chefImageUrl" />--%>
-<%--                        <div data-bs-toggle="modal"  onclick="mostrarModal('${dish.name}', ${dish.price}, ${dish.stock}, '${dish.description}','${chefImageUrl}')" style="cursor: pointer">--%>
-<%--                            <div style="max-width: 100%; height: 120px; overflow: hidden;">--%>
-
-<%--                                <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
-<%--                            </div>--%>
-
-<%--                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>--%>
-<%--                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>--%>
-<%--                        </div>--%>
-<%--                        <div class="row">--%>
-<%--                            <div class="col">--%>
-<%--                                <input type="number" id="cantidadInput${dish.id}" placeholder="Cantidad" />--%>
-<%--                            </div>--%>
-<%--                            <div class="col">--%>
-<%--                                <button class="button2 mt-2"  onclick="agregar('${dish.name}', document.getElementById('cantidadInput${dish.id}').value, ${dish.id}, parseInt('${dish.price}'.replace(/\./g, '')), ${dish.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">--%>
-<%--                                    Agregar--%>
-<%--                                </button>--%>
-<%--                            </div>--%>
-<%--                            <p>Quedan ${dish.stock} porciones</p>--%>
-<%--                        </div>--%>
-<%--                    </div>--%>
-
-<%--                </c:forEach>--%>
-
-<%--            </div>--%>
-<%--        </div>--%>
 
         <div class="col-3">
             <div class="card" style="margin:10px;">
