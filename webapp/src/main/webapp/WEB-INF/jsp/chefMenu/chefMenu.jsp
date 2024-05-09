@@ -154,14 +154,14 @@
                 </div>
             </div>
 
-        <div class="row">
+        <div class="row" style="margin-left:5px;">
             <c:if test="${!isSearch}">
             <div class="col-2">
             <form method="get">
                 <div class="row">
                     <h6>Filtrar por Categoría:</h6>
                 </div>
-                <div class="row ml-4">
+                <div class="row ml-4" style="margin-left:10px;">
                     <div class="form-check lista-scroll">
                         <c:forEach var="category" items="${categories}">
                             <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
@@ -177,7 +177,7 @@
                     <br>
                 </div>
 
-                <button class="apply-button">Aplicar Filtros</button>
+                <button class="apply-button" style="margin-left:5px;">Aplicar Filtros</button>
                 <c:if test="${not empty selectedCats}">
                     <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
                 </c:if>
@@ -261,8 +261,8 @@
                             </c:if>
                         </ul>
                     </nav>
+                    <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                     <c:if test="${entries.size() > 0}">
-                        <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                             <h4 id="scrollspyHeading1">Entradas</h4>
                             <div class="grid-container">
                                 <c:forEach var="entry" items="${entries}">
@@ -291,10 +291,8 @@
                                     </div>
                                 </c:forEach>
                             </div>
-                        </div>
                     </c:if>
                     <c:if test="${mainDishes.size() > 0}">
-                        <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                             <h4 id="scrollspyHeading2">Platos Principales</h4>
                             <div class="grid-container">
                                 <c:forEach var="mainDish" items="${mainDishes}">
@@ -323,10 +321,8 @@
                                     </div>
                                 </c:forEach>
                             </div>
-                        </div>
                     </c:if>
                     <c:if test="${desserts.size() > 0}">
-                        <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                             <h4 id="scrollspyHeading3">Postres</h4>
                             <div class="grid-container">
                                 <c:forEach var="dessert" items="${desserts}">
@@ -355,8 +351,8 @@
                                     </div>
                                 </c:forEach>
                             </div>
-                        </div>
                     </c:if>
+                    </div>
                     </div>
 
 

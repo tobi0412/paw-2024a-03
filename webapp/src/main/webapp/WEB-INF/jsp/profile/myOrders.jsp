@@ -30,8 +30,8 @@
         </div>
     </c:if>
 <c:if test="${orders.size()!=0}">
-<h4 style="text-align: center;">Mis pedidos</h4>
-<div class="col-md-6 mx-auto" style="margin-top:20px">
+<h4 class="text-center">Mis pedidos</h4>
+<div class="col mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="order" items="${orders}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.idOrder}" />
@@ -40,21 +40,19 @@
                     <h5 class="mb-1">${chefs[loop.index].name}</h5>
                     <span class="badge rounded-pill bg-dark">${order.status}</span>
                     <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
+                    <c:if test="${order.status eq 'Pendiente de pago'}">
+                        <div class="btn-group">
+                            <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
+                            <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
+                                <input type="submit" class="btn btn-success" value="Marcar como pagado">
+                            </form:form>
+                            <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
+                            <form:form action="${reg2}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
+                                <input type="submit" class="btn btn-danger" value="Cancelar pedido">
+                            </form:form>
+                        </div>
+                    </c:if>
                 </div>
-                <c:if test="${order.status eq 'Pendiente de pago'}">
-                    <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
-                    <div class="col-md-6">
-                        <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Marcar como pago">
-                        </form:form>
-                    </div>
-                    <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
-                    <div class="col-md-6">
-                        <form:form action="${reg2}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                            <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Cancelar pedido">
-                        </form:form>
-                    </div>
-                </c:if>
             </div>
         </c:forEach>
     </div>
