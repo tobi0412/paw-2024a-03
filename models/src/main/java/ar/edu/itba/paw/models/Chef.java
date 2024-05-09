@@ -19,7 +19,7 @@ public class Chef extends User {
     }
 
     public Chef(User u, int fkNeighborhood, String address, int fkImage,  String description ){
-        super(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isChef());
+        super(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isIsChef());
         this.fkNeighborhood = fkNeighborhood;
         this.address = address;
         this.fkImage = fkImage;

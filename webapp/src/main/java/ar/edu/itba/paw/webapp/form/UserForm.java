@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.validation.UniqueEmail;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
@@ -14,12 +12,12 @@ public class UserForm {
     @NotEmpty
     @Size(min=3, max = 255)
     @Pattern(regexp = "[a-zA-Z ]+")
-    private String first_name;
+    private String firstName;
 
     @NotEmpty
     @Size(min=3, max = 255)
     @Pattern(regexp = "[a-zA-Z ]+")
-    private String last_name;
+    private String lastName;
 
     @Email
     @NotEmpty
@@ -71,20 +69,20 @@ public class UserForm {
         this.mail = mail;
     }
 
-    public String getLast_name() {
-        return last_name;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setLast_name(String last_name) {
-        this.last_name = last_name;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
-    public String getFirst_name() {
-        return first_name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public void setFirst_name(String first_name) {
-        this.first_name = first_name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
     }
 }
 

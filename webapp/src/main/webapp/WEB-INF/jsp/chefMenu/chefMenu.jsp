@@ -182,7 +182,7 @@
                 </div>
 
                 <button class="apply-button">Aplicar Filtros</button>
-                <c:if test="${not empty selected_cats}">
+                <c:if test="${not empty selectedCats}">
                     <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
                 </c:if>
             </form>
@@ -194,8 +194,8 @@
                     <h3>Resultado de busqueda para <i>${searchResult}</i></h3>
             </c:if>
             <c:forEach var="category" items="${categories}">
-                <c:forEach var="selected_cat" items="${selected_cats}">
-                    <c:if test="${selected_cat == category.id}">
+                <c:forEach var="selectedCat" items="${selectedCats}">
+                    <c:if test="${selectedCat == category.id}">
                         <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
                                 ${category.name}
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">

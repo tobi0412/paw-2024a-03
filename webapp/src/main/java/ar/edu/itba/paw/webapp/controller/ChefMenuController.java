@@ -80,7 +80,7 @@ public class ChefMenuController {
         mav.addObject("categories",categories);
         mav.addObject("user", u);
         mav.addObject("dishes", dishes);
-        mav.addObject("selected_cats", category);
+        mav.addObject("selectedCats", category);
         mav.addObject("isSearch",false);
 
         return mav;

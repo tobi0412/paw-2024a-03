@@ -25,19 +25,19 @@
     <c:url value="/register" var="create"/>
     <form:form action="${create}" method="post" modelAttribute="userForm">
         <div class="row">
-            <label for="first_name" class="form-label">
+            <label for="firstName" class="form-label">
                 Nombre:
-                <form:input path="first_name" placeholder="Nombre" type="text" class="form-control"/>
+                <form:input path="firstName" placeholder="Nombre" type="text" class="form-control"/>
             </label>
-            <form:errors path="first_name" element="p" cssClass="error"/>
+            <form:errors path="firstName" element="p" cssClass="error"/>
         </div>
 
         <div class="row">
-            <label for="last_name" class="form-label">
+            <label for="lastName" class="form-label">
                 Apellido:
-                <form:input path="last_name" placeholder="Apellido" type="text" class="form-control"/>
+                <form:input path="lastName" placeholder="Apellido" type="text" class="form-control"/>
             </label>
-            <form:errors path="last_name" element="p" cssClass="error"/>
+            <form:errors path="lastName" element="p" cssClass="error"/>
         </div>
 
 

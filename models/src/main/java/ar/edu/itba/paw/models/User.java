@@ -8,6 +8,9 @@ public class User {
     private String email;
     private int phoneNumber;
     private String password;
+
+
+
     private boolean isChef;
 
 
@@ -59,13 +62,12 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
-
-
-    public boolean isChef() {
+    public boolean isIsChef() {
         return isChef;
     }
 
     public void setChef(boolean chef) {
-        this.isChef = chef;
+        isChef = chef;
     }
+
 }

@@ -34,7 +34,7 @@
 
                 <div class="row">
                     <div class="col">
-                        <form:select path="fk_neighborhood">
+                        <form:select path="fkNeighborhood">
                             <c:forEach var="neighborhood" items="${neighborhoods}">
                                 <option value="${neighborhood.id}">${neighborhood.name}</option>
                             </c:forEach>

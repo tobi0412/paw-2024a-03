@@ -7,17 +7,19 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <c:if test="${currentUser.is_chef == true}">
-                    <li class="nav-item">
-                        <c:url var="createDish" value="/dish/createDish" />
-                        <a class="nav-link active" aria-current="page" href="${createDish}" style="color:white"><spring:message code="components.AppBar.createDish"/></a>
-                    </li>
-                </c:if>
-                <c:if test="${currentUser.is_chef == false}">
-                    <li class="nav-item">
-                        <c:url var="registerChef" value="/profile/registerChef" />
-                        <a class="nav-link active" aria-current="page" href="${registerChef}" style="color:white"><spring:message code="components.AppBar.iWantToCook"/></a>
-                    </li>
+                <c:if test="${currentUser != null}">
+                    <c:if test="${currentUser.isChef == true}">
+                        <li class="nav-item">
+                            <c:url var="createDish" value="/dish/createDish" />
+                            <a class="nav-link active" aria-current="page" href="${createDish}" style="color:white"><spring:message code="components.AppBar.createDish"/></a>
+                        </li>
+                    </c:if>
+                    <c:if test="${currentUser.isChef == false}">
+                        <li class="nav-item">
+                            <c:url var="registerChef" value="/profile/registerChef" />
+                            <a class="nav-link active" aria-current="page" href="${registerChef}" style="color:white"><spring:message code="components.AppBar.iWantToCook"/></a>
+                        </li>
+                    </c:if>
                 </c:if>
                 <c:if test="${currentUser == null}">
                     <c:url var="login" value="/login" />
@@ -33,7 +35,7 @@
                         <ul class="dropdown-menu">
                             <c:url var="myProfile" value="/profile/myProfile" />
                             <li><a class="dropdown-item" href="${myProfile}"><spring:message code="components.AppBar.myProfile"/></a></li>
-                            <c:if test="${currentUser.is_chef == true}">
+                            <c:if test="${currentUser.isChef == true}">
                                 <c:url var="myDishes" value="/chef/myDishes" />
                                 <li><a class="dropdown-item" href="${myDishes}"><spring:message code="components.AppBar.myDishes"/></a></li>
                                 <c:url var="mySales" value="/chef/mySales/1" />

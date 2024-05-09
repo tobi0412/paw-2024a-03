@@ -119,8 +119,8 @@ public class MainController  {
         mav.addObject("categories", categories);
         mav.addObject("neighborhoods", neighborhoods);
 
-        mav.addObject("selected_cats", category);
-        mav.addObject("selected_neighbs", neighborhood);
+        mav.addObject("selectedCats", category);
+        mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", current_page);
 
         mav.addObject("dishes", dishes);
@@ -191,7 +191,7 @@ public class MainController  {
             return register(form);
         }
 
-        user_service.register(form.getFirst_name(), form.getLast_name(), form.getMail(), form.getPassword(), form.getPhone());
+        user_service.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
 
         return login();
 

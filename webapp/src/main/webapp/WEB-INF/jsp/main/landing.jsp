@@ -73,7 +73,7 @@
                 </div>
 
                 <button class="apply-button">Aplicar Filtros</button>
-                <c:if test="${not empty selected_neighbs or not empty selected_cats}">
+                <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                     <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
                 </c:if>
             </form>
@@ -112,7 +112,7 @@
 
         <!-- Grilla de productos -->
             <h4>Platos:</h4>
-            <c:if test="${not empty selected_neighbs or not empty selected_cats}">
+            <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                 <div class="row">
                     <div class="col">
                         <h6>Filtros aplicados:</h6>
