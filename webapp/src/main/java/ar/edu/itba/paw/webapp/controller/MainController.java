@@ -66,6 +66,7 @@ public class MainController  {
 
         final ModelAndView mav = new ModelAndView("main/landing");
 
+
         int id = -1;
         if(current != null) {
             id = current.getId();
@@ -89,6 +90,7 @@ public class MainController  {
 
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",false);
+
         // Ver si se puede hacer mas eficiente
         List<Dish> dishes1=dishService.getDishes(category, neighborhood,currentPage+1,id);
 

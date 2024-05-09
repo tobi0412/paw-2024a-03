@@ -43,8 +43,8 @@
                     <div class="form-check lista-scroll">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
                             <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="n${neighborhood.id}"
-                            <c:forEach var="selected_neighb" items="${selected_neighbs}">
-                                   <c:if test="${selected_neighb == neighborhood.id}">checked</c:if>
+                            <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
+                                   <c:if test="${selectedNeighb == neighborhood.id}">checked</c:if>
                             </c:forEach>>
                             <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
                         </c:forEach>
@@ -60,8 +60,8 @@
                     <div class="form-check lista-scroll">
                         <c:forEach var="category" items="${categories}">
                             <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
-                            <c:forEach var="selected_cat" items="${selected_cats}">
-                                   <c:if test="${selected_cat == category.id}">checked</c:if>
+                            <c:forEach var="selectedCat" items="${selectedCats}">
+                                   <c:if test="${selectedCat == category.id}">checked</c:if>
                             </c:forEach>>
                             <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
                         </c:forEach>
@@ -119,8 +119,8 @@
                     </div>
                     <div class="d-flex flex-row mb-3">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <c:forEach var="selected_neighb" items="${selected_neighbs}">
-                                <c:if test="${selected_neighb == neighborhood.id}">
+                            <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
+                                <c:if test="${selectedNeighb == neighborhood.id}">
                                     <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
                                                 ${neighborhood.name}
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
@@ -131,8 +131,8 @@
                             </c:forEach>
                         </c:forEach>
                         <c:forEach var="category" items="${categories}">
-                            <c:forEach var="selected_cat" items="${selected_cats}">
-                                <c:if test="${selected_cat == category.id}">
+                            <c:forEach var="selectedCat" items="${selectedCats}">
+                                <c:if test="${selectedCat == category.id}">
                                         <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
                                                     ${category.name}
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
@@ -174,9 +174,9 @@
                         <c:if test="${page > 1}">
                             <li class="page-item">
                                 <c:url var="prevPage" value="/landing/${page - 1}">
-                                    <c:if test="${not empty selectedCats}">
-                                        <c:param name="category" value="${selectedCats}"/>
-                                    </c:if>
+                                    <c:forEach var="catId" items="${selectedCats}">
+                                        <c:param name="category" value="${catId}"/>
+                                    </c:forEach>
                                     <c:forEach var="neighborhoodId" items="${selectedNeighbs}">
                                         <c:param name="neighborhood" value="${neighborhoodId}"/>
                                     </c:forEach>
@@ -200,9 +200,9 @@
                         <c:if test="${nextPage}">
                             <li class="page-item">
                                 <c:url var="nextPage" value="/landing/${page + 1}">
-                                    <c:if test="${not empty selectedCats}">
-                                        <c:param name="category" value="${selectedCats}"/>
-                                    </c:if>
+                                    <c:forEach var="catId" items="${selectedCats}">
+                                        <c:param name="category" value="${catId}"/>
+                                    </c:forEach>
                                     <c:forEach var="neighborhoodId" items="${selectedNeighbs}">
                                         <c:param name="neighborhood" value="${neighborhoodId}"/>
                                     </c:forEach>
@@ -238,36 +238,25 @@
     function validateSearch() {
         var searchInput = document.getElementById('search-input').value.trim();
         if (searchInput === '') {
-            return false; // Impide que se envíe el formulario
+            return false;
         }
-        // Si se ha ingresado texto, el formulario se enviará normalmente
         return true;
     }
 
     function removeFilterFromURL(paramName, paramValue) {
-        // Obtiene la URL actual
         var url = new URL(window.location.href);
-        // Obtiene los parámetros de la URL
         var searchParams = new URLSearchParams(url.search);
-        // Elimina el parámetro de filtro especificado de los parámetros de la URL
         searchParams.delete(paramName, paramValue);
-        // Actualiza la búsqueda de la URL con los parámetros modificados
         url.search = searchParams.toString();
-        // Navega a la nueva URL sin el parámetro de filtro
         window.location.href = url.toString();
     }
 
     function removeFilters(paramName1, paramName2) {
-        // Obtiene la URL actual
         var url = new URL(window.location.href);
-        // Obtiene los parámetros de la URL
         var searchParams = new URLSearchParams(url.search);
-        // Elimina el parámetro de filtro especificado de los parámetros de la URL
         searchParams.delete(paramName1);
         searchParams.delete(paramName2);
-        // Actualiza la búsqueda de la URL con los parámetros modificados
         url.search = searchParams.toString();
-        // Navega a la nueva URL sin el parámetro de filtro
         window.location.href = url.toString();
         event.preventDefault();
     }
