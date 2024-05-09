@@ -6,26 +6,6 @@ public class UpdateStockForm {
     @PositiveOrZero
     private int stock;
 
-    private int idDish;
-
-    private int idUser;
-
-    public int getIdUser() {
-        return idUser;
-    }
-
-    public void setIdUser(int idUser) {
-        this.idUser = idUser;
-    }
-
-    public int getIdDish() {
-        return idDish;
-    }
-
-    public void setIdDish(int idDish) {
-        this.idDish = idDish;
-    }
-
     public int getStock() {
         return stock;
     }

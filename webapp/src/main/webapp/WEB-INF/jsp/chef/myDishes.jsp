@@ -96,7 +96,7 @@
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message code="chef.myDishes.price" arguments="${dish.price}" htmlEscape="true"/></p>
                     </div>
                     <div class>
-                        <c:url value="/chef/updateStockDish" var="reg"/>
+                        <c:url value="/chef/updateStockDish/${dish.id}" var="reg"/>
                         <form:form action="${reg}" method="post" modelAttribute="updateStockForm" enctype="multipart/form-data">
                             <div>
                                 <spring:message code="chef.myDishes.stock" var="stock"/>
@@ -105,8 +105,6 @@
                                 <form:input path="stock" type="number" id="stock_${dish.id}" name="stock" value="${stock}" />
                                 <form:errors path="stock" element="p" cssStyle="color:red"/>
                             </div>
-                            <input type="hidden" id="orderInput_${dish.id}" name="idDish" value="${dish.id}">
-                            <input type="hidden" id="orderInput_${dish.id}" name="idUser" value="${dish.id}">
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="${update}">
                         </form:form>
 

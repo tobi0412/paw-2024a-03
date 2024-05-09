@@ -46,7 +46,8 @@ public class ChefController {
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/myDishes")
-    public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form, @ModelAttribute("currentUser") User current){
+    public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form,
+                                 @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/myDishes");
         List<Dish> dishes;
         dishes = dishService.getDishByUserWithoutStatus(current.getId());
@@ -55,14 +56,25 @@ public class ChefController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish")
-    public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form, final BindingResult errors, @ModelAttribute("currentUser") User current){
+    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish/{dishId:\\d+}")
+    public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form,
+                                        @PathVariable(value = "dishId", required = true) int dishId,
+                                        final BindingResult errors,
+                                        @ModelAttribute("currentUser") User current){
         if(errors.hasErrors()){
             LOGGER.atInfo().setMessage("An error has ocurred, redirect to myDishes").log();
-            return myDishes(form, current);
+            return updateStockDish(form,dishId,current);
         }
-        dishService.updateStock(current.getId(), form.getStock(), form.getIdDish());
+        dishService.updateStock(current.getId(), form.getStock(), dishId);
         LOGGER.atDebug().setMessage("Update stock and recirect to myDishes").log();
+        return new ModelAndView("redirect:/chef/myDishes");
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/updateStockDish/{dishId:\\d+}")
+    public ModelAndView updateStockDish(@ModelAttribute("updateStockForm") UpdateStockForm form,
+                                        @PathVariable int dishId,
+                                        @ModelAttribute("currentUser") User current){
+
         return new ModelAndView("redirect:/chef/myDishes");
     }
 

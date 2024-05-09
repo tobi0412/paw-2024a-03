@@ -38,7 +38,7 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
     public List<Neighborhood> getNeighborhoodsAndCant(int user) {
         LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity for user: {}").addArgument(user).log();
 
-        if(user == 1){
+        if(user == -1){
             return neighborhoodDao.getNeighborhoodsAndCant();
         }
 
