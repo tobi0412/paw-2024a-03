@@ -16,7 +16,7 @@
 
 <div class="container-createDish">
     <h2>Mi Perfil</h2>
-    <c:if test="${currentUser.is_chef == true}">
+    <c:if test="${currentUser.chef == true}">
         <span class="badge rounded-pill text-center d-block mx-auto mb-2" style="width: fit-content; background-color: #fd0101">CHEF</span>
         <div style="max-width: 100%; height: 120px; overflow: hidden;">
             <c:url value="/getImage/${currentUser.fk_image}" var="imageUrl" />
@@ -30,9 +30,9 @@
         <h6><b>Mail: </b>${currentUser.email}</h6>
     </div>
     <div class="row">
-        <h6><b>Telefono: </b>${currentUser.phone_number}</h6>
+        <h6><b>Telefono: </b>${currentUser.phoneNumber}</h6>
     </div>
-    <c:if test="${currentUser.is_chef == true}">
+    <c:if test="${currentUser.chef == true}">
         <div class="row">
             <h6> <b>Descripcion: </b> ${currentUser.description}</h6>
         </div>

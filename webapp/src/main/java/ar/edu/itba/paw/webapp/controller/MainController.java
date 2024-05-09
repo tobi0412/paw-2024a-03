@@ -6,7 +6,6 @@ import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -113,7 +112,7 @@ public class MainController  {
         }
 
         for(Chef c : chefs){
-            c.setCategory_list(category_service.getCategoriesFromChef(c.getId()));
+            c.setCategoryList(category_service.getCategoriesFromChef(c.getId()));
         }
 
         mav.addObject("chefs", chefs);

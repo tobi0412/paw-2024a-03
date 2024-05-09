@@ -97,7 +97,7 @@
                 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
             <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png" style="margin-bottom: 40px"/>
             <form:errors path="image" element="p" cssClass="error" />
-            <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
         </div>
 

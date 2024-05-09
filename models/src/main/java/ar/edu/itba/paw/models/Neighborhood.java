@@ -2,18 +2,18 @@ package ar.edu.itba.paw.models;
 
 public class Neighborhood {
 
-    private int id_neighborhood;
+    private int idNeighborhood;
     private String name;
     private int cant;
 
-    public Neighborhood(int id_neighborhood, String name, int cant) {
-        this.id_neighborhood = id_neighborhood;
+    public Neighborhood(int idNeighborhood, String name, int cant) {
+        this.idNeighborhood = idNeighborhood;
         this.name = name;
         this.cant = cant;
     }
 
     public int getId() {
-        return (int) id_neighborhood;
+        return idNeighborhood;
     }
 
     public String getName() {

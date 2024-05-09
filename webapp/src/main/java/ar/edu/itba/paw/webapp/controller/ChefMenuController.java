@@ -2,10 +2,8 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
-import ar.edu.itba.paw.webapp.form.OrderOneDishForm;
 import ar.edu.itba.paw.webapp.form.SearchInChefForm;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -113,14 +111,14 @@ public class ChefMenuController {
         }
         int id_chef;
         Dish d = dish_service.getDishById(dish_ids[0]).orElseThrow(DishNotFoundException::new);
-        id_chef = d.getFk_user();
+        id_chef = d.getFkUser();
         //todo hacer que el status sea un fk a "Confirmada", "En camino", "Entregada" y con el Pago tambien
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
         Order order = order_service.create(id, id_chef, time, "a");
 
         for(int i = 0;i<jsonArray.size();i++){
-            order_details_service.create(order.getId_order(), dish_ids[i], cantidades[i]);
+            order_details_service.create(order.getIdOrder(), dish_ids[i], cantidades[i]);
         }
 
         User chef = user_service.findById(id_chef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
@@ -128,7 +126,7 @@ public class ChefMenuController {
         Map<String, Object> params = new HashMap<>();
         Locale locale = new Locale("es");
 
-        List<OrderDetails> list = order_details_service.getOrderDetails(order.getId_order());
+        List<OrderDetails> list = order_details_service.getOrderDetails(order.getIdOrder());
         List<String> stringlist= new ArrayList<>();
         for(OrderDetails od : list){
             stringlist.add(od.toString());
@@ -137,7 +135,7 @@ public class ChefMenuController {
         params.put("chefName", chef.getName());
         params.put("userName", current.getName());
         params.put("mail", current.getEmail());
-        params.put("phone", current.getPhone_number());
+        params.put("phone", current.getPhoneNumber());
         email_service.sendOrderEmail(chef.getEmail(), locale, params);
 
         return new ModelAndView("redirect:/profile/myOrders");

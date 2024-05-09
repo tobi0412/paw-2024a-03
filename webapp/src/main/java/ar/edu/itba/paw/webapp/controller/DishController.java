@@ -2,17 +2,14 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
@@ -84,7 +81,7 @@ public class DishController {
             mav.addObject("neighborhoods", neighborhoods);
 
 
-            mav.addObject("chef", chef_service.findChefById(dish.getFk_user()).orElseThrow(ChefNotFoundException::new));
+            mav.addObject("chef", chef_service.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
 
 
         } else {

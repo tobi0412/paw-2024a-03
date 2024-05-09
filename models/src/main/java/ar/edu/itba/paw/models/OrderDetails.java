@@ -1,44 +1,44 @@
 package ar.edu.itba.paw.models;
 
 public class OrderDetails {
-    private int id_order;
-    private int id_dish;
+    private int idOrder;
+    private int idDish;
     private int quantity;
 
-    private String dish_name;
-    private double dish_price;
+    private String dishName;
+    private double dishPrice;
 
-    public OrderDetails(int id_order, int id_dish, int quantity, String dish_name, double dish_price) {
-        this.id_order = id_order;
-        this.id_dish = id_dish;
+    public OrderDetails(int idOrder, int idDish, int quantity, String dishName, double dishPrice) {
+        this.idOrder = idOrder;
+        this.idDish = idDish;
         this.quantity = quantity;
-        this.dish_name = dish_name;
-        this.dish_price = dish_price;
+        this.dishName = dishName;
+        this.dishPrice = dishPrice;
 
     }
 
-    public int getId_order() {
-        return id_order;
+    public int getIdOrder() {
+        return idOrder;
     }
 
-    public int getId_dish() {
-        return id_dish;
+    public int getIdDish() {
+        return idDish;
     }
 
     public int getQuantity() {
         return quantity;
     }
 
-    public String getDish_name() {
-        return dish_name;
+    public String getDishName() {
+        return dishName;
     }
 
-    public double getDish_price() {
-        return dish_price;
+    public double getDishPrice() {
+        return dishPrice;
     }
 
     @Override
     public String toString() {
-        return quantity + " " + dish_name ;
+        return quantity + " " + dishName;
     }
 }

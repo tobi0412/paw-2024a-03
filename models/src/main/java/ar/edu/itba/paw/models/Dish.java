@@ -4,33 +4,33 @@ import java.text.DecimalFormat;
 
 public class Dish {
 
-    private int dish_id;
+    private int dishId;
     private String name;
     private String description;
     private int stock;
     private boolean status;
     private Double price;
-    private int fk_step;
-    private int fk_category;
-    private int fk_image;
-    private int fk_user;
+    private int fkStep;
+    private int fkCategory;
+    private int fkImage;
+    private int fkUser;
 
 
-    public Dish(int dish_id, String name, String description, int stock, boolean status, Double price, int fk_step, int fk_category, int fk_image, int fk_user) {
-        this.dish_id = dish_id;
+    public Dish(int dishId, String name, String description, int stock, boolean status, Double price, int fkStep, int fkCategory, int fkImage, int fkUser) {
+        this.dishId = dishId;
         this.name = name;
         this.description = description;
         this.stock = stock;
         this.status = status;
         this.price = price;
-        this.fk_step = fk_step;
-        this.fk_category = fk_category;
-        this.fk_image = fk_image;
-        this.fk_user = fk_user;
+        this.fkStep = fkStep;
+        this.fkCategory = fkCategory;
+        this.fkImage = fkImage;
+        this.fkUser = fkUser;
     }
 
     public int getId() {
-        return  dish_id;
+        return dishId;
     }
 
     public String getName() {
@@ -53,16 +53,16 @@ public class Dish {
         return price;
     }
 
-    public int getFk_step() {
-        return fk_step;
+    public int getFkStep() {
+        return fkStep;
     }
 
-    public int getFk_category() {
-        return fk_category;
+    public int getFkCategory() {
+        return fkCategory;
     }
 
-    public int getFk_image() {
-        return fk_image;
+    public int getFkImage() {
+        return fkImage;
     }
 
 
@@ -71,7 +71,7 @@ public class Dish {
         return formato.format(this.price);
     }
 
-    public int getFk_user() {
-        return fk_user;
+    public int getFkUser() {
+        return fkUser;
     }
 }

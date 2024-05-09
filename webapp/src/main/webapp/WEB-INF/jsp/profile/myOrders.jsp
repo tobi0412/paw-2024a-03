@@ -33,7 +33,7 @@
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="order" items="${orders}" varStatus="loop">
-            <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.id_order}" />
+            <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.idOrder}" />
             <div class="product" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
                 <div class="d-flex w-100 justify-content-between">
                     <h5 class="mb-1">${chefs[loop.index].name}</h5>
@@ -41,20 +41,20 @@
                     <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                 </div>
                 <c:forEach var="subItem" items="${order.details}">
-                    <p> <b>${subItem.quantity}</b> ${subItem.dish_name}</p>
+                    <p> <b>${subItem.quantity}</b> ${subItem.dishName}</p>
                 </c:forEach>
                 <c:if test="${order.status eq 'Pendiente de pago'}">
                     <c:url value="/profile/updateStatusPayment" var="reg"/>
                     <div class="col-md-6">
                         <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                            <input type="hidden" name="idDish" value="${order.id_order}">
+                            <input type="hidden" name="idDish" value="${order.idOrder}">
                             <input type="hidden" name="newStatus" value="4">
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Marcar como pago">
                         </form:form>
                         </div>
                     <div class="col-md-6">
                         <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                            <input type="hidden" name="idDish" value="${order.id_order}">
+                            <input type="hidden" name="idDish" value="${order.idOrder}">
                             <input type="hidden" name="newStatus" value="2">
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Cancelar pedido">
                         </form:form>

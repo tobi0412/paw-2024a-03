@@ -2,10 +2,9 @@ package ar.edu.itba.paw.models;
 
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 public class Order {
-    private int id_order;
+    private int idOrder;
     private int user;
     private int chef;
     private Timestamp date;
@@ -14,8 +13,8 @@ public class Order {
     private List<OrderDetails> details;
     private User client;
 
-    public Order(int id_order, int user,int chef, Timestamp date, String status, String payment) {
-        this.id_order = id_order;
+    public Order(int idOrder, int user, int chef, Timestamp date, String status, String payment) {
+        this.idOrder = idOrder;
         this.user = user;
         this.chef = chef;
         this.date = date;
@@ -24,8 +23,8 @@ public class Order {
 
     }
 
-    public int getId_order() {
-        return id_order;
+    public int getIdOrder() {
+        return idOrder;
     }
 
     public int getUser() {

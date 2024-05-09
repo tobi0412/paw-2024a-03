@@ -3,52 +3,52 @@ package ar.edu.itba.paw.models;
 public class User {
 
     private int id;
-    private String first_name;
-    private String last_name;
+    private String firstName;
+    private String lastName;
     private String email;
-    private int phone_number;
+    private int phoneNumber;
     private String password;
-    private boolean is_chef;
+    private boolean isChef;
 
 
 
-    public User(int id, String first_name, String last_name, String email, int phone_number, String password, boolean isChef) {
+    public User(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef) {
         this.id = id;
-        this.first_name = first_name;
-        this.last_name = last_name;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
-        this.phone_number = phone_number;
+        this.phoneNumber = phoneNumber;
         this.password =  password;
-        this.is_chef = isChef;
+        this.isChef = isChef;
     }
 
     public int getId() {
         return id;
     }
 
-    public String getFirst_name() {
-        return first_name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public String getLast_name() {
-        return last_name;
+    public String getLastName() {
+        return lastName;
     }
 
     public String getName(){
-        return first_name + " " + last_name;
+        return firstName + " " + lastName;
     }
 
     public String getEmail() {
         return email;
     }
 
-    public int getPhone_number() {
-        return phone_number;
+    public int getPhoneNumber() {
+        return phoneNumber;
     }
 
     @Override
     public String toString() {
-        return first_name+ " " + last_name;
+        return firstName + " " + lastName;
     }
 
 
@@ -61,11 +61,11 @@ public class User {
     }
 
 
-    public boolean isIs_chef() {
-        return is_chef;
+    public boolean isChef() {
+        return isChef;
     }
 
-    public void setIs_chef(boolean is_chef) {
-        this.is_chef = is_chef;
+    public void setChef(boolean chef) {
+        this.isChef = chef;
     }
 }

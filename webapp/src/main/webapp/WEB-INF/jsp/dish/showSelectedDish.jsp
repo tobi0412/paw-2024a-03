@@ -19,7 +19,7 @@
             <div class="row">
                 <c:if test="${empty errorMessage}">
                     <div class="col-md-6">
-                        <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                        <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
                         <div style="max-width: 100%; height: 320px; overflow: hidden;">
                             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                         </div>

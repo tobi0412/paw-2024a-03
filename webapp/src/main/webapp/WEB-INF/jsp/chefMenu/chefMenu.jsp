@@ -133,11 +133,11 @@
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
-<c:if test="${user.is_chef == false}">
+<c:if test="${user.chef == false}">
     <h2>Está página es inválida</h2>
 </c:if>
 
-<c:if test="${user.is_chef == true}">
+<c:if test="${user.chef == true}">
 
             <div class="row justify-content-center">
                 <div class="col-md-6">
@@ -219,22 +219,22 @@
                 <c:forEach var="dish" items="${dishes}">
                     <!-- Verificar si el paso actual es diferente al anterior -->
                     <c:if test="${!isSearch}">
-                        <c:if test="${dish.fk_step ne currentStep}">
+                        <c:if test="${dish.fkStep ne currentStep}">
                             <!-- Mostrar el encabezado correspondiente -->
                             <c:choose>
-                                <c:when test="${dish.fk_step eq 1}">
+                                <c:when test="${dish.fkStep eq 1}">
                                 <div class="row">
                                     <h2>Entradas</h2>
                                     <br/>
                                 </div>
                                 </c:when>
-                                <c:when test="${dish.fk_step eq 2}">
+                                <c:when test="${dish.fkStep eq 2}">
                                     <div class="row">
                                         <h2>Platos Principales</h2>
                                         <br/>
                                     </div>
                                 </c:when>
-                                <c:when test="${dish.fk_step eq 3}">
+                                <c:when test="${dish.fkStep eq 3}">
                                     <div class="row">
                                         <h2>Postres</h2>
                                         <br/>
@@ -242,12 +242,12 @@
                                 </c:when>
                             </c:choose>
                             <!-- Actualizar el valor del paso actual -->
-                            <c:set var="currentStep" value="${dish.fk_step}" />
+                            <c:set var="currentStep" value="${dish.fkStep}" />
                         </c:if>
                     </c:if>
                     <!-- Aquí va el código para mostrar cada plato -->
                     <div class="product">
-                        <c:url value="/getImage/${dish.fk_image}" var="chefImageUrl" />
+                        <c:url value="/getImage/${dish.fkImage}" var="chefImageUrl" />
                         <div data-bs-toggle="modal"  onclick="mostrarModal('${dish.name}', ${dish.price}, ${dish.stock}, '${dish.description}','${chefImageUrl}')" style="cursor: pointer">
                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
 
@@ -279,7 +279,7 @@
             <div class="card" style="margin:10px;">
                  <div class="card-body text-center">
                       <h2 class="card-title">Chef: ${user.name}</h2>
-                     <c:url value="/getImage/${user.fk_image}" var="chefImageUrl" />
+                     <c:url value="/getImage/${user.fkImage}" var="chefImageUrl" />
                      <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
                      <p>${user.description}</p>
                      <div class="col">

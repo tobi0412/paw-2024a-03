@@ -95,13 +95,13 @@
                             <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
                             <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
                                 <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                    <c:url value="/getImage/${chef.fk_image}" var="imageUrl" />
+                                    <c:url value="/getImage/${chef.fkImage}" var="imageUrl" />
                                     <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                 </div>
 
                                 <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
 
-                                <c:forEach var="cat" items="${chef.category_list}">
+                                <c:forEach var="cat" items="${chef.categoryList}">
                                     <span class="badge rounded-pill" style="background-color: #fd0101">${cat.name}</span>
                                 </c:forEach>
                             </div>
@@ -155,7 +155,7 @@
                     <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                     <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                            <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
                             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                         </div>
 

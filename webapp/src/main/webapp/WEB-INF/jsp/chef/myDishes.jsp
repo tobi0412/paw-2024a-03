@@ -41,7 +41,7 @@
             <c:forEach var="dish" items="${dishes}">
                 <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                 <div class="product">
-                    <c:url value="/getImage/${dish.fk_image}" var="imageUrl" />
+                    <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
                     <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <c:url var="edit" value="/chef/editDish/${dish.id}" />
                         <a href="${edit}">

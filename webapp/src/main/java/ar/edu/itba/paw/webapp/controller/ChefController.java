@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,7 +86,7 @@ public class ChefController {
         }
         Optional<User> op;
         for (Order o : sales){
-            o.setDetails(order_details_service.getOrderDetails(o.getId_order()));
+            o.setDetails(order_details_service.getOrderDetails(o.getIdOrder()));
             op = user_service.findById(o.getUser());
             if(op.isPresent()) {
                 o.setClient(op.get());
@@ -154,11 +153,11 @@ public class ChefController {
         mav.addObject("dish",dish);
 
         form.setName(dish.getName());
-        form.setCategory(dish.getFk_category());
+        form.setCategory(dish.getFkCategory());
         form.setDescription(dish.getDescription());
         form.setPrice(dish.getPrice());
         form.setStock(dish.getStock());
-        form.setStep(dish.getFk_step());
+        form.setStep(dish.getFkStep());
         return mav;
     }
 

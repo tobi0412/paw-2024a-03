@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,7 +9,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
@@ -114,7 +112,7 @@ public class ProfileController {
         List<User> chefs = new ArrayList<>();
         Optional<User> chef;
         for(Order order : orders) {
-            order.setDetails(order_details_service.getOrderDetails(order.getId_order()));
+            order.setDetails(order_details_service.getOrderDetails(order.getIdOrder()));
             chef = user_service.findById(order.getChef());
             if(chef.isPresent()) {
                 chefs.add(chef.get());

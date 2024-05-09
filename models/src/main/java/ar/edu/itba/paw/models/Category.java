@@ -2,18 +2,18 @@ package ar.edu.itba.paw.models;
 
 public class Category {
 
-    private int id_category;
+    private int idCategory;
     private String name;
     private int cant;
 
-    public Category(int id_category, String name, int cant) {
-        this.id_category = id_category;
+    public Category(int idCategory, String name, int cant) {
+        this.idCategory = idCategory;
         this.name = name;
         this.cant = cant;
     }
 
     public int getId() {
-        return id_category;
+        return idCategory;
     }
 
     public String getName() {

@@ -4,39 +4,39 @@ import java.util.List;
 
 public class Chef extends User {
 
-    private int fk_neighborhood;
+    private int fkNeighborhood;
     private String address;
-    private int fk_image;
+    private int fkImage;
     private String description;
-    private List<Category> category_list;
+    private List<Category> categoryList;
 
-    public Chef(int id, String first_name, String last_name, String email, int phone_number, String password, boolean is_chef, int fk_neighborhood, String address, int fk_image,  String description) {
-        super(id,first_name,last_name,email,phone_number,password,is_chef);
-        this.fk_neighborhood = fk_neighborhood;
+    public Chef(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef, int fkNeighborhood, String address, int fkImage,  String description) {
+        super(id,firstName,lastName,email,phoneNumber,password,isChef);
+        this.fkNeighborhood = fkNeighborhood;
         this.address = address;
-        this.fk_image=fk_image;
+        this.fkImage=fkImage;
         this.description = description;
     }
 
-    public Chef(User u, int fk_neighborhood, String address, int fk_image,  String description ){
-        super(u.getId(), u.getFirst_name(), u.getLast_name(), u.getEmail(), u.getPhone_number(), u.getPassword(), u.isIs_chef());
-        this.fk_neighborhood = fk_neighborhood;
+    public Chef(User u, int fkNeighborhood, String address, int fkImage,  String description ){
+        super(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isChef());
+        this.fkNeighborhood = fkNeighborhood;
         this.address = address;
-        this.fk_image = fk_image;
+        this.fkImage = fkImage;
         this.description = description;
     }
 
 
-    public int getFk_image() {
-        return fk_image;
+    public int getFkImage() {
+        return fkImage;
     }
 
-    public int getFk_neighborhood() {
-        return fk_neighborhood;
+    public int getFkNeighborhood() {
+        return fkNeighborhood;
     }
 
-    public void setFk_neighborhood(int fk_neighborhood) {
-        this.fk_neighborhood = fk_neighborhood;
+    public void setFkNeighborhood(int fk_neighborhood) {
+        this.fkNeighborhood = fk_neighborhood;
     }
 
     public String getAddress() {
@@ -47,8 +47,8 @@ public class Chef extends User {
         this.address = address;
     }
 
-    public void setFk_image(int fk_image) {
-        this.fk_image = fk_image;
+    public void setFkImage(int fk_image) {
+        this.fkImage = fk_image;
     }
 
     public String getDescription() {
@@ -59,11 +59,11 @@ public class Chef extends User {
         this.description = description;
     }
 
-    public List<Category> getCategory_list() {
-        return category_list;
+    public List<Category> getCategoryList() {
+        return categoryList;
     }
 
-    public void setCategory_list(List<Category> category_list) {
-        this.category_list = category_list;
+    public void setCategoryList(List<Category> category_list) {
+        this.categoryList = category_list;
     }
 }

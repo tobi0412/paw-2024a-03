@@ -25,7 +25,7 @@ public class ControllerAdvice {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String mail = auth.getName();
         User user = user_service.findByMail(mail).orElseGet(()-> null);
-        if(user != null && user.isIs_chef()){
+        if(user != null && user.isChef()){
             return chef_service.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
         }
         return user;
