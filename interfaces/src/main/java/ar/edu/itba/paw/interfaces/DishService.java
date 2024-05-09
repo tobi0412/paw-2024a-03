@@ -16,6 +16,7 @@ public interface DishService {
     List<Dish> searchDishesByName(String text);
     List<Dish> getDishByUser(int userId,int []category);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
+//    boolean nextPage(int currentPage);
     void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, int image);
     void setAvailability(int dishId, boolean status);
     int increaseStock(int dishId, int stock);

@@ -65,21 +65,17 @@ public class MainController  {
         }
 
         final ModelAndView mav = new ModelAndView("main/landing");
-        List<Dish> dishes;
-        List<Chef> chefs;
-        List<Category> categories;
-        List<Neighborhood> neighborhoods;
+
+
+
         int id = -1;
         if(current != null) {
             id = current.getId();
         }
-
-        dishes = dishService.getDishes(category, neighborhood,currentPage,id);
-        chefs = chefService.getChefs(category,neighborhood);
-
-        categories = categoryService.getCategoriesAndCant(id);
-        neighborhoods = neighborhoodService.getNeighborhoodsAndCant(id);
-
+        List<Dish> dishes=dishService.getDishes(category, neighborhood,currentPage,id);
+        List<Chef> chefs=chefService.getChefs(category,neighborhood);
+        List<Category> categories= categoryService.getCategoriesAndCant(id);
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(id);
 
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c.getId()));
@@ -95,6 +91,10 @@ public class MainController  {
 
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",false);
+        // Ver si se puede hacer mas eficiente
+        List<Dish> dishes1=dishService.getDishes(category, neighborhood,currentPage+1,id);
+
+        mav.addObject("nextPage",!dishes1.isEmpty());
         return mav;
     }
     @RequestMapping(method = RequestMethod.POST, path = "/searchDish")

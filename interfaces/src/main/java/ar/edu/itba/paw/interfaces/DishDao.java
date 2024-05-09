@@ -28,6 +28,7 @@ public interface DishDao {
     List<Dish> searchDishesByName(String text);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
     List<Dish> getDishByUserAndCategories(int userId,int []category);
+//    boolean nextPage(int currentPage);
     void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, int image);
     void setAvailability(int dishId, boolean status);
 

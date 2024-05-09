@@ -28,7 +28,7 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("fk_user")
     );
     private final JdbcTemplate jdbcTemplate;
-    private final static int PAGE_QUANTITY = 200000000;
+    private final static int PAGE_QUANTITY = 4;
 
     private final SimpleJdbcInsert simpleJdbcInsert;
     @Autowired
@@ -133,6 +133,8 @@ public class DishDaoJdbc implements DishDao {
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
+
+
 
     public int getCantDishByNeighborhood(int fkNeighborhood) {
         String sql = "SELECT COUNT(*) FROM dish inner join users on dish.fk_user = users.id_user WHERE fk_neighborhood = ?";
