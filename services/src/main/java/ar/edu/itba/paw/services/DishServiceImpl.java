@@ -201,6 +201,19 @@ public class DishServiceImpl implements DishService {
         return dishDao.getMenuByChef(chefId);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, int fkUser){
+        if(category !=null && neighborhood != null){
+            return dishDao.nextPageByCategoryAndNeighborhood(category,neighborhood,currentPage,fkUser);
+        }else if(category!= null){
+            return dishDao.nextPageByCategory(category,currentPage,fkUser);
+        }else if(neighborhood!= null){
+            return dishDao.nextPageByNeighborhood(neighborhood,currentPage,fkUser);
+        }
+        return dishDao.nextPage(currentPage,fkUser);
+    }
+
     @Transactional (readOnly = true)
     @Override
     public Menu getMenuByChef(int chefId, int[] category){

@@ -3,7 +3,6 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.interfaces.DishDao;
 import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Menu;
-import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -29,7 +28,7 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("fk_user")
     );
     private final JdbcTemplate jdbcTemplate;
-    private final static int PAGE_QUANTITY = 4;
+    private final static int PAGE_QUANTITY = 1;
 
     private final SimpleJdbcInsert simpleJdbcInsert;
     @Autowired
@@ -83,7 +82,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
 
-        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + arrayToFormatString(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
@@ -91,14 +90,14 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByCategory(int[] category, int page) {
 
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
     }
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + arrayToFormatString(neighborhood) + "AND fk_category IN " + arrayToFormatString(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -106,7 +105,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page, int user) {
 
-        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + getNeighborhoods(fkNeighborhood) + "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + arrayToFormatString(fkNeighborhood) + "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
   }
@@ -114,7 +113,7 @@ public class DishDaoJdbc implements DishDao {
     @Override
     public List<Dish> getDishByCategory(int[] category, int page, int user) {
 
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + getCategories(category) + "AND fk_user !="+user+  " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + "AND fk_user !="+user+  " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -122,7 +121,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user){
-        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + getNeighborhoods(neighborhood) + "AND fk_category IN " + getCategories(category)+ "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
+        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + arrayToFormatString(neighborhood) + "AND fk_category IN " + arrayToFormatString(category)+ "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
 
@@ -130,7 +129,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByUserAndCategories(int userId,int []category) {
-        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_user ="+userId+" AND deleted = false AND fk_category IN " + getCategories(category);
+        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_user ="+userId+" AND deleted = false AND fk_category IN " + arrayToFormatString(category);
 
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
@@ -167,9 +166,9 @@ public class DishDaoJdbc implements DishDao {
         if(category==null){
             return getMenuByChef(chefId);
         }
-        String sql = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 1 AND fk_category IN " + getCategories(category) + " ORDER BY fk_step ASC";
-        String sql2 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 2 AND fk_category IN " + getCategories(category) + " ORDER BY fk_step ASC";
-        String sql3 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 3 AND fk_category IN " + getCategories(category) + "ORDER BY fk_step ASC";
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 1 AND fk_category IN " + arrayToFormatString(category) + " ORDER BY fk_step ASC";
+        String sql2 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 2 AND fk_category IN " + arrayToFormatString(category) + " ORDER BY fk_step ASC";
+        String sql3 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 3 AND fk_category IN " + arrayToFormatString(category) + "ORDER BY fk_step ASC";
 
         return new Menu(jdbcTemplate.query(sql, ROW_MAPPER), jdbcTemplate.query(sql2, ROW_MAPPER), jdbcTemplate.query(sql3, ROW_MAPPER));
     }
@@ -246,7 +245,7 @@ public class DishDaoJdbc implements DishDao {
         jdbcTemplate.update(updateSql, newStock, dishId, userId);
     }
 
-    private String getNeighborhoods(int[] fkNeighborhood) {
+    private String arrayToFormatString(int[] fkNeighborhood) {
         StringBuilder neighborhoods = new StringBuilder("(");
         for (int i = 0; i < fkNeighborhood.length; i++) {
             neighborhoods.append(fkNeighborhood[i]);
@@ -259,23 +258,60 @@ public class DishDaoJdbc implements DishDao {
         return neighborhoods.toString();
     }
 
-    private String getCategories(int[] fkCategories) {
-        StringBuilder categories = new StringBuilder("(");
-        for (int i = 0; i < fkCategories.length; i++) {
-            categories.append(fkCategories[i]);
-            if (i < fkCategories.length - 1) {
-                categories.append(", ");
-            }
-        }
-        categories.append(")");
 
-        return categories.toString();
-    }
 
     @Override
     public void deleteDish(int userId,int dishId){
         String updateSql = "UPDATE dish SET deleted = true WHERE id_dish = ? and fk_user = ?";
         jdbcTemplate.update(updateSql, dishId, userId);
+    }
+
+    @Override
+    public boolean nextPage(int page,int fkUser) {
+        String selectSql;
+        if(fkUser != -1) {
+            selectSql = "SELECT count(*) FROM dish  WHERE status = TRUE AND deleted = false AND fk_user !=" + fkUser;
+        }else{
+            selectSql = "SELECT count(*) FROM dish  WHERE status = TRUE AND deleted = false";
+        }
+        int cantDishes = jdbcTemplate.queryForObject(selectSql, Integer.class);
+        return cantDishes > page*PAGE_QUANTITY;
+    }
+
+    @Override
+    public boolean nextPageByCategory(int[] category, int page, int fkUser) {
+        String selectSql;
+        if(fkUser != -1) {
+            selectSql = "SELECT count(*) FROM dish  WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + " AND fk_user !=" + fkUser;
+        }else{
+            selectSql = "SELECT count(*) FROM dish  WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category);
+        }
+        int cantDishes = jdbcTemplate.queryForObject(selectSql, Integer.class);
+        return cantDishes > page*PAGE_QUANTITY;
+    }
+
+    @Override
+    public boolean nextPageByNeighborhood(int[] neighborhood, int page, int fkUser) {
+        String selectSql;
+        if(fkUser != -1) {
+            selectSql = "SELECT count(*) FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND fk_neighborhood IN " + arrayToFormatString(neighborhood) + " AND fk_user !=" + fkUser;
+        }else{
+            selectSql = "SELECT count(*) FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND fk_neighborhood IN " + arrayToFormatString(neighborhood);
+        }
+        int cantDishes = jdbcTemplate.queryForObject(selectSql, Integer.class);
+        return cantDishes > page*PAGE_QUANTITY;
+    }
+
+    @Override
+    public boolean nextPageByCategoryAndNeighborhood(int[] category, int[] neighborhood, int page, int fkUser) {
+        String selectSql;
+        if(fkUser != -1) {
+            selectSql = "SELECT count(*) FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + " AND fk_neighborhood IN " + arrayToFormatString(neighborhood) + " AND fk_user !=" + fkUser;
+        }else{
+            selectSql = "SELECT count(*) FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + " AND fk_neighborhood IN " + arrayToFormatString(neighborhood);
+        }
+        int cantDishes = jdbcTemplate.queryForObject(selectSql, Integer.class);
+        return cantDishes > page*PAGE_QUANTITY;
     }
 
 }

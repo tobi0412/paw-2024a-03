@@ -91,10 +91,8 @@ public class MainController  {
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",false);
 
-        // Ver si se puede hacer mas eficiente
-        List<Dish> dishes1=dishService.getDishes(category, neighborhood,currentPage+1,id);
 
-        mav.addObject("nextPage",!dishes1.isEmpty());
+        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,id));
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchDish")

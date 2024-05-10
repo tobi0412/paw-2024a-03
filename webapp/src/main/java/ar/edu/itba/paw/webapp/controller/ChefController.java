@@ -60,9 +60,13 @@ public class ChefController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish/{dishId:\\d+}")
     public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form,
-                                        @PathVariable(value = "dishId", required = true) int dishId,
                                         final BindingResult errors,
+                                        @PathVariable(value = "dishId", required = true) int dishId,
                                         @ModelAttribute("currentUser") User current){
+        if(errors.hasErrors() ){
+            LOGGER.atInfo().setMessage("Update stock form empty or negative").log();
+            return updateStockDish(form,dishId,current);
+        }
 
         dishService.updateStock(current.getId(), form.getStock(), dishId);
         LOGGER.atDebug().setMessage("Update stock and recirect to myDishes").log();
@@ -78,7 +82,8 @@ public class ChefController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
-    public ModelAndView mySales(@PathVariable(value = "code", required = true) int code, @ModelAttribute("currentUser") User current){
+    public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
+                                @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/mySales");
         List<Order> sales;
         if(code == 1) {

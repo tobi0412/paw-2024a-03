@@ -45,4 +45,11 @@ public interface DishDao {
     void updateStock(int userId,int newStock,int dishId);
     List<Dish> getDishByUserWithoutStatus(int fkUser);
     void deleteDish(int userId,int dishId);
+
+    boolean nextPage(int page, int fkUser);
+    boolean nextPageByCategory(int[] category, int page, int fkUser);
+    boolean nextPageByNeighborhood(int[] neighborhood, int page, int fkUser);
+
+    boolean nextPageByCategoryAndNeighborhood(int[] category,int[] neighborhood, int page, int fkUser);
+
 }

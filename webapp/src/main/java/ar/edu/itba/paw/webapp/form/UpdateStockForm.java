@@ -4,6 +4,7 @@ import javax.validation.constraints.PositiveOrZero;
 
 public class UpdateStockForm {
 
+    @PositiveOrZero
     private int stock;
 
     public int getStock() {

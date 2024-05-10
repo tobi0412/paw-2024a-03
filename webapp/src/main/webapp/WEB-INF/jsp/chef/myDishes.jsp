@@ -49,7 +49,11 @@
                         </button>
                         <ul class="dropdown-menu">
                             <li><c:url var="edit" value="/chef/editDish/${dish.id}" />
-                                <a href="${edit}"> <spring:message code="chef.myDishes.editDish"/>
+                                <a href="${edit}" >
+                                    <div>
+                                        <spring:message code="chef.myDishes.editDish" var="edit"/>
+                                        <button class="button2" style="width:80%; margin-top:10px;">${edit}</button>
+                                    </div>
                                 </a>
                             </li>
                             <li>
