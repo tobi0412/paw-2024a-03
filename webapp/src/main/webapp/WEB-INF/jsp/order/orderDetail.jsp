@@ -14,16 +14,34 @@
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-        <div class="col-md-6 mx-auto" style="margin-top:20px">
+<div class="row">
+    <div class="col-3">
+        <div class="card" style="margin:20px;">
+            <c:url var="goToChef" value="/chefMenu/${chef.id}" />
+            <div class="card-body text-center" onclick="window.location='${goToChef}'" style="cursor:pointer">
+                <h2 class="card-title">Chef: ${chef.name}</h2>
+                <c:url value="/getImage/${chef.fkImage}" var="chefImageUrl" />
+                <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                <p>${chef.description}</p>
+            </div>
+        </div>
+    </div>
+        <div class="col-6" style="margin-top:20px">
             <div class="list-group">
                 <c:set var="totalPrice" value="0"/>
                 <c:forEach var="order" items="${orderDetails}">
                     <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.idDish}" />
                     <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h5 class="mb-1">${order.dishName}</h5>
-                            <h6>Cantidad:${order.quantity}</h6>
-                            <h6>$${order.dishPrice * order.quantity}</h6>
+                        <div class="d-flex w-100 justify-content-evenly">
+                            <div class="col-6">
+                                <h5 class="mb-1">${order.dishName}</h5>
+                            </div>
+                            <div class="col-4">
+                                <h6>Cantidad:${order.quantity}</h6>
+                            </div>
+                            <div class="col-2">
+                                <h6>$${order.dishPrice * order.quantity}</h6>
+                            </div>
                             <c:set var="totalPrice" value="${totalPrice + (order.dishPrice * order.quantity)}" />
                         </div>
                     </div>
@@ -39,6 +57,7 @@
             </div>
     </div>
 
+</div>
 
         <c:if test="${not empty errorMessage}">
         <h2>${errorMessage}</h2>

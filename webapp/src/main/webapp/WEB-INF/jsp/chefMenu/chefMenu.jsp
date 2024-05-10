@@ -12,6 +12,17 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <%@ include file="../components/favicon.jsp" %>
+    <style>
+        .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+            color: white;
+            background-color: #fd0101;
+        }
+
+        .nav{
+            --bs-nav-link-hover-color: #d60000;
+            --bs-nav-link-color: #fd0101;
+        }
+    </style>
 </head>
 <script>
     var order = [];
@@ -366,7 +377,7 @@
 
 
         <div class="col-3">
-            <div class="card" style="margin:10px;">
+            <div class="card">
                  <div class="card-body text-center">
                       <h2 class="card-title">Chef: ${user.name}</h2>
                      <c:url value="/getImage/${user.fkImage}" var="chefImageUrl" />

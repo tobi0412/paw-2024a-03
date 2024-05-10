@@ -29,29 +29,37 @@
             </div>
         </div>
     </c:if>
-<c:if test="${orders.size()!=0}">
+<c:if test="${not empty orders}">
 <h4 class="text-center">Mis pedidos</h4>
 <div class="col mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="order" items="${orders}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.idOrder}" />
-            <div class="product list-group-item list-group-item-action" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
+            <div class="product list-group-item list-group-item-action" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer; height:60px;">
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1">${chefs[loop.index].name}</h5>
-                    <span class="badge rounded-pill bg-dark">${order.status}</span>
-                    <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
-                    <c:if test="${order.status eq 'Pendiente de pago'}">
-                        <div class="btn-group">
-                            <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
-                            <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                <input type="submit" class="btn btn-success" value="Marcar como pagado">
-                            </form:form>
-                            <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
-                            <form:form action="${reg2}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                <input type="submit" class="btn btn-danger" value="Cancelar pedido">
-                            </form:form>
-                        </div>
-                    </c:if>
+                    <div class="col-5">
+                        <h5 class="mb-1">${chefs[loop.index].name}</h5>
+                    </div>
+                    <div class="col-2">
+                        <span class="badge rounded-pill bg-dark align-middle">${order.status}</span>
+                    </div>
+                    <div class="col-2">
+                        <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
+                    </div>
+                    <div class="col-3">
+                        <c:if test="${order.status eq 'Pendiente de pago'}">
+                            <div class="btn-group">
+                                <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
+                                <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
+                                    <input type="submit" class="btn btn-success" value="Marcar como pagado">
+                                </form:form>
+                                <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
+                                <form:form action="${reg2}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
+                                    <input type="submit" class="btn btn-danger" value="Cancelar pedido">
+                                </form:form>
+                            </div>
+                        </c:if>
+                    </div>
                 </div>
             </div>
         </c:forEach>
