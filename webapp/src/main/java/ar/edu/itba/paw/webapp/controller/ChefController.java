@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.DishForm;
+import ar.edu.itba.paw.webapp.form.UpdateDishForm;
 import ar.edu.itba.paw.webapp.form.UpdateStatusPayment;
 import ar.edu.itba.paw.webapp.form.UpdateStockForm;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -142,7 +144,7 @@ public class ChefController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/editDish/{dishId:\\d+}")
-    public ModelAndView editDish(@PathVariable int dishId, @ModelAttribute("dishform") DishForm form) {
+    public ModelAndView editDish(@PathVariable int dishId, @ModelAttribute("dishform") UpdateDishForm form) {
         LOGGER.atDebug().setMessage("Edit dish dish {} ").addArgument(dishId).log();
         final ModelAndView mav = new ModelAndView("dish/editDish");
         List<Category> categories = categoryService.getCategories();
@@ -152,14 +154,28 @@ public class ChefController {
         mav.addObject("neighborhoods", neighborhoods);
         Dish dish = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         mav.addObject("dish",dish);
-
-        form.setName(dish.getName());
-        form.setCategory(dish.getFkCategory());
-        form.setDescription(dish.getDescription());
-        form.setPrice(dish.getPrice());
-        form.setStock(dish.getStock());
-        form.setStep(dish.getFkStep());
+        if(form.getName() == null && form.getDescription() == null && form.getPrice() == null) {
+            form.setName(dish.getName());
+            form.setCategory(dish.getFkCategory());
+            form.setDescription(dish.getDescription());
+            form.setPrice(dish.getPrice());
+            form.setStock(dish.getStock());
+            form.setStep(dish.getFkStep());
+        }
         return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/chef/editDish/{dishId:\\d+}")
+    public ModelAndView editDish(@PathVariable int dishId,
+                                 @ModelAttribute("dishform") UpdateDishForm form,
+                                 final BindingResult errors) throws IOException {
+        System.out.println("Entre al post del edit y hay imagen? "+form.getImage().isEmpty());
+        if(errors.hasErrors()){
+            return editDish(dishId,form);
+        }
+
+        dishService.updateDish(dishId, form.getName(), form.getCategory(), form.getDescription(), form.getStock(), form.getPrice(), form.getStep(), form.getImage());
+        return new ModelAndView("redirect:/chef/myDishes");
     }
 
 

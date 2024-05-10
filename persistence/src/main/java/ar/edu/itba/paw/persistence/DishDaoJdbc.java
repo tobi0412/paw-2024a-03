@@ -176,8 +176,13 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, int image){
-        String sql = "UPDATE dish SET name = ?, fk_category = ?, description = ?, stock = ?, price = ?, fk_step = ?, fk_image = ? WHERE id_dish = ?";
-        jdbcTemplate.update(sql, name,category,description,stock,price,step,image, dish_id);
+        if(image != -1) {
+            String sql = "UPDATE dish SET name = ?, fk_category = ?, description = ?, stock = ?, price = ?, fk_step = ?, fk_image = ? WHERE id_dish = ?";
+            jdbcTemplate.update(sql, name, category, description, stock, price, step, image, dish_id);
+        }else{
+            String sql = "UPDATE dish SET name = ?, fk_category = ?, description = ?, stock = ?, price = ?, fk_step = ? WHERE id_dish = ?";
+            jdbcTemplate.update(sql, name, category, description, stock, price, step,  dish_id);
+        }
     }
 
     @Override

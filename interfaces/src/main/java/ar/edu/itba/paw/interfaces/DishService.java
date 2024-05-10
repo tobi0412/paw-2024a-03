@@ -20,7 +20,7 @@ public interface DishService {
     Menu getMenuByChef(int chefId, int[] category);
     List<Dish> searchDishesByNameAndChef(String text,int idChef);
 //    boolean nextPage(int currentPage);
-    void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, int image);
+    void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, MultipartFile image) throws IOException;
     void setAvailability(int dishId, boolean status);
     int increaseStock(int dishId, int stock);
     int decreaseStock(int dishId, int stock);

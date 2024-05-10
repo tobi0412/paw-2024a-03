@@ -37,8 +37,13 @@ public class DishServiceImpl implements DishService {
     }
     @Transactional (readOnly = false)
     @Override
-    public void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, int image){
-        dishDao.updateDish(dish_id, name, category, description, stock, price, step, image);
+    public void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, MultipartFile image) throws IOException {
+        if(image.isEmpty()) {
+            dishDao.updateDish(dish_id, name, category, description, stock, price, step, -1);
+        }else{
+            int newFk = imageService.uploadImage(image);
+            dishDao.updateDish(dish_id, name, category, description, stock, price, step, newFk);
+        }
     }
 
     @Transactional (readOnly = true)

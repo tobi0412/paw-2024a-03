@@ -21,8 +21,8 @@
 <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 
 <div class="container-createDish">
-    <h2>Editar plato: ${dish.name}</h2>
-    <c:url value="/dish/createDish" var="dish"/>
+    <h2><spring:message code="dish.createDish.editDish"/> ${dish.name}</h2>
+    <c:url value="/chef/editDish/${dish.id}" var="dish"/>
     <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
         <div class="row">
             <label for="name" class="form-label">
@@ -50,7 +50,12 @@
                 </label>
                 <select id="category" name="category">
                     <c:forEach var="category" items="${categories}">
-                        <option value="${category.id}">${category.name}</option>
+                        <c:if test="${dishform.category == category.id}">
+                            <option value="${category.id}" selected>${category.name}</option>
+                        </c:if>
+                        <c:if test="${dishform.category != category.id}">
+                            <option value="${category.id}" >${category.name}</option>
+                        </c:if>
                     </c:forEach>
                 </select>
             </div>
@@ -60,15 +65,36 @@
                     <spring:message code="dish.createDish.step"/>
                 </label>
                 <select id="step" name="step">
-                    <option value="1">
-                        <spring:message code="dish.createDish.step1"/>
-                    </option>
-                    <option value="2">
-                        <spring:message code="dish.createDish.step2"/>
-                    </option>
-                    <option value="3">
-                        <spring:message code="dish.createDish.step3"/>
-                    </option>
+                    <c:if test="${dishform.step == 1}">
+                        <option value="1" selected>
+                            <spring:message code="dish.createDish.step1"/>
+                        </option>
+                    </c:if>
+                    <c:if test="${dishform.step != 1}">
+                        <option value="1">
+                            <spring:message code="dish.createDish.step1"/>
+                        </option>
+                    </c:if>
+                    <c:if test="${dishform.step == 2}">
+                        <option value="2" selected>
+                            <spring:message code="dish.createDish.step2"/>
+                        </option>
+                    </c:if>
+                    <c:if test="${dishform.step != 2}">
+                        <option value="2">
+                            <spring:message code="dish.createDish.step2"/>
+                        </option>
+                    </c:if>
+                    <c:if test="${dishform.step == 3}">
+                        <option value="3" selected>
+                            <spring:message code="dish.createDish.step3"/>
+                        </option>
+                    </c:if>
+                    <c:if test="${dishform.step != 3}">
+                        <option value="3">
+                            <spring:message code="dish.createDish.step3"/>
+                        </option>
+                    </c:if>
                 </select>
             </div>
         </div>
@@ -93,12 +119,19 @@
         <div class="row">
             <label for="image">
                 <spring:message code="dish.createDish.image"/>
+
+            </label>
+            <br/>
+            <label>
+                <spring:message code="dish.createDish.updateImage"/>
             </label>
                 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
             <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png" style="margin-bottom: 40px"/>
             <form:errors path="image" element="p" cssClass="error" />
-<%--            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />--%>
-<%--            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
+            <br/>
+<%--            <span><spring:message code="dish.createDish.prevImage"/></span>--%>
+<%--            <c:url value="/getImage/${dish.fkImage}" var="imagen" />--%>
+<%--            <img src="${imagen}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
         </div>
 
         <div class="row">
