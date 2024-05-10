@@ -58,9 +58,9 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public List<Order> getOrders(int user_id) {
+    public List<Order> getOrders(int userId) {
         String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_user = ? AND fk_code_payment <> 2 ORDER BY date DESC";
-        return jdbcTemplate.query(sql, ROW_MAPPER, user_id);
+        return jdbcTemplate.query(sql, ROW_MAPPER, userId);
     }
 
     // TODO: ver si esta bien aca
@@ -71,21 +71,21 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public Timestamp getDate(int id_order) {
+    public Timestamp getDate(int idOrder) {
         String sql = "SELECT date FROM orders WHERE id_order = ?";
-        return jdbcTemplate.queryForObject(sql, Timestamp.class, id_order);
+        return jdbcTemplate.queryForObject(sql, Timestamp.class, idOrder);
     }
 
     @Override
-    public String getStatus(int id_order) {
+    public String getStatus(int idOrder) {
         String sql = "SELECT s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE id_order = ?";
-        return jdbcTemplate.queryForObject(sql, String.class, id_order);
+        return jdbcTemplate.queryForObject(sql, String.class, idOrder);
     }
 
     @Override
-    public List<Order> getOrdersByFkOrderPayment(int user_id, int fk){
+    public List<Order> getOrdersByFkOrderPayment(int userId, int fk){
         String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = ? ORDER BY o.fk_code_payment ASC";
-        return jdbcTemplate.query(sql, ROW_MAPPER, user_id, fk);
+        return jdbcTemplate.query(sql, ROW_MAPPER, userId, fk);
     }
 
     @Override
@@ -95,8 +95,8 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public void updatePaymentStatus(int id_order, int new_status) {
+    public void updatePaymentStatus(int idOrder, int newStatus) {
         String sql = "UPDATE orders SET fk_code_payment = ? WHERE id_order = ?";
-        jdbcTemplate.update(sql, new_status, id_order);
+        jdbcTemplate.update(sql, newStatus, idOrder);
     }
 }

@@ -41,31 +41,31 @@ public class OrderDetailsDaoJdbc implements OrderDetailsDao {
     }
 
     @Override
-    public OrderDetails create(int id_order, int id_dish, int quantity) {
+    public OrderDetails create(int idOrder, int idDish, int quantity) {
         Map<String, Object> orderDetailsData = new HashMap<>();
-        orderDetailsData.put("id_order", id_order);
-        orderDetailsData.put("id_dish", id_dish);
+        orderDetailsData.put("id_order", idOrder);
+        orderDetailsData.put("id_dish", idDish);
         orderDetailsData.put("quantity", quantity);
         simpleJdbcInsert.execute(orderDetailsData);
         String sql = "SELECT id_order,id_dish,quantity,name,price FROM order_detail NATURAL JOIN dish WHERE id_order = ? AND id_dish = ?";
-        return jdbcTemplate.queryForObject(sql, ROW_MAPPER, id_order, id_dish);
+        return jdbcTemplate.queryForObject(sql, ROW_MAPPER, idOrder, idDish);
     }
     @Override
-    public void create(int id_order, int[] id_dish, int[] quantity) {
+    public void create(int idOrder, int[] idDish, int[] quantity) {
         String sql = "INSERT INTO order_detail (id_order, id_dish, quantity) VALUES (?, ?, ?)";
 
         try {
             jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
                 @Override
                 public void setValues(PreparedStatement preparedStatement, int i) throws SQLException {
-                    preparedStatement.setInt(1, id_order);
-                    preparedStatement.setInt(2, id_dish[i]);
+                    preparedStatement.setInt(1, idOrder);
+                    preparedStatement.setInt(2, idDish[i]);
                     preparedStatement.setInt(3, quantity[i]);
                 }
 
                 @Override
                 public int getBatchSize() {
-                    return id_dish.length;
+                    return idDish.length;
                 }
             });
         } catch (DataAccessException e) {
@@ -75,8 +75,8 @@ public class OrderDetailsDaoJdbc implements OrderDetailsDao {
 
 
     @Override
-    public List<OrderDetails> getOrderDetails(int id_order) {
+    public List<OrderDetails> getOrderDetails(int idOrder) {
         String sql = "SELECT id_order,id_dish,quantity,name,price FROM order_detail NATURAL JOIN dish WHERE id_order = ?";
-        return jdbcTemplate.query(sql, ROW_MAPPER, id_order);
+        return jdbcTemplate.query(sql, ROW_MAPPER, idOrder);
     }
 }

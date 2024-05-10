@@ -26,37 +26,37 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
 
     @Transactional(readOnly = false)
     @Override
-    public OrderDetails create(int id_order, int id_dish, int quantity) {
+    public OrderDetails create(int idOrder, int idDish, int quantity) {
         LOGGER.atDebug().setMessage("Creating detail for order with ID: {}. Dish: {}, Quantity: {}")
-                .addArgument(id_order)
-                .addArgument(id_dish)
+                .addArgument(idOrder)
+                .addArgument(idDish)
                 .addArgument(quantity)
                 .log();
 
-        int newStock=this.dishService.decreaseStock(id_dish,quantity);
+        int newStock=this.dishService.decreaseStock(idDish,quantity);
         if(newStock<0){
-            dishService.increaseStock(id_dish,quantity);
+            dishService.increaseStock(idDish,quantity);
             return null;
         }
-        return orderDetailsDao.create(id_order, id_dish, quantity);
+        return orderDetailsDao.create(idOrder, idDish, quantity);
     }
 
     @Transactional (readOnly = false)
     @Override
-    public void create(int id_order, int[] id_dish, int[] quantity) {
+    public void create(int idOrder, int[] idDish, int[] quantity) {
         LOGGER.atDebug().setMessage("Creating details for order with ID: {}. Dishes: {}, Quantities: {}")
-                .addArgument(id_order)
-                .addArgument(id_dish)
+                .addArgument(idOrder)
+                .addArgument(idDish)
                 .addArgument(quantity)
                 .log();
 
-        orderDetailsDao.create(id_order, id_dish, quantity);
+        orderDetailsDao.create(idOrder, idDish, quantity);
     }
 
     @Transactional (readOnly = true)
     @Override
-    public List<OrderDetails> getOrderDetails(int id_order) {
-        LOGGER.atDebug().setMessage("Getting details for order with ID: {}").addArgument(id_order).log();
-        return orderDetailsDao.getOrderDetails(id_order);
+    public List<OrderDetails> getOrderDetails(int idOrder) {
+        LOGGER.atDebug().setMessage("Getting details for order with ID: {}").addArgument(idOrder).log();
+        return orderDetailsDao.getOrderDetails(idOrder);
     }
 }

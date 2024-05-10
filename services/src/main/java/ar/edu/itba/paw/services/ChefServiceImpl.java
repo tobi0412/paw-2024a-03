@@ -31,10 +31,10 @@ public class ChefServiceImpl implements ChefService {
     }
     @Transactional(readOnly = false)
     @Override
-    public void registerChef(int id_user, int fk_neighborhood, String address, MultipartFile image, String description) throws IOException {
-        LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(id_user).log();
+    public void registerChef(int idUser, int fkNeighborhood, String address, MultipartFile image, String description) throws IOException {
+        LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(idUser).log();
         int fkImg = imageService.uploadImage(image);
-        chefDao.registerChef(id_user,fk_neighborhood,address,fkImg,description);
+        chefDao.registerChef(idUser,fkNeighborhood,address,fkImg,description);
     }
     @Transactional (readOnly = true)
     @Override

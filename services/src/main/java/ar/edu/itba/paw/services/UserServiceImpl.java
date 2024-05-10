@@ -46,15 +46,15 @@ public class UserServiceImpl implements UserService {
 
     @Transactional (readOnly = false)
     @Override
-    public User register(String first_name, String last_name, String email, String password, String phone) {
+    public User register(String firstName, String lastName, String email, String password, String phone) {
         LOGGER.atDebug()
                 .setMessage("Register user with name:{}, surname: {}, mail: {}, phone: {}")
-                .addArgument(first_name)
-                .addArgument(last_name)
+                .addArgument(firstName)
+                .addArgument(lastName)
                 .addArgument(email)
                 .addArgument(phone)
                 .log();
-        return userDao.register(first_name,last_name,email,passwordEncoder.encode(password),phone);
+        return userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
     }
 
     @Transactional (readOnly = true)
@@ -80,9 +80,9 @@ public class UserServiceImpl implements UserService {
 
     @Transactional (readOnly = false)
     @Override
-    public void setIsChef(int id_user){
-        LOGGER.atDebug().setMessage("Set chef for user with id: {}").addArgument(id_user).log();
-        userDao.setIsChef(id_user);
+    public void setIsChef(int idUser){
+        LOGGER.atDebug().setMessage("Set chef for user with id: {}").addArgument(idUser).log();
+        userDao.setIsChef(idUser);
     }
 
 }

@@ -71,7 +71,7 @@ public class UserDaoJdbc implements UserDao {
 
 
 
-    private boolean createUser(String first_name, String last_name, String email, String password, String phone) {
+    private boolean createUser(String firstName, String lastName, String email, String password, String phone) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         // Hay q capturar cdo el mail esta repetido
         try {
@@ -79,8 +79,8 @@ public class UserDaoJdbc implements UserDao {
                 @Override
                 public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
                     PreparedStatement ps = con.prepareStatement("INSERT INTO users ( first_name, last_name, email, phone_number, password) VALUES ( ?, ?, ?, ?, ?)");
-                    ps.setString(1, first_name);
-                    ps.setString(2, last_name);
+                    ps.setString(1, firstName);
+                    ps.setString(2, lastName);
                     ps.setString(3, email);
                     ps.setInt(4, Integer.parseInt(phone));
                     ps.setString(5, password);
@@ -94,8 +94,8 @@ public class UserDaoJdbc implements UserDao {
     }
 
     @Override
-    public User register(String first_name, String last_name, String email, String password, String phone) {
-        boolean b=createUser(first_name, last_name, email, password, phone);
+    public User register(String firstName, String lastName, String email, String password, String phone) {
+        boolean b=createUser(firstName, lastName, email, password, phone);
         if (b) {
             return login(email, password);
         }else{
@@ -116,11 +116,8 @@ public class UserDaoJdbc implements UserDao {
     }
 
     @Override
-    public void setIsChef(int id_user) {
-        jdbcTemplate.update("UPDATE users SET is_chef = true WHERE id_user = ?", id_user);
+    public void setIsChef(int idUser) {
+        jdbcTemplate.update("UPDATE users SET is_chef = true WHERE id_user = ?", idUser);
     }
-//    @Override
-//    public List<User> getChefs(){
-//        return jdbcTemplate.query("SELECT * from users WHERE is_chef = true", ROW_MAPPER);
-//    }
+
 }

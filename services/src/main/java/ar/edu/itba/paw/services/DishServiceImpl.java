@@ -37,20 +37,20 @@ public class DishServiceImpl implements DishService {
     }
     @Transactional (readOnly = false)
     @Override
-    public void updateDish (int dish_id,String name, int category, String description, int stock, Double price, int step, MultipartFile image) throws IOException {
+    public void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, MultipartFile image) throws IOException {
         if(image.isEmpty()) {
-            dishDao.updateDish(dish_id, name, category, description, stock, price, step, -1);
+            dishDao.updateDish(dishId, name, category, description, stock, price, step, -1);
         }else{
             int newFk = imageService.uploadImage(image);
-            dishDao.updateDish(dish_id, name, category, description, stock, price, step, newFk);
+            dishDao.updateDish(dishId, name, category, description, stock, price, step, newFk);
         }
     }
 
     @Transactional (readOnly = true)
     @Override
-    public Optional<Dish> getDishById(int dish_id) {
-        LOGGER.atDebug().setMessage("Getting dish with ID: {}.").addArgument(dish_id).log();
-        return dishDao.getDishById(dish_id);
+    public Optional<Dish> getDishById(int dishId) {
+        LOGGER.atDebug().setMessage("Getting dish with ID: {}.").addArgument(dishId).log();
+        return dishDao.getDishById(dishId);
     }
 
 
@@ -113,32 +113,32 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = false)
     @Override
-    public void setAvailability(int dish_id, boolean status) {
+    public void setAvailability(int dishId, boolean status) {
         LOGGER.atDebug().setMessage("Setting dish with ID: {} to status: {}")
-                .addArgument(dish_id)
+                .addArgument(dishId)
                 .addArgument(status)
                 .log();
-        dishDao.setAvailability(dish_id, status);
+        dishDao.setAvailability(dishId, status);
     }
 
     @Transactional (readOnly = false)
     @Override
-    public int increaseStock(int dish_id, int stock) {
+    public int increaseStock(int dishId, int stock) {
         LOGGER.atDebug().setMessage("Increasing stock to {} for dish with id {}")
                 .addArgument(stock)
-                .addArgument(dish_id)
+                .addArgument(dishId)
                 .log();
-        return dishDao.increaseStock(dish_id, stock);
+        return dishDao.increaseStock(dishId, stock);
     }
 
     @Transactional (readOnly = false)
     @Override
-    public int decreaseStock(int dish_id, int stock) {
+    public int decreaseStock(int dishId, int stock) {
         LOGGER.atDebug().setMessage("Decreasing stock to {} for dish with id {}")
                 .addArgument(stock)
-                .addArgument(dish_id)
+                .addArgument(dishId)
                 .log();
-        return dishDao.decreaseStock(dish_id, stock);
+        return dishDao.decreaseStock(dishId, stock);
     }
 
     @Transactional (readOnly = false)
@@ -188,11 +188,11 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishByUserWithoutStatus(int fk_user){
+    public List<Dish> getDishByUserWithoutStatus(int fkUser){
         LOGGER.atDebug().setMessage("Getting dishes from user with id: {}")
-                .addArgument(fk_user)
+                .addArgument(fkUser)
                 .log();
-        return dishDao.getDishByUserWithoutStatus(fk_user);
+        return dishDao.getDishByUserWithoutStatus(fkUser);
     }
 
     @Transactional (readOnly = true)
