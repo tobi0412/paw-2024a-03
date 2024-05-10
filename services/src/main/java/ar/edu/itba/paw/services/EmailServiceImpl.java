@@ -38,6 +38,7 @@ public class EmailServiceImpl implements EmailService {
     @Autowired
     private MessageSource messageSource;
 
+    @Override
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
             final MimeMessage message = emailSender.createMimeMessage();
@@ -54,7 +55,7 @@ public class EmailServiceImpl implements EmailService {
             LOGGER.atError().setMessage("Failed to send email to {} with subject {}").addArgument(to).addArgument(subject).log();
         }
     }
-
+    @Override
     public void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params) {
         final Context thymeleafContext = new Context(locale);
         final String baseUrl = environment.getProperty("email.base_url");
@@ -65,11 +66,43 @@ public class EmailServiceImpl implements EmailService {
         final String htmlBody = thymeleafTemplateEngine.process(template, thymeleafContext);
         sendHtmlMessage(to, subject, htmlBody);
     }
-
+    @Override
     @Async
     public CompletableFuture<Void> sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
         sendMessageUsingThymeleafTemplate("orderToChef", to, "Nuevo pedido de LunchBox", locale, params);
         return CompletableFuture.completedFuture(null);
     }
+    @Override
+    @Async
+    public CompletableFuture<Void> sendUserCancelOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("userCancelOrder", to, "Tu pedido de LunchBox ha sido cancelado", locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+    @Override
+    @Async
+    public CompletableFuture<Void> sendChefCancelOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("chefCancelOrder", to, "Te han cancelado un pedido de LunchBox", locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+    @Override
+    @Async
+    public CompletableFuture<Void> sendUserAcceptOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("userAcceptOrder", to, "Tu pedido de LunchBox ha sido aceptado", locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+    @Override
+    @Async
+    public CompletableFuture<Void> sendUserReadyOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("userReadyOrder", to, "Tu pedido de LunchBox esta listo para retirar", locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+    @Override
+    @Async
+    public CompletableFuture<Void> sendChefBilledOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("chefBilledOrder", to, "LunchBox: pago recibido", locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+
+
 
 }

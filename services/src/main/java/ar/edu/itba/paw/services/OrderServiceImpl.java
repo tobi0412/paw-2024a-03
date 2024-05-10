@@ -46,7 +46,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date, payment);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order);
+        sendMail(idChef,idUser,order,1);
 
         return order;
     }
@@ -62,12 +62,12 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date, payment);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order);
+        sendMail(idChef,idUser,order,1);
 
         return order;
     }
 
-    private void sendMail(int idChef, int idUser, Order order){
+    private void sendMail(int idChef, int idUser, Order order,int status){
         User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
         User current = userService.findById(idUser).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
@@ -84,7 +84,19 @@ public class OrderServiceImpl implements OrderService {
         params.put("userName", current.getName());
         params.put("mail", current.getEmail());
         params.put("phone", current.getPhoneNumber());
-        emailService.sendOrderEmail(chef.getEmail(), locale, params);
+        switch (status) {
+            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, params);
+            case 2 -> {
+                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, params);
+                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale, params);
+            }
+            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale, params);
+            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale, params);
+            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale, params);
+            default -> {
+            }
+        }
+
     }
 
     @Transactional (readOnly = true)
@@ -147,7 +159,7 @@ public class OrderServiceImpl implements OrderService {
                 .log();
         Order order = this.getOrderById(idOrder).orElse(null);
         if(order != null) {
-            User user = userService.findById(order.getUser()).orElse(null);
+           /* User user = userService.findById(order.getUser()).orElse(null);
             Chef chef = chefService.findChefById(order.getChef()).orElse(null);
             // El mail esta en user.getEmail();
             if (newStatus == 2 && user !=null && chef != null) {
@@ -160,7 +172,8 @@ public class OrderServiceImpl implements OrderService {
             }else if (newStatus == 5 && user !=null) {
                 // avisar x mail al user q el pedido esta listo para retirar
 
-            }
+            }*/
+            sendMail(order.getChef(),order.getUser(),order,newStatus);
         }
         orderDao.updatePaymentStatus(idOrder,newStatus);
     }

@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
+import org.springframework.scheduling.annotation.Async;
+
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -26,4 +28,19 @@ public interface EmailService {
     void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params);
 
     CompletableFuture<Void> sendOrderEmail(String to, Locale locale, Map<String, Object> params);
+
+    CompletableFuture<Void> sendUserCancelOrderEmail(String to, Locale locale, Map<String, Object> params);
+
+
+    CompletableFuture<Void> sendChefCancelOrderEmail(String to, Locale locale, Map<String, Object> params);
+
+
+    CompletableFuture<Void> sendUserAcceptOrderEmail(String to, Locale locale, Map<String, Object> params);
+
+
+     CompletableFuture<Void> sendUserReadyOrderEmail(String to, Locale locale, Map<String, Object> params);
+
+
+     CompletableFuture<Void> sendChefBilledOrderEmail(String to, Locale locale, Map<String, Object> params);
+
 }
