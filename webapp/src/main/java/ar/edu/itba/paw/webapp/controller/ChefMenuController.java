@@ -19,6 +19,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -83,7 +84,7 @@ public class ChefMenuController {
 
     //ChefMenu
     @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/makeOrder")
-    public ModelAndView makeOrder(@ModelAttribute("json") String j, @ModelAttribute("currentUser") User current) {
+    public ModelAndView makeOrder(@ModelAttribute("json") String j, @ModelAttribute("currentUser") User current,HttpServletRequest request) {
 
 
         int id = current.getId();
@@ -102,11 +103,16 @@ public class ChefMenuController {
 
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        orderService.create(id, idChef, time, "a",dishIds,cantidades);
+        orderService.create(id, idChef, time, "a",dishIds,cantidades,getBaseUrl(request));
 
         return new ModelAndView("redirect:/profile/myOrders");
     }
-
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
+    }
 
 
 }

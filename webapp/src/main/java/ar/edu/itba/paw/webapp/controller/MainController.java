@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.*;
@@ -170,6 +171,11 @@ public class MainController  {
         return new ModelAndView("main/createUser");
     }
 
-
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
+    }
 
 }

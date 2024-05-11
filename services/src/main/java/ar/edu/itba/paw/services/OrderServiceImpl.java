@@ -36,7 +36,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, String payment, int[] idDish, int[] cants) {
+    public Order create( int idUser, int idChef, Timestamp date, String payment, int[] idDish, int[] cants, String baseUrl) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(idUser)
                 .addArgument(idChef)
@@ -46,13 +46,13 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date, payment);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order,1);
+        sendMail(idChef,idUser,order,1,baseUrl);
 
         return order;
     }
     @Transactional (readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, String payment, int idDish, int cants) {
+    public Order create( int idUser, int idChef, Timestamp date, String payment, int idDish, int cants, String baseUrl) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(idUser)
                 .addArgument(idChef)
@@ -62,12 +62,44 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date, payment);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order,1);
+        sendMail(idChef,idUser,order,1,baseUrl);
 
         return order;
     }
 
+    private void sendMail(int idChef, int idUser, Order order,int status, String baseUrl){
+        User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
+        User current = userService.findById(idUser).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
+        Map<String, Object> params = new HashMap<>();
+        Locale locale = new Locale("es");
+
+        List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
+        List<String> stringlist= new ArrayList<>();
+        for(OrderDetails od : list){
+            stringlist.add(od.toString());
+        }
+        params.put("orderDetails", stringlist);
+        params.put("chefName", chef.getName());
+        params.put("userName", current.getName());
+        params.put("mail", current.getEmail());
+        params.put("phone", current.getPhoneNumber());
+        params.put("baseUrl", baseUrl);
+        params.put("orderId", order.getIdOrder());
+        switch (status) {
+            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, params);
+            case 2 -> {
+                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, params);
+                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale, params);
+            }
+            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale, params);
+            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale, params);
+            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale, params);
+            default -> {
+            }
+        }
+
+    }
 
     @Transactional (readOnly = true)
     @Override
@@ -122,48 +154,17 @@ public class OrderServiceImpl implements OrderService {
     }
     @Transactional (readOnly = false)
     @Override
-    public void updatePaymentStatus(int idOrder, int newStatus) {
+    public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl) {
         LOGGER.atDebug().setMessage("Updating payment status for order with ID: {}. New status: {}")
                 .addArgument(idOrder)
                 .addArgument(newStatus)
                 .log();
         Order order = this.getOrderById(idOrder).orElse(null);
         if(order != null) {
-            sendMail(order.getChef(),order.getUser(),order,newStatus);
+            sendMail(order.getChef(),order.getUser(),order,newStatus,baseUrl);
         }
         orderDao.updatePaymentStatus(idOrder,newStatus);
     }
 
-    private void sendMail(int idChef, int idUser, Order order,int status){
-        User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
-        User current = userService.findById(idUser).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
-
-        Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
-
-        List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
-        List<String> stringlist= new ArrayList<>();
-        for(OrderDetails od : list){
-            stringlist.add(od.toString());
-        }
-        params.put("orderDetails", stringlist);
-        params.put("chefName", chef.getName());
-        params.put("userName", current.getName());
-        params.put("mail", current.getEmail());
-        params.put("phone", current.getPhoneNumber());
-        switch (status) {
-            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, params);
-            case 2 -> {
-                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, params);
-                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale, params);
-            }
-            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale, params);
-            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale, params);
-            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale, params);
-            default -> {
-            }
-        }
-
-    }
 
 }

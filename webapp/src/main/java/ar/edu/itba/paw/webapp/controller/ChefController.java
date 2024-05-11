@@ -16,6 +16,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
@@ -115,10 +116,11 @@ public class ChefController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
-                                            @PathVariable(value = "newStatus", required = true) int newStatus){
+                                            @PathVariable(value = "newStatus", required = true) int newStatus,
+                                            HttpServletRequest request){
 
 
-        orderService.updatePaymentStatus(idOrder,newStatus);
+        orderService.updatePaymentStatus(idOrder,newStatus,getBaseUrl(request));
 
         LOGGER.atDebug().setMessage("Update status payment").log();
 
@@ -168,6 +170,12 @@ public class ChefController {
             form.setStep(dish.getFkStep());
         }
         return mav;
+    }
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/editDish/{dishId:\\d+}")

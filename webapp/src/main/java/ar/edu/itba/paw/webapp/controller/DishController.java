@@ -14,8 +14,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.Dish;
 
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletInputStream;
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.security.Principal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
@@ -105,7 +113,8 @@ public class DishController {
             @PathVariable("dishId")int dishId,
             @Valid @ModelAttribute("orderForm") OrderOneDishForm form,
             BindingResult error,
-            @ModelAttribute("currentUser") User current) {
+            @ModelAttribute("currentUser") User current,
+            HttpServletRequest request) {
         Dish d = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         int stock =d.getStock();
 
@@ -123,7 +132,8 @@ public class DishController {
 
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = orderService.create(id, idChef, time, "a",dishId,form.getCant());
+
+        Order order = orderService.create(id, idChef, time, "a",dishId,form.getCant(),getBaseUrl(request));
 
         // LO DE MANDAR MAIL SACARLO DE ACA
        /* User chef = userService.findById(idChef).orElseThrow(ChefNotFoundException::new);
@@ -146,5 +156,12 @@ public class DishController {
         //email_service.sendOrderEmail(chef.getEmail(), locale, params);
 
         return new ModelAndView("redirect:/profile/myOrders");
+
+    }
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
     }
 }

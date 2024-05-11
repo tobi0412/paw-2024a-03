@@ -11,6 +11,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.*;
@@ -95,9 +96,10 @@ public class ProfileController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/profile/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
-                                            @PathVariable(value = "newStatus", required = true) int newStatus){
+                                            @PathVariable(value = "newStatus", required = true) int newStatus,
+                                            HttpServletRequest request){
 
-        orderService.updatePaymentStatus(idOrder, newStatus);
+        orderService.updatePaymentStatus(idOrder, newStatus,getBaseUrl(request));
         return new ModelAndView("redirect:/profile/myOrders");
     }
 
@@ -120,6 +122,12 @@ public class ProfileController {
         mav.addObject("chefs", chefs);
         mav.addObject("orders", orders);
         return mav;
+    }
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
     }
 
 
