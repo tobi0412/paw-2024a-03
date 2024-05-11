@@ -36,33 +36,28 @@ public class DishController {
     private final DishService dishService;
     private final CategoryService categoryService;
     private final NeighborhoodService neighborhoodService;
-    private final UserService userService;
     private final ChefService chefService;
     private final OrderService orderService;
 
 
     @Autowired
-    public DishController(final UserService userService, final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService, final OrderService orderService) {
+    public DishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService, final OrderService orderService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
-        this.userService = userService;
         this.chefService = chefService;
         this.orderService = orderService;
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("dishform") DishForm form,
-                                   final BindingResult errors ) throws IOException {
+                                   final BindingResult errors,
+                                   @ModelAttribute("currentUser") User current) throws IOException {
         if (errors.hasErrors()) {
             return createDish(form);
         }
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String mail = auth.getName(); // Nombre de usuario, en este caso el email
 
-        Optional<User> u = userService.findByMail(mail);
-        User user = u.get();
-        final Dish dish = dishService.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), user.getId());
+        final Dish dish = dishService.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), current.getId());
         OrderOneDishForm o = new OrderOneDishForm();
         return showSelectedDish(dish.getId(),o);
     }
@@ -124,37 +119,11 @@ public class DishController {
         if(error.hasErrors()){
             return showSelectedDish(dishId,form);
         }
-
         int id = current.getId();
-
-
         int idChef = d.getFkUser();
-
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-
         Order order = orderService.create(id, idChef, time, "a",dishId,form.getCant(),getBaseUrl(request));
-
-        // LO DE MANDAR MAIL SACARLO DE ACA
-       /* User chef = userService.findById(idChef).orElseThrow(ChefNotFoundException::new);
-
-        Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
-
-        List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
-        List<String> stringlist= new ArrayList<>();
-        for(OrderDetails od : list){
-            stringlist.add(od.toString());
-        }
-        params.put("orderDetails", stringlist);
-        params.put("chefName", chef.getName());
-        params.put("userName", current.getName());
-        params.put("mail", current.getEmail());
-        params.put("phone", current.getPhoneNumber());
-*/
-        // TODO: hacer q el mail se mande desde el service
-        //email_service.sendOrderEmail(chef.getEmail(), locale, params);
-
         return new ModelAndView("redirect:/profile/myOrders");
 
     }

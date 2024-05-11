@@ -66,8 +66,6 @@ public class MainController  {
         }
 
         final ModelAndView mav = new ModelAndView("main/landing");
-
-
         int id = -1;
         if(current != null) {
             id = current.getId();
@@ -76,23 +74,17 @@ public class MainController  {
         List<Chef> chefs=chefService.getChefs(category,neighborhood);
         List<Category> categories= categoryService.getCategoriesAndCant(id);
         List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(id);
-
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c.getId()));
         }
-
         mav.addObject("chefs", chefs);
         mav.addObject("categories", categories);
         mav.addObject("neighborhoods", neighborhoods);
-
         mav.addObject("selectedCats", category);
         mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", currentPage);
-
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",false);
-
-
         mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,id));
         return mav;
     }
@@ -104,19 +96,12 @@ public class MainController  {
         final ModelAndView mav = new ModelAndView("main/landing");
         List<Dish> dishes = dishService.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
-
-
         mav.addObject("chefs", chefs);
-
         List<Category> categories = categoryService.getCategoriesAndCant(current.getId());
         mav.addObject("categories", categories);
-
-
         List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(current.getId());
         mav.addObject("neighborhoods", neighborhoods);
-
         mav.addObject("page", currentPage);
-
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",true);
         mav.addObject("searchResult",form.getText());
@@ -134,7 +119,6 @@ public class MainController  {
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {
         byte[] bytes = imageService.getImage(Math.toIntExact(imageId));
         ByteArrayResource resource = new ByteArrayResource(bytes);
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG);
         return ResponseEntity.ok()
@@ -152,16 +136,13 @@ public class MainController  {
     @RequestMapping(method = RequestMethod.POST, path ="/register")
     public ModelAndView register(@Valid @ModelAttribute("userForm") UserForm form,
                                  final BindingResult errors)  {
-
         if(!form.getPassword().equals(form.getRepeatPassword())){
             errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
         }
         if(errors.hasErrors()) {
             return register(form);
         }
-
         userService.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
-
         return login();
 
     }

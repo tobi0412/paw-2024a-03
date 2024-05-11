@@ -23,7 +23,7 @@
 <div class="container-createDish">
     <h2><spring:message code="dish.createDish.editDish"/> ${dish.name}</h2>
     <c:url value="/chef/editDish/${dish.id}" var="dish"/>
-    <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
+    <form:form action="${dish}" method="post" modelAttribute="updateDishForm" enctype="multipart/form-data">
         <div class="row">
             <label for="name" class="form-label">
                 <spring:message code="dish.createDish.dishName"/>
@@ -50,10 +50,10 @@
                 </label>
                 <select id="category" name="category">
                     <c:forEach var="category" items="${categories}">
-                        <c:if test="${dishform.category == category.id}">
+                        <c:if test="${updateDishForm.category == category.id}">
                             <option value="${category.id}" selected>${category.name}</option>
                         </c:if>
-                        <c:if test="${dishform.category != category.id}">
+                        <c:if test="${updateDishForm.category != category.id}">
                             <option value="${category.id}" >${category.name}</option>
                         </c:if>
                     </c:forEach>
@@ -65,32 +65,32 @@
                     <spring:message code="dish.createDish.step"/>
                 </label>
                 <select id="step" name="step">
-                    <c:if test="${dishform.step == 1}">
+                    <c:if test="${updateDishForm.step == 1}">
                         <option value="1" selected>
                             <spring:message code="dish.createDish.step1"/>
                         </option>
                     </c:if>
-                    <c:if test="${dishform.step != 1}">
+                    <c:if test="${updateDishForm.step != 1}">
                         <option value="1">
                             <spring:message code="dish.createDish.step1"/>
                         </option>
                     </c:if>
-                    <c:if test="${dishform.step == 2}">
+                    <c:if test="${updateDishForm.step == 2}">
                         <option value="2" selected>
                             <spring:message code="dish.createDish.step2"/>
                         </option>
                     </c:if>
-                    <c:if test="${dishform.step != 2}">
+                    <c:if test="${updateDishForm.step != 2}">
                         <option value="2">
                             <spring:message code="dish.createDish.step2"/>
                         </option>
                     </c:if>
-                    <c:if test="${dishform.step == 3}">
+                    <c:if test="${updateDishForm.step == 3}">
                         <option value="3" selected>
                             <spring:message code="dish.createDish.step3"/>
                         </option>
                     </c:if>
-                    <c:if test="${dishform.step != 3}">
+                    <c:if test="${updateDishForm.step != 3}">
                         <option value="3">
                             <spring:message code="dish.createDish.step3"/>
                         </option>

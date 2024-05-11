@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.io.IOException;
+
 @ControllerAdvice
 public class ExceptionHandlingAdvice {
 
@@ -18,6 +20,8 @@ public class ExceptionHandlingAdvice {
         return new ModelAndView("exception/userNotFound");
     }
 
+    @ExceptionHandler(IOException.class)
+    public ModelAndView imageError(){return new ModelAndView("exception/imageError");}
     @ExceptionHandler(DishNotFoundException.class)
     public ModelAndView dishNotFound(){
         return new ModelAndView("exception/dishNotFound");

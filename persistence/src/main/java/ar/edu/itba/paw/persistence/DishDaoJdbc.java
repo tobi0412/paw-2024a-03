@@ -28,7 +28,7 @@ public class DishDaoJdbc implements DishDao {
             rs.getInt("fk_user")
     );
     private final JdbcTemplate jdbcTemplate;
-    private final static int PAGE_QUANTITY = 1;
+    private final static int PAGE_QUANTITY = 12;
 
     private final SimpleJdbcInsert simpleJdbcInsert;
     @Autowired

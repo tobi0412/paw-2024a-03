@@ -7,6 +7,7 @@ import javax.validation.constraints.*;
 
 public class UpdateDishForm {
 
+    @NotEmpty
     @Size(min = 3, max = 56)
     private String name;
 

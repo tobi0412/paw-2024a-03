@@ -57,10 +57,6 @@ public class ProfileController {
         if(errors.hasErrors()) {
             return registerChef(form);
         }
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String mail = auth.getName(); // Nombre de usuario, en este caso el email
-
-
         userService.setIsChef(current.getId());
         chefService.registerChef(current.getId(), form.getFkNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
         return myProfile();
@@ -82,16 +78,12 @@ public class ProfileController {
     }
     @RequestMapping(method = RequestMethod.GET, path="/profile/changePassword")
     public ModelAndView changePassword(@ModelAttribute("changePasswordForm") ChangePasswordForm form){
-        ModelAndView mav = new ModelAndView("profile/changePassword");
-        //mav.addObject("changePasswordForm", new ChangePasswordForm()); // Agregar el objeto loginForm a la solicitud
-        return mav;
+        return new ModelAndView("profile/changePassword");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myProfile")
     public ModelAndView myProfile(){
-
-        final ModelAndView mav = new ModelAndView("profile/myProfile");
-        return mav;
+        return new ModelAndView("profile/myProfile");
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/profile/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")

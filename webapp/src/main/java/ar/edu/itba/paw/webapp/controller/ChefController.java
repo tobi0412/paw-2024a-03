@@ -151,7 +151,9 @@ public class ChefController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/editDish/{dishId:\\d+}")
-    public ModelAndView editDish(@PathVariable int dishId, @ModelAttribute("dishform") UpdateDishForm form) {
+    public ModelAndView editDish(@PathVariable int dishId,
+                                 @ModelAttribute("updateDishForm") UpdateDishForm form) {
+
         LOGGER.atDebug().setMessage("Edit dish dish {} ").addArgument(dishId).log();
         final ModelAndView mav = new ModelAndView("dish/editDish");
         List<Category> categories = categoryService.getCategories();
@@ -171,25 +173,26 @@ public class ChefController {
         }
         return mav;
     }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/chef/editDish/{dishId:\\d+}")
+    public ModelAndView editDish(@PathVariable int dishId,
+                                 @ModelAttribute("updateDishForm") UpdateDishForm form,
+                                 final BindingResult errors) throws IOException {
+
+
+        if(errors.hasErrors()){
+            System.out.println("Hubo un error de form");
+            return editDish(dishId,form);
+        }
+        System.out.println("Luz verde campeon");
+        dishService.updateDish(dishId, form.getName(), form.getCategory(), form.getDescription(), form.getStock(), form.getPrice(), form.getStep(), form.getImage());
+        return new ModelAndView("redirect:/chef/myDishes");
+    }
+
     public String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +
                 req.getServerPort() +
                 req.getContextPath();
     }
-
-    @RequestMapping(method = RequestMethod.POST, path = "/chef/editDish/{dishId:\\d+}")
-    public ModelAndView editDish(@PathVariable int dishId,
-                                 @ModelAttribute("dishform") UpdateDishForm form,
-                                 final BindingResult errors) throws IOException {
-        System.out.println("Entre al post del edit y hay imagen? "+form.getImage().isEmpty());
-        if(errors.hasErrors()){
-            return editDish(dishId,form);
-        }
-
-        dishService.updateDish(dishId, form.getName(), form.getCategory(), form.getDescription(), form.getStock(), form.getPrice(), form.getStep(), form.getImage());
-        return new ModelAndView("redirect:/chef/myDishes");
-    }
-
-
 }
