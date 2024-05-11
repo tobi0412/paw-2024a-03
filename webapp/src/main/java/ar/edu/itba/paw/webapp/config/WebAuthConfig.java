@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.config;
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -15,6 +16,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.access.expression.DefaultHttpSecurityExpressionHandler;
+import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 import org.springframework.util.FileCopyUtils;
 
 import java.io.*;
@@ -33,6 +36,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
     private PawUserDetailsService userDetailsService;
+    private final ApplicationContext applicationContext;
+    @Autowired
+    public WebAuthConfig(ApplicationContext applicationContext){
+        this.applicationContext = applicationContext;
+    }
 
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
@@ -46,11 +54,13 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                     .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
                 // TODO: VOLVER A HACERLO DSP DE SEPARAR EL CONTROLLER
-                    .antMatchers("/getImage/{imageId}","/landing/","/").permitAll()
+                    .antMatchers("/getImage/{imageId}","/landing/","/","/landing/{page}","/searchDish").permitAll()
                     .antMatchers("/register","/login").anonymous()
-                    .antMatchers("/profile/changePassword").hasAnyRole("TONY")
-                    .antMatchers("/chef/mySales/{code}","/chef/myDishes","/chef/updateStockDish","/chef/updateStatusPayment","/chef/deleteDish/{dishId}","/chef/changeAvailability").hasAnyRole("CHEF")
-//                    .requestMatchers("/post/edit").hasAuthority("$u.id = $userId") ??
+                    .antMatchers("/profile/registerChef","/profile/changePassword","/profile/myProfile","/profile/myOrders").hasAnyRole("PROFILE")
+                    .antMatchers("/profile/updateStatusPayment/{idOrder}/{newStatus}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
+                    .antMatchers("/order/orderDetail/{idOrder}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
+                    .antMatchers("/order/saleDetail/{saleId}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.saleBelongs(#saleId)"))
+                    .antMatchers("/chef/myDishes").hasAnyRole("CHEF")
                     .anyRequest().authenticated()
                 .and().formLogin()
                     .usernameParameter("mail")
@@ -88,6 +98,14 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private WebExpressionAuthorizationManager getAuthManager(final String expression) {
+        final DefaultHttpSecurityExpressionHandler expressionHandler = new DefaultHttpSecurityExpressionHandler();
+        expressionHandler.setApplicationContext(applicationContext);
+        final WebExpressionAuthorizationManager authorizationManager = new WebExpressionAuthorizationManager(expression);
+        authorizationManager.setExpressionHandler(expressionHandler);
+        return authorizationManager;
     }
 
 }
