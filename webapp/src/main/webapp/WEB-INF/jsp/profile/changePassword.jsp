@@ -50,8 +50,6 @@
                         </label>
                         <form:errors path="repeatPassword" element="p" cssClass="error"/>
                     </div>
-                    <!--todo sacar el center-->
-                    <center>
                         <div class="row">
                             <div class="position-relative">
                                 <div class="position-absolute top-50 start-50 translate-middle">
@@ -59,7 +57,6 @@
                                 </div>
                             </div>
                         </div>
-                    </center>
                 </form:form>
             </div>
         </div>

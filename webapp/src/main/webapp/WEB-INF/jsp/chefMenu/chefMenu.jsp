@@ -29,9 +29,8 @@
     function validateSearch() {
         var searchInput = document.getElementById('search-input').value.trim();
         if (searchInput === '') {
-            return false; // Impide que se envíe el formulario
+            return false;
         }
-        // Si se ha ingresado texto, el formulario se enviará normalmente
         return true;
     }
 
@@ -43,6 +42,8 @@
     }
 
     function agregar(name, cant, id, price, stock) {
+        // x el formato de los Double en java, todos los precios los pasa multiplicados x 10
+        price=price/10;
         var toastElement = document.getElementById('noStockToast');
         if (cant > 0) {
             // Verificar si el elemento ya está en el carrito
@@ -57,7 +58,6 @@
                     Toast.show();
                     order[index].cant -= parseInt(cant);
                 }else{
-
                     var totalPrice = order[index].cant * price;
                     var item = document.getElementById("item_" + id);
                     var itemContent = item.querySelector(".ms-2");
@@ -205,14 +205,14 @@
                             <c:forEach var="mainDish" items="${dishes}">
                                 <div class="product">
                                     <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl" />
-                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.price}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
+                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.formatedPrice}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
                                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
 
                                             <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                         </div>
 
                                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
-                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.price}</p>
+                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.formatedPrice}</p>
                                     </div>
                                     <div class="row">
                                         <div class="col">
@@ -286,14 +286,14 @@
                                 <c:forEach var="entry" items="${entries}">
                                     <div class="product">
                                         <c:url value="/getImage/${entry.fkImage}" var="chefImageUrl" />
-                                        <div data-bs-toggle="modal"  onclick="mostrarModal('${entry.name}', ${entry.price}, ${entry.stock}, '${entry.description}','${chefImageUrl}')" style="cursor: pointer">
+                                        <div data-bs-toggle="modal"  onclick="mostrarModal('${entry.name}', '${entry.formatedPrice}', ${entry.stock}, '${entry.description}','${chefImageUrl}')" style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
 
                                                 <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${entry.name}</h3>
-                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
+                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${entry.formatedPrice}</p>
                                         </div>
                                         <div class="row">
                                             <div class="col">
@@ -316,14 +316,14 @@
                                 <c:forEach var="mainDish" items="${mainDishes}">
                                     <div class="product">
                                         <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl" />
-                                        <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.price}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
+                                        <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', '${mainDish.formatedPrice}', ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
 
                                                 <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
-                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.price}</p>
+                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.formatedPrice}</p>
                                         </div>
                                         <div class="row">
                                             <div class="col">
@@ -346,14 +346,14 @@
                                 <c:forEach var="dessert" items="${desserts}">
                                     <div class="product">
                                         <c:url value="/getImage/${dessert.fkImage}" var="chefImageUrl" />
-                                        <div data-bs-toggle="modal"  onclick="mostrarModal('${dessert.name}', ${dessert.price}, ${dessert.stock}, '${dessert.description}','${chefImageUrl}')" style="cursor: pointer">
+                                        <div data-bs-toggle="modal"  onclick="mostrarModal('${dessert.name}', '${dessert.formatedPrice}', ${dessert.stock}, '${dessert.description}','${chefImageUrl}')" style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
 
                                                 <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dessert.name}</h3>
-                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dessert.price}</p>
+                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dessert.formatedPrice}</p>
                                         </div>
                                         <div class="row">
                                             <div class="col">

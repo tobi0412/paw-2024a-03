@@ -26,13 +26,18 @@
                         </div>
                     </div>
                 </c:forEach>
-                <c:url var="goBack" value="/profile/chef/mySales/1"/>
-                <!--todo SACAR CENTER -->
-                <center>
-                    <a href="${goBack}">
-                        <button class="button text-center" style="width:min-content">Volver a mis pedidos</button>
-                    </a>
-                </center>
+                <br/>
+                <br/>
+                <c:url var="goBack" value="/chef/mySales/1"/>
+                <div class="row">
+                    <div class="position-relative">
+                        <div class="position-absolute top-50 start-50 translate-middle">
+                            <a href="${goBack}">
+                                <button class="button2 text-center mt-4" style="width:min-content">Volver</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
     </div>
 

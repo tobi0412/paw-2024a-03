@@ -81,8 +81,12 @@ public class ChefController {
 
         return new ModelAndView("redirect:/chef/myDishes");
     }
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
+    public ModelAndView mySales(@ModelAttribute("currentUser") User current) {
+        return new ModelAndView("redirect:/chef/mySales/1");
+    }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
+        @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
     public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
                                 @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/mySales");

@@ -27,7 +27,7 @@
                     </div>
                     <div class="col-md-6">
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.name}"/></h3>
-                        <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<c:out value="${dish.price}"/></h4>
+                        <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<c:out value="${dish.formatedPrice}"/></h4>
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.description}"/></p>
                         <hr/>
                         <c:if test="${chef.id != currentUser.id}">

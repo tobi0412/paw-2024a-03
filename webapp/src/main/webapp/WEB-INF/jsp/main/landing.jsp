@@ -12,6 +12,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <%@ include file="../components/favicon.jsp" %>
 </head>
+<script>
+    function formatPrice(price) {
+        return Math.round(price).toLocaleString('es-ES');
+    }
+</script>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
@@ -160,7 +165,7 @@
                         </div>
 
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.price}</p>
+                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.formatedPrice}</p>
                     </div>
                 </c:forEach>
             </div>
@@ -260,7 +265,11 @@
         window.location.href = url.toString();
         event.preventDefault();
     }
-</script>
+
+
+
+
+    </script>
 
 </body>
 </html>

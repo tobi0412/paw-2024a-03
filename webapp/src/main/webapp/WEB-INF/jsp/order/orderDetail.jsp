@@ -48,12 +48,15 @@
                 </c:forEach>
                 <h3>Total: $${totalPrice}</h3>
                 <c:url var="goBack" value="/profile/myOrders/"/>
-                <!--todo SACAR CENTER -->
-                <center>
-                    <a href="${goBack}">
-                        <button class="button2 text-center mt-4" style="width:min-content">Volver</button>
-                    </a>
-                </center>
+                    <div class="row">
+                        <div class="position-relative">
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <a href="${goBack}">
+                                    <button class="button2 text-center mt-4" style="width:min-content">Volver</button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
             </div>
     </div>
 

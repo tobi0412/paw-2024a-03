@@ -10,6 +10,8 @@ public class Dish {
     private int stock;
     private boolean status;
     private Double price;
+    // Ver si podemos mover el formatedPrice al front, no pude hacerlo de ninguna forma mejor
+    private String formatedPrice;
     private int fkStep;
     private int fkCategory;
     private int fkImage;
@@ -23,6 +25,8 @@ public class Dish {
         this.stock = stock;
         this.status = status;
         this.price = price;
+        DecimalFormat formatoMoneda = new DecimalFormat("#,###");
+        this.formatedPrice = formatoMoneda.format(price);
         this.fkStep = fkStep;
         this.fkCategory = fkCategory;
         this.fkImage = fkImage;
@@ -67,9 +71,12 @@ public class Dish {
 
 
     public String getFormatedPrice(){
-        DecimalFormat formato = new DecimalFormat("###,###");
-        return formato.format(this.price);
+        return formatedPrice;
     }
+    public void setFormatedPrice(String formatedPrice) {
+        this.formatedPrice = formatedPrice;
+    }
+
 
     public int getFkUser() {
         return fkUser;
