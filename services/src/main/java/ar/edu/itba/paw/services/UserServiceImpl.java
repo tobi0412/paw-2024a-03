@@ -66,9 +66,9 @@ public class UserServiceImpl implements UserService {
 
     @Transactional (readOnly = true)
     @Override
-    public Optional<User> findByMail(String username) {
-        LOGGER.atDebug().setMessage("Searching user with mail {}").addArgument(username).log();
-        return userDao.findByMail(username);
+    public Optional<User> findByMail(String mail) {
+        LOGGER.atDebug().setMessage("Searching user with mail {}").addArgument(mail).log();
+        return userDao.findByMail(mail);
     }
 
     @Transactional (readOnly = false)
