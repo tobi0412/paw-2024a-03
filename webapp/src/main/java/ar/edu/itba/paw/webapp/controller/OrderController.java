@@ -34,38 +34,24 @@ public class OrderController {
         this.orderService = orderService;
 
     }
-    //Orders
     @RequestMapping(method = RequestMethod.GET, path = "/order/orderDetail/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId){
 
         final ModelAndView mav = new ModelAndView("order/orderDetail");
 
         List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(orderId);
-        //Optional<User> chef = chefService.findById(orderService.getOrderById(orderId).orElseThrow(OrderNotFoundException::new).getChef());
-
-        Optional<Order> orderOpt = orderService.getOrderById(orderId);
-        if(orderOpt.isPresent()){
-            Order order = orderOpt.get();
-            Optional<Chef> chefOpt = chefService.findChefById(order.getChef());
-            if(chefOpt.isPresent()){
-                Chef chef = chefOpt.get();
-                mav.addObject("chef", chef);
-            }
-        }
+        Order order = orderService.getOrderById(orderId).orElseThrow(OrderNotFoundException::new);
+        Optional<Chef> chefOpt = chefService.findChefById(order.getChef());
+        chefOpt.ifPresent(chef -> mav.addObject("chef", chef));
         mav.addObject("orderDetails", orderDetails);
-        //mav.addObject("chef", chef);
         return mav;
     }
 
-    // Orders
     @RequestMapping(method = RequestMethod.GET, path = "/order/saleDetail/{saleId:\\d+}")
     public ModelAndView mySale(@PathVariable("saleId") int saleId){
 
         final ModelAndView mav = new ModelAndView("order/saleDetail");
-//        final ModelAndView mav = new ModelAndView("order/orderDetail");
-
-        List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(saleId);
-        mav.addObject("orderDetails", orderDetails);
+        mav.addObject("orderDetails", orderDetailsService.getOrderDetails(saleId));
         return mav;
     }
 

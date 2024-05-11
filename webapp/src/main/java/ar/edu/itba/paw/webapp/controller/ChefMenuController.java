@@ -42,50 +42,43 @@ public class ChefMenuController {
         this.chefService = chefService;
     }
 
-
     @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
     public ModelAndView searchDish(@PathVariable("chefId")int chefId,
                                    @Valid @ModelAttribute("search") SearchInChefForm form,
                                    final BindingResult errors)  {
 
-        Chef u= chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
         LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(chefId).log();
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
-        List<Dish> dishes = dishService.searchDishesByNameAndChef(form.getText(),chefId);
-        mav.addObject("user", u);
-        mav.addObject("dishes", dishes);
+        mav.addObject("user", chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new));
+        mav.addObject("dishes", dishService.searchDishesByNameAndChef(form.getText(),chefId));
         mav.addObject("isSearch",true);
         mav.addObject("searchResult",form.getText());
         return mav;
     }
+
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(
             @PathVariable("userId")int userId,
             @RequestParam(value = "category", required = false) int[] category){
+        LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
 
-        Chef u= chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
+        mav.addObject("user", chefService.findChefById(userId).orElseThrow(UserNotFoundException::new));
 
         Menu menu = dishService.getMenuByChef(userId, category);;
         mav.addObject("entries", menu.getEntries());
         mav.addObject("mainDishes", menu.getMainDishes());
         mav.addObject("desserts", menu.getDesserts());
 
-        List<Category> categories = categoryService.getCategoriesAndCantFromChef(userId);
-        LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
-        mav.addObject("categories",categories);
-        mav.addObject("user", u);
-
+        mav.addObject("categories",categoryService.getCategoriesAndCantFromChef(userId));
         mav.addObject("selectedCats", category);
         mav.addObject("isSearch",false);
         return mav;
 
     }
 
-    //ChefMenu
     @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/makeOrder")
     public ModelAndView makeOrder(@ModelAttribute("json") String j, @ModelAttribute("currentUser") User current,HttpServletRequest request) {
-
 
         int id = current.getId();
         Gson gson = new Gson();
@@ -100,14 +93,12 @@ public class ChefMenuController {
         int idChef;
         Dish d = dishService.getDishById(dishIds[0]).orElseThrow(DishNotFoundException::new);
         idChef = d.getFkUser();
-
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
         orderService.create(id, idChef, time, "a",dishIds,cantidades,getBaseUrl(request));
-
         return new ModelAndView("redirect:/profile/myOrders");
     }
-    public String getBaseUrl(HttpServletRequest req) {
+    private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +
                 req.getServerPort() +

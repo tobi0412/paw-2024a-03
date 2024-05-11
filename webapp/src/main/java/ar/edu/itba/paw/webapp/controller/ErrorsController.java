@@ -17,6 +17,7 @@ public class ErrorsController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/errors/404")
+    @ResponseStatus(code = HttpStatus.NOT_FOUND)
     public ModelAndView error404(){
         return new ModelAndView("errors/error404");
 

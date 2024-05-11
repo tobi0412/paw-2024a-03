@@ -43,10 +43,7 @@ public class ProfileController {
     public ModelAndView registerChef(@ModelAttribute("ChefForm") ChefForm form) {
 
         final ModelAndView mav = new ModelAndView("profile/registerChef");
-
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
-        mav.addObject("neighborhoods", neighborhoods);
-
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
         return mav;
     }
 
@@ -72,10 +69,9 @@ public class ProfileController {
             return changePassword(form);
         }
         userService.changePassword(current.getEmail(), form.getPassword());
-
-
         return myProfile();
     }
+
     @RequestMapping(method = RequestMethod.GET, path="/profile/changePassword")
     public ModelAndView changePassword(@ModelAttribute("changePasswordForm") ChangePasswordForm form){
         return new ModelAndView("profile/changePassword");
@@ -106,8 +102,7 @@ public class ProfileController {
             chef = userService.findById(order.getChef());
             if(chef.isPresent()) {
                 chefs.add(chef.get());
-            }
-            else{
+            }else{
                 chefs.add(null);
             }
         }
@@ -115,7 +110,8 @@ public class ProfileController {
         mav.addObject("orders", orders);
         return mav;
     }
-    public String getBaseUrl(HttpServletRequest req) {
+
+    private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +
                 req.getServerPort() +

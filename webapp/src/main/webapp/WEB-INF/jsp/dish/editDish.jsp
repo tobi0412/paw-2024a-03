@@ -129,9 +129,6 @@
             <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png" style="margin-bottom: 40px"/>
             <form:errors path="image" element="p" cssClass="error" />
             <br/>
-<%--            <span><spring:message code="dish.createDish.prevImage"/></span>--%>
-<%--            <c:url value="/getImage/${dish.fkImage}" var="imagen" />--%>
-<%--            <img src="${imagen}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">--%>
         </div>
 
         <div class="row">

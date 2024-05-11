@@ -46,8 +46,6 @@ public class ChefController {
     }
 
 
-
-
     @RequestMapping(method = RequestMethod.GET, path = "/chef/myDishes")
     public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form,
                                  @ModelAttribute("currentUser") User current){
@@ -86,7 +84,7 @@ public class ChefController {
         return new ModelAndView("redirect:/chef/mySales/1");
     }
 
-        @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
     public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
                                 @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/mySales");
@@ -123,11 +121,8 @@ public class ChefController {
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
 
-
         orderService.updatePaymentStatus(idOrder,newStatus,getBaseUrl(request));
-
         LOGGER.atDebug().setMessage("Update status payment").log();
-
         if(newStatus <=3) {
             return new ModelAndView("redirect:/chef/mySales/1");
         }else{
@@ -135,7 +130,6 @@ public class ChefController {
         }
     }
 
-    //Chef
     @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish/{dishId:\\d+}")
     public ModelAndView deleteDish( @PathVariable int dishId, @ModelAttribute("currentUser") User current) {
         dishService.deleteDish(current.getId(),dishId);
@@ -143,7 +137,7 @@ public class ChefController {
         return new ModelAndView("redirect:/chef/myDishes?deleted=1");
 
     }
-    //Chef
+
     @RequestMapping(method = RequestMethod.GET, path = "/chef/changeAvailability")
     public ModelAndView changeAvailability(
             @RequestParam(value = "dishId", required = true) int dishId,
@@ -151,7 +145,6 @@ public class ChefController {
         LOGGER.atDebug().setMessage("Change availability dish {} to {}").addArgument(dishId).addArgument(available).log();
         dishService.setAvailability(dishId,available);
         return new ModelAndView("redirect:/chef/myDishes");
-//        return myDishes();
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/editDish/{dishId:\\d+}")
@@ -160,11 +153,8 @@ public class ChefController {
 
         LOGGER.atDebug().setMessage("Edit dish dish {} ").addArgument(dishId).log();
         final ModelAndView mav = new ModelAndView("dish/editDish");
-        List<Category> categories = categoryService.getCategories();
-        mav.addObject("categories", categories);
-
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
-        mav.addObject("neighborhoods", neighborhoods);
+        mav.addObject("categories", categoryService.getCategories());
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
         Dish dish = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         mav.addObject("dish",dish);
         if(form.getName() == null && form.getDescription() == null && form.getPrice() == null) {
@@ -183,17 +173,14 @@ public class ChefController {
                                  @ModelAttribute("updateDishForm") UpdateDishForm form,
                                  final BindingResult errors) throws IOException {
 
-
         if(errors.hasErrors()){
-            System.out.println("Hubo un error de form");
             return editDish(dishId,form);
         }
-        System.out.println("Luz verde campeon");
         dishService.updateDish(dishId, form.getName(), form.getCategory(), form.getDescription(), form.getStock(), form.getPrice(), form.getStep(), form.getImage());
         return new ModelAndView("redirect:/chef/myDishes");
     }
 
-    public String getBaseUrl(HttpServletRequest req) {
+    private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +
                 req.getServerPort() +

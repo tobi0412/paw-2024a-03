@@ -245,17 +245,17 @@ public class DishDaoJdbc implements DishDao {
         jdbcTemplate.update(updateSql, newStock, dishId, userId);
     }
 
-    private String arrayToFormatString(int[] fkNeighborhood) {
-        StringBuilder neighborhoods = new StringBuilder("(");
-        for (int i = 0; i < fkNeighborhood.length; i++) {
-            neighborhoods.append(fkNeighborhood[i]);
-            if (i < fkNeighborhood.length - 1) {
-            neighborhoods.append(", ");
+    private String arrayToFormatString(int[] array) {
+        StringBuilder string = new StringBuilder("(");
+        for (int i = 0; i < array.length; i++) {
+            string.append(array[i]);
+            if (i < array.length - 1) {
+                string.append(", ");
+            }
         }
-    }
-        neighborhoods.append(")");
+        string.append(")");
 
-        return neighborhoods.toString();
+        return string.toString();
     }
 
 

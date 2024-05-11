@@ -58,21 +58,15 @@ public class DishController {
         }
 
         final Dish dish = dishService.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), current.getId());
-        OrderOneDishForm o = new OrderOneDishForm();
-        return showSelectedDish(dish.getId(),o);
+        return new ModelAndView("redirect:/dish/showSelectedDish/"+dish.getId());
     }
 
-    //Dish
     @RequestMapping(method = RequestMethod.GET, path = "/dish/createDish")
     public ModelAndView createDish(@ModelAttribute("dishform") DishForm form) {
 
         final ModelAndView mav = new ModelAndView("dish/createDish");
-        List<Category> categories = categoryService.getCategories();
-        mav.addObject("categories", categories);
-
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
-        mav.addObject("neighborhoods", neighborhoods);
-
+        mav.addObject("categories", categoryService.getCategories());
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
         return mav;
     }
 
@@ -90,13 +84,8 @@ public class DishController {
         if (dishOptional.isPresent()) {
             Dish dish = dishOptional.get();
             mav.addObject("dish", dish);
-            List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
-            mav.addObject("neighborhoods", neighborhoods);
-
-
+            mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
             mav.addObject("chef", chefService.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
-
-
         } else {
             mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");
         }
@@ -127,7 +116,7 @@ public class DishController {
         return new ModelAndView("redirect:/profile/myOrders");
 
     }
-    public String getBaseUrl(HttpServletRequest req) {
+    private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +
                 req.getServerPort() +

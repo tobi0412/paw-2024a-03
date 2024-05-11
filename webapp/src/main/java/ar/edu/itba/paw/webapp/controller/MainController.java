@@ -60,30 +60,25 @@ public class MainController  {
             @ModelAttribute("currentUser") User current) {
 
         currentPage = page;
-
         if(currentPage < 1){
             currentPage = 1;
         }
-
         final ModelAndView mav = new ModelAndView("main/landing");
         int id = -1;
         if(current != null) {
             id = current.getId();
         }
-        List<Dish> dishes=dishService.getDishes(category, neighborhood,currentPage,id);
         List<Chef> chefs=chefService.getChefs(category,neighborhood);
-        List<Category> categories= categoryService.getCategoriesAndCant(id);
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(id);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c.getId()));
         }
         mav.addObject("chefs", chefs);
-        mav.addObject("categories", categories);
-        mav.addObject("neighborhoods", neighborhoods);
+        mav.addObject("categories", categoryService.getCategoriesAndCant(id));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(id));
         mav.addObject("selectedCats", category);
         mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", currentPage);
-        mav.addObject("dishes", dishes);
+        mav.addObject("dishes", dishService.getDishes(category, neighborhood,currentPage,id));
         mav.addObject("isSearch",false);
         mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,id));
         return mav;
@@ -97,10 +92,8 @@ public class MainController  {
         List<Dish> dishes = dishService.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
         mav.addObject("chefs", chefs);
-        List<Category> categories = categoryService.getCategoriesAndCant(current.getId());
-        mav.addObject("categories", categories);
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(current.getId());
-        mav.addObject("neighborhoods", neighborhoods);
+        mav.addObject("categories", categoryService.getCategoriesAndCant(current.getId()));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current.getId()));
         mav.addObject("page", currentPage);
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",true);
@@ -146,17 +139,11 @@ public class MainController  {
         return login();
 
     }
-    // Main
+
     @RequestMapping(method = RequestMethod.GET, path ="/register")
     public ModelAndView register(@ModelAttribute("userForm") UserForm form)  {
         return new ModelAndView("main/createUser");
     }
 
-    public String getBaseUrl(HttpServletRequest req) {
-        return req.getScheme() + "://" +
-                req.getServerName() + ":" +
-                req.getServerPort() +
-                req.getContextPath();
-    }
 
 }

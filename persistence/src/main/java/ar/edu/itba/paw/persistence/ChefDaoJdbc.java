@@ -1,23 +1,14 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.ChefDao;
-import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Dish;
-import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.PreparedStatementCreator;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,19 +64,19 @@ public class ChefDaoJdbc implements ChefDao {
     }
     @Override
     public List<Chef> getChefsByCategory(int[] fkCat) {
-        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fkCat) +" AND d.deleted = false AND d.status = true";
+        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ arrayToFormatString(fkCat) +" AND d.deleted = false AND d.status = true";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     @Override
     public List<Chef> getChefsByNeighborhood(int[] fkNeigh) {
-        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.fk_neighborhood IN"+ getNeighborhoods(fkNeigh);
+        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE c.fk_neighborhood IN"+ arrayToFormatString(fkNeigh);
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
     @Override
     public List<Chef> getChefsByCategoryAndNeighborhood(int[] fkCat, int[] fkNeigh) {
-        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ getCategories(fkCat) +" AND d.deleted = false AND d.status = true AND c.fk_neighborhood IN"+ getNeighborhoods(fkNeigh);
+        String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ arrayToFormatString(fkCat) +" AND d.deleted = false AND d.status = true AND c.fk_neighborhood IN"+ arrayToFormatString(fkNeigh);
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 
@@ -96,29 +87,17 @@ public class ChefDaoJdbc implements ChefDao {
         return list.stream().findFirst();
     }
 
-    private String getNeighborhoods(int[] fkNeighborhood) {
-        StringBuilder neighborhoods = new StringBuilder("(");
-        for (int i = 0; i < fkNeighborhood.length; i++) {
-            neighborhoods.append(fkNeighborhood[i]);
-            if (i < fkNeighborhood.length - 1) {
-                neighborhoods.append(", ");
+    private String arrayToFormatString(int[] array) {
+        StringBuilder string = new StringBuilder("(");
+        for (int i = 0; i < array.length; i++) {
+            string.append(array[i]);
+            if (i < array.length - 1) {
+                string.append(", ");
             }
         }
-        neighborhoods.append(")");
+        string.append(")");
 
-        return neighborhoods.toString();
+        return string.toString();
     }
 
-    private String getCategories(int[] fkCategories) {
-        StringBuilder categories = new StringBuilder("(");
-        for (int i = 0; i < fkCategories.length; i++) {
-            categories.append(fkCategories[i]);
-            if (i < fkCategories.length - 1) {
-                categories.append(", ");
-            }
-        }
-        categories.append(")");
-
-        return categories.toString();
-    }
 }
