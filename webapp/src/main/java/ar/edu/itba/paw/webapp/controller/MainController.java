@@ -136,7 +136,7 @@ public class MainController  {
             return register(form);
         }
         userService.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
-        return login();
+        return new ModelAndView("/main/welcome");
 
     }
 
