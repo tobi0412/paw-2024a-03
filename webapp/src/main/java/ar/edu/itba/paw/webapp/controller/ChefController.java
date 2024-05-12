@@ -50,10 +50,8 @@ public class ChefController {
     public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form,
                                  @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/myDishes");
-        List<Dish> dishes;
-        dishes = dishService.getDishByUserWithoutStatus(current.getId());
         LOGGER.atDebug().setMessage("Showing my dishes").log();
-        mav.addObject("dishes", dishes);
+        mav.addObject("dishes", dishService.getDishByUserWithoutStatus(current.getId()));
         return mav;
     }
 

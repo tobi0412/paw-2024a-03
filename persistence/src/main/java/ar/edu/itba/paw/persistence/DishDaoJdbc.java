@@ -198,7 +198,7 @@ public class DishDaoJdbc implements DishDao {
 
     @Override
     public List<Dish> getDishByUserWithoutStatus(int fkUser) {
-        String sql = "SELECT * FROM dish WHERE fk_user = "+ fkUser+" AND deleted = false";
+        String sql = "SELECT * FROM dish WHERE fk_user = "+ fkUser+" AND deleted = false ORDER BY status DESC, name ASC";
         return jdbcTemplate.query(sql, ROW_MAPPER);
     }
 

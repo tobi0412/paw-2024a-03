@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.validation.Image;
+import org.hibernate.validator.constraints.Range;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.*;
@@ -19,7 +20,8 @@ public class DishForm {
     private int stock;
 
     @NotNull
-    @Positive
+//    @Positive
+    @Range(min=0,max=100000)
     private Double price;
 
     private int category;

@@ -107,6 +107,22 @@
                     </div>
                 </div>
             </form:form>
+            <br/>
+            <br/>
+            <div class="row">
+                <div class="position-relative">
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <c:url value="/" var="home"/>
+                        <a href="${home}">
+                            <button class="button2">
+                                <spring:message code="dish.updateDish.cancel"/>
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <br/>
+            <br/>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
