@@ -1,7 +1,7 @@
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <c:if test="${sales.size() == 0}">
         <div class="text-center">
-            <h2>No tienes pedidos finalizados</h2>
+            <h2><spring:message code="chef.myFinishedOrders.noFinishedOrders"/></h2>
         </div>
     </c:if>
 </div>

@@ -1,7 +1,9 @@
+<%@ taglib prefix="spring" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <c:if test="${sales.size() == 0}">
         <div class="text-center">
-            <h2>No tienes pedidos con el pago realizado</h2>
+            <h2><spring:message code="chef.myPaidOrders.noPaidOrders"/></h2>
         </div>
     </c:if>
 </div>
@@ -23,7 +25,7 @@
                             <div class="col-md-12 col-sm-12">
                                 <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
-                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Listo para retirar">
+                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value=<spring:message code="chef.myPaidOrders.readyForPickup"/>>
                                 </form:form>
                             </div>
                         </div>

@@ -27,12 +27,12 @@
                 <c:url var="create" value="/dish/createDish" />
                 <a href="${create}">
                     <div class="col">
-                        <button class="button2" style="margin-top:10px;">Crear un plato</button>
+                        <button class="button2" style="margin-top:10px;"><spring:message code="chef.myDishes.createDish"/></button>
                     </div>
                 </a>
                 <a href="${goHome}">
                     <div class="col">
-                        <button class="button2" style="margin-top:10px;">Volver al inicio</button>
+                        <button class="button2" style="margin-top:10px;"><spring:message code="chef.mySales.backHome"/></button>
                     </div>
                 </a>
             </div>
