@@ -1,7 +1,7 @@
 <div class="col-md-6 mx-auto" style="margin-top:20px">
     <c:if test="${sales.size() == 0}">
         <div class="text-center">
-            <h2>No tienes pedidos pendientes de confirmacion</h2>
+            <h2><spring:message code="chef.myPending.noPending"/></h2>
         </div>
     </c:if>
 </div>
@@ -23,13 +23,13 @@
                             <div class="col-md-6 col-sm-12">
                                 <c:url value="/chef/updateStatusPayment/${sale.idOrder}/3" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
-                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Aceptar pedido">
+                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value=<spring:message code="chef.myPending.acceptOrder"/>>
                                 </form:form>
                             </div>
                             <div class="col-md-6 col-sm-12">
                                 <c:url value="/chef/updateStatusPayment/${sale.idOrder}/2" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
-                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="Rechazar pedido">
+                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value=<spring:message code="chef.myPending.declineOrder"/>>
                                 </form:form>
                             </div>
                         </div>
