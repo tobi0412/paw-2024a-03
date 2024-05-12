@@ -57,8 +57,7 @@
                                 </a>
                             </li>
                             <li>
-                                <c:url value="/chef/changeAvailability" var="availabTrue">
-                                    <c:param name="dishId" value="${dish.id}" />
+                                <c:url value="/chef/changeAvailability/${dish.id}" var="availabTrue">
                                     <c:param name="available" value="true" />
                                 </c:url>
                                 <c:if test="${!dish.status}">
@@ -70,8 +69,7 @@
                                     </a>
                                 </c:if>
 
-                                <c:url value="/chef/changeAvailability" var="availabFalse">
-                                    <c:param name="dishId" value="${dish.id}" />
+                                <c:url value="/chef/changeAvailability/${dish.id}" var="availabFalse">
                                     <c:param name="available" value="false" />
                                 </c:url>
                                 <c:if test="${dish.status}">

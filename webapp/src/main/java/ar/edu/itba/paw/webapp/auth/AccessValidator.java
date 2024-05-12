@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
@@ -19,11 +21,13 @@ public class AccessValidator {
     OrderService orderService;
     UserService userService;
     ChefService chefService;
+    DishService dishService;
     @Autowired
-    public AccessValidator(OrderService orderService, UserService userService, ChefService chefService){
+    public AccessValidator(OrderService orderService, UserService userService, ChefService chefService, DishService dishService){
         this.orderService = orderService;
         this.userService = userService;
         this.chefService = chefService;
+        this.dishService = dishService;
     }
 
     private User getCurrentUser() {
@@ -36,18 +40,25 @@ public class AccessValidator {
         return user;
     }
     public boolean orderBelongs(int id){
-        System.out.println();
         Optional<Order> optional = orderService.getOrderById(id);
         if(optional.isPresent()){
             return optional.get().getUser() == getCurrentUser().getId();
         }
         return false;
     }
+
     public boolean saleBelongs(int id){
-        System.out.println();
         Optional<Order> optional = orderService.getOrderById(id);
         if(optional.isPresent()){
             return optional.get().getChef() == getCurrentUser().getId();
+        }
+        return false;
+    }
+
+    public boolean dishBelongs(int idDish){
+        Optional<Dish> optional = dishService.getDishById(idDish);
+        if(optional.isPresent()){
+            return optional.get().getFkUser() == getCurrentUser().getId();
         }
         return false;
     }

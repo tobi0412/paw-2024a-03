@@ -138,9 +138,9 @@ public class ChefController {
 
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/chef/changeAvailability")
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/changeAvailability/{dishId:\\d+}")
     public ModelAndView changeAvailability(
-            @RequestParam(value = "dishId", required = true) int dishId,
+            @PathVariable int dishId,
             @RequestParam(value = "available", required = true) boolean available) {
         LOGGER.atDebug().setMessage("Change availability dish {} to {}").addArgument(dishId).addArgument(available).log();
         dishService.setAvailability(dishId,available);
