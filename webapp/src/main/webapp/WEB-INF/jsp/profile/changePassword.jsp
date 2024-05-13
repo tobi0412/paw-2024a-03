@@ -29,24 +29,25 @@
     <div class="d-flex justify-content-center h-100">
         <div class="card">
             <div class="card-header">
-                <h3>Cambiar contraseña</h3>
+                <h3><spring:message code="profile.changePassword.changePassword"/></h3>
             </div>
             <div class="card-body mx-auto">
                 <c:url value="/profile/changePassword" var="updatePass"/>
                 <form:form action="${updatePass}" method="post" modelAttribute="changePasswordForm">
-
+                    <spring:message code="profile.changePassword.password" var="pass"/>
                     <div class="row">
                         <label for="password" class="form-label">
-                            Nueva contraseña:
-                            <form:input path="password" placeholder="Contraseña" type="password" class="form-control"/>
+                            <spring:message code="profile.changePassword.newPassword"/>
+
+                            <form:input path="password" placeholder="${pass}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="password" element="p" cssClass="error"/>
                     </div>
 
                     <div class="row">
                         <label for="repeatPassword" class="form-label">
-                                Repita su nueva contraseña
-                                <form:input path="repeatPassword" placeholder="Contraseña" type="password" class="form-control"/>
+                            <spring:message code="profile.changePassword.repeatNewPassword"/>
+                                <form:input path="repeatPassword" placeholder="${pass}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="repeatPassword" element="p" cssClass="error"/>
                     </div>

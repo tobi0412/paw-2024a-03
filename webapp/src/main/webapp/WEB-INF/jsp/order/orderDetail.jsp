@@ -37,7 +37,7 @@
                                 <h5 class="mb-1">${order.dishName}</h5>
                             </div>
                             <div class="col-4">
-                                <h6><spring:message arguments="${order.quantity}" code="order.orderDetail.quantity"/></h6>
+                                <h6><spring:message arguments="${order.quantity}" code="order.quantity"/></h6>
                             </div>
                             <div class="col-2">
                                 <h6>$${order.dishPrice * order.quantity}</h6>
@@ -52,7 +52,7 @@
                         <div class="position-relative">
                             <div class="position-absolute top-50 start-50 translate-middle">
                                 <a href="${goBack}">
-                                    <button class="button2 text-center mt-4" style="width:min-content"><spring:message  code="order.orderDetail.goBack"/></button>
+                                    <button class="button2 text-center mt-4" style="width:min-content"><spring:message  code="order.goBack"/></button>
                                 </a>
                             </div>
                         </div>

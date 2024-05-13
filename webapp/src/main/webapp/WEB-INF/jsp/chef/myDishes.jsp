@@ -91,7 +91,8 @@
                     <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
                     <div onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                            <spring:message code="image" var="noImage"/>
+                            <img src="${imageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                         </div>
 
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>

@@ -19,18 +19,18 @@
     <c:if test="${orders.size()==0}">
         <div class="text-center">
             <div class="text-center">
-                <h2>No tienes ninguna orden todavia</h2>
+                <h2><spring:message code="profile.myOrders.noOrdersYet"/></h2>
                 <c:url var="goHome" value="/landing" />
                 <a href="${goHome}">
                     <div class="col">
-                        <button class="button2" style="margin-top:10px;">Volver al inicio</button>
+                        <button class="button2" style="margin-top:10px;"><spring:message code="profile.myOrders.backToHome"/></button>
                     </div>
                 </a>
             </div>
         </div>
     </c:if>
 <c:if test="${not empty orders}">
-<h4 class="text-center">Mis pedidos</h4>
+<h4 class="text-center"><spring:message code="profile.myOrders.myOrders"/></h4>
 <div class="col mx-auto" style="margin-top:20px">
     <div class="list-group">
         <c:forEach var="order" items="${orders}" varStatus="loop">
@@ -51,11 +51,11 @@
                             <div class="btn-group">
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
                                 <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                    <input type="submit" class="btn btn-success" value="Marcar como pagado">
+                                    <input type="submit" class="btn btn-success" value=<spring:message code="profile.myOrders.paid"/>>
                                 </form:form>
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
                                 <form:form action="${reg2}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                    <input type="submit" class="btn btn-danger" value="Cancelar pedido">
+                                    <input type="submit" class="btn btn-danger" value=<spring:message code="profile.myOrders.cancelOrder"/>>
                                 </form:form>
                             </div>
                         </c:if>

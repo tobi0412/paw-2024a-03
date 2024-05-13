@@ -21,13 +21,14 @@
     <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 
         <div class="container-createDish">
-            <h2>Registrarse como Chef</h2>
+            <h2><spring:message  code="profile.registerChef.registerAsChef"/>Registrarse como Chef</h2>
             <c:url value="/profile/registerChef/" var="reg"/>
             <form:form action="${reg}" method="post" modelAttribute="ChefForm" enctype="multipart/form-data">
                 <div class="row">
                         <label for="address" class="form-label">
-                            Direccion
-                            <form:input path="address" placeholder="Direccion" type="text" class="form-control"/>
+                            <spring:message  code="profile.registerChef.address"/>
+                            <spring:message  code="profile.registerChef.address1" var="address"/>
+                            <form:input path="address" placeholder="${address}" type="text" class="form-control"/>
                         </label>
                         <form:errors path="address" element="p" cssClass="error"/>
                 </div>
@@ -44,13 +45,14 @@
                 <div class="row">
                     <label for="description">
                         <spring:message code="dish.createDish.description"/>
-                        <form:textarea path="description" placeholder="Descripción" class="form-control w-100"/>
+                        <spring:message  code="profile.registerChef.description1" var="desc"/>
+                        <form:textarea path="description" placeholder="${desc}" class="form-control w-100"/>
                     </label>
                     <form:errors path="description" element="p" cssClass="error"/>
                 </div>
 
                 <div class="row">
-                    <label for="image">Foto:</label>
+                    <label for="image"><spring:message code="dish.createDish.photo"/></label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
                     <form:input path="image" id="image" name="image" type="file" accept=".jpg"/>
                     <form:errors path="image" element="p" cssClass="error" />
@@ -66,7 +68,7 @@
                         </a>
                     </div>
                     <div class="col-4">
-                        <input type="submit" class="button2" value="Enviar">
+                        <input type="submit" class="button2" value=<spring:message code="main.createUser.send"/>>
                     </div>
                 </div>
             </form:form>

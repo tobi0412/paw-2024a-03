@@ -21,7 +21,7 @@
                     <div class="product d-flex justify-content-center" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
                             <h5 class="mb-1">${order.dishName}</h5>
-                            <h6>Cantidad:${order.quantity}</h6>
+                            <h6><spring:message arguments="${order.quantity}" code="order.quantity"/></h6>
                             <h6>$${order.dishPrice * order.quantity}</h6>
                         </div>
                     </div>
@@ -33,7 +33,7 @@
                     <div class="position-relative">
                         <div class="position-absolute top-50 start-50 translate-middle">
                             <a href="${goBack}">
-                                <button class="button2 text-center mt-4" style="width:min-content">Volver</button>
+                                <button class="button2 text-center mt-4" style="width:min-content"><spring:message  code="order.goBack"/></button>
                             </a>
                         </div>
                     </div>
@@ -46,7 +46,7 @@
         <h2>${errorMessage}</h2>
             <c:url var="goBack" value="/landing"/>
         <a href="${goBack}">
-            <button>Volver al inicio</button>
+            <button><spring:message code="errors.backToHome"/></button>
         </a>
         </c:if>
 

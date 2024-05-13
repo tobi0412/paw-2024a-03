@@ -15,36 +15,36 @@
 <%@ include file="../components/AppBar.jsp" %>
 
 <div class="container-createDish">
-    <h2>Mi Perfil</h2>
+    <h2><spring:message  code="profile.myProfile.myProfile"/></h2>
     <c:if test="${currentUser.isChef == true}">
-        <span class="badge rounded-pill text-center d-block mx-auto mb-2" style="width: fit-content; background-color: #fd0101">CHEF</span>
+        <span class="badge rounded-pill text-center d-block mx-auto mb-2" style="width: fit-content; background-color: #fd0101"><spring:message  code="profile.myProfile.chef"/></span>
         <div style="max-width: 100%; height: 120px; overflow: hidden;">
             <c:url value="/getImage/${currentUser.fkImage}" var="imageUrl" />
             <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
         </div>
     </c:if>
     <div class="row">
-        <h6> <b>Nombre: </b> ${currentUser.name}</h6>
+        <h6> <b><spring:message  code="profile.myProfile.name"/> </b> ${currentUser.name}</h6>
     </div>
     <div class="row">
-        <h6><b>Mail: </b>${currentUser.email}</h6>
+        <h6><b><spring:message  code="profile.myProfile.email"/> </b>${currentUser.email}</h6>
     </div>
     <div class="row">
-        <h6><b>Telefono: </b>${currentUser.phoneNumber}</h6>
+        <h6><b><spring:message  code="profile.myProfile.phone"/> </b>${currentUser.phoneNumber}</h6>
     </div>
     <c:if test="${currentUser.isChef == true}">
         <div class="row">
-            <h6> <b>Descripcion: </b> ${currentUser.description}</h6>
+            <h6> <b><spring:message  code="profile.myProfile.description"/> </b> ${currentUser.description}</h6>
         </div>
         <div class="row">
-            <h6><b>Direccion: </b>${currentUser.address}</h6>
+            <h6><b><spring:message  code="profile.myProfile.address"/> </b>${currentUser.address}</h6>
         </div>
     </c:if>
         <div class="row text-center">
             <div class="position-relative">
                 <c:url value="/profile/changePassword" var="changePassword" />
                 <a href="${changePassword}">
-                    <button class="button2">Cambiar Contraseña</button>
+                    <button class="button2"><spring:message  code="profile.changePassword.changePassword"/></button>
                 </a>
             </div>
         </div>

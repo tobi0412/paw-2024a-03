@@ -36,7 +36,7 @@
         <div class="row">
             <label for="lastName" class="form-label">
                 <spring:message code="main.createUser.lname"/>
-                <spring:message code="main.createUser.lname1" var="name"/>
+                <spring:message code="main.createUser.lname1" var="lname"/>
                 <form:input path="lastName" placeholder="${lname}" type="text" class="form-control"/>
             </label>
             <form:errors path="lastName" element="p" cssClass="error"/>
