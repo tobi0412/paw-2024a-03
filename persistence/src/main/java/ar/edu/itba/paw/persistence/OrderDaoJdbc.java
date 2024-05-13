@@ -44,12 +44,11 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public Order create( int user, int chef,  Timestamp date, String payment) {
+    public Order create( int user, int chef,  Timestamp date) {
         Map<String, Object> orderData = new HashMap<>();
         orderData.put("fk_user", user);
         orderData.put("fk_chef", chef);
         orderData.put("date", date);
-        orderData.put("payment", payment);
         orderData.put("fk_code_payment", 1);
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(orderData);
         return new Order((Integer) generatedId, user, chef, date,"Pendiente de confirmación");

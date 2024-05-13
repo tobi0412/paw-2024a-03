@@ -31,7 +31,7 @@
                         <p style="max-width: 100%;"><c:out value="${dish.description}"/></p>
                         <hr/>
                         <c:if test="${chef.id != currentUser.id}">
-                            <h3>Pedir plato: </h3>
+                            <h3><spring:message code="dish.showSelectedDish.orderDish"/> </h3>
                             <c:url value="/dish/showSelectedDish/${dish.id}" var="makeOrder"/>
                             <form:form action="${makeOrder}" method="post" modelAttribute="orderForm">
                                 <label> <spring:message code="chefMenu.chefMenu.quantity1"/>
@@ -43,7 +43,7 @@
 
                                 <form:errors path="cant" element="p" cssStyle="color: #d60000"/>
                             </form:form>
-                            <span>Stock restante: ${dish.stock}</span>
+                            <span><spring:message arguments="${dish.stock}" code="dish.showSelectedDish.remainingStock"/> </span>
                         </c:if>
                     </div>
                 </div>

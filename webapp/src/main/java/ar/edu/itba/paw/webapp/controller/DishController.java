@@ -79,17 +79,10 @@ public class DishController {
             ) {
 
         final ModelAndView mav = new ModelAndView("dish/showSelectedDish");
-
-        Optional<Dish> dishOptional = dishService.getDishById(dishId);
-        if (dishOptional.isPresent()) {
-            Dish dish = dishOptional.get();
-            mav.addObject("dish", dish);
-            mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
-            mav.addObject("chef", chefService.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
-        } else {
-            throw new DishNotFoundException();
-            //mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");
-        }
+        Dish dish = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
+        mav.addObject("dish", dish);
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
+        mav.addObject("chef", chefService.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
         return mav;
     }
 
@@ -113,8 +106,8 @@ public class DishController {
         int idChef = d.getFkUser();
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = orderService.create(id, idChef, time, "a",dishId,form.getCant(),getBaseUrl(request));
-        return new ModelAndView("redirect:/profile/myOrders");
+        Order order = orderService.create(id, idChef, time,dishId,form.getCant(),getBaseUrl(request));
+        return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
 
     }
     private String getBaseUrl(HttpServletRequest req) {

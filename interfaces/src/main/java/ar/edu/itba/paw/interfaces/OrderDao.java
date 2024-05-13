@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public interface OrderDao {
-    Order create( int user, int chef, Timestamp date, String payment);
+    Order create( int user, int chef, Timestamp date);
 
     List<Order> getOrders(int userId);
 

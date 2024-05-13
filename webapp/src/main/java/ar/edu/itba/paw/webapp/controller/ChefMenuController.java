@@ -95,8 +95,8 @@ public class ChefMenuController {
         idChef = d.getFkUser();
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        orderService.create(id, idChef, time, "a",dishIds,cantidades,getBaseUrl(request));
-        return new ModelAndView("redirect:/profile/myOrders");
+        Order order =orderService.create(id, idChef, time, dishIds,cantidades,getBaseUrl(request));
+        return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
     }
     private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
