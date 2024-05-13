@@ -13,7 +13,7 @@ public interface OrderDao {
 
     List<Order> getOrders(int userId);
 
-    String getCookName(int chef);
+//    String getCookName(int chef);
 
     Timestamp getDate(int idOrder);
 

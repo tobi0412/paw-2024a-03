@@ -9,17 +9,15 @@ public class Order {
     private int chef;
     private Timestamp date;
     private String status;
-    private String payment;
     private List<OrderDetails> details;
     private User client;
 
-    public Order(int idOrder, int user, int chef, Timestamp date, String status, String payment) {
+    public Order(int idOrder, int user, int chef, Timestamp date, String status) {
         this.idOrder = idOrder;
         this.user = user;
         this.chef = chef;
         this.date = date;
         this.status = status;
-        this.payment = payment;
 
     }
 
@@ -43,9 +41,6 @@ public class Order {
         return status;
     }
 
-    public String getPayment() {
-        return payment;
-    }
     public void setDetails(List<OrderDetails> lista){
         this.details = lista;
     }

@@ -22,16 +22,14 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDetailsService orderDetailsService;
     private final EmailService emailService;
     private final UserService userService;
-    private final ChefService chefService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
-    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService, UserService userService,ChefService chefService) {
+    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService, UserService userService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService=emailService;
         this.userService = userService;
-        this.chefService = chefService;
     }
 
     @Transactional(readOnly = false)
@@ -108,13 +106,6 @@ public class OrderServiceImpl implements OrderService {
         return orderDao.getOrders(userId);
     }
 
-    @Transactional (readOnly = true)
-    @Override
-    public String getCookName(int chef) {
-        LOGGER.atDebug().setMessage("Getting chef name for ID: {}").addArgument(chef).log();
-
-        return orderDao.getCookName(chef);
-    }
 
     @Transactional (readOnly = true)
     @Override

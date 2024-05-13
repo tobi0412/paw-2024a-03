@@ -10,7 +10,7 @@ public interface OrderService {
     Order create( int user, int chef, Timestamp date, String payment, int[] idDish, int[] cants,String baseUrl);
     Order create( int user, int chef, Timestamp date, String payment, int idDish, int cant,String baseUrl);
     List<Order> getOrders(int userId);
-    String getCookName(int chef);
+//    String getCookName(int chef);
     Timestamp getDate(int idOrder);
     String getStatus(int idOrder);
     List<Order> getOrdersPendingConf(int userId);

@@ -32,14 +32,11 @@ CREATE TABLE IF NOT EXISTS users(
     last_name VARCHAR(255),
     email VARCHAR(255) UNIQUE NOT NULL,
     phone_number INTEGER,
-    address VARCHAR(255),
-    fk_neighborhood INTEGER,
     id_user SERIAL,
     password VARCHAR(255),
     is_chef boolean,
 
-    PRIMARY KEY (id_user),
-    FOREIGN KEY (fk_neighborhood) references neighborhood
+    PRIMARY KEY (id_user)
 );
 
 CREATE TABLE IF NOT EXISTS chef (
@@ -75,6 +72,12 @@ CREATE TABLE IF NOT EXISTS dish (
     FOREIGN KEY (fk_user) references users (id_user)
 );
 
+CREATE TABLE IF NOT EXISTS order_status (
+    code INTEGER,
+    status VARCHAR(64),
+
+    PRIMARY KEY(code)
+);
 
 CREATE TABLE IF NOT EXISTS orders (
     id_order SERIAL,
@@ -85,8 +88,8 @@ CREATE TABLE IF NOT EXISTS orders (
 
     PRIMARY KEY (id_order),
     FOREIGN KEY (fk_user) references users (id_user),
-    FOREIGN KEY (fk_chef) references chef (id_chef)
-    /*falta fk_code_payment?*/
+    FOREIGN KEY (fk_chef) references chef (id_chef),
+    FOREIGN KEY (fk_code_payment) references order_status(code)
 );
 
 CREATE TABLE IF NOT EXISTS order_detail (
@@ -99,12 +102,7 @@ CREATE TABLE IF NOT EXISTS order_detail (
     FOREIGN KEY(id_dish) references dish(id_dish)
 );
 
-CREATE TABLE IF NOT EXISTS order_status (
-    code INTEGER,
-    status VARCHAR(64),
 
-    PRIMARY KEY(code)
-);
 /*
 INSERT INTO order_status (code, status)
 SELECT * FROM (VALUES

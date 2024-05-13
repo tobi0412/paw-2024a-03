@@ -52,15 +52,15 @@ public class UserDaoJdbc implements UserDao {
 
         return list.stream().findFirst();
     }
-    @Override
-    public User login(String mail, String password){
-        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ' "+mail+" ' and password = ' "+password+"'",  ROW_MAPPER);
-        if (!list.isEmpty()) {
-            return list.get(0);
-        } else {
-            return null;
-        }
-    }
+//    @Override
+//    public User login(String mail, String password){
+//        final List<User> list = jdbcTemplate.query("SELECT * from users WHERE email = ' "+mail+" ' and password = ' "+password+"'",  ROW_MAPPER);
+//        if (!list.isEmpty()) {
+//            return list.get(0);
+//        } else {
+//            return null;
+//        }
+//    }
 
     @Override
     public Optional<User> findByMail(String mail){
@@ -71,7 +71,7 @@ public class UserDaoJdbc implements UserDao {
 
 
 
-    private boolean createUser(String firstName, String lastName, String email, String password, String phone) {
+    private void createUser(String firstName, String lastName, String email, String password, String phone) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         // Hay q capturar cdo el mail esta repetido
         try {
@@ -87,21 +87,14 @@ public class UserDaoJdbc implements UserDao {
                     return ps;
                 }
             }, keyHolder);
-            return true;
         }catch(Exception e){
-            return false;
+            throw new RuntimeException();
         }
     }
 
     @Override
-    public User register(String firstName, String lastName, String email, String password, String phone) {
-        boolean b=createUser(firstName, lastName, email, password, phone);
-        if (b) {
-            return login(email, password);
-        }else{
-            return null;
-        }
-
+    public void register(String firstName, String lastName, String email, String password, String phone) {
+        createUser(firstName, lastName, email, password, phone);
     }
     @Override
     public boolean mailAvailable(final String mail){
@@ -118,6 +111,12 @@ public class UserDaoJdbc implements UserDao {
     @Override
     public void setIsChef(int idUser) {
         jdbcTemplate.update("UPDATE users SET is_chef = true WHERE id_user = ?", idUser);
+    }
+
+    @Override
+    public String getUserName(int idUser) {
+        String sql = "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM users WHERE id_user = ?";
+        return jdbcTemplate.queryForObject(sql, String.class, idUser);
     }
 
 }

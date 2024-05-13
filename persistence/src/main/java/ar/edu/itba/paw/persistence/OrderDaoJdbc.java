@@ -26,9 +26,7 @@ public class OrderDaoJdbc implements OrderDao {
             rs.getInt("fk_user"),
             rs.getInt("fk_chef"),
             rs.getTimestamp("date"),
-            rs.getString("status"),
-            rs.getString("payment")
-
+            rs.getString("status")
     );
 
 
@@ -54,21 +52,16 @@ public class OrderDaoJdbc implements OrderDao {
         orderData.put("payment", payment);
         orderData.put("fk_code_payment", 1);
         final Number generatedId = simpleJdbcInsert.executeAndReturnKey(orderData);
-        return new Order((Integer) generatedId, user, chef, date,"Pendiente de confirmación", payment);
+        return new Order((Integer) generatedId, user, chef, date,"Pendiente de confirmación");
     }
 
     @Override
     public List<Order> getOrders(int userId) {
-        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_user = ? AND fk_code_payment <> 2 ORDER BY date DESC";
+        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_user = ? AND fk_code_payment <> 2 ORDER BY date DESC";
         return jdbcTemplate.query(sql, ROW_MAPPER, userId);
     }
 
-    // TODO: ver si esta bien aca
-    @Override
-    public String getCookName(int chef) {
-        String sql = "SELECT CONCAT(first_name, ' ', last_name) AS full_name FROM users WHERE id_user = ?";
-        return jdbcTemplate.queryForObject(sql, String.class, chef);
-    }
+
 
     @Override
     public Timestamp getDate(int idOrder) {
@@ -84,13 +77,13 @@ public class OrderDaoJdbc implements OrderDao {
 
     @Override
     public List<Order> getOrdersByFkOrderPayment(int userId, int fk){
-        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = ? ORDER BY o.fk_code_payment ASC";
+        String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_chef = ? AND o.fk_code_payment = ? ORDER BY o.fk_code_payment ASC";
         return jdbcTemplate.query(sql, ROW_MAPPER, userId, fk);
     }
 
     @Override
     public Optional<Order> getOrderById(int id) {
-        final List<Order> list = jdbcTemplate.query("SELECT o.id_order,o.fk_user,o.fk_chef,o.date,o.payment,s.status from orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE id_order = ?", new Object[] { id }, ROW_MAPPER);
+        final List<Order> list = jdbcTemplate.query("SELECT o.id_order,o.fk_user,o.fk_chef,o.date,s.status from orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE id_order = ?", new Object[] { id }, ROW_MAPPER);
         return list.stream().findFirst();
     }
 
