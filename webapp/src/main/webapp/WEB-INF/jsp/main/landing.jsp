@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <html>
 <head>
@@ -65,12 +66,13 @@
                 <div class="row">
                     <div class="form-check lista-scroll">
                         <c:forEach var="category" items="${categories}">
+
                             <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
                             <c:forEach var="selectedCat" items="${selectedCats}">
                                    <c:if test="${selectedCat == category.id}">checked</c:if>
                             </c:forEach>>
 
-                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name}  <span>(${category.cant})</span></label><br>
+                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(${category.cant})</span></label><br>
                         </c:forEach>
                     </div>
 
@@ -109,6 +111,7 @@
                                 <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
 
                                 <c:forEach var="cat" items="${chef.categoryList}">
+
                                     <span class="badge rounded-pill" style="background-color: #fd0101; margin-bottom: 5px;">${cat.name}</span>
                                 </c:forEach>
                             </div>
