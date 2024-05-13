@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS neighborhood (
 );
 
 CREATE TABLE IF NOT EXISTS step (
-    id_step  SERIAL,
+    id_step  INTEGER,
     name VARCHAR (64) UNIQUE NOT NULL,
 
     PRIMARY KEY (id_step)
@@ -101,50 +101,3 @@ CREATE TABLE IF NOT EXISTS order_detail (
     FOREIGN KEY(id_order) references orders(id_order),
     FOREIGN KEY(id_dish) references dish(id_dish)
 );
-
-
-/*
-INSERT INTO order_status (code, status)
-SELECT * FROM (VALUES
-                   ('Pendiente de confirmación'),
-                   ('Rechazado'),
-                   ('Pendiente de pago'),
-                   ('Pago realizado'),
-                   ('Listo para retirar')
-              ) AS data(code, status)
-WHERE (code, status) NOT IN (SELECT code, status FROM order_status);
-
-INSERT INTO neighborhood (name)
-SELECT name
-FROM (VALUES
-          ('Belgrano'),('Boedo'),('Caballito'),('Chacarita'),('Coghlan'),('Colegiales'),('Constitucion'),('Flores'),('Floresta'),('La Boca'),('Paternal'),('Liniers'),('Mataderos'),('Monte Castro'),('Monserrat'),('Nueva Pompeya'),('Nuñez'),('Palermo'),('Parque Avellaneda'),('Parque Chacabuco'),('Parque Chas'),('Parque Patricios'),('Puerto Madero'),('Recoleta'),('Retiro'),('Saavedra'),('San Cristobal'),('San Nicolas'),('San Telmo'),('Velez Sarsfield'),('Villa del Parque'),('Villa Devoto'),('Villa general Mitre'),('Villa Lugano'),('Villa Luro'),('Villa Ortuzar'),('Villa Pueyrredon'),('Villa Real'),('Villa Riachuelo'),('Versalles'),('Villa Crespo'),('Villa Santa Rita'),('Villa Soldati'),('Villa Urquiza'),('Agronomia'),('Almagro'),('Balvanera'),('Barracas')
-     ) AS names (name)
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM neighborhood
-    WHERE neighborhood.name = names.name
-);
-
-INSERT INTO category (name)
-SELECT name
-FROM (VALUES
-    ('Milanesas'), ('Sandwich'), ('Pastas'), ('Pizza'), ('Sushi'), ('Tarta'), ('Empanadas'), ('Carnes'), ('Ensaladas'), ('Pescados'), ('Sopas'), ('Pollo'), ('Vegetariano'), ('Celíaco'),('Mexicana'), ('Asiática'), ('Otros')
-     ) AS names (name)
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM category
-    WHERE category.name = names.name
-);
-
-INSERT INTO step (name)
-SELECT name
-FROM (VALUES
-          ('Entrada'), ('Plato Principal'), ('Postre')
-     ) AS names (name)
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM step
-    WHERE step.name = names.name
-);
-
- */

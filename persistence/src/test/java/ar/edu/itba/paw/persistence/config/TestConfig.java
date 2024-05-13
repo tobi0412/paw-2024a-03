@@ -24,6 +24,9 @@ public class TestConfig {
     @Value("classpath:sql/schema.sql")
     private Resource schemaSql;
 
+    @Value("classpath:sql/inserts.sql")
+    private Resource insertsSql;
+
     @Bean
     public DataSource dataSource() {
         final SingleConnectionDataSource ds = new SingleConnectionDataSource();
@@ -50,6 +53,7 @@ public class TestConfig {
 
         populator.addScript(pgsqlSyntax);
         populator.addScript(schemaSql);
+        populator.addScript(insertsSql);
 
         return populator;
     }

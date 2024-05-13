@@ -39,7 +39,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional (readOnly = false)
     @Override
-    public void register(String firstName, String lastName, String email, String password, String phone) {
+    public User register(String firstName, String lastName, String email, String password, String phone) {
         LOGGER.atDebug()
                 .setMessage("Register user with name:{}, surname: {}, mail: {}, phone: {}")
                 .addArgument(firstName)
@@ -48,7 +48,7 @@ public class UserServiceImpl implements UserService {
                 .addArgument(phone)
                 .log();
 
-        userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
+        return userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
     }
 
     @Transactional (readOnly = true)

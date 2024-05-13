@@ -48,8 +48,8 @@ public class UserDaoJdbcTest {
         // 1.precondiciones
 
         // 2.ejercito la clase under test
-        userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
-        User user = userDao.findByMail(EMAIL).orElse(null);
+        User user = userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
 
         // 3. postcondiciones
         Assert.assertNotNull(user);
@@ -65,8 +65,7 @@ public class UserDaoJdbcTest {
         // 1. Precondiciones
 
         // 2.ejercito la clase under test
-        userDao.register(NAME, SURNAME, EMAIL2, PASSWORD, PHONE);
-        User user = userDao.findByMail(EMAIL2).orElse(null);
+        User user = userDao.register(NAME, SURNAME, EMAIL2, PASSWORD, PHONE);
 
         // 3. postcondiciones
         Assert.assertNotNull(user);

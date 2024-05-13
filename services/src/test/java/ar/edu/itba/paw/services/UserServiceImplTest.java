@@ -33,26 +33,25 @@ public class UserServiceImplTest {
     private static final boolean IS_CHEF = false;
 
 
-//    @Test
-//    public void testCreate() {
-//        // 1. Precondiciones
-//
-//        Mockito.when(userDao.register(Mockito.eq(NAME), Mockito.eq(SURNAME), Mockito.eq(MAIL), Mockito.anyString(), Mockito.eq(String.valueOf(PHONE))))
-//                .thenReturn(new User (USER_ID, NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF));
-//
-//        // 2. Ejercita la class under test
-//        User maybeUser = userService.register(NAME, SURNAME, MAIL, PASSWORD, String.valueOf(PHONE));
-//
-//        // 3. Postcondiciones - assertions
-//        Assert.assertNotNull(maybeUser);
-//        Assert.assertEquals(USER_ID, maybeUser.getId());
-//        Assert.assertEquals(NAME, maybeUser.getFirstName());
-//        Assert.assertEquals(SURNAME, maybeUser.getLastName());
-//        Assert.assertEquals(MAIL, maybeUser.getEmail());
-//        Assert.assertEquals(PASSWORD, maybeUser.getPassword());
-//        Assert.assertEquals(PHONE, maybeUser.getPhoneNumber());
-//
-//    }
+    @Test
+    public void testCreate() {
+        // 1. Precondiciones
+        Mockito.when(userDao.register(Mockito.eq(NAME), Mockito.eq(SURNAME), Mockito.eq(MAIL), Mockito.anyString(), Mockito.eq(String.valueOf(PHONE))))
+                .thenReturn(new User (USER_ID, NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF));
+
+        // 2. Ejercita la class under test
+        User maybeUser = userService.register(NAME, SURNAME, MAIL, PASSWORD, String.valueOf(PHONE));
+
+        // 3. Postcondiciones - assertions
+        Assert.assertNotNull(maybeUser);
+        Assert.assertEquals(USER_ID, maybeUser.getId());
+        Assert.assertEquals(NAME, maybeUser.getFirstName());
+        Assert.assertEquals(SURNAME, maybeUser.getLastName());
+        Assert.assertEquals(MAIL, maybeUser.getEmail());
+        Assert.assertEquals(PASSWORD, maybeUser.getPassword());
+        Assert.assertEquals(PHONE, maybeUser.getPhoneNumber());
+
+    }
 
 
     @Test

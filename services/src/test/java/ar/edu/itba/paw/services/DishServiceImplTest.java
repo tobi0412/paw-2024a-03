@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.DishDao;
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.User;
 import org.junit.Assert;
 import org.junit.Test;
@@ -26,6 +28,9 @@ public class DishServiceImplTest {
     private DishServiceImpl dishService;
     @Mock
     private DishDao dishDao;
+
+    @Mock
+    private ImageServiceImpl imageService;
 
     private static final int DISH_ID = 1;
     private static final String NAME = "Name";
@@ -53,30 +58,30 @@ public class DishServiceImplTest {
 
 
 
-//    @Test
-//    public void testCreate() {
-//        // 1. Precondiciones
-//        Mockito.when(dishDao.create(Mockito.eq(NAME), Mockito.eq(FK_CATEGORY), Mockito.eq(DESCRIPTION), Mockito.eq(STOCK), Mockito.eq(STATUS), Mockito.eq(PRICE), Mockito.eq(STEP), Mockito.eq(FK_IMAGE), Mockito.eq(FK_USER)))
-//                .thenReturn(new Dish(DISH_ID, NAME, DESCRIPTION, STOCK, STATUS, PRICE, STEP, FK_CATEGORY, FK_IMAGE, FK_USER));
-//
-//        // 2. Ejercita la class under test
-//        try{
-//            Dish maybeDish = dishService.create(NAME, FK_CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, MOCK_IMAGE,FK_USER);
-//            Assert.assertNotNull(maybeDish);
-//            Assert.assertEquals(DISH_ID, maybeDish.getId());
-//            Assert.assertEquals(NAME, maybeDish.getName());
-//            Assert.assertEquals(DESCRIPTION, maybeDish.getDescription());
-//            Assert.assertEquals(STOCK, maybeDish.getStock());
-//            Assert.assertEquals(STATUS, maybeDish.isStatus());
-//            Assert.assertEquals(PRICE, maybeDish.getPrice());
-//            Assert.assertEquals(STEP, maybeDish.getFkStep());
-//            Assert.assertEquals(FK_CATEGORY, maybeDish.getFkCategory());
-//            Assert.assertEquals(FK_IMAGE, maybeDish.getFkImage());
-//            Assert.assertEquals(FK_USER, maybeDish.getFkUser());
-//        } catch(IOException e){
-//            Dish nullDish = null;
-//        }
-//    }
+    @Test
+    public void testCreate() throws IOException {
+        // 1. Precondiciones
+        Mockito.when(imageService.uploadImage(Mockito.eq(MOCK_IMAGE))).thenReturn(FK_IMAGE);
+
+        Mockito.when(dishDao.create(Mockito.eq(NAME), Mockito.eq(FK_CATEGORY), Mockito.eq(DESCRIPTION), Mockito.eq(STOCK), Mockito.eq(STATUS), Mockito.eq(PRICE), Mockito.eq(STEP), Mockito.eq(FK_IMAGE), Mockito.eq(FK_USER)))
+                .thenReturn(new Dish(DISH_ID, NAME, DESCRIPTION, STOCK, STATUS, PRICE, STEP, FK_CATEGORY, FK_IMAGE, FK_USER));
+
+
+        // 2. Ejercita la class under test
+            Dish maybeDish = dishService.create(NAME, FK_CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, MOCK_IMAGE,FK_USER);
+            Assert.assertNotNull(maybeDish);
+            Assert.assertEquals(DISH_ID, maybeDish.getId());
+            Assert.assertEquals(NAME, maybeDish.getName());
+            Assert.assertEquals(DESCRIPTION, maybeDish.getDescription());
+            Assert.assertEquals(STOCK, maybeDish.getStock());
+            Assert.assertEquals(STATUS, maybeDish.isStatus());
+            Assert.assertEquals(PRICE, maybeDish.getPrice());
+            Assert.assertEquals(STEP, maybeDish.getFkStep());
+            Assert.assertEquals(FK_CATEGORY, maybeDish.getFkCategory());
+            Assert.assertEquals(FK_IMAGE, maybeDish.getFkImage());
+            Assert.assertEquals(FK_USER, maybeDish.getFkUser());
+
+    }
 
     @Test
     public void getByIdNonExisting() {

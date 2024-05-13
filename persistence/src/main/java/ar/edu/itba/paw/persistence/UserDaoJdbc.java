@@ -43,7 +43,8 @@ public class UserDaoJdbc implements UserDao {
     public UserDaoJdbc(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(ds)
-                        .withTableName("users");
+                .usingGeneratedKeyColumns("id_user")
+                .withTableName("users");
     }
 
     @Override
@@ -68,33 +69,18 @@ public class UserDaoJdbc implements UserDao {
         return list.stream().findFirst();
     }
 
-
-
-
-    private void createUser(String firstName, String lastName, String email, String password, String phone) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        // Hay q capturar cdo el mail esta repetido
-        try {
-            jdbcTemplate.update(new PreparedStatementCreator() {
-                @Override
-                public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
-                    PreparedStatement ps = con.prepareStatement("INSERT INTO users ( first_name, last_name, email, phone_number, password) VALUES ( ?, ?, ?, ?, ?)");
-                    ps.setString(1, firstName);
-                    ps.setString(2, lastName);
-                    ps.setString(3, email);
-                    ps.setInt(4, Integer.parseInt(phone));
-                    ps.setString(5, password);
-                    return ps;
-                }
-            }, keyHolder);
-        }catch(Exception e){
-            throw new RuntimeException();
-        }
-    }
-
     @Override
-    public void register(String firstName, String lastName, String email, String password, String phone) {
-        createUser(firstName, lastName, email, password, phone);
+    public User register(String firstName, String lastName, String email, String password, String phone) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("first_name", firstName);
+        params.put("last_name", lastName);
+        params.put("email", email);
+        params.put("password", password);
+        params.put("phone_number", Integer.parseInt(phone));
+        params.put("is_chef", false);
+
+        Number id = simpleJdbcInsert.executeAndReturnKey(params);
+        return new User(id.intValue(), firstName, lastName, email, Integer.parseInt(phone), password, false);
     }
     @Override
     public boolean mailAvailable(final String mail){
