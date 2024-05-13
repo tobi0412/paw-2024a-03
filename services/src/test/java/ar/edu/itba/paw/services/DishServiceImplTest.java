@@ -53,7 +53,7 @@ public class DishServiceImplTest {
 //                .thenReturn(new Dish(DISH_ID, NAME, DESCRIPTION, STOCK, STATUS, PRICE, STEP, FK_CATEGORY, FK_IMAGE, FK_USER));
 //
 //        // 2. Ejercita la class under test
-//        //Dish maybeDish = dishService.create(NAME, FK_CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, Mockito.any, FK_USER);
+//        Dish maybeDish = dishService.create(NAME, FK_CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, Mockito.any, FK_USER);
 //
 //        // 3. Postcondiciones - assertions
 //
