@@ -86,7 +86,6 @@ public class ChefController {
     public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
                                 @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/mySales");
-        System.out.println("Estoy en mySales y el code es: "+code);
         List<Order> sales;
         if(code == 1) {
             sales = orderService.getOrdersPendingConf(current.getId());
@@ -103,11 +102,9 @@ public class ChefController {
         }
         Optional<User> op;
         for (Order o : sales){
-            System.out.println("Estoy en mySales en el order: "+o.getIdOrder());
             o.setDetails(orderDetailsService.getOrderDetails(o.getIdOrder()));
             op = userService.findById(o.getUser());
             if(op.isPresent()) {
-                System.out.println("Esta presente");
                 o.setClient(op.get());
             }
         }
