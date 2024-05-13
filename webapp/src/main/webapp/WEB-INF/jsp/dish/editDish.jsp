@@ -51,10 +51,10 @@
                 <select id="category" name="category">
                     <c:forEach var="category" items="${categories}">
                         <c:if test="${updateDishForm.category == category.id}">
-                            <option value="${category.id}" selected>${category.name}</option>
+                            <option value="${category.id}" selected><spring:message code="bd.${category.name}"/></option>
                         </c:if>
                         <c:if test="${updateDishForm.category != category.id}">
-                            <option value="${category.id}" >${category.name}</option>
+                            <option value="${category.id}" ><spring:message code="bd.${category.name}"/></option>
                         </c:if>
                     </c:forEach>
                 </select>
@@ -102,6 +102,7 @@
         <div class="row">
             <div class="col">
                 <label for="stock">
+                    <spring:message code="dish.createDish.stock"/>
                     <spring:message code="dish.createDish.stock" var="stock"/>
                     <form:input path="stock" type="number" placeholder="${stock}" />
                 </label>

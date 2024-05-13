@@ -50,7 +50,7 @@
                         </label>
                         <select id="category" name="category">
                             <c:forEach var="category" items="${categories}">
-                                <option value="${category.id}">${category.name}</option>
+                                <option value="${category.id}"><spring:message code="bd.${category.name}"/></option>
                             </c:forEach>
                         </select>
                     </div>
@@ -100,19 +100,23 @@
                 </div>
 
                 <div class="row justify-content-around">
-                    <div class="col-4">
-                    <c:url value="/" var="home"/>
-                    <a href="${home}">
-                        <button class="button2">
-                            <spring:message code="dish.updateDish.cancel"/>
-                        </button>
-                    </a>
-                    </div>
+
                     <div class="col-4">
                         <input type="submit" class="button2" value="<spring:message code="dish.createDish.send"/> ">
                     </div>
                 </div>
             </form:form>
+                <div class="row">
+                    <div class="col">
+                        <center>
+                            <c:url value="/" var="home"/>
+                            <a href="${home}">
+                                <button class="button2">
+                                    <spring:message code="dish.updateDish.cancel"/>
+                                </button>
+                            </a>
+                        </center>
+                    </div>
 
         </div>
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>

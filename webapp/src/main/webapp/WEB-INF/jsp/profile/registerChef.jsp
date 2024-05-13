@@ -21,7 +21,7 @@
     <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 
         <div class="container-createDish">
-            <h2><spring:message  code="profile.registerChef.registerAsChef"/>Registrarse como Chef</h2>
+            <h2><spring:message code="profile.registerChef.registerAsChef"/></h2>
             <c:url value="/profile/registerChef/" var="reg"/>
             <form:form action="${reg}" method="post" modelAttribute="ChefForm" enctype="multipart/form-data">
                 <div class="row">
@@ -35,6 +35,7 @@
 
                 <div class="row">
                     <div class="col">
+                        <label><spring:message code="profile.registerChef.neighborhood"/></label>
                         <form:select path="fkNeighborhood">
                             <c:forEach var="neighborhood" items="${neighborhoods}">
                                 <option value="${neighborhood.id}">${neighborhood.name}</option>
@@ -58,21 +59,25 @@
                     <form:errors path="image" element="p" cssClass="error" />
                 </div>
 
-                <div class="row justify-content-center mt-4">
-                    <div class="col-4">
-                        <c:url value="/landing" var="home"/>
-                        <a href="${home}">
-                            <button class="button2">
-                                <spring:message code="dish.updateDish.cancel"/>
-                            </button>
-                        </a>
-                    </div>
+            <center>
                     <div class="col-4">
                         <input type="submit" class="button2" value=<spring:message code="main.createUser.send"/>>
                     </div>
-                </div>
+            </center>
             </form:form>
 
+                <div class="row">
+                    <div class="col">
+                        <c:url value="/" var="home"/>
+                        <center>
+                            <a href="${home}">
+                                <button class="button2">
+                                    <spring:message code="dish.updateDish.cancel"/>
+                                </button>
+                            </a>
+                        </center>
+                    </div>
+                </div>
             <br/>
             <br/>
         </div>
