@@ -123,19 +123,19 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public List<Order> getOrdersPendingConf(int userId){
         LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(userId).log();
-        return orderDao.getOrdersByFkOrderPayment(userId,1);
+        return getDetailsAndClient(orderDao.getOrdersByFkOrderPayment(userId,1));
     }
     @Transactional (readOnly = true)
     @Override
     public List<Order> getPaidOrders(int userId){
         LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(userId).log();
-        return orderDao.getOrdersByFkOrderPayment(userId,4);
+        return getDetailsAndClient(orderDao.getOrdersByFkOrderPayment(userId,4));
     }
     @Transactional (readOnly = true)
     @Override
     public List<Order> getFinishedOrders(int userId){
         LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(userId).log();
-        return orderDao.getOrdersByFkOrderPayment(userId,5);
+        return getDetailsAndClient(orderDao.getOrdersByFkOrderPayment(userId,5));
     }
     @Transactional (readOnly = true)
     @Override
@@ -157,5 +157,13 @@ public class OrderServiceImpl implements OrderService {
         orderDao.updatePaymentStatus(idOrder,newStatus);
     }
 
+
+    private List<Order> getDetailsAndClient(List<Order> l){
+        for (Order o : l){
+            o.setDetails(orderDetailsService.getOrderDetails(o.getIdOrder()));
+            o.setClient(userService.findById(o.getUser()).orElse(null));
+        }
+        return l;
+    }
 
 }

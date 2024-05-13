@@ -29,19 +29,15 @@ public class ChefController {
     private final DishService dishService;
     private final CategoryService categoryService;
     private final NeighborhoodService neighborhoodService;
-    private final UserService userService;
     private final OrderService orderService;
-    private final OrderDetailsService orderDetailsService;
 
 
     @Autowired
-    public ChefController(final UserService userService, final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService, final OrderDetailsService orderDetailsService) {
+    public ChefController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
         this.orderService = orderService;
-        this.orderDetailsService = orderDetailsService;
-        this.userService = userService;
 
     }
 
@@ -99,14 +95,6 @@ public class ChefController {
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();
             return new ModelAndView("redirect:/errors/error404");
-        }
-        Optional<User> op;
-        for (Order o : sales){
-            o.setDetails(orderDetailsService.getOrderDetails(o.getIdOrder()));
-            op = userService.findById(o.getUser());
-            if(op.isPresent()) {
-                o.setClient(op.get());
-            }
         }
         LOGGER.atDebug().setMessage("Getting {} from my sales").addArgument(code).log();
         mav.addObject("user", current);
