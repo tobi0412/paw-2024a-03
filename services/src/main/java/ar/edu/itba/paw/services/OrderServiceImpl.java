@@ -34,7 +34,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, int[] idDish, int[] cants, String baseUrl) {
+    public Order create( int idUser, int idChef, Timestamp date, int[] idDish, int[] cants, String baseUrl,Locale locale) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(idUser)
                 .addArgument(idChef)
@@ -43,13 +43,13 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order,1,baseUrl);
+        sendMail(idChef,idUser,order,1,baseUrl,locale);
 
         return order;
     }
     @Transactional (readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, int idDish, int cants, String baseUrl) {
+    public Order create( int idUser, int idChef, Timestamp date, int idDish, int cants, String baseUrl,Locale locale) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(idUser)
                 .addArgument(idChef)
@@ -58,17 +58,16 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order,1,baseUrl);
+        sendMail(idChef,idUser,order,1,baseUrl,locale);
 
         return order;
     }
 
-    private void sendMail(int idChef, int idUser, Order order,int status, String baseUrl){
+    private void sendMail(int idChef, int idUser, Order order,int status, String baseUrl,Locale locale){
         User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
         User current = userService.findById(idUser).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
 
         Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
 
         List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
         List<String> stringlist= new ArrayList<>();
@@ -143,14 +142,14 @@ public class OrderServiceImpl implements OrderService {
     }
     @Transactional (readOnly = false)
     @Override
-    public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl) {
+    public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl,Locale locale) {
         LOGGER.atDebug().setMessage("Updating payment status for order with ID: {}. New status: {}")
                 .addArgument(idOrder)
                 .addArgument(newStatus)
                 .log();
         Order order = this.getOrderById(idOrder).orElse(null);
         if(order != null) {
-            sendMail(order.getChef(),order.getUser(),order,newStatus,baseUrl);
+            sendMail(order.getChef(),order.getUser(),order,newStatus,baseUrl,locale);
         }
         orderDao.updatePaymentStatus(idOrder,newStatus);
     }

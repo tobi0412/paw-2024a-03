@@ -102,8 +102,8 @@
         <div class="row">
             <div class="col">
                 <label for="stock">
-                    <spring:message code="dish.createDish.stock"/>
-                    <form:input path="stock" type="number" placeholder="Stock" />
+                    <spring:message code="dish.createDish.stock" var="stock"/>
+                    <form:input path="stock" type="number" placeholder="${stock}" />
                 </label>
                 <form:errors path="stock" element="p" cssClass="error"/>
             </div>
