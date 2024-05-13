@@ -12,9 +12,12 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import static org.mockito.Mockito.mock;
 
 @RunWith(MockitoJUnitRunner.class)
 public class DishServiceImplTest {
@@ -46,6 +49,10 @@ public class DishServiceImplTest {
     private static final int FK_IMAGE2 = 2;
     private static final int FK_USER2 = 2;
 
+    private final static MultipartFile MOCK_IMAGE = mock(MultipartFile.class);
+
+
+
 //    @Test
 //    public void testCreate() {
 //        // 1. Precondiciones
@@ -53,10 +60,22 @@ public class DishServiceImplTest {
 //                .thenReturn(new Dish(DISH_ID, NAME, DESCRIPTION, STOCK, STATUS, PRICE, STEP, FK_CATEGORY, FK_IMAGE, FK_USER));
 //
 //        // 2. Ejercita la class under test
-//        Dish maybeDish = dishService.create(NAME, FK_CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, Mockito.any, FK_USER);
-//
-//        // 3. Postcondiciones - assertions
-//
+//        try{
+//            Dish maybeDish = dishService.create(NAME, FK_CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, MOCK_IMAGE,FK_USER);
+//            Assert.assertNotNull(maybeDish);
+//            Assert.assertEquals(DISH_ID, maybeDish.getId());
+//            Assert.assertEquals(NAME, maybeDish.getName());
+//            Assert.assertEquals(DESCRIPTION, maybeDish.getDescription());
+//            Assert.assertEquals(STOCK, maybeDish.getStock());
+//            Assert.assertEquals(STATUS, maybeDish.isStatus());
+//            Assert.assertEquals(PRICE, maybeDish.getPrice());
+//            Assert.assertEquals(STEP, maybeDish.getFkStep());
+//            Assert.assertEquals(FK_CATEGORY, maybeDish.getFkCategory());
+//            Assert.assertEquals(FK_IMAGE, maybeDish.getFkImage());
+//            Assert.assertEquals(FK_USER, maybeDish.getFkUser());
+//        } catch(IOException e){
+//            Dish nullDish = null;
+//        }
 //    }
 
     @Test
