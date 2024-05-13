@@ -39,11 +39,11 @@ import java.util.concurrent.TimeUnit;
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence" })
 public class WebConfig extends WebMvcConfigurerAdapter {
 
-    @Value("classpath:sql/schema.sql")
-    private Resource schemaSql;
-
-    @Value("classpath:sql/insert.sql")
-    private Resource insertSql;
+//    @Value("classpath:sql/schema.sql")
+//    private Resource schemaSql;
+//
+//    @Value("classpath:sql/insert.sql")
+//    private Resource insertSql;
 
     @Bean
     public ViewResolver viewResolver() {
@@ -123,8 +123,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     protected DatabasePopulator dsPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
 
-        populator.addScript(schemaSql);
-        populator.addScript(insertSql);
+//        populator.addScript(schemaSql);
+//        populator.addScript(insertSql);
 
         return populator;
     }

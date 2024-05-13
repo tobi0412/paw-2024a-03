@@ -33,7 +33,7 @@
 </head>
 <body>
 <div class="row">
-    <div>
+    <div style="margin:40px">
         <h3><spring:message code="exception.chefNotFound"/></h3>
         <c:url var="goBack" value="/"/>
         <a href="${goBack}">

@@ -34,15 +34,14 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, String payment, int[] idDish, int[] cants, String baseUrl) {
+    public Order create( int idUser, int idChef, Timestamp date, int[] idDish, int[] cants, String baseUrl) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(idUser)
                 .addArgument(idChef)
                 .addArgument(date)
-                .addArgument(payment)
                 .log();
 
-        Order order = orderDao.create( idUser, idChef, date, payment);
+        Order order = orderDao.create( idUser, idChef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
         sendMail(idChef,idUser,order,1,baseUrl);
 
@@ -50,15 +49,14 @@ public class OrderServiceImpl implements OrderService {
     }
     @Transactional (readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, String payment, int idDish, int cants, String baseUrl) {
+    public Order create( int idUser, int idChef, Timestamp date, int idDish, int cants, String baseUrl) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(idUser)
                 .addArgument(idChef)
                 .addArgument(date)
-                .addArgument(payment)
                 .log();
 
-        Order order = orderDao.create( idUser, idChef, date, payment);
+        Order order = orderDao.create( idUser, idChef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
         sendMail(idChef,idUser,order,1,baseUrl);
 
