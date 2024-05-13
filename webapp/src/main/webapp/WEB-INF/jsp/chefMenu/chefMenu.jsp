@@ -208,8 +208,8 @@
                                     <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl" />
                                     <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.formatedPrice}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
                                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
-
-                                            <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                            <spring:message code="image" var="noImage"/>
+                                            <img src="${chefImageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                         </div>
 
                                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
@@ -289,8 +289,8 @@
                                         <c:url value="/getImage/${entry.fkImage}" var="chefImageUrl" />
                                         <div data-bs-toggle="modal"  onclick="mostrarModal('${entry.name}', '${entry.formatedPrice}', ${entry.stock}, '${entry.description}','${chefImageUrl}')" style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
-
-                                                <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                                <spring:message code="image" var="noImage"/>
+                                                <img src="${chefImageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${entry.name}</h3>
@@ -319,8 +319,8 @@
                                         <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl" />
                                         <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', '${mainDish.formatedPrice}', ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
-
-                                                <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                                <spring:message code="image" var="noImage"/>
+                                                <img src="${chefImageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
@@ -349,8 +349,8 @@
                                         <c:url value="/getImage/${dessert.fkImage}" var="chefImageUrl" />
                                         <div data-bs-toggle="modal"  onclick="mostrarModal('${dessert.name}', '${dessert.formatedPrice}', ${dessert.stock}, '${dessert.description}','${chefImageUrl}')" style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
-
-                                                <img src="${chefImageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                                <spring:message code="image" var="noImage"/>
+                                                <img src="${chefImageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dessert.name}</h3>
@@ -382,7 +382,7 @@
                  <div class="card-body text-center">
                       <h2 class="card-title">Chef: ${user.name}</h2>
                      <c:url value="/getImage/${user.fkImage}" var="chefImageUrl" />
-                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}" style="width: 150px; height: 150px;">
                      <p>${user.description}</p>
                      <div class="col">
                          <button id="compartirBtn" class="button"><spring:message code="chefMenu.chefMenu.shareChef"/></button>
@@ -433,7 +433,7 @@
                             <div class="modal-body">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <img src="" alt="Imagen" class="img-fluid">
+                                        <img src="" alt="${noImage}" class="img-fluid">
                                     </div>
                                     <div class="col-md-6">
                                         <p><strong>Precio:</strong> <span id="modalDishPrice"></span></p>
