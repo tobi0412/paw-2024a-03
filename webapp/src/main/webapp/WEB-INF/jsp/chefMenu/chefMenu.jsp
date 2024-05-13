@@ -66,8 +66,8 @@
                     var subtotal = item.querySelector("p");
                     totalPrice = (totalPrice).toFixed(0);
                     totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-                    subtotal.textContent= 'Subtotal: $' + totalPrice;
-                    itemContent.innerHTML = '<div class="fw-bold">' + name + '</div> Cantidad: ' + order[index].cant;
+                    subtotal.textContent= '<spring:message code="chefMenu.chefMenu.subtotal"/>' + totalPrice;
+                    itemContent.innerHTML = '<div class="fw-bold">' + name + '</div><p> <spring:message code="chefMenu.chefMenu.quantity"/> </p>' + order[index].cant;
                     //badge.textContent = order[index].cant;
                     actualizarCampoOrder();
 
@@ -88,7 +88,7 @@
                     var itemContent = '<div class="ms-2"><div class="fw-bold" style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">' + name + '</div> Cantidad: ' + cant + '</div>';
                     totalPrice = totalPrice.toFixed(0);
                     totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-                    itemContent += '<p>Subtotal: $' + totalPrice + '</p>'; // Precio total en una línea separada
+                    itemContent += '<p> <spring:message code="chefMenu.chefMenu.subtotal"/>' + totalPrice + '</p>'; // Precio total en una línea separada
                     itemContent += '<button onclick="eliminarDelCarrito(' + id + ')" class="btn btn-link"><i class="fas fa-times text-muted"></i></button>';
                     newItem.innerHTML = itemContent;
 
@@ -158,7 +158,7 @@
                             <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
 
                             <div class="input-group-append">
-                                <button class="button" type="submit">Buscar</button>
+                                <button class="button" type="submit"><spring:message code="chefMenu.chefMenu.search"/></button>
                             </div>
                         </div>
                     </form:form>
@@ -170,7 +170,7 @@
             <div class="col-2">
             <form method="get">
                 <div class="row">
-                    <h6>Filtrar por Categoría:</h6>
+                    <h6><spring:message code="chefMenu.chefMenu.filterByCategory"/></h6>
                 </div>
                 <div class="row ml-4" style="margin-left:10px;">
                     <div class="form-check lista-scroll">
@@ -188,9 +188,9 @@
                     <br>
                 </div>
 
-                <button class="apply-button" style="margin-left:5px;">Aplicar Filtros</button>
+                <button class="apply-button" style="margin-left:5px;"><spring:message code="chefMenu.chefMenu.applyFilters"/></button>
                 <c:if test="${not empty selectedCats}">
-                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
+                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')"><spring:message code="chefMenu.chefMenu.cleanFilters"/></button>
                 </c:if>
             </form>
         </div>
@@ -198,7 +198,7 @@
             </c:if>
             <c:if test="${isSearch}">
                 <div class="col-9">
-                    <h3>Resultado de busqueda para <i>${searchResult}</i></h3>
+                    <h3><spring:message arguments="${searchResult}" code="chefMenu.chefMenu.searchResults" htmlEscape="true"/> </h3>
 
                     <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                         <div class="grid-container">
@@ -212,18 +212,18 @@
                                         </div>
 
                                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
-                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.formatedPrice}</p>
+                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${mainDish.formatedPrice}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                                     </div>
                                     <div class="row">
                                         <div class="col">
-                                            <input type="number" id="cantidadInput${mainDish.id}" placeholder="Cantidad" />
+                                            <input type="number" id="cantidadInput${mainDish.id}" placeholder=<spring:message code="chefMenu.chefMenu.quantity"/> />
                                         </div>
                                         <div class="col">
                                             <button class="button2 mt-2"  onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                                Agregar
+                                                <spring:message code="chefMenu.chefMenu.add"/>
                                             </button>
                                         </div>
-                                        <p>Quedan ${mainDish.stock} porciones</p>
+                                        <p><spring:message arguments="${mainDish.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                     </div>
                                 </div>
                             </c:forEach>
@@ -249,7 +249,7 @@
 
             <c:if test="${entries.size()==0 and mainDishes.size() == 0 and dessert.size()==0}">
                 <div class="text-center">
-                    <h2>No se encontraron resultados</h2>
+                    <h2><spring:message code="chefMenu.chefMenu.noResults"/></h2>
                     <c:url var="goHome" value="/landing" />
                 </div>
             </c:if>
@@ -259,17 +259,17 @@
                         <ul class="nav nav-pills">
                             <c:if test="${entries.size() > 0}">
                                 <li class="nav-item">
-                                    <a class="nav-link" href="#scrollspyHeading1">Entradas</a>
+                                    <a class="nav-link" href="#scrollspyHeading1"><spring:message code="chefMenu.chefMenu.starters"/></a>
                                 </li>
                             </c:if>
                             <c:if test="${mainDishes.size() > 0}">
                                 <li class="nav-item">
-                                    <a class="nav-link" href="#scrollspyHeading2">Platos Principales</a>
+                                    <a class="nav-link" href="#scrollspyHeading2"><spring:message code="chefMenu.chefMenu.mainCourses"/></a>
                                 </li>
                             </c:if>
                             <c:if test="${desserts.size() > 0}">
                                 <li class="nav-item">
-                                    <a class="nav-link" href="#scrollspyHeading3">Postres</a>
+                                    <a class="nav-link" href="#scrollspyHeading3"><spring:message code="chefMenu.chefMenu.desserts"/></a>
                                 </li>
                             </c:if>
                         </ul>
@@ -281,7 +281,7 @@
         padding: 10px; /* Espacio interior */
     " data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%" data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                     <c:if test="${entries.size() > 0}">
-                            <h4 id="scrollspyHeading1">Entradas</h4>
+                            <h4 id="scrollspyHeading1"><spring:message code="chefMenu.chefMenu.starters"/></h4>
                             <div class="grid-container">
                                 <c:forEach var="entry" items="${entries}">
                                     <div class="product">
@@ -293,25 +293,25 @@
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${entry.name}</h3>
-                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${entry.formatedPrice}</p>
+                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message  arguments="${entry.formatedPrice}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                                         </div>
                                         <div class="row">
                                             <div class="col">
-                                                <input type="number" id="cantidadInput${entry.id}" placeholder="Cantidad" />
+                                                <input type="number" id="cantidadInput${entry.id}" placeholder=<spring:message code="chefMenu.chefMenu.quantity"/> />
                                             </div>
                                             <div class="col">
                                                 <button class="button2 mt-2"  onclick="agregar('${entry.name}', document.getElementById('cantidadInput${entry.id}').value, ${entry.id}, parseInt('${entry.price}'.replace(/\./g, '')), ${entry.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                                    Agregar
+                                                    <spring:message code="chefMenu.chefMenu.add"/>
                                                 </button>
                                             </div>
-                                            <p>Quedan ${entry.stock} porciones</p>
+                                            <p><spring:message arguments="${entry.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                         </div>
                                     </div>
                                 </c:forEach>
                             </div>
                     </c:if>
                     <c:if test="${mainDishes.size() > 0}">
-                            <h4 id="scrollspyHeading2">Platos Principales</h4>
+                            <h4 id="scrollspyHeading2"><spring:message code="chefMenu.chefMenu.mainCourses"/></h4>
                             <div class="grid-container">
                                 <c:forEach var="mainDish" items="${mainDishes}">
                                     <div class="product">
@@ -323,25 +323,25 @@
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
-                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${mainDish.formatedPrice}</p>
+                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${mainDish.formatedPrice}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                                         </div>
                                         <div class="row">
                                             <div class="col">
-                                                <input type="number" id="cantidadInput${mainDish.id}" placeholder="Cantidad" />
+                                                <input type="number" id="cantidadInput${mainDish.id}" placeholder=<spring:message code="chefMenu.chefMenu.quantity"/> />
                                             </div>
                                             <div class="col">
                                                 <button class="button2 mt-2"  onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                                    Agregar
+                                                    <spring:message code="chefMenu.chefMenu.add"/>
                                                 </button>
                                             </div>
-                                            <p>Quedan ${mainDish.stock} porciones</p>
+                                            <p><spring:message arguments="${mainDish.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                         </div>
                                     </div>
                                 </c:forEach>
                             </div>
                     </c:if>
                     <c:if test="${desserts.size() > 0}">
-                            <h4 id="scrollspyHeading3">Postres</h4>
+                            <h4 id="scrollspyHeading3"><spring:message code="chefMenu.chefMenu.desserts"/></h4>
                             <div class="grid-container">
                                 <c:forEach var="dessert" items="${desserts}">
                                     <div class="product">
@@ -353,18 +353,18 @@
                                             </div>
 
                                             <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dessert.name}</h3>
-                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dessert.formatedPrice}</p>
+                                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dessert.formatedPrice}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                                         </div>
                                         <div class="row">
                                             <div class="col">
-                                                <input type="number" id="cantidadInput${dessert.id}" placeholder="Cantidad" />
+                                                <input type="number" id="cantidadInput${dessert.id}" placeholder=<spring:message code="chefMenu.chefMenu.quantity"/> />
                                             </div>
                                             <div class="col">
                                                 <button class="button2 mt-2"  onclick="agregar('${dessert.name}', document.getElementById('cantidadInput${dessert.id}').value, ${dessert.id}, parseInt('${dessert.price}'.replace(/\./g, '')), ${dessert.stock})" style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                                    Agregar
+                                                    <spring:message code="chefMenu.chefMenu.add"/>
                                                 </button>
                                             </div>
-                                            <p>Quedan ${dessert.stock} porciones</p>
+                                            <p><spring:message arguments="${dessert.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                         </div>
                                     </div>
                                 </c:forEach>
@@ -384,13 +384,13 @@
                      <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
                      <p>${user.description}</p>
                      <div class="col">
-                         <button id="compartirBtn" class="button">Compartir Chef</button>
+                         <button id="compartirBtn" class="button"><spring:message code="chefMenu.chefMenu.shareChef"/></button>
                      </div>
                  </div>
             </div>
 
 
-            <h3>Mi carrito: </h3>
+            <h3><spring:message code="chefMenu.chefMenu.myCart"/> </h3>
             <ol class="list-group list-group-numbered" id="carrito">
 
 
@@ -399,7 +399,7 @@
             <c:url value="/chefMenu/makeOrder" var="makeOrder"/>
             <form:form action="${makeOrder}" method="post" modelAttribute="json">
                 <input type="hidden" id="orderInput" name="json" value="">
-                <input type="submit" class="button" value="Pedir" id="pedirBtn" disabled>
+                <input type="submit" class="button" value=<spring:message code="chefMenu.chefMenu.Order"/> id="pedirBtn" disabled>
 
             </form:form>
         </div>
@@ -408,7 +408,7 @@
                 <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="noStockToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000" data-bs-autohide="true" style="background-color: #ff0101;">
                     <div class="d-flex">
                         <div class="toast-body">
-                            No hay suficiente stock.
+                            <spring:message code="chefMenu.chefMenu.notEnoughStock"/>
                         </div>
                         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
                     </div>
@@ -416,7 +416,7 @@
                 <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="copiedToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000" data-bs-autohide="true" style="background-color: #ff0101;">
                     <div class="d-flex">
                         <div class="toast-body">
-                            La URL se ha copiado al portapapeles.
+                            <spring:message code="chefMenu.chefMenu.copiedUrl"/>
                         </div>
                         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
                     </div>
