@@ -5,33 +5,28 @@
         </div>
     </c:if>
 </div>
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="grid-container">
-                <c:forEach var="sale" items="${sales}" varStatus="loop">
-                    <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.idOrder}" />
-                    <div class="product" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h5 class="mb-1">${sale.client.name}</h5>
-                            <small>${sale.date}</small>
-                        </div>
-                        <h6>Platos pedidos: </h6>
-                        <c:forEach var="subItem" items="${sale.details}">
-                            <p> <b>${subItem.quantity}</b> ${subItem.dishName}</p>
-                        </c:forEach>
-                        <div class="row">
-                            <div class="col-md-12 col-sm-12">
-                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
-                                <form:form action="${reg}" method="post" enctype="multipart/form-data">
-                                    <input type="submit" class="button2" style="width:80%; margin-top:10px;" value=<spring:message code="chef.myPaidOrders.readyForPickup"/>>
-                                </form:form>
-                            </div>
-                        </div>
-                    </div>
-                </c:forEach>
 
-            </div>
-        </div>
-    </div>
+<div class="grid-container">
+    <c:forEach var="sale" items="${sales}" varStatus="loop">
+        <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.idOrder}" />
+             <div class="product" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
+                   <div class="d-flex w-100 justify-content-between">
+                       <h5 class="mb-1">${sale.client.name}</h5>
+                       <small><fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" /></small>
+                   </div>
+                 <h6>Platos pedidos: </h6>
+                 <c:forEach var="subItem" items="${sale.details}">
+                     <p> <b>${subItem.quantity}</b> ${subItem.dishName}</p>
+                 </c:forEach>
+                 <div class="row">
+                     <div class="col-md-12">
+                         <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
+                         <form:form action="${reg}" method="post" enctype="multipart/form-data">
+                             <input type="submit" class="button2" style="margin-top:10px;" value=<spring:message code="chef.myPaidOrders.readyForPickup"/>>
+                         </form:form>
+                     </div>
+                 </div>
+             </div>
+    </c:forEach>
+
 </div>

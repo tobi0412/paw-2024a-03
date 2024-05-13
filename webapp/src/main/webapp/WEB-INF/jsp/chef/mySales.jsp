@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
     <c:url var="cssUrl" value="/css/style.css" />
@@ -43,7 +44,7 @@
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 <div class="d-flex align-items-start">
-    <div class="nav flex-column nav-pills me-3 panel mt-2 ms-2" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+    <div class="nav flex-column nav-pills me-4 panel mt-2 ms-4" id="v-pills-tab" role="tablist" aria-orientation="vertical">
         <h3 class="mt-2">Panel de control</h3>
         <c:url var="goTo1" value="/chef/mySales/1" />
         <a href="${goTo1}">

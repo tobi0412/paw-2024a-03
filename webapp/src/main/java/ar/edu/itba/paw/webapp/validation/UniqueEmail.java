@@ -10,7 +10,7 @@ import java.lang.annotation.*;
 @Documented
 public @interface UniqueEmail {
 
-    public String message() default "El mail ya está registrado.";
+    public String message() default "El mail es invalido.";
 
     Class<?>[] groups() default {};
 
