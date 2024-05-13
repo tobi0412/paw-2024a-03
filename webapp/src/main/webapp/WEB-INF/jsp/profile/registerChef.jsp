@@ -43,9 +43,8 @@
                 </div>
                 <div class="row">
                     <label for="description">
-                        Descripcion
                         <spring:message code="dish.createDish.description"/>
-                        <form:textarea path="description" placeholder="Descripcion" class="form-control w-100"/>
+                        <form:textarea path="description" placeholder="Descripción" class="form-control w-100"/>
                     </label>
                     <form:errors path="description" element="p" cssClass="error"/>
                 </div>
@@ -53,33 +52,25 @@
                 <div class="row">
                     <label for="image">Foto:</label>
 <%--                    <input type="file" id="image" name="image" accept=".jpg" class="img_btn" style="margin-bottom: 40px">--%>
-                    <form:input path="image" id="image" name="image" type="file" accept=".jpg" style="margin-bottom: 40px"/>
+                    <form:input path="image" id="image" name="image" type="file" accept=".jpg"/>
                     <form:errors path="image" element="p" cssClass="error" />
                 </div>
 
-                <div class="row">
-                    <div class="position-relative">
-                        <div class="position-absolute top-50 start-50 translate-middle">
-                            <input type="submit" class="button" value="Enviar">
-                        </div>
-
-                    </div>
-                </div>
-            </form:form>
-            <br/>
-            <br/>
-            <div class="row">
-                <div class="position-relative">
-                    <div class="position-absolute top-50 start-50 translate-middle">
-                        <c:url value="/" var="home"/>
+                <div class="row justify-content-center mt-4">
+                    <div class="col-4">
+                        <c:url value="/landing" var="home"/>
                         <a href="${home}">
                             <button class="button2">
                                 <spring:message code="dish.updateDish.cancel"/>
                             </button>
                         </a>
                     </div>
+                    <div class="col-4">
+                        <input type="submit" class="button2" value="Enviar">
+                    </div>
                 </div>
-            </div>
+            </form:form>
+
             <br/>
             <br/>
         </div>
