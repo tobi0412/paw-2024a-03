@@ -5,8 +5,9 @@
         </div>
     </c:if>
 </div>
-<div class="row">
-        <div class="col-md-8">
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
             <div class="grid-container">
                 <c:forEach var="sale" items="${sales}" varStatus="loop">
                     <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.idOrder}" />
@@ -25,4 +26,5 @@
 
             </div>
         </div>
+    </div>
 </div>

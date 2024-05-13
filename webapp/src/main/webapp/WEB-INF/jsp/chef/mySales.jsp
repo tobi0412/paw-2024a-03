@@ -1,6 +1,7 @@
 <%@page contentType="text/html;charset=UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <html>
 <head>
     <c:url var="cssUrl" value="/css/style.css" />
@@ -75,13 +76,17 @@
     <div class="tab-content" id="v-pills-tabContent">
         <!-- Pendientes a confirmación  -->
         <c:if test="${code == 1}">
-            <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
-                <%@ include file="myPending.jsp" %>
+            <div class="tab-pane fade show active" style="width: 100%;" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                <div class="container-fluid">
+                    <%@ include file="myPending.jsp" %>
+                </div>
             </div>
         </c:if>
         <c:if test="${code != 1}">
-            <div class="tab-pane fade" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
-                <%@ include file="myPending.jsp" %>
+            <div class="tab-pane fade" id="v-pills-home" style="width: 100%;" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                <div class="container-fluid">
+                    <%@ include file="myPending.jsp" %>
+                </div>
             </div>
         </c:if>
         <!-- Pedidos pagos  -->
