@@ -41,9 +41,6 @@ public class ChefDaoJdbc implements ChefDao {
                         .withTableName("chef");
     }
 
-
-
-
     @Override
     public void registerChef(int idUser, int fkNeighborhood, String address, int fkImage, String description) {
         Map<String, Object> dishData = new HashMap<>();
@@ -60,8 +57,8 @@ public class ChefDaoJdbc implements ChefDao {
     public List<Chef> getChefs(){
         String sql = "SELECT * FROM chef c INNER JOIN users s on c.id_chef = s.id_user WHERE s.id_user IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)";
         return jdbcTemplate.query(sql, ROW_MAPPER);
-
     }
+
     @Override
     public List<Chef> getChefsByCategory(int[] fkCat) {
         String sql = "SELECT DISTINCT s.id_user, s.last_name, s.first_name, s.email, s.phone_number, s.password, s.is_chef, c.fk_neighborhood, c.address, c.fk_image, c.description FROM chef c INNER JOIN users s on c.id_chef = s.id_user INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN"+ arrayToFormatString(fkCat) +" AND d.deleted = false AND d.status = true";

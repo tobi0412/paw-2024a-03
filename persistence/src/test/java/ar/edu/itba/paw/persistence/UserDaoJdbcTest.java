@@ -37,6 +37,7 @@ public class UserDaoJdbcTest {
     private static final String PASSWORD = "PASSWORD";
 
     private static final String EMAIL2 = "EMAIL2";
+
     @Before
     public void setUp() {
         this.jdbcTemplate = new JdbcTemplate(ds);
