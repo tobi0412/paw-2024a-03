@@ -76,4 +76,87 @@ public class UserDaoJdbcTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
     }
 
+    @Test
+    public void testFindById() {
+        // 1. Precondiciones
+        User user = userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
+        // 2. Ejercito la clase under test
+        Optional<User> user2 = userDao.findById(user.getId());
+
+        // 3. Postcondiciones
+        Assert.assertTrue(user2.isPresent());
+        Assert.assertEquals(user.getId(), user2.get().getId());
+        Assert.assertEquals(user.getFirstName(), user2.get().getFirstName());
+        Assert.assertEquals(user.getLastName(), user2.get().getLastName());
+        Assert.assertEquals(user.getEmail(), user2.get().getEmail());
+        Assert.assertEquals(user.getPhoneNumber(), user2.get().getPhoneNumber());
+    }
+
+    @Test
+    public void testFindByMail(){
+        // 1. Precondiciones
+        User user = userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
+        // 2. Ejercito la clase under test
+        Optional<User> user2 = userDao.findByMail(EMAIL);
+
+        // 3. Postcondiciones
+        Assert.assertTrue(user2.isPresent());
+        Assert.assertEquals(user.getId(), user2.get().getId());
+        Assert.assertEquals(user.getFirstName(), user2.get().getFirstName());
+        Assert.assertEquals(user.getLastName(), user2.get().getLastName());
+        Assert.assertEquals(user.getEmail(), user2.get().getEmail());
+        Assert.assertEquals(user.getPhoneNumber(), user2.get().getPhoneNumber());
+    }
+
+    @Test
+    public void testSetIsChef(){
+        // 1. Precondiciones
+        User user = userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
+        // 2. Ejercito la clase under test
+        userDao.setIsChef(user.getId());
+
+        // 3. Postcondiciones
+        Optional<User> user2 = userDao.findById(user.getId());
+        Assert.assertTrue(user2.get().isIsChef());
+    }
+
+    @Test
+    public void testMailAvailable(){
+        // 1. Precondiciones
+        userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
+        // 2. Ejercito la clase under test
+        boolean available = userDao.mailAvailable(EMAIL);
+
+        // 3. Postcondiciones
+        Assert.assertFalse(available);
+    }
+
+    @Test
+    public void testChangePassword(){
+        // 1. Precondiciones
+        User user = userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
+        // 2. Ejercito la clase under test
+        userDao.changePassword(EMAIL, "NEWPASSWORD");
+
+        // 3. Postcondiciones
+        Optional<User> user2 = userDao.findByMail(EMAIL);
+        Assert.assertEquals("NEWPASSWORD", user2.get().getPassword());
+    }
+
+    @Test
+    public void testGetUsername(){
+        // 1. Precondiciones
+        User user = userDao.register(NAME, SURNAME, EMAIL, PASSWORD, PHONE);
+
+        // 2. Ejercito la clase under test
+        String username = userDao.getUserName(user.getId());
+
+        // 3. Postcondiciones
+        Assert.assertEquals(NAME + " " + SURNAME, username);
+    }
 }

@@ -42,7 +42,7 @@
                 <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                 <div class="product">
                     <div class="overlap"  style="position: relative;">
-                        <div class="dropdown" style="position: absolute; top: 0; right: 0;">
+                        <div class="dropdown" style="position: absolute; top: 0; left: 0;">
                             <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style=" background-color: #fd0101; border-radius: 20px">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
                                     <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>

@@ -13,6 +13,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import javax.sql.DataSource;
+import java.util.Optional;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
@@ -67,4 +68,59 @@ public class DishDaoJdbcTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "dish"));
     }
 
+    @Test
+    public void testGetDishById(){
+        //1. precondiciones
+        Dish dish = dishDao.create(NAME, CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, IMAGE, USER_ID);
+        //2. ejercito clase under test
+        Optional<Dish> dish2 = dishDao.getDishById(dish.getId());
+        //3.postcondiciones
+        Assert.assertTrue(dish2.isPresent());
+        Assert.assertEquals(dish.getId(), dish2.get().getId());
+        Assert.assertEquals(dish.getName(), dish2.get().getName());
+        Assert.assertEquals(dish.getFkCategory(), dish2.get().getFkCategory());
+        Assert.assertEquals(dish.getDescription(), dish2.get().getDescription());
+        Assert.assertEquals(dish.getStock(), dish2.get().getStock());
+        Assert.assertEquals(dish.isStatus(), dish2.get().isStatus());
+        Assert.assertEquals(dish.getPrice(), dish2.get().getPrice());
+        Assert.assertEquals(dish.getFkStep(), dish2.get().getFkStep());
+        Assert.assertEquals(dish.getFkImage(), dish2.get().getFkImage());
+        Assert.assertEquals(dish.getFkUser(), dish2.get().getFkUser());
+    }
+
+    @Test
+    public void testSetAvailability(){
+        //1. precondiciones
+        Dish dish = dishDao.create(NAME, CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, IMAGE, USER_ID);
+        //2. ejercito clase under test
+        dishDao.setAvailability(dish.getId(), false);
+        //3.postcondiciones
+        Optional<Dish> dish2 = dishDao.getDishById(dish.getId());
+        Assert.assertTrue(dish2.isPresent());
+        Assert.assertFalse(dish2.get().isStatus());
+    }
+
+    @Test
+    public void testDecreaseStock(){
+        //1. precondiciones
+        Dish dish = dishDao.create(NAME, CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, IMAGE, USER_ID);
+        //2. ejercito clase under test
+        dishDao.decreaseStock(dish.getId(), 2);
+        //3.postcondiciones
+        Optional<Dish> dish2 = dishDao.getDishById(dish.getId());
+        Assert.assertTrue(dish2.isPresent());
+        Assert.assertEquals(STOCK-2, dish2.get().getStock());
+    }
+
+    @Test
+    public void testIncreaseStock(){
+        //1. precondiciones
+        Dish dish = dishDao.create(NAME, CATEGORY, DESCRIPTION, STOCK, STATUS, PRICE, STEP, IMAGE, USER_ID);
+        //2. ejercito clase under test
+        dishDao.increaseStock(dish.getId(), 2);
+        //3.postcondiciones
+        Optional<Dish> dish2 = dishDao.getDishById(dish.getId());
+        Assert.assertTrue(dish2.isPresent());
+        Assert.assertEquals(STOCK+2, dish2.get().getStock());
+    }
 }
