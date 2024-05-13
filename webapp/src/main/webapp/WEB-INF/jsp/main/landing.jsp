@@ -69,7 +69,8 @@
                             <c:forEach var="selectedCat" items="${selectedCats}">
                                    <c:if test="${selectedCat == category.id}">checked</c:if>
                             </c:forEach>>
-                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name} <span>(${category.cant})</span></label><br>
+
+                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;">${category.name}  <span>(${category.cant})</span></label><br>
                         </c:forEach>
                     </div>
 
