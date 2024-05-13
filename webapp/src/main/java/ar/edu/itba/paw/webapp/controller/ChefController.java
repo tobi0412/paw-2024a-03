@@ -108,7 +108,7 @@ public class ChefController {
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
 
-        orderService.updatePaymentStatus(idOrder,newStatus,getBaseUrl(request));
+        orderService.updatePaymentStatus(idOrder,newStatus,getBaseUrl(request),request.getLocale());
         LOGGER.atDebug().setMessage("Update status payment").log();
         if(newStatus <=3) {
             return new ModelAndView("redirect:/chef/mySales/1");
