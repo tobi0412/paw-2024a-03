@@ -16,7 +16,7 @@ public class ChefForm {
     @NotEmpty
     private String description;
 
-    @NotNull(message = "La imagen es requerida.")
+    @NotNull()
     @Image
     private MultipartFile image;
 
