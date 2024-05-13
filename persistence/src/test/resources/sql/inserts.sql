@@ -30,7 +30,8 @@ INSERT INTO chef(id_chef, address, fk_neighborhood, description, fk_image) value
     (2, 'Calle123', 6, 'description', 1);
 
 INSERT INTO dish(id_dish,name,description,stock,status,price,fk_step,fk_category,fk_image,fk_user,deleted) VALUES
-    (1,'Pasta','Con salsa',3,true,233,2,2,1,1,false);
+    (1,'Pasta','Con salsa',3,true,233,2,7,1,2,false),
+    (2,'Pasta base','Con salsa',3,true,233,2,7,1,2,false);
 
 INSERT INTO orders(id_order,fk_user,date,fk_chef,fk_code_payment) VALUES
     (1,1,'2024-04-24 18:44:41.81408',2,1);
