@@ -27,9 +27,10 @@
                 <c:url value="/searchDish" var="searchDish"/>
                 <form:form action="${searchDish}" method="get" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
                     <div class="input-group mb-3">
-                        <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
+                        <spring:message code="main.landing.filterByName" var="searchPlaceholder" />
+                        <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${searchPlaceholder}" />
                         <div class="input-group-append">
-                            <button class="button" type="submit">Buscar</button>
+                            <button class="button" type="submit"><spring:message code="main.landing.search"/></button>
                         </div>
                     </div>
                 </form:form>
@@ -42,7 +43,7 @@
         <div class="col-2">
             <form method="get">
                 <div class="row">
-                    <h6>Filtrar por Barrio:</h6>
+                    <h6><spring:message code="main.landing.filterByNeighborhood"/></h6>
                 </div>
                 <div class="row">
                     <div class="form-check lista-scroll">
@@ -59,7 +60,7 @@
                     <br>
                 </div>
                 <div class="row">
-                    <h6>Filtrar por Categoría:</h6>
+                    <h6><spring:message code="main.landing.filterByCategory"/></h6>
                 </div>
                 <div class="row">
                     <div class="form-check lista-scroll">
@@ -77,9 +78,9 @@
                     <br>
                 </div>
 
-                <button class="apply-button">Aplicar Filtros</button>
+                <button class="apply-button"><spring:message code="main.landing.applyFilters"/></button>
                 <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
-                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')">Limpiar Filtros</button>
+                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')"><spring:message code="main.landing.clearFilters"/></button>
                 </c:if>
             </form>
         </div>
@@ -89,7 +90,7 @@
         </c:if>
         <c:if test="${isSearch}">
              <div class="col-12">
-                 <h3>Resultado de busqueda para <i>${searchResult}</i></h3>
+                 <h3><spring:message arguments="${searchResult}" code="main.landing.searchResult"/> </h3>
         </c:if>
         <!-- Grilla de chefs-->
             <c:if test="${chefs.size() > 0}">
@@ -120,7 +121,7 @@
             <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                 <div class="row">
                     <div class="col">
-                        <h6>Filtros aplicados:</h6>
+                        <h6><spring:message code="main.landing.appliedFilters"/></h6>
                     </div>
                     <div class="d-flex flex-row mb-3">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
@@ -151,7 +152,7 @@
                 </div>
                 <c:if test="${dishes.size()==0}">
                     <div class="text-center">
-                        <h2>No se encontraron resultados</h2>
+                        <h2><spring:message code="main.landing.noResultsFound"/></h2>
                     </div>
                 </c:if>
             </c:if>
@@ -165,7 +166,7 @@
                         </div>
 
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Precio: $${dish.formatedPrice}</p>
+                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dish.formatedPrice}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                     </div>
                 </c:forEach>
             </div>

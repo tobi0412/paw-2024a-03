@@ -26,46 +26,56 @@
     <form:form action="${create}" method="post" modelAttribute="userForm">
         <div class="row">
             <label for="firstName" class="form-label">
-                Nombre:
-                <form:input path="firstName" placeholder="Nombre" type="text" class="form-control"/>
+                <spring:message code="main.createUser.name"/>
+                <spring:message code="main.createUser.name1" var="name"/>
+                <form:input path="firstName" placeholder="${name}" type="text" class="form-control"/>
             </label>
             <form:errors path="firstName" element="p" cssClass="error"/>
         </div>
 
         <div class="row">
             <label for="lastName" class="form-label">
-                Apellido:
-                <form:input path="lastName" placeholder="Apellido" type="text" class="form-control"/>
+                <spring:message code="main.createUser.lname"/>
+                <spring:message code="main.createUser.lname1" var="name"/>
+                <form:input path="lastName" placeholder="${lname}" type="text" class="form-control"/>
             </label>
             <form:errors path="lastName" element="p" cssClass="error"/>
         </div>
 
 
         <div class="row">
-            <label for="mail">Mail:
-                <form:input path="mail" placeholder="Mail" type="text"/>
+            <label for="mail">
+                <spring:message code="main.createUser.mail"/>
+                <spring:message code="main.createUser.mail1" var="mail"/>
+                <form:input path="mail" placeholder="${mail}" type="text"/>
             </label>
             <form:errors path="mail" element="p" cssClass="error"/>
         </div>
 
 
         <div class="row">
-                <label for="phone">Teléfono:
-                    <form:input path="phone" placeholder="Telefono" type="text"/>
+                <label for="phone">
+                    <spring:message code="main.createUser.phone"/>
+                    <spring:message code="main.createUser.phone1" var="phone"/>
+                    <form:input path="phone" placeholder="${phone}" type="text"/>
                 </label>
                 <form:errors path="phone" element="p" cssClass="error"/>
         </div>
 
         <div class="row">
-            <label for="phone">Contraseña:
-                <form:input path="password" placeholder="Contraseña" type="password" class="form-control"/>
+            <label for="phone">
+                <spring:message code="main.createUser.password"/>
+                <spring:message code="main.createUser.password1" var="password"/>
+                <form:input path="password" placeholder="${password}" type="password" class="form-control"/>
             </label>
             <form:errors path="password" element="p" cssClass="error"/>
         </div>
 
         <div class="row">
-            <label for="phone">Repetir contraseña:
-                <form:input path="repeatPassword" placeholder="Repetir contraseña" type="password" class="form-control"/>
+            <label for="phone">
+                <spring:message code="main.createUser.rpassword"/>
+                <spring:message code="main.createUser.rpassword1" var="rpassword"/>
+                <form:input path="repeatPassword" placeholder="${rpassword}" type="password" class="form-control"/>
             </label>
             <form:errors path="repeatPassword" element="p" cssClass="error"/>
         </div>
@@ -77,7 +87,7 @@
         <div class="row">
             <div class="position-relative">
                 <div class="position-absolute top-50 start-50 translate-middle">
-                    <input type="submit" class="button" value="Enviar">
+                    <input type="submit" class="button" value=<spring:message code="main.createUser.send"/>>
                 </div>
             </div>
         </div>

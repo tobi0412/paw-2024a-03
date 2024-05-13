@@ -19,7 +19,7 @@
         <div class="card" style="margin:20px;">
             <c:url var="goToChef" value="/chefMenu/${chef.id}" />
             <div class="card-body text-center" onclick="window.location='${goToChef}'" style="cursor:pointer">
-                <h2 class="card-title">Chef: ${chef.name}</h2>
+                <h2 class="card-title"><spring:message arguments="${chef.name}" code="order.orderDetail.chef"/></h2>
                 <c:url value="/getImage/${chef.fkImage}" var="chefImageUrl" />
                 <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
                 <p>${chef.description}</p>
@@ -37,7 +37,7 @@
                                 <h5 class="mb-1">${order.dishName}</h5>
                             </div>
                             <div class="col-4">
-                                <h6>Cantidad:${order.quantity}</h6>
+                                <h6><spring:message arguments="${order.quantity}" code="order.orderDetail.quantity"/></h6>
                             </div>
                             <div class="col-2">
                                 <h6>$${order.dishPrice * order.quantity}</h6>
@@ -52,7 +52,7 @@
                         <div class="position-relative">
                             <div class="position-absolute top-50 start-50 translate-middle">
                                 <a href="${goBack}">
-                                    <button class="button2 text-center mt-4" style="width:min-content">Volver</button>
+                                    <button class="button2 text-center mt-4" style="width:min-content"><spring:message  code="order.orderDetail.goBack"/></button>
                                 </a>
                             </div>
                         </div>
@@ -66,7 +66,7 @@
         <h2>${errorMessage}</h2>
             <c:url var="goBack" value="/landing"/>
         <a href="${goBack}">
-            <button>Volver al inicio</button>
+            <button><spring:message code="errors.backToHome"/></button>
         </a>
         </c:if>
 

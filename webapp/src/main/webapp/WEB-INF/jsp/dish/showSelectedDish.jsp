@@ -34,11 +34,12 @@
                             <h3>Pedir plato: </h3>
                             <c:url value="/dish/showSelectedDish/${dish.id}" var="makeOrder"/>
                             <form:form action="${makeOrder}" method="post" modelAttribute="orderForm">
-                                <label> Cantidad:
-                                    <form:input type="number" path="cant" placeholder="Cantidad"/>
+                                <label> <spring:message code="chefMenu.chefMenu.quantity1"/>
+                                    <spring:message code="dish.showSelectedDish.quantity" var="quant"/>
+                                    <form:input type="number" path="cant" placeholder="${quant}"/>
                                 </label>
 
-                                <input type="submit" class="button" value="Pedir" id="pedirBtn">
+                                <input type="submit" class="button" value=<spring:message code="dish.showSelectedDish.order"/> id="pedirBtn">
 
                                 <form:errors path="cant" element="p" cssStyle="color: #d60000"/>
                             </form:form>
@@ -61,7 +62,7 @@
                             <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
                             <a href="${goToChef}">
                                 <button type="button" class="w-100 button">
-                                    Ver mas platos del chef
+                                    <spring:message code="dish.showSelectedDish.seeMoreChefDishes"/>
                                 </button>
                             </a>
                         </c:if>
@@ -69,7 +70,7 @@
                             <c:url var="myDishes" value="/chef/myDishes"/>
                             <a href="${myDishes}">
                                 <button type="button" class="w-100 button">
-                                    Ir a mis platos
+                                    <spring:message code="dish.showSelectedDish.goToMyDishes"/>
                                 </button>
                             </a>
                         </c:if>
@@ -89,7 +90,7 @@
     <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="copiedToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
         <div class="d-flex">
             <div class="toast-body">
-                La URL se ha copiado al portapapeles
+                <spring:message code="dish.showSelectedDish.copiedUrl"/>
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
@@ -99,24 +100,23 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="confirmacionModalLabel">Realizar pedido </h5>
+                    <h5 class="modal-title" id="confirmacionModalLabel"><spring:message code="dish.showSelectedDish.order"/> </h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <hr/>
-                <h3>Desea ver mas platos del chef?</h3>
+                <h3><spring:message code="dish.showSelectedDish.wishChefDishes"/></h3>
                 <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
                 <a href="${goToChef}">
                     <button type="button" class="button">
-                        Ir al chef
+                        <spring:message code="dish.showSelectedDish.goToChef"/>
                     </button>
                 </a>
 
 
                 <div class="modal-footer">
-                    <!-- Botón para cancelar -->
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"><spring:message code="dish.showSelectedDish.cancel"/> </button>
 
                 </div>
             </div>
@@ -133,22 +133,22 @@
 
     <script>
         document.getElementById('compartirBtn').addEventListener('click', function() {
-            // Obtener la URL actual del navegador
+
             var url = window.location.href;
 
-            // Crear un elemento de entrada de texto temporal
+
             var input = document.createElement('input');
             input.setAttribute('value', url);
             document.body.appendChild(input);
 
-            // Seleccionar y copiar el contenido del elemento de entrada de texto
+
             input.select();
             document.execCommand('copy');
 
-            // Eliminar el elemento de entrada de texto temporal
+
             document.body.removeChild(input);
 
-            // Mostrar el toast de URL copiada
+
             var copiedToast = new bootstrap.Toast(document.getElementById('copiedToast'));
             copiedToast.show();
         });
