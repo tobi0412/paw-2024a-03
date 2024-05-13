@@ -1,5 +1,3 @@
-
-
 INSERT INTO order_status (code, status)
 VALUES
     (1, 'Pendiente de confirmación'),
@@ -23,8 +21,20 @@ VALUES
 
 INSERT INTO users(first_name, last_name, email, phone_number, id_user, password, is_chef) values
      ('User', 'Test', 'u@test.com', 44444444, 1, '1234', false),
-     ('User2', 'Test2', 'u2@test2.com', 55555555, 2,'1234', false);
+     ('User2', 'Test2', 'u2@test2.com', 55555555, 2,'1234', true);
 
 INSERT INTO image(id_image, bytes) values
      (1, 'bytes1');
 
+INSERT INTO chef(id_chef, address, fk_neighborhood, description, fk_image) values
+    (2, 'Calle123', 6, 'description', 1);
+
+INSERT INTO dish(id_dish,name,description,stock,status,price,fk_step,fk_category,fk_image,fk_user,deleted) VALUES
+    (1,'Pasta','Con salsa',3,true,233,2,2,1,1,false);
+
+INSERT INTO orders(id_order,fk_user,date,fk_chef,fk_code_payment) VALUES
+    (1,1,'2024-04-24 18:44:41.81408',2,1);
+
+INSERT INTO order_detail(id_order,id_dish,quantity) VALUES
+    (1,1,3),
+    (1,2,4)

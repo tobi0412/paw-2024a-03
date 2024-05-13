@@ -44,7 +44,7 @@ public class OrderDaoJdbc implements OrderDao {
     }
 
     @Override
-    public Order create( int user, int chef,  Timestamp date) {
+    public Order create( int user, int chef, Timestamp date) {
         Map<String, Object> orderData = new HashMap<>();
         orderData.put("fk_user", user);
         orderData.put("fk_chef", chef);
@@ -59,8 +59,6 @@ public class OrderDaoJdbc implements OrderDao {
         String sql = "SELECT o.id_order,o.fk_user,o.fk_chef,o.date,s.status FROM orders o INNER JOIN order_status s ON o.fk_code_payment = s.code WHERE fk_user = ? AND fk_code_payment <> 2 ORDER BY date DESC";
         return jdbcTemplate.query(sql, ROW_MAPPER, userId);
     }
-
-
 
     @Override
     public Timestamp getDate(int idOrder) {

@@ -28,7 +28,9 @@ public class ExceptionHandlingAdvice {
     @ExceptionHandler(IOException.class)
     public ModelAndView imageError(){
         LOGGER.atError().setMessage("Image error").log();
-        return new ModelAndView("exception/imageError");}
+        return new ModelAndView("exception/imageError");
+    }
+
     @ExceptionHandler(DishNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ModelAndView dishNotFound(){
