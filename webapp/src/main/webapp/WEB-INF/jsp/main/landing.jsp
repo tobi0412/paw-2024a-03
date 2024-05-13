@@ -95,7 +95,7 @@
         </c:if>
         <!-- Grilla de chefs-->
             <c:if test="${chefs.size() > 0}">
-                <h4>Cocineros:</h4>
+                <h4><spring:message code="main.landing.chefs"/></h4>
                 <div class="grid-container">
                     <c:forEach var="chef" items="${chefs}">
                         <c:if test="${chef.id != currentUser.id}">
@@ -109,7 +109,7 @@
                                 <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
 
                                 <c:forEach var="cat" items="${chef.categoryList}">
-                                    <span class="badge rounded-pill" style="background-color: #fd0101">${cat.name}</span>
+                                    <span class="badge rounded-pill" style="background-color: #fd0101; margin-bottom: 5px;">${cat.name}</span>
                                 </c:forEach>
                             </div>
                         </c:if>
@@ -117,8 +117,8 @@
                 </div>
             </c:if>
 
-        <!-- Grilla de productos -->
-            <h4>Platos:</h4>
+        <!-- Grilla de platos -->
+            <h4><spring:message code="main.landing.dishes"/></h4>
             <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                 <div class="row">
                     <div class="col">
@@ -174,7 +174,7 @@
 
             <br/>
             <br/>
-            <div class="row fixed-bottom">
+            <div class="row">
                 <nav aria-label="Page navigation example">
                     <ul class="pagination justify-content-center">
 
