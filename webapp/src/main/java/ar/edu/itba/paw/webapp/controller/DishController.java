@@ -87,7 +87,8 @@ public class DishController {
             mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
             mav.addObject("chef", chefService.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
         } else {
-            mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");
+            throw new DishNotFoundException();
+            //mav.addObject("errorMessage", "El plato seleccionado no esta disponible.");
         }
         return mav;
     }

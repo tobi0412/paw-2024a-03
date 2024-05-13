@@ -23,11 +23,13 @@ public class ExceptionHandlingAdvice {
     @ExceptionHandler(IOException.class)
     public ModelAndView imageError(){return new ModelAndView("exception/imageError");}
     @ExceptionHandler(DishNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ModelAndView dishNotFound(){
         return new ModelAndView("exception/dishNotFound");
     }
 
     @ExceptionHandler(ChefNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ModelAndView chefNotFound(){
         return new ModelAndView("exception/chefNotFound");
     }
