@@ -38,6 +38,21 @@ public class EmailServiceImpl implements EmailService {
     @Autowired
     private MessageSource messageSource;
 
+    private static final String MAIL = "mail";
+    private static final String DOT = ".";
+    public static final String THANKS = "thanks";
+    public static final String UTHANKS = "uthanks";
+    public static final String DETAILS = "details";
+    public static final String PAID = "paid";
+    public static final String GO = "go";
+    public static final String USERNAME = "userName";
+    public static final String CHEFNAME = "chefName";
+    public static final String ORDER = "order";
+    public static final String CCANCEL = "ccancel";
+    public static final String UCANCEL = "ucancel";
+    public static final String ACCEPTED = "accepted";
+    public static final String READY = "ready";
+
     @Override
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
@@ -69,36 +84,62 @@ public class EmailServiceImpl implements EmailService {
     @Override
     @Async
     public CompletableFuture<Void> sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        params.put(THANKS, messageSource.getMessage(MAIL + DOT + THANKS, null, locale));
+        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
+        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
+        params.put(ORDER, messageSource.getMessage(MAIL + DOT + ORDER,new Object[]{params.get(CHEFNAME),params.get(USERNAME)}, locale));
+
         sendMessageUsingThymeleafTemplate("orderToChef", to, "Nuevo pedido de LunchBox", locale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserCancelOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
+        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
+        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
+        params.put(UCANCEL, messageSource.getMessage(MAIL + DOT + UCANCEL, new Object[]{params.get(CHEFNAME)}, locale));
         sendMessageUsingThymeleafTemplate("userCancelOrder", to, "Tu pedido de LunchBox ha sido cancelado", locale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendChefCancelOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        params.put(THANKS, messageSource.getMessage(MAIL + DOT + THANKS, null, locale));
+        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
+        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
+        params.put(CCANCEL, messageSource.getMessage(MAIL + DOT + CCANCEL, new Object[]{params.get(USERNAME)}, locale));
+
         sendMessageUsingThymeleafTemplate("chefCancelOrder", to, "Te han cancelado un pedido de LunchBox", locale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserAcceptOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
+        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
+        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
+        params.put(ACCEPTED, messageSource.getMessage(MAIL + DOT + ACCEPTED, new Object[]{params.get(CHEFNAME)}, locale));
         sendMessageUsingThymeleafTemplate("userAcceptOrder", to, "Tu pedido de LunchBox ha sido aceptado", locale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserReadyOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
+        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
+        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
+        params.put(READY, messageSource.getMessage(MAIL + DOT + READY, new Object[]{params.get(CHEFNAME)}, locale));
         sendMessageUsingThymeleafTemplate("userReadyOrder", to, "Tu pedido de LunchBox esta listo para retirar", locale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendChefBilledOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        params.put(THANKS, messageSource.getMessage(MAIL + DOT + THANKS, null, locale));
+        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
+        params.put(PAID, messageSource.getMessage(MAIL + DOT + PAID, new Object[]{params.get(USERNAME)}, locale));
+        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
         sendMessageUsingThymeleafTemplate("chefBilledOrder", to, "LunchBox: pago recibido", locale, params);
         return CompletableFuture.completedFuture(null);
     }

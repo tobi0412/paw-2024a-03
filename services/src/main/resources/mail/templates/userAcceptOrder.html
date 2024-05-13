@@ -1,3 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet" type="text/css"/>
+
 </head>
 
 
@@ -11,7 +20,7 @@
             <br>
 
             <div style="color:black;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:20px;letter-spacing:2px;line-height:150%;text-align:center;mso-line-height-alt:30px;">
-                <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;">Tu pedido a  <span th:text="${chefName}"> </span> ha sido aceptado.</span></span></p>
+                <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;"><span th:text="${accepted}"> </span></span></span></p>
             </div>
         </td>
     </tr>
@@ -20,7 +29,7 @@
     <tr>
         <td>
             <div style="font-family: 'Cabin', sans-serif; background-color: white; border-top-left-radius: 8px; border-top-right-radius: 8px; font-size: 16px; letter-spacing: 0; line-height: 150%; mso-line-height-alt: 24px; list-style-type: disc;">
-                <p>Detalles del pedido:</p>
+                <p><span th:text="${details}"/></p>
                 <ul>
                     <li th:each="detail : ${orderDetails}">
                         <strong th:text="${detail}"></strong>
@@ -34,12 +43,12 @@
     <tr>
         <td>
             <div style="text-align: center; margin-top: 20px;">
-                <a th:href="@{${baseUrl+'/order/orderDetail/'+orderId}}" style="text-decoration:none;display:inline-block;color:#ffffff;background-color:#d60000;border-radius:9px;width:auto;border-top:1px solid #2B2D49;font-weight:700;border-right:1px solid #2B2D49;border-bottom:1px solid #2B2D49;border-left:1px solid #2B2D49;padding-top:5px;padding-bottom:5px;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-align:center;mso-border-alt:none;word-break:keep-all;" target="_blank"><span style="padding-left:20px;padding-right:20px;font-size:16px;display:inline-block;letter-spacing:2px;"><span style="word-break: break-word; line-height: 32px;">Ir al pedido</span></span></a>
+                <a th:href="@{${baseUrl+'/order/orderDetail/'+orderId}}" style="text-decoration:none;display:inline-block;color:#ffffff;background-color:#d60000;border-radius:9px;width:auto;border-top:1px solid #2B2D49;font-weight:700;border-right:1px solid #2B2D49;border-bottom:1px solid #2B2D49;border-left:1px solid #2B2D49;padding-top:5px;padding-bottom:5px;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-align:center;mso-border-alt:none;word-break:keep-all;" target="_blank"><span style="padding-left:20px;padding-right:20px;font-size:16px;display:inline-block;letter-spacing:2px;"><span style="word-break: break-word; line-height: 32px;"><span th:text="${go}"/></span></span></a>
             </div>
             <br>
             <br>
             <div style="color:#2b2d49;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:20px;letter-spacing:2px;line-height:150%;text-align:center;mso-line-height-alt:30px;">
-                <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;">¡Gracias por elegirnos como tu solución en gastronomía!</span></span></p>
+                <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;"><span th:text="${uthanks}"/></span></span></p>
             </div>
             <br>
             <div style="color:#d60000;font-family:'Bitter', Georgia, Times, 'Times New Roman', serif;font-size:30px;letter-spacing:2px;line-height:150%;text-align:center;mso-line-height-alt:45px;">

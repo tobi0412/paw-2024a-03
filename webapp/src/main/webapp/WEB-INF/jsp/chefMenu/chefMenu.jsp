@@ -155,7 +155,8 @@
                     <c:url value="/chefMenu/${user.id}/searchDish" var="searchDish"/>
                     <form:form action="${searchDish}" method="get" modelAttribute="search" onsubmit="return validateSearch()" enctype="multipart/form-data">
                         <div class="input-group mb-3">
-                            <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="Filtrar por nombre de plato" />
+                            <spring:message code="main.landing.filterByName" var="filt"/>
+                            <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${filt}" />
 
                             <div class="input-group-append">
                                 <button class="button" type="submit"><spring:message code="chefMenu.chefMenu.search"/></button>
