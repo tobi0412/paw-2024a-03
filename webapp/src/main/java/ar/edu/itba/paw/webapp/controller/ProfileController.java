@@ -56,7 +56,7 @@ public class ProfileController {
         }
         userService.setIsChef(current.getId());
         chefService.registerChef(current.getId(), form.getFkNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
-        return myProfile();
+        return new ModelAndView("/profile/welcomeChef");
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")
     public ModelAndView changePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
