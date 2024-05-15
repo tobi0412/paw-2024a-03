@@ -1,22 +1,42 @@
 package ar.edu.itba.paw.models;
 
-public class User {
+import javax.persistence.*;
+import java.io.Serializable;
 
+@Entity
+@Table(name="users")
+//todo ver si esta bien el implements Serializable (sin eso falla el test)
+public class User implements Serializable{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_seq")
+    @SequenceGenerator(sequenceName = "users_id_seq", name = "users_id_seq", allocationSize = 1)
     private int id;
+
+    @Column(name="first_name", nullable = false, length = 255)
     private String firstName;
+
+    @Column(name="last_name", nullable = false, length = 255)
     private String lastName;
+
+    @Id //todo esta bien decir que es otro id?
+    @Column(nullable = false, length = 255)
     private String email;
+
+    @Column(name="phone_number", nullable = false)
     private int phoneNumber;
+
+    @Column(nullable = false, length = 255)
     private String password;
 
-
-
+    @Column(nullable = false)
     private boolean isChef;
 
+    public User() {
+        // Just for Hibernate
+    }
 
-
-    public User(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef) {
-        this.id = id;
+    public User(String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;

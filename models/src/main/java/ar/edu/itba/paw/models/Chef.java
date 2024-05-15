@@ -11,7 +11,7 @@ public class Chef extends User {
     private List<Category> categoryList;
 
     public Chef(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef, int fkNeighborhood, String address, int fkImage,  String description) {
-        super(id,firstName,lastName,email,phoneNumber,password,isChef);
+        super(firstName,lastName,email,phoneNumber,password,isChef);
         this.fkNeighborhood = fkNeighborhood;
         this.address = address;
         this.fkImage=fkImage;
@@ -19,7 +19,7 @@ public class Chef extends User {
     }
 
     public Chef(User u, int fkNeighborhood, String address, int fkImage,  String description ){
-        super(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isIsChef());
+        super(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isIsChef());
         this.fkNeighborhood = fkNeighborhood;
         this.address = address;
         this.fkImage = fkImage;

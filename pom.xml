@@ -30,6 +30,8 @@
       <org.slf4j.version>2.0.6</org.slf4j.version>
       <logback.version>1.5.6</logback.version>
       <logback-ext-spring.version>0.1.1</logback-ext-spring.version>
+      <org.hibernate.version>5.6.15.Final</org.hibernate.version>
+      <jpa.version>2.2</jpa.version>
   </properties>
 
 <dependencyManagement>
@@ -203,7 +205,29 @@
             <version>${logback-ext-spring.version}</version>
             <scope>runtime</scope>
         </dependency>
-	</dependencies>
+
+        <!-- HIBERNATE -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-orm</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${org.hibernate.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-entitymanager</artifactId>
+            <version>${org.hibernate.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>javax.persistence</groupId>
+            <artifactId>javax.persistence-api</artifactId>
+            <version>${jpa.version}</version>
+        </dependency>
+    </dependencies>
 </dependencyManagement>
 
 

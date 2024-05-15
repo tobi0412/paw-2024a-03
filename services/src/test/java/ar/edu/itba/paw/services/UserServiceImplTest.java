@@ -37,7 +37,7 @@ public class UserServiceImplTest {
     public void testCreate() {
         // 1. Precondiciones
         Mockito.when(userDao.register(Mockito.eq(NAME), Mockito.eq(SURNAME), Mockito.eq(MAIL), Mockito.anyString(), Mockito.eq(String.valueOf(PHONE))))
-                .thenReturn(new User (USER_ID, NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF));
+                .thenReturn(new User (NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF));
 
         // 2. Ejercita la class under test
         User maybeUser = userService.register(NAME, SURNAME, MAIL, PASSWORD, String.valueOf(PHONE));
@@ -70,7 +70,7 @@ public class UserServiceImplTest {
     @Test
     public void testFindByIdExistingUser() {
         // 1. Precondiciones
-        Mockito.when(userDao.findById(Mockito.eq(USER_ID))).thenReturn(Optional.of(new User (USER_ID, NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF)));
+        Mockito.when(userDao.findById(Mockito.eq(USER_ID))).thenReturn(Optional.of(new User (NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF)));
 
         // 2. Ejercita la class under test
         Optional<User> maybeUser = userService.findById(USER_ID);
@@ -89,7 +89,7 @@ public class UserServiceImplTest {
     @Test
     public void testFindByMail(){
         // 1. Precondiciones
-        Mockito.when(userDao.findByMail(Mockito.eq(MAIL))).thenReturn(Optional.of(new User (USER_ID, NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF)));
+        Mockito.when(userDao.findByMail(Mockito.eq(MAIL))).thenReturn(Optional.of(new User (NAME, SURNAME, MAIL, PHONE, PASSWORD, IS_CHEF)));
 
         // 2. Ejercita la class under test
         Optional<User> maybeUser = userService.findByMail(MAIL);
