@@ -10,7 +10,6 @@ public class Dish {
     private int stock;
     private boolean status;
     private Double price;
-    private String formatedPrice;
     private int fkStep;
     private int fkCategory;
     private int fkImage;
@@ -25,7 +24,6 @@ public class Dish {
         this.status = status;
         this.price = price;
         DecimalFormat formatoMoneda = new DecimalFormat("#,###");
-        this.formatedPrice = formatoMoneda.format(price);
         this.fkStep = fkStep;
         this.fkCategory = fkCategory;
         this.fkImage = fkImage;
@@ -67,15 +65,6 @@ public class Dish {
     public int getFkImage() {
         return fkImage;
     }
-
-
-    public String getFormatedPrice(){
-        return formatedPrice;
-    }
-    public void setFormatedPrice(String formatedPrice) {
-        this.formatedPrice = formatedPrice;
-    }
-
 
     public int getFkUser() {
         return fkUser;

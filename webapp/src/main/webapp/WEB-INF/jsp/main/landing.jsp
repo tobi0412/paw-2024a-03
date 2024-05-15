@@ -93,7 +93,14 @@
         </c:if>
         <c:if test="${isSearch}">
              <div class="col-12">
-                 <h3><spring:message arguments="${searchResult}" code="main.landing.searchResult"/> </h3>
+                 <c:if test="${dishes.size() > 0}">
+                    <h3><spring:message arguments="${searchResult}" code="main.landing.searchResult"/> </h3>
+                 </c:if>
+                 <c:if test="${dishes.size() == 0}">
+                     <h3><spring:message arguments="${searchResult}" code="main.landing.emptyResult"/> </h3>
+
+                 </c:if>
+
         </c:if>
         <!-- Grilla de chefs-->
             <c:if test="${chefs.size() > 0}">
@@ -121,6 +128,7 @@
             </c:if>
 
         <!-- Grilla de platos -->
+                 <c:if test="${dishes.size()>0}">
             <h4><spring:message code="main.landing.dishes"/></h4>
             <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                 <div class="row">
@@ -160,23 +168,25 @@
                     </div>
                 </c:if>
             </c:if>
-            <div class="grid-container">
-                <c:forEach var="dish" items="${dishes}">
-                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
-                    <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
-                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                <div class="grid-container">
+                    <c:forEach var="dish" items="${dishes}">
+                        <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
+                        <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
+                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                            </div>
+
+                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
+                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                         </div>
+                    </c:forEach>
+                </div>
 
-                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
-                    </div>
-                </c:forEach>
-            </div>
-
+                 </c:if>
             <br/>
             <br/>
+                 <c:if test="${dishes.size()>0}">
             <div class="row">
                 <nav aria-label="Page navigation example">
                     <ul class="pagination justify-content-center">
@@ -204,9 +214,12 @@
                             </li>
                         </c:if>
 
-                        <li class="page-item">
-                            <a class="page-link" href="#" aria-label="Current">${page}</a>
-                        </li>
+                        <c:if test="${nextPage || page > 1}">
+                            <li class="page-item">
+                                <a class="page-link" href="#" aria-label="Current">${page}</a>
+                            </li>
+                        </c:if>
+
                         <c:if test="${nextPage}">
                             <li class="page-item">
                                 <c:url var="nextPage" value="/landing/${page + 1}">
@@ -233,6 +246,7 @@
                 </nav>
 
             </div>
+                 </c:if>
         </div>
     </div>
     <br/>

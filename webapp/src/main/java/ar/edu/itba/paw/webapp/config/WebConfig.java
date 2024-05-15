@@ -94,13 +94,13 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         final SimpleDriverDataSource ds = new SimpleDriverDataSource();
 
         ds.setDriverClass(org.postgresql.Driver.class);
-        ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-03"); //esto vamos a cambiar por la BD que nos de la catedra
-        ds.setUsername("paw-2024a-03");
-        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
-//
-//        ds.setUrl("jdbc:postgresql://localhost/paw"); //esto vamos a cambiar por la BD que nos de la catedra
-//        ds.setUsername("root");
+//        ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-03"); //esto vamos a cambiar por la BD que nos de la catedra
+//        ds.setUsername("paw-2024a-03");
 //        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
+
+        ds.setUrl("jdbc:postgresql://localhost/paw"); //esto vamos a cambiar por la BD que nos de la catedra
+        ds.setUsername("root");
+        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
         return ds;
     }
     @Override

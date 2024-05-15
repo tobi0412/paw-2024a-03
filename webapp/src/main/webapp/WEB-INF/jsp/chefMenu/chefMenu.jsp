@@ -206,14 +206,14 @@
                             <c:forEach var="mainDish" items="${dishes}">
                                 <div class="product">
                                     <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl" />
-                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.formatedPrice}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
+                                    <div data-bs-toggle="modal"  onclick="mostrarModal('${mainDish.name}', ${mainDish.price}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')" style="cursor: pointer">
                                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                             <spring:message code="image" var="noImage"/>
                                             <img src="${chefImageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                         </div>
 
                                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
-                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${mainDish.formatedPrice}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
+                                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${mainDish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
                                     </div>
                                     <div class="row">
                                         <div class="col">
