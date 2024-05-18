@@ -10,6 +10,7 @@ public class User implements Serializable{
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_seq")
+    @Column(name="id_user", nullable = false)
     @SequenceGenerator(sequenceName = "users_id_seq", name = "users_id_seq", allocationSize = 1)
     private int id;
 
@@ -29,7 +30,7 @@ public class User implements Serializable{
     @Column(nullable = false, length = 255)
     private String password;
 
-    @Column(nullable = false)
+    @Column(name="is_chef", nullable = false)
     private boolean isChef;
 
     public User() {

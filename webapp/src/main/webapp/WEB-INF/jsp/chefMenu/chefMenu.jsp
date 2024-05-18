@@ -149,22 +149,24 @@
 </c:if>
 
 <c:if test="${user.isChef == true}">
+<br/>
+<br/>
 
-            <div class="row justify-content-center">
-                <div class="col-md-6 mt-4">
-                    <c:url value="/chefMenu/${user.id}/searchDish" var="searchDish"/>
-                    <form:form action="${searchDish}" method="get" modelAttribute="search" onsubmit="return validateSearch()" enctype="multipart/form-data">
-                        <div class="input-group mb-3">
-                            <spring:message code="main.landing.filterByName" var="filt"/>
-                            <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${filt}" />
+<%--            <div class="row justify-content-center">--%>
+<%--                <div class="col-md-6 mt-4">--%>
+<%--                    <c:url value="/chefMenu/${user.id}/searchDish" var="searchDish"/>--%>
+<%--                    <form:form action="${searchDish}" method="get" modelAttribute="search" onsubmit="return validateSearch()" enctype="multipart/form-data">--%>
+<%--                        <div class="input-group mb-3">--%>
+<%--                            <spring:message code="main.landing.filterByName" var="filt"/>--%>
+<%--                            <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${filt}" />--%>
 
-                            <div class="input-group-append">
-                                <button class="button" type="submit"><spring:message code="chefMenu.chefMenu.search"/></button>
-                            </div>
-                        </div>
-                    </form:form>
-                </div>
-            </div>
+<%--                            <div class="input-group-append">--%>
+<%--                                <button class="button" type="submit"><spring:message code="chefMenu.chefMenu.search"/></button>--%>
+<%--                            </div>--%>
+<%--                        </div>--%>
+<%--                    </form:form>--%>
+<%--                </div>--%>
+<%--            </div>--%>
 
         <div class="row" style="margin-left:5px;">
             <c:if test="${!isSearch}">

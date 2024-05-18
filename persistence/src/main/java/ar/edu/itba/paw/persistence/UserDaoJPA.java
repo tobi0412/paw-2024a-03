@@ -37,21 +37,36 @@ public class UserDaoJPA implements UserDao {
 
     @Override
     public Optional<User> findByMail(String email) {
-        TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
-        query.setParameter("email", email);
-        return query.getResultList().stream().findFirst();
+        System.out.println("Buscando el email: "+email);
+        if(email != null) {
+            TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
+            query.setParameter("email", email);
+            return query.getResultList().stream().findFirst();
+        }
+        return null;
     }
 
     @Override
     public void changePassword(String email, String password) {
-        //todo
+        TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
+        query.setParameter("email", email);
+        Optional<User> userOptional = query.getResultList().stream().findFirst();
+
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            user.setPassword(password);
+            em.merge(user);
+        }
     }
 
     @Override
     public void setIsChef(int idUser) {
-        //todo
+        User user = em.find(User.class, idUser);
+        if (user != null) {
+            user.setChef(true);
+            em.merge(user);  // Actualiza el usuario en la base de datos
+        }
     }
-
     @Override
     public String getUserName(int idUser) {
         User user = em.find(User.class, idUser);
