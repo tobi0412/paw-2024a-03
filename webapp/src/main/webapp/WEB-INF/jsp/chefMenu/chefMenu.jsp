@@ -438,8 +438,8 @@
                                         <img src="" alt="${noImage}" class="img-fluid">
                                     </div>
                                     <div class="col-md-6">
-                                        <p><strong>Precio:</strong> <span id="modalDishPrice"></span></p>
-                                        <p><strong>Quedan:</strong> <span id="modalDishStock"></span></p>
+                                        <p><strong><spring:message code="chefMenu.chefMenu.price1"></strong> <span id="modalDishPrice"></span></p>
+                                        <p><strong><spring:message code="chefMenu.chefMenu.remaining1"></strong> <span id="modalDishStock"></span></p>
                                         <!-- Otros detalles del plato aquí -->
                                         <hr>
                                         <!-- Descripción del plato -->
@@ -448,7 +448,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><spring:message code="chefMenu.chefMenu.close"></button>
                             </div>
                         </div>
                     </div>
