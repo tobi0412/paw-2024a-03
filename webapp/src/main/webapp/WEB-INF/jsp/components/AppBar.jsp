@@ -30,7 +30,7 @@
                 <c:if test="${currentUser != null}">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color:white">
-                            Cuenta
+                            <spring:message code="components.AppBar.account"/>
                         </a>
                         <ul class="dropdown-menu">
                             <c:url var="myProfile" value="/profile/myProfile" />
