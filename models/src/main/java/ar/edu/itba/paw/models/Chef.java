@@ -1,42 +1,47 @@
 package ar.edu.itba.paw.models;
 
+import javax.persistence.*;
 import java.util.List;
 
+@Entity
+@Table(name="chef")
 public class Chef extends User {
 
-    private int fkNeighborhood;
+    @ManyToOne
+    @JoinColumn(name = "fk_neighborhood", nullable = false)
+    private Neighborhood neighborhood;
+    @Column(nullable = false, length = 255)
     private String address;
+    @Column(name="fk_image", nullable = false)
     private int fkImage;
+    @Column(nullable = false)
     private String description;
+    @Transient
     private List<Category> categoryList;
 
-    public Chef(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef, int fkNeighborhood, String address, int fkImage,  String description) {
+    public Chef(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description) {
         super(firstName,lastName,email,phoneNumber,password,isChef);
-        this.fkNeighborhood = fkNeighborhood;
+        this.neighborhood = neighborhood;
         this.address = address;
         this.fkImage=fkImage;
         this.description = description;
     }
 
-    public Chef(User u, int fkNeighborhood, String address, int fkImage,  String description ){
+    public Chef(User u, Neighborhood neighborhood, String address, int fkImage,  String description ){
         super(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isIsChef());
-        this.fkNeighborhood = fkNeighborhood;
+        this.neighborhood = neighborhood;
         this.address = address;
         this.fkImage = fkImage;
         this.description = description;
     }
 
+    public Chef() {
+        // Just for hibernate
+    }
+
 
     public int getFkImage() {
         return fkImage;
-    }
-
-    public int getFkNeighborhood() {
-        return fkNeighborhood;
-    }
-
-    public void setFkNeighborhood(int fkNeighborhood) {
-        this.fkNeighborhood = fkNeighborhood;
     }
 
     public String getAddress() {

@@ -1,28 +1,46 @@
 package ar.edu.itba.paw.models;
 
+import javax.persistence.*;
+
+@Entity
+@Table(name="order_detail")
 public class OrderDetails {
-    private int idOrder;
-    private int idDish;
+
+    @Id
+    @ManyToOne
+    @JoinColumn(name = "id_order", nullable = false)
+    private Order order;
+
+    @Id
+    @ManyToOne
+    @JoinColumn(name = "id_dish", nullable = false)
+    private Dish dish;
+    @Column(nullable = false)
     private int quantity;
+
 
     private String dishName;
     private double dishPrice;
 
-    public OrderDetails(int idOrder, int idDish, int quantity, String dishName, double dishPrice) {
-        this.idOrder = idOrder;
-        this.idDish = idDish;
+    public OrderDetails(Order order, Dish dish, int quantity, String dishName, double dishPrice) {
+        this.order=order;
+        this.dish=dish;
         this.quantity = quantity;
         this.dishName = dishName;
         this.dishPrice = dishPrice;
 
     }
 
-    public int getIdOrder() {
-        return idOrder;
+    public OrderDetails() {
+        // Just for hibernate
     }
 
-    public int getIdDish() {
-        return idDish;
+    public Order getOrder() {
+        return order;
+    }
+
+    public Dish getDish() {
+        return dish;
     }
 
     public int getQuantity() {

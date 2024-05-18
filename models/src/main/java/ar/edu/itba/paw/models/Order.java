@@ -1,8 +1,12 @@
 package ar.edu.itba.paw.models;
 
+import javax.persistence.Entity;
+import javax.persistence.Table;
 import java.sql.Timestamp;
 import java.util.List;
 
+@Entity
+@Table(name="users")
 public class Order {
     private int idOrder;
     private int user;
