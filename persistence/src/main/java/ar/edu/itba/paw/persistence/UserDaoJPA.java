@@ -37,13 +37,9 @@ public class UserDaoJPA implements UserDao {
 
     @Override
     public Optional<User> findByMail(String email) {
-        System.out.println("Buscando el email: "+email);
-        if(email != null) {
-            TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
-            query.setParameter("email", email);
-            return query.getResultList().stream().findFirst();
-        }
-        return null;
+        TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
+        query.setParameter("email", email);
+        return query.getResultList().stream().findFirst();
     }
 
     @Override
@@ -64,7 +60,7 @@ public class UserDaoJPA implements UserDao {
         User user = em.find(User.class, idUser);
         if (user != null) {
             user.setChef(true);
-            em.merge(user);  // Actualiza el usuario en la base de datos
+            em.merge(user);
         }
     }
     @Override

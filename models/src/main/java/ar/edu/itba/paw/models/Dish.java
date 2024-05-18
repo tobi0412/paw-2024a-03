@@ -12,14 +12,19 @@ public class Dish {
     @Column(name="id_dish", nullable = false)
     @SequenceGenerator(sequenceName = "dish_id_seq", name = "dish_id_seq", allocationSize = 1)
     private int dishId;
+
     @Column(nullable = false, length = 255)
     private String name;
+
     @Column(nullable = false)
     private String description;
+
     @Column(nullable = false)
     private int stock;
+
     @Column(nullable = false)
     private boolean status;
+
     @Column(nullable = false, length = 255)
     private Double price;
 
@@ -30,8 +35,10 @@ public class Dish {
     @ManyToOne
     @JoinColumn(name = "fk_category", nullable = false)
     private Category category;
+
     @Column(name="fk_image", nullable = false)
     private int fkImage;
+
     @Column(name="fk_user", nullable = false)
     private int fkUser;
 

@@ -10,12 +10,16 @@ public class Chef extends User {
     @ManyToOne
     @JoinColumn(name = "fk_neighborhood", nullable = false)
     private Neighborhood neighborhood;
+
     @Column(nullable = false, length = 255)
     private String address;
+
     @Column(name="fk_image", nullable = false)
     private int fkImage;
+
     @Column(nullable = false)
     private String description;
+
     @Transient
     private List<Category> categoryList;
 

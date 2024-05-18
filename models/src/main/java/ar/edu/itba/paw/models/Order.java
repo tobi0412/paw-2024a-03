@@ -1,39 +1,58 @@
 package ar.edu.itba.paw.models;
 
-import javax.persistence.Entity;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.sql.Timestamp;
 import java.util.List;
 
 @Entity
-@Table(name="users")
+@Table(name="orders")
 public class Order {
-    private int idOrder;
-    private int user;
-    private int chef;
-    private Timestamp date;
-    private String status;
-    private List<OrderDetails> details;
-    private User client;
 
-    public Order(int idOrder, int user, int chef, Timestamp date, String status) {
-        this.idOrder = idOrder;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "orders_id_seq")
+    @Column(name="id_order", nullable = false)
+    @SequenceGenerator(sequenceName = "orders_id_seq", name = "orders_id_seq", allocationSize = 1)
+    private int idOrder;
+
+    @ManyToOne
+    @JoinColumn(name = "fk_user", nullable = false)
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "fk_chef", nullable = false)
+    private Chef chef;
+
+    @Column(nullable = false)
+    private Timestamp date;
+
+    @Column(name="fk_code_payment", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private String status;
+
+    @OneToMany(mappedBy = "order_detail")
+    private List<OrderDetails> details;
+
+
+    public Order(){
+        // Just for Hibernate
+    }
+
+    public Order(User user, Chef chef, Timestamp date, String status) {
         this.user = user;
         this.chef = chef;
         this.date = date;
         this.status = status;
-
     }
 
     public int getIdOrder() {
         return idOrder;
     }
 
-    public int getUser() {
+    public User getUser() {
         return user;
     }
 
-    public int getChef() {
+    public Chef getChef() {
         return chef;
     }
 
@@ -53,11 +72,8 @@ public class Order {
         return details;
     }
 
-    public void setClient(User user){
-        this.client = user;
+    public void setUser(User user){
+        this.user = user;
     }
 
-    public User getClient() {
-        return client;
-    }
 }

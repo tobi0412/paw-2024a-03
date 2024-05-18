@@ -4,6 +4,7 @@ import javax.persistence.*;
 
 @Entity
 @Table(name="order_detail")
+@IdClass(OrderDetailsId.class)
 public class OrderDetails {
 
     @Id
@@ -15,11 +16,14 @@ public class OrderDetails {
     @ManyToOne
     @JoinColumn(name = "id_dish", nullable = false)
     private Dish dish;
+
     @Column(nullable = false)
     private int quantity;
 
-
+    @Transient
     private String dishName;
+
+    @Transient
     private double dishPrice;
 
     public OrderDetails(Order order, Dish dish, int quantity, String dishName, double dishPrice) {
