@@ -96,15 +96,9 @@ public class ProfileController {
         final ModelAndView mav = new ModelAndView("profile/myOrders");
         List<Order> orders = orderService.getOrders(current.getId());
         List<User> chefs = new ArrayList<>();
-        Optional<User> chef;
         for(Order order : orders) {
             order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
-            chef = userService.findById(order.getChef());
-            if(chef.isPresent()) {
-                chefs.add(chef.get());
-            }else{
-                chefs.add(null);
-            }
+            chefs.add(order.getChef());
         }
         mav.addObject("chefs", chefs);
         mav.addObject("orders", orders);

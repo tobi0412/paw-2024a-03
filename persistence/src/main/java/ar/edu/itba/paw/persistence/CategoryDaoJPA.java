@@ -1,0 +1,118 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.interfaces.CategoryDao;
+import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
+import javax.sql.DataSource;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class CategoryDaoJPA implements CategoryDao {
+
+    @PersistenceContext
+    private EntityManager em;
+
+
+
+    @Override
+    public List<Category> getCategoriesAndCant() {
+        String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
+                "FROM category c " +
+                "INNER JOIN dish d ON c.id_category = d.fk_category " +
+                "WHERE d.status = true " +
+                "GROUP BY c.id_category, c.name " +
+                "ORDER BY c.name ASC";
+
+        List<Object[]> results = em.createNativeQuery(sql).getResultList();
+        List<Category> categories = new ArrayList<>();
+
+        for(Object[] result : results) {
+            int idCategory = ((Number) result[0]).intValue();
+            String name = (String) result[1];
+            int cant = ((Number) result[2]).intValue();
+            categories.add(new Category(idCategory, name, cant));
+        }
+
+        return categories;
+    }
+
+    @Override
+    public List<Category> getCategoriesAndCant(int user) {
+        String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
+                "FROM category c " +
+                "INNER JOIN dish d ON c.id_category = d.fk_category " +
+                "WHERE d.status = true AND d.fk_user <> ?1" +
+                "GROUP BY c.id_category, c.name " +
+                "ORDER BY c.name ASC";
+
+        List<Object[]> results = em.createNativeQuery(sql)
+                .setParameter(1, user)
+                .getResultList();
+        List<Category> categories = new ArrayList<>();
+
+        for(Object[] result : results) {
+            int idCategory = ((Number) result[0]).intValue();
+            String name = (String) result[1];
+            int cant = ((Number) result[2]).intValue();
+            categories.add(new Category(idCategory, name, cant));
+        }
+
+        return categories;
+    }
+
+
+    @Override
+    public List<Category> getCategories() {
+        TypedQuery<Category> query = em.createQuery(
+                "SELECT c FROM Category c ORDER BY c.name ASC",
+                Category.class
+        );
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Category> getCategoriesAndCantFromChef(int fkChef) {
+        String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
+                "FROM category c " +
+                "INNER JOIN dish d ON c.id_category = d.fk_category " +
+                "WHERE d.status = true AND d.fk_user = ?1 " + // Se utiliza ?1 como marcador de posición del parámetro
+                "GROUP BY c.id_category, c.name " +
+                "ORDER BY c.name ASC";
+
+        List<Object[]> results = em.createNativeQuery(sql)
+                .setParameter(1, fkChef)
+                .getResultList();
+        List<Category> categories = new ArrayList<>();
+
+        for(Object[] result : results) {
+            int idCategory = ((Number) result[0]).intValue();
+            String name = (String) result[1];
+            int cant = ((Number) result[2]).intValue();
+            categories.add(new Category(idCategory, name, cant));
+        }
+
+        return categories;
+    }
+
+
+    @Override
+    public List<Category> getCategoriesFromChef(int fkChef) {
+        TypedQuery<Category> query = em.createQuery(
+                "SELECT DISTINCT c.name, c.idCategory FROM Category c JOIN Dish d WHERE d.fkUser = :fkChef",
+                Category.class
+        );
+        query.setParameter("fkChef", fkChef);
+        return query.getResultList();
+    }
+
+}

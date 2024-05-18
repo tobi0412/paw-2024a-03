@@ -41,8 +41,7 @@ public class OrderController {
 
         List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(orderId);
         Order order = orderService.getOrderById(orderId).orElseThrow(OrderNotFoundException::new);
-        Optional<Chef> chefOpt = chefService.findChefById(order.getChef());
-        chefOpt.ifPresent(chef -> mav.addObject("chef", chef));
+        mav.addObject("chef", order.getChef());
         mav.addObject("orderDetails", orderDetails);
         return mav;
     }

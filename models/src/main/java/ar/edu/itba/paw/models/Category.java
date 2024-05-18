@@ -23,7 +23,7 @@ public class Category {
     }
 
     public Category(int idCategory,String name){
-        new Category(idCategory,name,0);
+        this(idCategory,name,0);
     }
 
     public Category() {

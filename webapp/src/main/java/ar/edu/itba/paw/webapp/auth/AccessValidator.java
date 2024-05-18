@@ -42,7 +42,7 @@ public class AccessValidator {
     public boolean orderBelongs(int id){
         Optional<Order> optional = orderService.getOrderById(id);
         if(optional.isPresent()){
-            return optional.get().getUser() == getCurrentUser().getId();
+            return optional.get().getUser().getId() == getCurrentUser().getId();
         }
         return false;
     }
@@ -50,7 +50,7 @@ public class AccessValidator {
     public boolean saleBelongs(int id){
         Optional<Order> optional = orderService.getOrderById(id);
         if(optional.isPresent()){
-            return optional.get().getChef() == getCurrentUser().getId();
+            return optional.get().getChef().getId() == getCurrentUser().getId();
         }
         return false;
     }

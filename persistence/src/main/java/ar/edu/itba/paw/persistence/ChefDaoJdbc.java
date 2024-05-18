@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.ChefDao;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Neighborhood;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -24,7 +25,7 @@ public class ChefDaoJdbc implements ChefDao {
             rs.getInt("phone_number"),
             rs.getString("password"),
             rs.getBoolean("is_chef"),
-            rs.getInt("fk_neighborhood"),
+            new Neighborhood(),
             rs.getString("address"),
             rs.getInt("fk_image"),
             rs.getString("description")

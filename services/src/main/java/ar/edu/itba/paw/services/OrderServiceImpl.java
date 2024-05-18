@@ -1,14 +1,12 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +41,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order,1,baseUrl,locale);
+        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
         return order;
     }
@@ -58,14 +56,12 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( idUser, idChef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
-        sendMail(idChef,idUser,order,1,baseUrl,locale);
+        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
         return order;
     }
 
-    private void sendMail(int idChef, int idUser, Order order,int status, String baseUrl,Locale locale){
-        User chef = userService.findById(idChef).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
-        User current = userService.findById(idUser).orElseThrow(()-> new UsernameNotFoundException("Chef not found"));
+    private void sendMail(User chef, User current, Order order,int status, String baseUrl,Locale locale){
 
         Map<String, Object> params = new HashMap<>();
 
@@ -120,19 +116,19 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public List<Order> getOrdersPendingConf(int userId){
         LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(userId).log();
-        return getDetailsAndClient(orderDao.getOrdersByFkOrderPayment(userId,1));
+        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,1));
     }
     @Transactional (readOnly = true)
     @Override
     public List<Order> getPaidOrders(int userId){
         LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(userId).log();
-        return getDetailsAndClient(orderDao.getOrdersByFkOrderPayment(userId,4));
+        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,4));
     }
     @Transactional (readOnly = true)
     @Override
     public List<Order> getFinishedOrders(int userId){
         LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(userId).log();
-        return getDetailsAndClient(orderDao.getOrdersByFkOrderPayment(userId,5));
+        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,5));
     }
     @Transactional (readOnly = true)
     @Override
@@ -155,10 +151,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
 
-    private List<Order> getDetailsAndClient(List<Order> l){
+    private List<Order> getDetails(List<Order> l){
         for (Order o : l){
             o.setDetails(orderDetailsService.getOrderDetails(o.getIdOrder()));
-            o.setClient(userService.findById(o.getUser()).orElse(null));
         }
         return l;
     }
