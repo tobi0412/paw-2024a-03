@@ -10,16 +10,18 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import javax.sql.DataSource;
 import java.util.*;
+import java.util.stream.Stream;
 
 @Repository
 public class DishDaoJPA implements DishDao {
 
     @PersistenceContext
     private EntityManager em;
-//    private final static int PAGE_QUANTITY = 12;
+    private final static int PAGE_QUANTITY = 12;
 
 
     @Override
@@ -36,65 +38,100 @@ public class DishDaoJPA implements DishDao {
     }
 
     @Override
-    public List<Dish> getDishes(int page, User user) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND d.chef!=:user", Dish.class);
-        query.setParameter("user",user);
-        return query.getResultList();
-    }
-
-    @Override
     public Optional<Dish> getDishById(int dishId) {
         TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.id=:id", Dish.class);
         query.setParameter("id",dishId);
         return query.getResultList().stream().findFirst();
     }
-    //Check
-    @Override
-    public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.chef.neighborhood IN :neigh", Dish.class);
-        query.setParameter("neigh", Arrays.asList(neighborhood));
+
+    private List<Dish> getDishesById(List<Long> ids){
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.id IN :list", Dish.class);
+        query.setParameter("list",ids);
         return query.getResultList();
     }
 
     @Override
-    public List<Dish> getDishByCategory(Category[] category, int page) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat", Dish.class);
-        query.setParameter("cat", Arrays.asList(category));
-        return query.getResultList();
+    public List<Dish> getDishes(int page, User user) {
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish where id_user != :id");
+        query.setParameter("id",user.getId());
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
     }
 
-    @Override
-    public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page){
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat and d.chef.neighborhood IN :neigh", Dish.class);
-        query.setParameter("cat", Arrays.asList(category));
-        query.setParameter("neigh", Arrays.asList(neighborhood));
-        return query.getResultList();
-    }
     @Override
     public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page, User user) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.chef.neighborhood IN :neigh AND d.chef!=:user", Dish.class);
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN :neigh AND fk_user !=:id");
+        query.setParameter("id",user.getId());
         query.setParameter("neigh", Arrays.asList(neighborhood));
-        query.setParameter("user",user);
-        return query.getResultList();
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
     }
 
     @Override
     public List<Dish> getDishByCategory(Category[] category, int page, User user) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.chef!=:user", Dish.class);
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN :cat AND fk_user !=:id");
+        query.setParameter("id",user.getId());
         query.setParameter("cat", Arrays.asList(category));
-        query.setParameter("user",user);
-        return query.getResultList();
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
     }
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user){
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat and d.chef.neighborhood IN :neigh AND d.chef!=:user", Dish.class);
-        query.setParameter("cat", Arrays.asList(category));
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN :neigh AND fk_category IN :cat AND fk_user !=:id");
+        query.setParameter("id",user.getId());
         query.setParameter("neigh", Arrays.asList(neighborhood));
-        query.setParameter("user",user);
-        return query.getResultList();
+        query.setParameter("cat", Arrays.asList(category));
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
 
     }
+    @Override
+    public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page) {
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND c.fk_neighborhood IN ?1 AND deleted = false");
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
+    }
+
+    @Override
+    public List<Dish> getDishByCategory(Category[] category, int page) {
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN ?1");
+        query.setParameter(1, Arrays.asList(category));
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
+    }
+
+    @Override
+    public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page){
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_category IN ?2");
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setParameter(2, Arrays.asList(category));
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("uncheked")
+        List<Long> idList = ((Stream<Integer>)query.getResultStream()).map(Integer::longValue).toList();
+        return getDishesById(idList);
+    }
+
 
     @Override
     public List<Dish> getDishByUserAndCategories(User user, Category[] category ) {
