@@ -20,18 +20,11 @@ public class OrderDetails {
     @Column(nullable = false)
     private int quantity;
 
-    @Transient
-    private String dishName;
 
-    @Transient
-    private double dishPrice;
-
-    public OrderDetails(Order order, Dish dish, int quantity, String dishName, double dishPrice) {
+    public OrderDetails(Order order, Dish dish, int quantity) {
         this.order=order;
         this.dish=dish;
         this.quantity = quantity;
-        this.dishName = dishName;
-        this.dishPrice = dishPrice;
 
     }
 
@@ -51,16 +44,8 @@ public class OrderDetails {
         return quantity;
     }
 
-    public String getDishName() {
-        return dishName;
-    }
-
-    public double getDishPrice() {
-        return dishPrice;
-    }
-
     @Override
     public String toString() {
-        return quantity + " " + dishName;
+        return quantity + " " + dish.getName();
     }
 }

@@ -14,16 +14,16 @@ public class Category {
 
     @Column(nullable = false)
     private String name;
+    @Transient
     private int cant;
 
-    public Category(int idCategory, String name, int cant) {
-        this.idCategory = idCategory;
+    public Category( String name, int cant) {
         this.name = name;
         this.cant = cant;
     }
 
-    public Category(int idCategory,String name){
-        this(idCategory,name,0);
+    public Category(String name){
+        this(name,0);
     }
 
     public Category() {

@@ -26,8 +26,8 @@ public class Order {
     private Timestamp date;
 
     @Column(name="fk_code_payment", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private String status;
+    @Enumerated(EnumType.ORDINAL)
+    private OrderStatus status;
 
     @OneToMany(mappedBy = "order_detail")
     private List<OrderDetails> details;
@@ -37,11 +37,15 @@ public class Order {
         // Just for Hibernate
     }
 
-    public Order(User user, Chef chef, Timestamp date, String status) {
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details) {
         this.user = user;
         this.chef = chef;
         this.date = date;
         this.status = status;
+        this.details = details;
+    }
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status) {
+        new Order(user,chef,date,status,null);
     }
 
     public int getIdOrder() {
@@ -60,8 +64,12 @@ public class Order {
         return date;
     }
 
-    public String getStatus() {
+    public OrderStatus getStatus() {
         return status;
+    }
+
+    public void setStatus(OrderStatus o) {
+        this.status=o;
     }
 
     public void setDetails(List<OrderDetails> lista){

@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.DishService;
+import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.interfaces.OrderDetailsDao;
 import ar.edu.itba.paw.interfaces.OrderDetailsService;
@@ -26,9 +28,9 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
 
     @Transactional(readOnly = false)
     @Override
-    public OrderDetails create(int idOrder, int idDish, int quantity) {
+    public OrderDetails create(Order order, int idDish, int quantity) {
         LOGGER.atDebug().setMessage("Creating detail for order with ID: {}. Dish: {}, Quantity: {}")
-                .addArgument(idOrder)
+                .addArgument(order.getIdOrder())
                 .addArgument(idDish)
                 .addArgument(quantity)
                 .log();
@@ -38,19 +40,23 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
             dishService.increaseStock(idDish,quantity);
             return null;
         }
-        return orderDetailsDao.create(idOrder, idDish, quantity);
+        return orderDetailsDao.create(order, dishService.getDishById(idDish).orElse(null), quantity);
     }
 
     @Transactional (readOnly = false)
     @Override
-    public void create(int idOrder, int[] idDish, int[] quantity) {
+    public void create(Order order, int[] idDish, int[] quantity) {
         LOGGER.atDebug().setMessage("Creating details for order with ID: {}. Dishes: {}, Quantities: {}")
-                .addArgument(idOrder)
+                .addArgument(order.getIdOrder())
                 .addArgument(idDish)
                 .addArgument(quantity)
                 .log();
 
-        orderDetailsDao.create(idOrder, idDish, quantity);
+        Dish[] dishes = new Dish[quantity.length];
+        for(int i=0;i<quantity.length;i++){
+            dishes[i]=dishService.getDishById(idDish[i]).orElse(null);
+        }
+        orderDetailsDao.create(order, dishes, quantity);
     }
 
     @Transactional (readOnly = true)

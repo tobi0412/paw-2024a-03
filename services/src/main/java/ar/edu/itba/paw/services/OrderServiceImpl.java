@@ -1,15 +1,13 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.OrderDetails;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -20,26 +18,28 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDetailsService orderDetailsService;
     private final EmailService emailService;
     private final UserService userService;
+    private final ChefService chefService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
-    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService, UserService userService) {
+    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService, UserService userService, ChefService chefService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService=emailService;
         this.userService = userService;
+        this.chefService =chefService;
     }
 
     @Transactional(readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, int[] idDish, int[] cants, String baseUrl,Locale locale) {
+    public Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants, String baseUrl, Locale locale) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
-                .addArgument(idUser)
-                .addArgument(idChef)
+                .addArgument(user.getId())
+                .addArgument(chef.getId())
                 .addArgument(date)
                 .log();
 
-        Order order = orderDao.create( idUser, idChef, date);
+        Order order = orderDao.create( user,chef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
         sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
@@ -47,14 +47,14 @@ public class OrderServiceImpl implements OrderService {
     }
     @Transactional (readOnly = false)
     @Override
-    public Order create( int idUser, int idChef, Timestamp date, int idDish, int cants, String baseUrl,Locale locale) {
+    public Order create( User user, Chef chef, Timestamp date, int idDish, int cants, String baseUrl,Locale locale) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
-                .addArgument(idUser)
-                .addArgument(idChef)
+                .addArgument(user.getId())
+                .addArgument(chef.getId())
                 .addArgument(date)
                 .log();
 
-        Order order = orderDao.create( idUser, idChef, date);
+        Order order = orderDao.create( user,chef, date);
         orderDetailsService.create(order.getIdOrder(),idDish,cants);
         sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
@@ -100,35 +100,24 @@ public class OrderServiceImpl implements OrderService {
     }
 
 
-    @Transactional (readOnly = true)
-    @Override
-    public Timestamp getDate(int idOrder) {
-        LOGGER.atDebug().setMessage("Getting date for order with ID: {}").addArgument(idOrder).log();
-        return orderDao.getDate(idOrder);
-    }
-    @Transactional (readOnly = true)
-    @Override
-    public String getStatus(int idOrder) {
-        LOGGER.atDebug().setMessage("Getting status for order with ID: {}").addArgument(idOrder).log();
-        return orderDao.getStatus(idOrder);
-    }
+
     @Transactional (readOnly = true)
     @Override
     public List<Order> getOrdersPendingConf(int userId){
         LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(userId).log();
-        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,1));
+        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,OrderStatus.PENDING_CONFIRMATION));
     }
     @Transactional (readOnly = true)
     @Override
     public List<Order> getPaidOrders(int userId){
         LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(userId).log();
-        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,4));
+        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,OrderStatus.PAYMENT_MADE));
     }
     @Transactional (readOnly = true)
     @Override
     public List<Order> getFinishedOrders(int userId){
         LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(userId).log();
-        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,5));
+        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,OrderStatus.READY_FOR_PICKUP));
     }
     @Transactional (readOnly = true)
     @Override
@@ -147,7 +136,8 @@ public class OrderServiceImpl implements OrderService {
         if(order != null) {
             sendMail(order.getChef(),order.getUser(),order,newStatus,baseUrl,locale);
         }
-        orderDao.updatePaymentStatus(idOrder,newStatus);
+
+        orderDao.updatePaymentStatus(idOrder, OrderStatus.getStatusByCode(newStatus));
     }
 
 

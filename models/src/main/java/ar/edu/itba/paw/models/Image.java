@@ -17,8 +17,7 @@ public class Image {
     public Image() {
         // Just for Hibernate
     }
-    public Image(int idImage, byte[] bytes) {
-        this.idImage = idImage;
+    public Image( byte[] bytes) {
         this.bytes = bytes;
     }
 

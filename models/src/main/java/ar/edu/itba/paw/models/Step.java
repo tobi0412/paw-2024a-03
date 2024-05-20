@@ -5,6 +5,7 @@ public enum Step {
     ENTRADA (1, "Entrada"),
     PRINCIPAL(2, "Plato principal"),
     POSTRE(3, "Postre");
+
     private String name;
     private int code;
 
@@ -12,4 +13,21 @@ public enum Step {
         this.code = code;
         this.name=name;
     }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public void setCode(int code) {
+        this.code = code;
+    }
+
 }

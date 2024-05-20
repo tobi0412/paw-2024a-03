@@ -36,18 +36,23 @@ public class Dish {
     @JoinColumn(name = "fk_category", nullable = false)
     private Category category;
 
+    //Lo dejamos como int xq lo traemos en tiempo real
     @Column(name="fk_image", nullable = false)
     private int fkImage;
 
+    @ManyToOne
     @Column(name="fk_user", nullable = false)
-    private int fkUser;
+    private Chef chef;
+
+    @Column(name="deleted", nullable = false)
+    private boolean deleted;
 
 
     public Dish(){
         // Just for hibernate
     }
 
-    public Dish( String name, String description, int stock, boolean status, Double price, Step step, Category category, int fkImage, int fkUser) {
+    public Dish( String name, String description, int stock, boolean status, Double price, Step step, Category category, int fkImage, Chef chef, boolean deleted) {
         this.name = name;
         this.description = description;
         this.stock = stock;
@@ -56,7 +61,8 @@ public class Dish {
         this.step = step;
         this.category = category;
         this.fkImage = fkImage;
-        this.fkUser = fkUser;
+        this.chef=chef;
+        this.deleted=deleted;
     }
 
     public int getId() {
@@ -87,7 +93,11 @@ public class Dish {
         return fkImage;
     }
 
-    public int getFkUser() {
-        return fkUser;
+    public Chef getChef() {
+        return chef;
+    }
+
+    public void setChef(Chef chef) {
+        this.chef = chef;
     }
 }

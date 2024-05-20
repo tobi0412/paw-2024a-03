@@ -23,7 +23,7 @@ public class Chef extends User {
     @Transient
     private List<Category> categoryList;
 
-    public Chef(int id, String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description) {
+    public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description) {
         super(firstName,lastName,email,phoneNumber,password,isChef);
         this.neighborhood = neighborhood;
         this.address = address;

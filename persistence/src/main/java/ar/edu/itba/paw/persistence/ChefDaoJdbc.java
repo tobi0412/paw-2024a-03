@@ -22,7 +22,7 @@ public class ChefDaoJdbc implements ChefDao {
             rs.getString("first_name"),
             rs.getString("last_name"),
             rs.getString("email"),
-            rs.getInt("phone_number"),
+            rs.getString("phone_number"),
             rs.getString("password"),
             rs.getBoolean("is_chef"),
             new Neighborhood(),

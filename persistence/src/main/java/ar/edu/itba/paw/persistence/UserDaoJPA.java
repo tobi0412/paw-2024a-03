@@ -22,7 +22,7 @@ public class UserDaoJPA implements UserDao {
 
     @Override
     public User register(String firstName, String lastName, String email, String password, String phone) {
-        final User user = new User(firstName, lastName, email, Integer.parseInt(phone), password, false);
+        final User user = new User(firstName, lastName, email, phone, password, false);
         em.persist(user);
         return user;
     }

@@ -25,8 +25,8 @@ public class User implements Serializable{
     @Column(nullable = false, length = 255)
     private String email;
 
-    @Column(name="phone_number", nullable = false)
-    private int phoneNumber;
+    @Column(name="phone_number", nullable = false, length = 32)
+    private String phoneNumber;
 
     @Column(nullable = false, length = 255)
     private String password;
@@ -38,7 +38,7 @@ public class User implements Serializable{
         // Just for Hibernate
     }
 
-    public User(String firstName, String lastName, String email, int phoneNumber, String password, boolean isChef) {
+    public User(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -67,7 +67,7 @@ public class User implements Serializable{
         return email;
     }
 
-    public int getPhoneNumber() {
+    public String getPhoneNumber() {
         return phoneNumber;
     }
 
@@ -75,7 +75,6 @@ public class User implements Serializable{
     public String toString() {
         return firstName + " " + lastName;
     }
-
 
     public String getPassword() {
         return password;

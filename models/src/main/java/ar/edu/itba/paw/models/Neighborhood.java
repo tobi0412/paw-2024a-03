@@ -14,10 +14,11 @@ public class Neighborhood {
 
     @Column(name="name", nullable = false)
     private String name;
+
+    @Transient
     private int cant;
 
-    public Neighborhood(int idNeighborhood, String name, int cant) {
-        this.idNeighborhood = idNeighborhood;
+    public Neighborhood( String name, int cant) {
         this.name = name;
         this.cant = cant;
     }
