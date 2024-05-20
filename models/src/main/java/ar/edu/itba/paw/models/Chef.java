@@ -7,6 +7,11 @@ import java.util.List;
 @Table(name="chef")
 public class Chef extends User {
 
+    //PREGUNTAR
+    @Id
+    @Column(name="id_chef", nullable = false)
+    private int idChef;
+
     @ManyToOne
     @JoinColumn(name = "fk_neighborhood", nullable = false)
     private Neighborhood neighborhood;

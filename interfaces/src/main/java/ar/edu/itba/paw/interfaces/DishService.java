@@ -24,8 +24,6 @@ public interface DishService {
     void setAvailability(int dishId, boolean status);
     int increaseStock(int dishId, int stock);
     int decreaseStock(int dishId, int stock);
-    int getCantDishByNeighborhood (int fk);
-    int getCantDishByCategory (int fk);
     void updateStock(int userId,int newStock,int dishId);
     List<Dish> getDishByUserWithoutStatus(int fkUser);
     void deleteDish(int userId,int dishId);

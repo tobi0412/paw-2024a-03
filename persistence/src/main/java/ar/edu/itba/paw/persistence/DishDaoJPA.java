@@ -1,227 +1,266 @@
-//package ar.edu.itba.paw.persistence;
-//
-//import ar.edu.itba.paw.interfaces.DishDao;
-//import ar.edu.itba.paw.models.Dish;
-//import ar.edu.itba.paw.models.Menu;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.jdbc.core.JdbcTemplate;
-//import org.springframework.jdbc.core.RowMapper;
-//import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
-//import org.springframework.stereotype.Repository;
-//
-//import javax.persistence.EntityManager;
-//import javax.persistence.PersistenceContext;
-//import javax.sql.DataSource;
-//import java.util.HashMap;
-//import java.util.List;
-//import java.util.Map;
-//import java.util.Optional;
-//
-//@Repository
-//public class DishDaoJPA implements DishDao {
-//
-//    @PersistenceContext
-//    private EntityManager em;
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.interfaces.DishDao;
+import ar.edu.itba.paw.models.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
+import javax.sql.DataSource;
+import java.util.*;
+
+@Repository
+public class DishDaoJPA implements DishDao {
+
+    @PersistenceContext
+    private EntityManager em;
 //    private final static int PAGE_QUANTITY = 12;
-//
-//
-//    @Override
-//    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, int image, int fkUser){    // TODO: CARGAR IMAGEN Y SUBIR EL ID
-//
-//
-//    }
-//
-//    @Override
-//    public List<Dish> getDishes(int page) {
-//        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//
-//    }
-//
-//    @Override
-//    public List<Dish> getDishes(int page, int user) {
-//        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_user !="+user+" LIMIT "+ PAGE_QUANTITY + " OFFSET " + (page-1)*PAGE_QUANTITY;
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//
-//    }
-//
-//    @Override
-//    public Optional<Dish> getDishById(int dishId) {
-//        final List<Dish> list = jdbcTemplate.query("SELECT * FROM dish WHERE deleted = false AND id_dish = ? ", new Object[] { dishId }, ROW_MAPPER);
-//        return list.stream().findFirst();
-//    }
-//
-//    //TODO ver bien el parametro de barrio
-//    @Override
-//    public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page) {
-//
-//        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + arrayToFormatString(fkNeighborhood) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-//
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//    }
-//
-//    @Override
-//    public List<Dish> getDishByCategory(int[] category, int page) {
-//
-//        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//
-//    }
-//
-//    @Override
-//    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page){
-//        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + arrayToFormatString(neighborhood) + "AND fk_category IN " + arrayToFormatString(category) + " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-//
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//
-//    }
-//    @Override
-//    public List<Dish> getDishByNeighborhood(int[] fkNeighborhood, int page, int user) {
-//
-//        String sql = "SELECT * FROM dish d inner join chef c on c.id_chef = d.fk_user  WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN " + arrayToFormatString(fkNeighborhood) + "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-//
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//  }
-//
-//    @Override
-//    public List<Dish> getDishByCategory(int[] category, int page, int user) {
-//
-//        String sql = "SELECT * FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN " + arrayToFormatString(category) + "AND fk_user !="+user+  " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-//
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//
-//    }
-//
-//    @Override
-//    public List<Dish> getDishByCategoryandNeighborhood(int[] category, int[] neighborhood, int page, int user){
-//        String sql = "SELECT * FROM dish inner join chef on dish.fk_user = chef.id_chef  WHERE status = TRUE AND deleted = false AND chef.fk_neighborhood IN " + arrayToFormatString(neighborhood) + "AND fk_category IN " + arrayToFormatString(category)+ "AND fk_user !="+user+ " LIMIT "+PAGE_QUANTITY + "  OFFSET " + (page-1)*PAGE_QUANTITY;
-//
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//
-//    }
-//
-//    @Override
-//    public List<Dish> getDishByUserAndCategories(int userId,int []category) {
-//        String sql = "SELECT * FROM dish WHERE status = TRUE AND fk_user ="+userId+" AND deleted = false AND fk_category IN " + arrayToFormatString(category);
-//
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//    }
-//
-//
-//
-//    public int getCantDishByNeighborhood(int fkNeighborhood) {
-//        String sql = "SELECT COUNT(*) FROM dish inner join users on dish.fk_user = users.id_user WHERE fk_neighborhood = ?";
-//        return jdbcTemplate.queryForObject(sql, new Object[]{fkNeighborhood}, Integer.class);
-//    }
-//
-//    public int getCantDishByCategory(int fkCat) {
-//        String sql = "SELECT COUNT(*) FROM dish WHERE fk_category = ?";
-//        return jdbcTemplate.queryForObject(sql, new Object[]{fkCat}, Integer.class);
-//    }
-//
-//    @Override
-//    public List<Dish> getDishByUser(int fkUser) {
-//        String sql = "SELECT * FROM dish WHERE fk_user = "+ fkUser+" AND status = true AND deleted = false ORDER BY fk_step ASC";
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//    }
-//
-//    @Override
-//    public Menu getMenuByChef(int chefId){
-//        String sql = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 1  ORDER BY fk_step ASC";
-//        String sql2 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 2 ORDER BY fk_step ASC";
-//        String sql3 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 3 ORDER BY fk_step ASC";
-//
-//        return new Menu(jdbcTemplate.query(sql, ROW_MAPPER), jdbcTemplate.query(sql2, ROW_MAPPER), jdbcTemplate.query(sql3, ROW_MAPPER));
-//    }
-//
-//    @Override
-//    public Menu getMenuByChef(int chefId, int[] category){
-//        if(category==null){
-//            return getMenuByChef(chefId);
-//        }
-//        String sql = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 1 AND fk_category IN " + arrayToFormatString(category) + " ORDER BY fk_step ASC";
-//        String sql2 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 2 AND fk_category IN " + arrayToFormatString(category) + " ORDER BY fk_step ASC";
-//        String sql3 = "SELECT * FROM dish WHERE fk_user = "+ chefId+" AND status = true AND deleted = false AND fk_step = 3 AND fk_category IN " + arrayToFormatString(category) + "ORDER BY fk_step ASC";
-//
-//        return new Menu(jdbcTemplate.query(sql, ROW_MAPPER), jdbcTemplate.query(sql2, ROW_MAPPER), jdbcTemplate.query(sql3, ROW_MAPPER));
-//    }
-//
-//    @Override
-//    public void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, int image){
-//        if(image != -1) {
-//            String sql = "UPDATE dish SET name = ?, fk_category = ?, description = ?, stock = ?, price = ?, fk_step = ?, fk_image = ? WHERE id_dish = ?";
-//            jdbcTemplate.update(sql, name, category, description, stock, price, step, image, dishId);
-//        }else{
-//            String sql = "UPDATE dish SET name = ?, fk_category = ?, description = ?, stock = ?, price = ?, fk_step = ? WHERE id_dish = ?";
-//            jdbcTemplate.update(sql, name, category, description, stock, price, step,  dishId);
-//        }
-//    }
-//
-//    @Override
-//    public List<Dish> searchDishesByName(String text) {
-//        String sql = "SELECT * FROM dish WHERE name like '%"+text+"%' AND status = true AND deleted = false";
-//        return jdbcTemplate.query(sql,  ROW_MAPPER);
-//    }
-//
-//    @Override
-//    public List<Dish> searchDishesByNameAndChef(String text,int idChef) {
-//        String sql = "SELECT * FROM dish WHERE name like '%"+text+"%' AND status = true AND deleted = false AND fk_user = "+idChef;
-//        return jdbcTemplate.query(sql,  ROW_MAPPER);
-//    }
-//
-//    @Override
-//    public List<Dish> getDishByUserWithoutStatus(int fkUser) {
-//        String sql = "SELECT * FROM dish WHERE fk_user = "+ fkUser+" AND deleted = false ORDER BY status DESC, name ASC";
-//        return jdbcTemplate.query(sql, ROW_MAPPER);
-//    }
-//
-//    @Override
-//    public void setAvailability(int dishId, boolean status) {
-//        String sql = "UPDATE dish SET status = ? WHERE id_dish = ?";
-//        jdbcTemplate.update(sql, status, dishId);
-//    }
-//
-//    @Override
-//    public int increaseStock(int dishId, int stock) {
-//        String updateSql = "UPDATE dish SET stock = stock + ? WHERE id_dish = ?";
-//        int updatedRows = jdbcTemplate.update(updateSql, stock, dishId);
-//
-//        if (updatedRows == 0) {
-//            return -1;
-//        } else {
-//            String selectSql = "SELECT stock FROM dish WHERE id_dish = ?";
-//            int newStock = jdbcTemplate.queryForObject(selectSql, new Object[]{dishId}, Integer.class);
-//            if (newStock > 0)
-//                setAvailability(dishId, true);
-//            return newStock;
-//        }
-//    }
-//    @Override
-//    public int decreaseStock(int dishId, int stock) {
-//        String updateSql = "UPDATE dish SET stock = CASE WHEN stock - ? >= 0 THEN stock - ? ELSE stock END WHERE id_dish = ?";
-//        int updatedRows = jdbcTemplate.update(updateSql, stock, stock, dishId);
-//
-//        if (updatedRows == 0) {
-//            return -1;
-//        } else {
-//            String selectSql = "SELECT stock FROM dish WHERE id_dish = ?";
-//            int newStock = jdbcTemplate.queryForObject(selectSql, new Object[]{dishId}, Integer.class);
-//            if (newStock == 0)
-//                setAvailability(dishId, false);
-//            return newStock;
-//        }
-//    }
-//
-//    @Override
-//    public void updateStock(int userId,int newStock,int dishId){
-//        String updateSql = "UPDATE dish SET stock =? WHERE id_dish = ? and fk_user = ?";
-//        jdbcTemplate.update(updateSql, newStock, dishId, userId);
-//    }
-//
-//    private String arrayToFormatString(int[] array) {
+
+
+    @Override
+    public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, int image, Chef chef){
+        Dish dish=new Dish(name,description,stock,status,price,step,category,image,chef,false);
+        em.persist(dish);
+        return dish;
+    }
+
+    @Override
+    public List<Dish> getDishes(int page) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false", Dish.class);
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> getDishes(int page, User user) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND d.chef!=:user", Dish.class);
+        query.setParameter("user",user);
+        return query.getResultList();
+    }
+
+    @Override
+    public Optional<Dish> getDishById(int dishId) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.id=:id", Dish.class);
+        query.setParameter("id",dishId);
+        return query.getResultList().stream().findFirst();
+    }
+    //Check
+    @Override
+    public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.chef.neighborhood IN :neigh", Dish.class);
+        query.setParameter("neigh", Arrays.asList(neighborhood));
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> getDishByCategory(Category[] category, int page) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat", Dish.class);
+        query.setParameter("cat", Arrays.asList(category));
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page){
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat and d.chef.neighborhood IN :neigh", Dish.class);
+        query.setParameter("cat", Arrays.asList(category));
+        query.setParameter("neigh", Arrays.asList(neighborhood));
+        return query.getResultList();
+    }
+    @Override
+    public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page, User user) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.chef.neighborhood IN :neigh AND d.chef!=:user", Dish.class);
+        query.setParameter("neigh", Arrays.asList(neighborhood));
+        query.setParameter("user",user);
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> getDishByCategory(Category[] category, int page, User user) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.chef!=:user", Dish.class);
+        query.setParameter("cat", Arrays.asList(category));
+        query.setParameter("user",user);
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user){
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat and d.chef.neighborhood IN :neigh AND d.chef!=:user", Dish.class);
+        query.setParameter("cat", Arrays.asList(category));
+        query.setParameter("neigh", Arrays.asList(neighborhood));
+        query.setParameter("user",user);
+        return query.getResultList();
+
+    }
+
+    @Override
+    public List<Dish> getDishByUserAndCategories(User user, Category[] category ) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.chef =:user AND status = true AND deleted = false", Dish.class);
+        query.setParameter("cat", Arrays.asList(category));
+        query.setParameter("user",user);
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> getDishByUser(User user) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user", Dish.class);
+        query.setParameter("user",user);
+        return query.getResultList();
+    }
+
+
+    @Override
+    public Menu getMenuByChef(Chef chef){
+
+        TypedQuery<Dish> query1 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        query1.setParameter("user",chef);
+        query1.setParameter("step",Step.ENTRADA);
+
+        TypedQuery<Dish> query2 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        query2.setParameter("user",chef);
+        query2.setParameter("step",Step.PRINCIPAL);
+
+        TypedQuery<Dish> query3 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        query3.setParameter("user",chef);
+        query3.setParameter("step",Step.POSTRE);
+
+
+        return new Menu(query1.getResultList(), query2.getResultList(), query3.getResultList());
+    }
+
+    @Override
+    public Menu getMenuByChef(Chef chef, Category[] categories){
+        if(categories == null) {
+            return getMenuByChef(chef);
+        }
+
+        List<Category> l = Arrays.asList(categories);
+
+        TypedQuery<Dish> query1 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        query1.setParameter("user",chef);
+        query1.setParameter("cat", l);
+        query1.setParameter("step",Step.ENTRADA);
+
+        TypedQuery<Dish> query2 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        query2.setParameter("user",chef);
+        query2.setParameter("cat", l);
+        query2.setParameter("step",Step.PRINCIPAL);
+
+        TypedQuery<Dish> query3 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        query3.setParameter("user",chef);
+        query3.setParameter("cat", l);
+        query3.setParameter("step",Step.POSTRE);
+
+        return new Menu(query1.getResultList(), query2.getResultList(), query3.getResultList());
+    }
+
+
+
+
+    @Override
+    public List<Dish> searchDishesByName(String text) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND d.name LIKE :text", Dish.class);
+        query.setParameter("text",text);
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Dish> searchDishesByNameAndChef(String text,Chef chef) {
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND d.name LIKE :text AND d.chef != :chef", Dish.class);
+        query.setParameter("text",text);
+        query.setParameter("chef",chef);
+        return query.getResultList();
+    }
+    //TODO: ver si funciona asi el order by
+    @Override
+    public List<Dish> getDishByUserWithoutStatus(User user) {
+//        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.deleted = FALSE AND d.chef=:user ORDER BY d.status DESC,d.name ASC ", Dish.class);
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.deleted = FALSE AND d.chef=:user", Dish.class);
+        query.setParameter("user",user);
+        return query.getResultList();
+    }
+
+    @Override
+    public void setAvailability(int dishId, boolean status) {
+        Dish dish = getDishById(dishId).orElse(null);
+        if(dish!=null){
+            dish.setStatus(status);
+            em.merge(dish);
+        }
+    }
+
+    @Override
+    public int increaseStock(int dishId, int stock) {
+        Dish dish = getDishById(dishId).orElse(null);
+        if(dish == null) {
+            return -1;
+        }
+        int newStock = dish.getStock()+stock;
+        changeStock(dish,newStock);
+        return newStock;
+    }
+    @Override
+    public int decreaseStock(int dishId, int stock) {
+        Dish dish = getDishById(dishId).orElse(null);
+        if(dish == null) {
+            return -1;
+        }
+        int oldStock = dish.getStock();
+        if(stock>oldStock) {
+            return -1;
+        }
+        int newStock = oldStock-stock;
+        changeStock(dish,newStock);
+        return newStock;
+    }
+
+    @Override
+    public void updateStock(int newStock,int dishId){
+        Dish dish = getDishById(dishId).orElse(null);
+        if(dish != null) {
+            changeStock(dish, newStock);
+        }
+
+    }
+
+    private void changeStock(Dish d, int n) {
+        d.setStock(n);
+        em.merge(d);
+    }
+
+    @Override
+    public void deleteDish(int dishId){
+        Dish dish = getDishById(dishId).orElse(null);
+        if(dish!=null){
+            dish.setDeleted(true);
+            em.merge(dish);
+        }
+    }
+
+    @Override
+    public void updateDish (int dishId,String name, Category category, String description, int stock, Double price, Step step, int image){
+        Dish dish = getDishById(dishId).orElse(null);
+        if(dish!=null){
+            if(image != -1) {
+                dish.setFkImage(image);
+            }
+            dish.setName(name);
+            dish.setCategory(category);
+            dish.setDescription(description);
+            dish.setStock(stock);
+            dish.setPrice(price);
+            dish.setStep(step);
+            em.merge(dish);
+        }
+    }
+
+//    private String arrayNeighborhoodToFormatString(Neighborhood[] array) {
 //        StringBuilder string = new StringBuilder("(");
 //        for (int i = 0; i < array.length; i++) {
-//            string.append(array[i]);
+//            string.append(array[i].getId());
 //            if (i < array.length - 1) {
 //                string.append(", ");
 //            }
@@ -232,12 +271,18 @@
 //    }
 //
 //
+//    private String arrayCategoryToFormatString(Category[] array) {
+//        StringBuilder string = new StringBuilder("(");
+//        for (int i = 0; i < array.length; i++) {
+//            string.append(array[i].getId());
+//            if (i < array.length - 1) {
+//                string.append(", ");
+//            }
+//        }
+//        string.append(")");
 //
-//    @Override
-//    public void deleteDish(int userId,int dishId){
-//        String updateSql = "UPDATE dish SET deleted = true WHERE id_dish = ? and fk_user = ?";
-//        jdbcTemplate.update(updateSql, dishId, userId);
-//    }
+//        return string.toString();
+
 //
 //    @Override
 //    public boolean nextPage(int page,int fkUser) {
@@ -286,5 +331,5 @@
 //        int cantDishes = jdbcTemplate.queryForObject(selectSql, Integer.class);
 //        return cantDishes > page*PAGE_QUANTITY;
 //    }
-//
-//}
+
+}

@@ -16,6 +16,7 @@ public class Dish {
     @Column(nullable = false, length = 255)
     private String name;
 
+
     @Column(nullable = false)
     private String description;
 
@@ -100,4 +101,41 @@ public class Dish {
     public void setChef(Chef chef) {
         this.chef = chef;
     }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
+
+    public void setStatus(boolean status) {
+        this.status = status;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public void setStep(Step step) {
+        this.step = step;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    public void setFkImage(int fkImage) {
+        this.fkImage = fkImage;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+
 }
