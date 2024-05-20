@@ -92,10 +92,9 @@ public class ChefMenuController {
         }
         int idChef;
         Dish d = dishService.getDishById(dishIds[0]).orElseThrow(DishNotFoundException::new);
-        idChef = d.getFkUser();
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order =orderService.create(id, idChef, time, dishIds,cantidades,getBaseUrl(request),request.getLocale());
+        Order order =orderService.create(current, d.getChef(), time, dishIds,cantidades,getBaseUrl(request),request.getLocale());
         return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
 
     }

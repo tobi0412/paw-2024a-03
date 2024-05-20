@@ -82,7 +82,7 @@ public class DishController {
         Dish dish = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         mav.addObject("dish", dish);
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
-        mav.addObject("chef", chefService.findChefById(dish.getFkUser()).orElseThrow(ChefNotFoundException::new));
+        mav.addObject("chef", dish.getChef());
         return mav;
     }
 
@@ -102,11 +102,9 @@ public class DishController {
         if(error.hasErrors()){
             return showSelectedDish(dishId,form);
         }
-        int id = current.getId();
-        int idChef = d.getFkUser();
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = orderService.create(id, idChef, time,dishId,form.getCant(),getBaseUrl(request),request.getLocale());
+        Order order = orderService.create(current,d.getChef(), time,dishId,form.getCant(),getBaseUrl(request),request.getLocale());
         return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
 
     }

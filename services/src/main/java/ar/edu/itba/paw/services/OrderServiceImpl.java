@@ -40,7 +40,7 @@ public class OrderServiceImpl implements OrderService {
                 .log();
 
         Order order = orderDao.create( user,chef, date);
-        orderDetailsService.create(order.getIdOrder(),idDish,cants);
+        orderDetailsService.create(order,idDish,cants);
         sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
         return order;
@@ -55,7 +55,7 @@ public class OrderServiceImpl implements OrderService {
                 .log();
 
         Order order = orderDao.create( user,chef, date);
-        orderDetailsService.create(order.getIdOrder(),idDish,cants);
+        orderDetailsService.create(order,idDish,cants);
         sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
         return order;

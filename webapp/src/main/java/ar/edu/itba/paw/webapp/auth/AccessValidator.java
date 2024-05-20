@@ -58,7 +58,7 @@ public class AccessValidator {
     public boolean dishBelongs(int idDish){
         Optional<Dish> optional = dishService.getDishById(idDish);
         if(optional.isPresent()){
-            return optional.get().getFkUser() == getCurrentUser().getId();
+            return optional.get().getChef().getId() == getCurrentUser().getId();
         }
         return false;
     }
