@@ -5,12 +5,12 @@ import java.util.List;
 
 @Entity
 @Table(name="chef")
-@PrimaryKeyJoinColumn(name="id_user")
+@PrimaryKeyJoinColumn(name="id_chef")
 public class Chef extends User {
 
-    @Id
-    @Column(name="id_chef", nullable = false)
-    private int idChef;
+//    @Id
+//    @Column(name="id_chef", nullable = false)
+//    private int idChef;
 
     @ManyToOne
     @JoinColumn(name = "fk_neighborhood", nullable = false)
@@ -24,9 +24,14 @@ public class Chef extends User {
 
     @Column(nullable = false)
     private String description;
-
-    // TODO: necesito ayudin de Ben
-    @OneToMany(mappedBy = "")
+//
+//    @ManyToMany
+//    @JoinTable(
+//            name = "chef_category",
+//            joinColumns = @JoinColumn(name = "id_chef"),
+//            inverseJoinColumns = @JoinColumn(name = "id_category")
+//    )
+    @Transient
     private List<Category> categoryList;
 
     public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description) {

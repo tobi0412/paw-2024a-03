@@ -54,7 +54,7 @@ public class OrderDaoJPA implements OrderDao {
         Order o = getOrderById(idOrder).orElse(null);
         if(o!=null){
             o.setStatus(newStatus);
-            em.merge(o);
+//            em.merge(o);
         }
 
     }

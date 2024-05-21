@@ -225,7 +225,7 @@ public class DishDaoJPA implements DishDao {
         Dish dish = getDishById(dishId).orElse(null);
         if(dish!=null){
             dish.setStatus(status);
-            em.merge(dish);
+//            em.merge(dish);
         }
     }
 
@@ -265,7 +265,7 @@ public class DishDaoJPA implements DishDao {
 
     private void changeStock(Dish d, int n) {
         d.setStock(n);
-        em.merge(d);
+//        em.merge(d);
     }
 
     @Override
@@ -273,7 +273,7 @@ public class DishDaoJPA implements DishDao {
         Dish dish = getDishById(dishId).orElse(null);
         if(dish!=null){
             dish.setDeleted(true);
-            em.merge(dish);
+//            em.merge(dish);
         }
     }
 
@@ -290,7 +290,7 @@ public class DishDaoJPA implements DishDao {
             dish.setStock(stock);
             dish.setPrice(price);
             dish.setStep(step);
-            em.merge(dish);
+//            em.merge(dish);
         }
     }
 

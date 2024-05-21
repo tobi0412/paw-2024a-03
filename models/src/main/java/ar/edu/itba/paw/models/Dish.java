@@ -34,7 +34,6 @@ public class Dish {
     private Step step;
 
 
-
     @ManyToOne
     @JoinColumn(name = "fk_category", nullable = false)
     private Category category;
@@ -44,7 +43,7 @@ public class Dish {
     private int fkImage;
 
     @ManyToOne
-    @Column(name="fk_user", nullable = false)
+    @JoinColumn(name="fk_user", nullable = false)
     private Chef chef;
 
     @Column(name="deleted", nullable = false)

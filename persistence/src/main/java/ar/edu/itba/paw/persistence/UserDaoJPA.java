@@ -51,7 +51,7 @@ public class UserDaoJPA implements UserDao {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setPassword(password);
-            em.merge(user);
+//            em.merge(user);
         }
     }
 
@@ -60,7 +60,7 @@ public class UserDaoJPA implements UserDao {
         User user = em.find(User.class, idUser);
         if (user != null) {
             user.setChef(true);
-            em.merge(user);
+//            em.merge(user);
         }
     }
     @Override

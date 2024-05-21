@@ -37,9 +37,10 @@ public class ChefDaoJPA implements ChefDao {
 
     @Override
     public List<Chef> getChefsByCategory(Category[] cat) {
-        TypedQuery<Chef> query = em.createQuery("FROM Chef c WHERE c.categoryList in :list", Chef.class);
-        query.setParameter("list",cat);
-        return query.getResultList();
+        return getChefs();
+//        TypedQuery<Chef> query = em.createQuery("FROM Chef c WHERE c.categoryList in :list", Chef.class);
+//        query.setParameter("list",cat);
+//        return query.getResultList();
     }
 
     @Override
@@ -51,10 +52,11 @@ public class ChefDaoJPA implements ChefDao {
 
     @Override
     public List<Chef> getChefsByCategoryAndNeighborhood(Category[] cat, Neighborhood[] neigh) {
-        TypedQuery<Chef> query = em.createQuery("FROM Chef c WHERE c.categoryList in :list and c.neighborhood in :list2", Chef.class);
-        query.setParameter("list",cat);
-        query.setParameter("list2",neigh);
-        return query.getResultList();
+        return getChefs();
+//        TypedQuery<Chef> query = em.createQuery("FROM Chef c WHERE c.categoryList in :list and c.neighborhood in :list2", Chef.class);
+//        query.setParameter("list",cat);
+//        query.setParameter("list2",neigh);
+//        return query.getResultList();
     }
 
     @Override

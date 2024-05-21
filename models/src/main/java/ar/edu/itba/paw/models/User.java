@@ -21,7 +21,6 @@ public class User implements Serializable{
     @Column(name="last_name", nullable = false, length = 255)
     private String lastName;
 
-    @Id //todo esta bien decir que es otro id?
     @Column(nullable = false, length = 255)
     private String email;
 
