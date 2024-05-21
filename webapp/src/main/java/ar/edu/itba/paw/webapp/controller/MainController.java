@@ -55,8 +55,8 @@ public class MainController  {
     @RequestMapping(method = RequestMethod.GET, path = "/landing/{page:\\d+}")
     public ModelAndView showDishes(
             @PathVariable(value = "page", required = false) Integer page,
-            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category,
+            @RequestParam(value = "neighborhood", required = false) Neighborhood[] neighborhood,
+            @RequestParam(value = "category", required = false) Category[] category,
             @ModelAttribute("currentUser") User current) {
 
         currentPage = page;
@@ -64,23 +64,20 @@ public class MainController  {
             currentPage = 1;
         }
         final ModelAndView mav = new ModelAndView("main/landing");
-        int id = -1;
-        if(current != null) {
-            id = current.getId();
-        }
+
         List<Chef> chefs=chefService.getChefs(category,neighborhood);
         for(Chef c : chefs){
-            c.setCategoryList(categoryService.getCategoriesFromChef(c.getId()));
+            c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
         mav.addObject("chefs", chefs);
-        mav.addObject("categories", categoryService.getCategoriesAndCant(id));
-        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(id));
+        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
         mav.addObject("selectedCats", category);
         mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", currentPage);
-        mav.addObject("dishes", dishService.getDishes(category, neighborhood,currentPage,id));
+        mav.addObject("dishes", dishService.getDishes(category, neighborhood,currentPage,current));
         mav.addObject("isSearch",false);
-        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,id));
+        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
@@ -92,8 +89,8 @@ public class MainController  {
         List<Dish> dishes = dishService.searchDishesByName(form.getText());
         List<Chef> chefs = new ArrayList<>();
         mav.addObject("chefs", chefs);
-        mav.addObject("categories", categoryService.getCategoriesAndCant(current.getId()));
-        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current.getId()));
+        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
         mav.addObject("page", currentPage);
         mav.addObject("dishes", dishes);
         mav.addObject("isSearch",true);
@@ -102,8 +99,8 @@ public class MainController  {
     }
     @RequestMapping(method = RequestMethod.GET, path = "/landing")
     public ModelAndView showDishes(
-            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category,
+            @RequestParam(value = "neighborhood", required = false) Neighborhood[] neighborhood,
+            @RequestParam(value = "category", required = false) Category[] category,
             @ModelAttribute("currentUser") User current) {
 
         return showDishes(0, neighborhood, category,current);

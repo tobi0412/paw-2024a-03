@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Step;
 import ar.edu.itba.paw.webapp.validation.Image;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,8 +26,8 @@ public class DishForm {
     @Range(min=0,max=100000)
     private Double price;
 
-    private int category;
-    private int step;
+    private Category category;
+    private Step step;
 
     @NotNull(message = "La imagen es requerida.")
     @Image
@@ -48,12 +50,12 @@ public class DishForm {
     }
 
 
-    public int getCategory() {
+    public Category getCategory() {
         return category;
     }
 
 
-    public int getStep() {
+    public Step getStep() {
         return step;
     }
 
@@ -74,11 +76,11 @@ public class DishForm {
     }
 
 
-    public void setCategory(int category) {
+    public void setCategory(Category category) {
         this.category = category;
     }
 
-    public void setStep(int step) {
+    public void setStep(Step step) {
         this.step = step;
     }
 

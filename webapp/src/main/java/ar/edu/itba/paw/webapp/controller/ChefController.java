@@ -47,7 +47,7 @@ public class ChefController {
                                  @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/myDishes");
         LOGGER.atDebug().setMessage("Showing my dishes").log();
-        mav.addObject("dishes", dishService.getDishByUserWithoutStatus(current.getId()));
+        mav.addObject("dishes", dishService.getDishByUserWithoutStatus(current));
         return mav;
     }
 
@@ -147,11 +147,11 @@ public class ChefController {
         //TODO: FIX
         if(form.getName() == null && form.getDescription() == null && form.getPrice() == null) {
             form.setName(dish.getName());
-            //form.setCategory(dish.getFkCategory());
+            form.setCategory(dish.getCategory());
             form.setDescription(dish.getDescription());
             form.setPrice(dish.getPrice());
             form.setStock(dish.getStock());
-            //form.setStep(dish.getFkStep());
+            form.setStep(dish.getStep());
         }
         return mav;
     }

@@ -3,6 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.CategoryDao;
 import ar.edu.itba.paw.interfaces.CategoryService;
 import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,10 +36,10 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Category> getCategoriesAndCant(int user) {
-        LOGGER.atDebug().setMessage("Getting categories and quantity not considering user: {}").addArgument(user).log();
+    public List<Category> getCategoriesAndCant(User user) {
+        LOGGER.atDebug().setMessage("Getting categories and quantity not considering user: {}").addArgument(user.getId()).log();
 
-        if(user == -1){
+        if(user == null){
             return categoryDao.getCategoriesAndCant();
         }
 
@@ -45,15 +47,15 @@ public class CategoryServiceImpl implements CategoryService {
     }
     @Transactional (readOnly = true)
     @Override
-    public List<Category> getCategoriesAndCantFromChef(int fkChef){
-        LOGGER.atDebug().setMessage("Getting categories and quantity from chef: {}").addArgument(fkChef).log();
-        return categoryDao.getCategoriesAndCantFromChef(fkChef);
+    public List<Category> getCategoriesAndCantFromChef(Chef chef){
+        LOGGER.atDebug().setMessage("Getting categories and quantity from chef: {}").addArgument(chef.getId()).log();
+        return categoryDao.getCategoriesAndCantFromChef(chef);
     }
     @Transactional (readOnly = true)
     @Override
-    public List<Category> getCategoriesFromChef (int fkChef){
-        LOGGER.atDebug().setMessage("Getting categories from chef: {}").addArgument(fkChef).log();
+    public List<Category> getCategoriesFromChef (Chef chef){
+        LOGGER.atDebug().setMessage("Getting categories from chef: {}").addArgument(chef.getId()).log();
 
-        return categoryDao.getCategoriesFromChef(fkChef);
+        return categoryDao.getCategoriesFromChef(chef);
     }
 }

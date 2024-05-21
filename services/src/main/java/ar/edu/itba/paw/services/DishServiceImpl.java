@@ -3,8 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.DishDao;
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.ImageService;
-import ar.edu.itba.paw.models.Dish;
-import ar.edu.itba.paw.models.Menu;
+import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,14 +29,14 @@ public class DishServiceImpl implements DishService {
     }
     @Transactional(readOnly = false)
     @Override
-    public Dish create(String name, int category, String description, int stock, boolean status, Double price, int step, MultipartFile image, int fk_user) throws IOException {
+    public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, MultipartFile image, Chef chef) throws IOException {
         LOGGER.atDebug().setMessage("Creating dish {}.").addArgument(name).log();
         int fkImg = imageService.uploadImage(image);
-        return dishDao.create(name, category, description, stock, status, price, step,  fkImg, fk_user);
+        return dishDao.create(name, category, description, stock, status, price, step,  fkImg, chef);
     }
     @Transactional (readOnly = false)
     @Override
-    public void updateDish (int dishId,String name, int category, String description, int stock, Double price, int step, MultipartFile image) throws IOException {
+    public void updateDish (int dishId,String name, Category category, String description, int stock, Double price, Step step, MultipartFile image) throws IOException {
         if(image.isEmpty()) {
             dishDao.updateDish(dishId, name, category, description, stock, price, step, -1);
         }else{
@@ -56,52 +55,37 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishes(int[] category, int[] neighborhood, int page,int userId) {
+    public List<Dish> getDishes(Category[] category, Neighborhood[] neighborhood, int page, User user) {
         LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {}")
                 .addArgument(category)
                 .addArgument(neighborhood)
                 .log();
         if(category == null && neighborhood == null){
-            if(userId == -1) {
+            if(user == null) {
                 return dishDao.getDishes(page);
             }else {
-                return dishDao.getDishes(page,userId);
+                return dishDao.getDishes(page,user);
             }
         }else if(category == null){
-            if(userId == -1) {
+            if(user ==null) {
                 return dishDao.getDishByNeighborhood(neighborhood, page);
             }else{
-                return dishDao.getDishByNeighborhood(neighborhood,page,userId);
+                return dishDao.getDishByNeighborhood(neighborhood,page,user);
             }
         } else if(neighborhood == null){
-            if(userId == -1) {
+            if(user == null) {
                 return dishDao.getDishByCategory(category, page);
             }else{
-                return dishDao.getDishByCategory(category,page,userId);
+                return dishDao.getDishByCategory(category,page,user);
             }
         }
-        if(userId == -1) {
+        if(user == null) {
             return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
         }else{
-            return dishDao.getDishByCategoryandNeighborhood(category,neighborhood,page,userId);
+            return dishDao.getDishByCategoryandNeighborhood(category,neighborhood,page,user);
         }
     }
 
-
-
-    @Transactional (readOnly = true)
-    @Override
-    public int getCantDishByNeighborhood(int fk) {
-        LOGGER.atDebug().setMessage("Getting quantity of dishes by neighborhood {}").addArgument(fk).log();
-        return dishDao.getCantDishByNeighborhood(fk);
-    }
-
-    @Transactional (readOnly = true)
-    @Override
-    public int getCantDishByCategory(int fk) {
-        LOGGER.atDebug().setMessage("Getting quantity of dishes by category {}").addArgument(fk).log();
-        return dishDao.getCantDishByCategory(fk);
-    }
 
 
     @Transactional (readOnly = true)
@@ -151,7 +135,7 @@ public class DishServiceImpl implements DishService {
         if(newStock<0){
             newStock = 0;
         }
-        dishDao.updateStock(userId,newStock,dishId);
+        dishDao.updateStock(newStock,dishId);
     }
 
     @Transactional (readOnly = false)
@@ -160,63 +144,64 @@ public class DishServiceImpl implements DishService {
         LOGGER.atDebug().setMessage("Deleting dish with id {}")
                 .addArgument(dishId)
                 .log();
-        dishDao.deleteDish(userId,dishId);
+        dishDao.deleteDish(dishId);
     }
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishByUser(int userId,int []category) {
+    public List<Dish> getDishByUser(User user,Category []category) {
         LOGGER.atDebug().setMessage("Getting dishes with category: {} from user with id: {}")
                 .addArgument(category)
-                .addArgument(userId)
+                .addArgument(user.getId())
                 .log();
         if(category == null){
-            return dishDao.getDishByUser(userId);
+            return dishDao.getDishByUser(user);
         }
-        return dishDao.getDishByUserAndCategories(userId,category);
+        return dishDao.getDishByUserAndCategories(user,category);
     }
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> searchDishesByNameAndChef(String text, int idChef) {
+    public List<Dish> searchDishesByNameAndChef(String text,Chef chef) {
         LOGGER.atDebug().setMessage("Getting dishes with name:{} from user with id: {}")
                 .addArgument(text)
-                .addArgument(idChef)
+                .addArgument(chef.getId())
                 .log();
-        return dishDao.searchDishesByNameAndChef(text,idChef);
+        return dishDao.searchDishesByNameAndChef(text,chef);
     }
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishByUserWithoutStatus(int fkUser){
+    public List<Dish> getDishByUserWithoutStatus(User user){
         LOGGER.atDebug().setMessage("Getting dishes from user with id: {}")
-                .addArgument(fkUser)
+                .addArgument(user.getId())
                 .log();
-        return dishDao.getDishByUserWithoutStatus(fkUser);
+        return dishDao.getDishByUserWithoutStatus(user);
     }
 
     @Transactional (readOnly = true)
     @Override
-    public Menu getMenuByChef(int chefId){
-        return dishDao.getMenuByChef(chefId);
+    public Menu getMenuByChef(Chef chef){
+        return dishDao.getMenuByChef(chef);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, int fkUser){
-        if(category !=null && neighborhood != null){
-            return dishDao.nextPageByCategoryAndNeighborhood(category,neighborhood,currentPage,fkUser);
-        }else if(category!= null){
-            return dishDao.nextPageByCategory(category,currentPage,fkUser);
-        }else if(neighborhood!= null){
-            return dishDao.nextPageByNeighborhood(neighborhood,currentPage,fkUser);
-        }
-        return dishDao.nextPage(currentPage,fkUser);
+    public boolean nextPage(Category[] category, Neighborhood [] neighborhood, int currentPage, User user){
+//        if(category !=null && neighborhood != null){
+//            return dishDao.nextPageByCategoryAndNeighborhood(category,neighborhood,currentPage,fkUser);
+//        }else if(category!= null){
+//            return dishDao.nextPageByCategory(category,currentPage,fkUser);
+//        }else if(neighborhood!= null){
+//            return dishDao.nextPageByNeighborhood(neighborhood,currentPage,fkUser);
+//        }
+//        return dishDao.nextPage(currentPage,fkUser);
+        return true;
     }
 
     @Transactional (readOnly = true)
     @Override
-    public Menu getMenuByChef(int chefId, int[] category){
-        return dishDao.getMenuByChef(chefId, category);
+    public Menu getMenuByChef(Chef chef, Category[] category){
+        return dishDao.getMenuByChef(chef, category);
     }
 }

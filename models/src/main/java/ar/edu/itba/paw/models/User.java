@@ -5,7 +5,7 @@ import java.io.Serializable;
 
 @Entity
 @Table(name="users")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.JOINED)
 //todo ver si esta bien el implements Serializable (sin eso falla el test)
 public class User implements Serializable{
 

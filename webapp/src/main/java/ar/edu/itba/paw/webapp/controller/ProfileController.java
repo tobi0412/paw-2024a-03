@@ -5,7 +5,6 @@ import ar.edu.itba.paw.models.*;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -15,8 +14,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.*;
-
-import org.springframework.security.core.context.SecurityContextHolder;
 
 
 @Controller
@@ -55,7 +52,7 @@ public class ProfileController {
             return registerChef(form);
         }
         userService.setIsChef(current.getId());
-        chefService.registerChef(current.getId(), form.getFkNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
+        chefService.registerChef(current.getId(), form.getNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
         return new ModelAndView("/profile/welcomeChef");
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")

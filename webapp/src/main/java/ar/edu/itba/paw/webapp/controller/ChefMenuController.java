@@ -49,28 +49,31 @@ public class ChefMenuController {
 
         LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(chefId).log();
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
-        mav.addObject("user", chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new));
-        mav.addObject("dishes", dishService.searchDishesByNameAndChef(form.getText(),chefId));
+        Chef chef = chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
+        mav.addObject("user", chef);
+        mav.addObject("dishes", dishService.searchDishesByNameAndChef(form.getText(),chef));
         mav.addObject("isSearch",true);
         mav.addObject("searchResult",form.getText());
         return mav;
     }
 
+    // TODO: RECIBE ARRAY DE CATEGORIES - VER SI SIRVE
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(
             @PathVariable("userId")int userId,
-            @RequestParam(value = "category", required = false) int[] category){
+            @RequestParam(value = "category", required = false) Category[] category){
         LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
 
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
-        mav.addObject("user", chefService.findChefById(userId).orElseThrow(UserNotFoundException::new));
+        Chef chef = chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
+        mav.addObject("user",chef);
 
-        Menu menu = dishService.getMenuByChef(userId, category);;
+        Menu menu = dishService.getMenuByChef(chef, category);;
         mav.addObject("entries", menu.getEntries());
         mav.addObject("mainDishes", menu.getMainDishes());
         mav.addObject("desserts", menu.getDesserts());
 
-        mav.addObject("categories",categoryService.getCategoriesAndCantFromChef(userId));
+        mav.addObject("categories",categoryService.getCategoriesAndCantFromChef(chef));
         mav.addObject("selectedCats", category);
         mav.addObject("isSearch",false);
         return mav;

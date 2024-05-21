@@ -5,9 +5,9 @@ import java.util.List;
 
 @Entity
 @Table(name="chef")
+@PrimaryKeyJoinColumn(name="id_user")
 public class Chef extends User {
 
-    //PREGUNTAR
     @Id
     @Column(name="id_chef", nullable = false)
     private int idChef;

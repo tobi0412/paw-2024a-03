@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.NeighborhoodDao;
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
 import ar.edu.itba.paw.models.Neighborhood;
+import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,10 +36,10 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Neighborhood> getNeighborhoodsAndCant(int user) {
-        LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity for user: {}").addArgument(user).log();
+    public List<Neighborhood> getNeighborhoodsAndCant(User user) {
+        LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity for user: {}").addArgument(user.getId()).log();
 
-        if(user == -1){
+        if(user == null){
             return neighborhoodDao.getNeighborhoodsAndCant();
         }
 

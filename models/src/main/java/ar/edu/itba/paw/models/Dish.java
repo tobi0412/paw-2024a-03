@@ -33,6 +33,8 @@ public class Dish {
     @Column(name="fk_step", nullable = false)
     private Step step;
 
+
+
     @ManyToOne
     @JoinColumn(name = "fk_category", nullable = false)
     private Category category;
@@ -136,6 +138,13 @@ public class Dish {
 
     public void setDeleted(boolean deleted) {
         this.deleted = deleted;
+    }
+    public Step getStep() {
+        return step;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
 }
