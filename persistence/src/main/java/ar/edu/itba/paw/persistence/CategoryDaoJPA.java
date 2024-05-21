@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.CategoryDao;
 import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,7 +23,7 @@ public class CategoryDaoJPA implements CategoryDao {
     @PersistenceContext
     private EntityManager em;
 
-    // se viene boca
+    // las queries que son con cant usamos nativeQuery
 
     @Override
     public List<Category> getCategoriesAndCant() {
@@ -49,7 +50,7 @@ public class CategoryDaoJPA implements CategoryDao {
     }
 
     @Override
-    public List<Category> getCategoriesAndCant(int user) {
+    public List<Category> getCategoriesAndCant(User user) {
         String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
                 "FROM category c " +
                 "INNER JOIN dish d ON c.id_category = d.fk_category " +
@@ -58,7 +59,7 @@ public class CategoryDaoJPA implements CategoryDao {
                 "ORDER BY c.name ASC";
 
         List<Object[]> results = em.createNativeQuery(sql)
-                .setParameter(1, user)
+                .setParameter(1, user.getId())
                 .getResultList();
         List<Category> categories = new ArrayList<>();
 
@@ -82,7 +83,7 @@ public class CategoryDaoJPA implements CategoryDao {
     }
 
     @Override
-    public List<Category> getCategoriesAndCantFromChef(int fkChef) {
+    public List<Category> getCategoriesAndCantFromChef(Chef chef) {
         String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
                 "FROM category c " +
                 "INNER JOIN dish d ON c.id_category = d.fk_category " +
@@ -91,7 +92,7 @@ public class CategoryDaoJPA implements CategoryDao {
                 "ORDER BY c.name ASC";
 
         List<Object[]> results = em.createNativeQuery(sql)
-                .setParameter(1, fkChef)
+                .setParameter(1, chef.getId())
                 .getResultList();
         List<Category> categories = new ArrayList<>();
 
@@ -99,7 +100,9 @@ public class CategoryDaoJPA implements CategoryDao {
             int idCategory = ((Number) result[0]).intValue();
             String name = (String) result[1];
             int cant = ((Number) result[2]).intValue();
-            categories.add(new Category(name, cant));
+            Category cat = new Category(name, cant);
+            cat.setIdCategory(idCategory);
+            categories.add(cat);
         }
 
         return categories;
@@ -107,12 +110,12 @@ public class CategoryDaoJPA implements CategoryDao {
 
 
     @Override
-    public List<Category> getCategoriesFromChef(int fkChef) {
+    public List<Category> getCategoriesFromChef(Chef chef) {
         TypedQuery<Category> query = em.createQuery(
                 "SELECT DISTINCT c.name, c.idCategory FROM Category c JOIN Dish d WHERE d.chef.id = :fkChef",
                 Category.class
         );
-        query.setParameter("fkChef", fkChef);
+        query.setParameter("fkChef", chef.getId());
         return query.getResultList();
     }
 

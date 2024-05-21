@@ -6,6 +6,8 @@ import javax.persistence.*;
 @Table(name="neighborhood")
 public class Neighborhood {
 
+
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "neighborhood_id_seq")
     @Column(name="id_neighborhood", nullable = false)
@@ -41,5 +43,12 @@ public class Neighborhood {
 
     public void setCant(int cant) {
         this.cant = cant;
+    }
+    public void setIdNeighborhood(int idNeighborhood) {
+        this.idNeighborhood = idNeighborhood;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }
