@@ -11,6 +11,7 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class NeighborhoodDaoJPA implements NeighborhoodDao {
@@ -63,5 +64,10 @@ public class NeighborhoodDaoJPA implements NeighborhoodDao {
     public List<Neighborhood> getNeighborhoods() {
         TypedQuery<Neighborhood> query = em.createQuery("from Neighborhood order by name asc", Neighborhood.class);
         return query.getResultList();
+    }
+
+    @Override
+    public Optional<Neighborhood> getNeighborhood(int id) {
+        return Optional.ofNullable(em.find(Neighborhood.class, id));
     }
 }

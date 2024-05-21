@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.interfaces.CategoryDao;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,6 +17,7 @@ import javax.persistence.TypedQuery;
 import javax.sql.DataSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CategoryDaoJPA implements CategoryDao {
@@ -117,6 +119,11 @@ public class CategoryDaoJPA implements CategoryDao {
         );
         query.setParameter("fkChef", chef.getId());
         return query.getResultList();
+    }
+
+    @Override
+    public Optional<Category> getCategory(int id) {
+        return Optional.ofNullable(em.find(Category.class, id));
     }
 
 }

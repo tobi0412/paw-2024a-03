@@ -26,8 +26,10 @@ public class DishForm {
     @Range(min=0,max=100000)
     private Double price;
 
-    private Category category;
-    private Step step;
+    private int category;
+    private int step;
+//    private Category category;
+//    private Step step;
 
     @NotNull(message = "La imagen es requerida.")
     @Image
@@ -49,13 +51,11 @@ public class DishForm {
         return price;
     }
 
-
-    public Category getCategory() {
+    public int getCategory() {
         return category;
     }
 
-
-    public Step getStep() {
+    public int getStep() {
         return step;
     }
 
@@ -76,11 +76,11 @@ public class DishForm {
     }
 
 
-    public void setCategory(Category category) {
+    public void setCategory(int category) {
         this.category = category;
     }
 
-    public void setStep(Step step) {
+    public void setStep(int step) {
         this.step = step;
     }
 

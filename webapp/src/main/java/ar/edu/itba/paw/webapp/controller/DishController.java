@@ -56,8 +56,8 @@ public class DishController {
         if (errors.hasErrors()) {
             return createDish(form);
         }
-
-        final Dish dish = dishService.create(form.getName(), form.getCategory(), form.getDescription(), form.getStock(), true, form.getPrice(), form.getStep(), form.getImage(), (Chef) current);
+        Category category = categoryService.getCategory(form.getCategory()).orElse(null);
+        final Dish dish = dishService.create(form.getName(), category, form.getDescription(), form.getStock(), true, form.getPrice(), Step.fromCode(form.getStep()), form.getImage(), (Chef) current);
         return new ModelAndView("redirect:/dish/showSelectedDish/"+dish.getId());
     }
 

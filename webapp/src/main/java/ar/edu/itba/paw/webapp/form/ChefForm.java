@@ -12,7 +12,9 @@ public class ChefForm {
     @Size(min=3, max = 255)
     private String address;
 
-    private Neighborhood neighborhood;
+
+    private int fkNeighborhood;
+//    private Neighborhood neighborhood;
 
     @NotEmpty
     private String description;
@@ -29,14 +31,21 @@ public class ChefForm {
         this.address = address;
     }
 
-    public Neighborhood getNeighborhood(){
-        return neighborhood;
+    public int getFkNeighborhood() {
+        return fkNeighborhood;
     }
 
-    public void setNeighborhood(Neighborhood neighborhood) {
-        this.neighborhood = neighborhood;
+//    public Neighborhood getNeighborhood(){
+//            return neighborhood;
+//    }
+
+    public void setFkNeighborhood(int fkNeighborhood) {
+        this.fkNeighborhood = fkNeighborhood;
     }
 
+//    public void setNeighborhood(Neighborhood neighborhood) {
+//        this.neighborhood = neighborhood;
+//    }
     public MultipartFile getImage(){
         return image;
     }

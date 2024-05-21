@@ -30,4 +30,13 @@ public enum Step {
         this.code = code;
     }
 
+    public static Step fromCode(int code){
+        for(Step step : Step.values()){
+            if(step.getCode() == code){
+                return step;
+            }
+        }
+        return null;
+    }
+
 }

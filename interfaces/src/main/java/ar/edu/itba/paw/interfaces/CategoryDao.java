@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.User;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CategoryDao {
 
@@ -17,4 +18,6 @@ public interface CategoryDao {
     List<Category> getCategoriesAndCantFromChef(Chef chef);
 
     List<Category> getCategoriesFromChef (Chef chef);
+
+    Optional<Category> getCategory(int id);
 }

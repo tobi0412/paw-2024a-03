@@ -6,7 +6,7 @@ import javax.validation.constraints.PositiveOrZero;
 
 public class UpdateStatusPayment {
 
-    private OrderStatus newStatus;
+    private int newStatus;
     //NO ES DISH, ES ORDER
     private int idDish;
 
@@ -18,11 +18,11 @@ public class UpdateStatusPayment {
         this.idDish = idDish;
     }
 
-    public OrderStatus getNewStatus() {
+    public int getNewStatus() {
         return newStatus;
     }
 
-    public void setNewStatus(OrderStatus newStatus) {
+    public void setNewStatus(int newStatus) {
         this.newStatus = newStatus;
     }
 }

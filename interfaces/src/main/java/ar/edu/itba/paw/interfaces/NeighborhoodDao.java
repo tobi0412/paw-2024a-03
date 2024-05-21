@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import java.util.List;
+import java.util.Optional;
 
 public interface NeighborhoodDao {
 
@@ -11,4 +12,6 @@ public interface NeighborhoodDao {
     List<Neighborhood> getNeighborhoodsAndCant();
 
     List<Neighborhood> getNeighborhoodsAndCant(User user);
+
+    Optional<Neighborhood> getNeighborhood(int id);
 }

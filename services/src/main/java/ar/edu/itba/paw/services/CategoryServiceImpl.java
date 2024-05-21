@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
@@ -57,5 +58,13 @@ public class CategoryServiceImpl implements CategoryService {
         LOGGER.atDebug().setMessage("Getting categories from chef: {}").addArgument(chef).log();
 
         return categoryDao.getCategoriesFromChef(chef);
+    }
+
+    @Transactional (readOnly = true)
+    @Override
+    public Optional<Category> getCategory(int id){
+        LOGGER.atDebug().setMessage("Getting category with id: {}").addArgument(id).log();
+
+        return categoryDao.getCategory(id);
     }
 }

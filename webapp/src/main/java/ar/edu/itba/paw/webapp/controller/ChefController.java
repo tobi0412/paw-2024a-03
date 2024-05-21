@@ -147,11 +147,11 @@ public class ChefController {
         //TODO: FIX
         if(form.getName() == null && form.getDescription() == null && form.getPrice() == null) {
             form.setName(dish.getName());
-            form.setCategory(dish.getCategory());
+            form.setCategory(dish.getCategory().getId());
             form.setDescription(dish.getDescription());
             form.setPrice(dish.getPrice());
             form.setStock(dish.getStock());
-            form.setStep(dish.getStep());
+            form.setStep(dish.getStep().getCode());
         }
         return mav;
     }
@@ -164,7 +164,8 @@ public class ChefController {
         if(errors.hasErrors()){
             return editDish(dishId,form);
         }
-        dishService.updateDish(dishId, form.getName(), form.getCategory(), form.getDescription(), form.getStock(), form.getPrice(), form.getStep(), form.getImage());
+        Category category = categoryService.getCategory(form.getCategory()).orElse(null);
+        dishService.updateDish(dishId, form.getName(), category, form.getDescription(), form.getStock(), form.getPrice(), Step.fromCode(form.getStep()), form.getImage());
         return new ModelAndView("redirect:/chef/myDishes");
     }
 

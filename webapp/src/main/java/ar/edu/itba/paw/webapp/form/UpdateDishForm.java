@@ -25,8 +25,8 @@ public class UpdateDishForm {
     @Positive
     private Double price;
 
-    private Category category;
-    private Step step;
+    private int category;
+    private int step;
 
 
     @Image
@@ -49,12 +49,12 @@ public class UpdateDishForm {
     }
 
 
-    public Category getCategory() {
+    public int getCategory() {
         return category;
     }
 
 
-    public Step getStep() {
+    public int getStep() {
         return step;
     }
 
@@ -75,11 +75,11 @@ public class UpdateDishForm {
     }
 
 
-    public void setCategory(Category category) {
+    public void setCategory(int category) {
         this.category = category;
     }
 
-    public void setStep(Step step) {
+    public void setStep(int step) {
         this.step = step;
     }
 
