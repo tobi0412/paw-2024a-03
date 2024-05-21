@@ -40,7 +40,9 @@ public class CategoryDaoJPA implements CategoryDao {
             int idCategory = ((Number) result[0]).intValue();
             String name = (String) result[1];
             int cant = ((Number) result[2]).intValue();
-            categories.add(new Category(name, cant));
+            Category cat = new Category(name, cant);
+            cat.setIdCategory(idCategory);
+            categories.add(cat);
         }
 
         return categories;
@@ -64,7 +66,9 @@ public class CategoryDaoJPA implements CategoryDao {
             int idCategory = ((Number) result[0]).intValue();
             String name = (String) result[1];
             int cant = ((Number) result[2]).intValue();
-            categories.add(new Category(name, cant));
+            Category cat = new Category(name, cant);
+            cat.setIdCategory(idCategory);
+            categories.add(cat);
         }
 
         return categories;

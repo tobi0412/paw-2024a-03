@@ -6,6 +6,7 @@ import javax.persistence.*;
 @Table(name="category")
 public class Category {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "category_id_seq")
     @Column(name="id_category", nullable = false)
@@ -42,6 +43,9 @@ public class Category {
     }
     public int getCant(){
         return this.cant;
+    }
+    public void setIdCategory(int idCategory) {
+        this.idCategory = idCategory;
     }
 }
 
