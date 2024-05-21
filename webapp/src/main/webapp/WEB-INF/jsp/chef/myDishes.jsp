@@ -148,7 +148,7 @@
 
 
 </div>
-<div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3500" data-bs-autohide="true" style="background-color: #ff0101;">
+<div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="20000" data-bs-autohide="true" style="background-color: #ff0101;">
     <div class="d-flex">
         <div class="toast-body">
             El plato se ha eliminado con exito

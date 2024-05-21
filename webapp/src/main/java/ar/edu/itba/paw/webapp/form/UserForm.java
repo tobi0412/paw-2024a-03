@@ -11,12 +11,12 @@ public class UserForm {
 
     @NotEmpty
     @Size(min=3, max = 255)
-    @Pattern(regexp = "[a-zA-Z ]+")
+    @Pattern(regexp = "[a-zA-ZáéíóúñçÁÉÍÓÚÑÇ ]+")
     private String firstName;
 
     @NotEmpty
     @Size(min=3, max = 255)
-    @Pattern(regexp = "[a-zA-Z ]+")
+    @Pattern(regexp = "[a-zA-ZáéíóúñçÁÉÍÓÚÑÇ ]+")
     private String lastName;
 
     @Email
@@ -27,7 +27,7 @@ public class UserForm {
     //pattern that accept phone numbers accepting "+" before the number
 
     @NotEmpty
-    @Pattern(regexp = "^(\\+\\d{1,3})?\\d{8,10}$")
+    @Pattern(regexp = "^(\\+\\d{1,3})?\\d{8,12}$")
     private String phone;
 
 
