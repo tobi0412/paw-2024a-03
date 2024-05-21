@@ -24,8 +24,10 @@ public class UserForm {
     @UniqueEmail
     private String mail;
 
+    //pattern that accept phone numbers accepting "+" before the number
+
     @NotEmpty
-    @Pattern(regexp = "^\\d{8,10}$")
+    @Pattern(regexp = "^(\\+\\d{1,3})?\\d{8,10}$")
     private String phone;
 
 
