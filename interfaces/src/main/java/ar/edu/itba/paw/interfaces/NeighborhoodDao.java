@@ -7,6 +7,8 @@ import java.util.List;
 public interface NeighborhoodDao {
 
     List<Neighborhood> getNeighborhoods();
+
     List<Neighborhood> getNeighborhoodsAndCant();
+
     List<Neighborhood> getNeighborhoodsAndCant(User user);
 }

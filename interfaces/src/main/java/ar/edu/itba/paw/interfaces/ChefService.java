@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -10,7 +12,9 @@ import java.util.Optional;
 
 public interface ChefService {
 
-    void registerChef(int idUser, int fkNeighborhood, String address, MultipartFile image, String description) throws IOException;
-    List<Chef>getChefs(int[] fkCat, int[] fkNeigh);
+    void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description) throws IOException;
+
+    List<Chef> getChefs(Category[] categories, Neighborhood[] neighborhoods);
+
     Optional<Chef> findChefById(int id);
 }

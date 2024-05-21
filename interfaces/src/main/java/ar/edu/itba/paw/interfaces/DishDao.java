@@ -8,8 +8,11 @@ import java.util.Optional;
 public interface DishDao {
 
     Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, int image, Chef chef);
+
     List<Dish> getDishes(int page);
+
     List<Dish> getDishes(int page, User user);
+
     Optional<Dish> getDishById(int dishId);
 
     List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page);
@@ -17,6 +20,7 @@ public interface DishDao {
     List<Dish> getDishByCategory(Category[] category, int page);
 
     List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page);
+
     List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page, User user);
 
     List<Dish> getDishByCategory(Category[] category, int page, User user);
@@ -24,21 +28,29 @@ public interface DishDao {
     List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user);
 
     List<Dish> getDishByUser(User user);
+
     Menu getMenuByChef(Chef chef);
+
     Menu getMenuByChef(Chef chef, Category[] category);
+
     List<Dish> searchDishesByName(String text);
+
     List<Dish> searchDishesByNameAndChef(String text,Chef chef);
+
     List<Dish> getDishByUserAndCategories(User user,Category[] category);
-//    boolean nextPage(int currentPage);
+
     void updateDish (int dishId,String name, Category category, String description, int stock, Double price, Step step, int image);
+
     void setAvailability(int dish, boolean status);
 
     int increaseStock(int dish, int stock);
 
     int decreaseStock(int dish, int stock);
 
-     void updateStock(int newStock,int dish);
+    void updateStock(int newStock,int dish);
+
     List<Dish> getDishByUserWithoutStatus(User user);
+
     void deleteDish(int dish);
 
 //    boolean nextPage(int page, int fkUser);

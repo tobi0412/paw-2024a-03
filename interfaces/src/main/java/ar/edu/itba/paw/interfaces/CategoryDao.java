@@ -9,7 +9,9 @@ import java.util.List;
 public interface CategoryDao {
 
     List<Category> getCategories();
+
     List<Category> getCategoriesAndCant();
+
     List<Category> getCategoriesAndCant(User user);
 
     List<Category> getCategoriesAndCantFromChef(Chef chef);

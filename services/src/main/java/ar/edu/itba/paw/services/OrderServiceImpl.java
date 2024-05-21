@@ -17,17 +17,13 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDao orderDao;
     private final OrderDetailsService orderDetailsService;
     private final EmailService emailService;
-    private final UserService userService;
-    private final ChefService chefService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
-    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService, UserService userService, ChefService chefService) {
+    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService=emailService;
-        this.userService = userService;
-        this.chefService =chefService;
     }
 
     @Transactional(readOnly = false)

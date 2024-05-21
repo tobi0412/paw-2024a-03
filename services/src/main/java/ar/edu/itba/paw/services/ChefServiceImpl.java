@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,23 +33,23 @@ public class ChefServiceImpl implements ChefService {
     }
     @Transactional(readOnly = false)
     @Override
-    public void registerChef(int idUser, int fkNeighborhood, String address, MultipartFile image, String description) throws IOException {
-        LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(idUser).log();
+    public void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description) throws IOException {
+        LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(user.getId()).log();
         int fkImg = imageService.uploadImage(image);
-        chefDao.registerChef(idUser,fkNeighborhood,address,fkImg,description);
+        chefDao.registerChef(user,neighborhood,address,fkImg,description);
     }
     @Transactional (readOnly = true)
     @Override
-    public List<Chef> getChefs(int[] fkCat, int[] fkNeigh) {
+    public List<Chef> getChefs(Category[] categories, Neighborhood[] neighborhoods) {
         LOGGER.atDebug().setMessage("Getting all chefs").log();
-        if(fkCat == null && fkNeigh == null) {
+        if(categories == null && neighborhoods == null) {
             return chefDao.getChefs();
-        }else if(fkCat!=null && fkNeigh == null){
-            return chefDao.getChefsByCategory(fkCat);
-        }else if(fkCat == null){
-            return chefDao.getChefsByNeighborhood(fkNeigh);
+        }else if(categories!=null && neighborhoods == null){
+            return chefDao.getChefsByCategory(categories);
+        }else if(categories == null){
+            return chefDao.getChefsByNeighborhood(neighborhoods);
         }
-        return chefDao.getChefsByCategoryAndNeighborhood(fkCat,fkNeigh);
+        return chefDao.getChefsByCategoryAndNeighborhood(categories,neighborhoods);
     }
 
     @Transactional (readOnly = true)

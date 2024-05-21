@@ -7,12 +7,17 @@ import java.util.Optional;
 
 public interface UserService {
     Optional<User> findById(int id);
-//    User login(String mail, String password);
+
     User register(final String firstName, final String lastName, final String email, final String password, final String phone);
+
     boolean mailAvailable(final String mail);
+
     Optional<User> findByMail(String username);
+
     void changePassword(String email,String password);
+
     void setIsChef(int idUser);
+
     String getUserName (int idUser);
 
 }

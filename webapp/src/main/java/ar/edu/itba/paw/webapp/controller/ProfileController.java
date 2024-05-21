@@ -52,7 +52,7 @@ public class ProfileController {
             return registerChef(form);
         }
         userService.setIsChef(current.getId());
-        chefService.registerChef(current.getId(), form.getNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
+        chefService.registerChef(current, form.getNeighborhood(),form.getAddress(),form.getImage(),form.getDescription());
         return new ModelAndView("/profile/welcomeChef");
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")

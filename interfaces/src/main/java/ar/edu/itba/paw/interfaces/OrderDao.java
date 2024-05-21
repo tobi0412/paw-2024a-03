@@ -12,8 +12,6 @@ public interface OrderDao {
 
     List<Order> getOrders(int userId);
 
-//    String getCookName(int chef);
-
     List<Order> getOrdersByFkOrderPayment(int userId, OrderStatus orderStatus);
 
     Optional<Order> getOrderById(int id);

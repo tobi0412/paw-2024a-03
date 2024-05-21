@@ -25,7 +25,8 @@ public class Chef extends User {
     @Column(nullable = false)
     private String description;
 
-    @Transient
+    // TODO: necesito ayudin de Ben
+    @OneToMany(mappedBy = "")
     private List<Category> categoryList;
 
     public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description) {

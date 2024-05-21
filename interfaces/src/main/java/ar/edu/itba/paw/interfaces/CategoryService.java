@@ -10,10 +10,10 @@ public interface CategoryService {
 
     List<Category> getCategories();
 
-
     List<Category> getCategoriesAndCant(User user);
 
     List<Category> getCategoriesAndCantFromChef(Chef chef);
 
     List<Category> getCategoriesFromChef (Chef chef);
+
 }

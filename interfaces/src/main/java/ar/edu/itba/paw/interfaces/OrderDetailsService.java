@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface OrderDetailsService {
     OrderDetails create(Order order, int idDish, int quantity);
+
     void create(Order order, int[] idDish, int[] quantity);
+
     List<OrderDetails> getOrderDetails(int idOrder);
 }

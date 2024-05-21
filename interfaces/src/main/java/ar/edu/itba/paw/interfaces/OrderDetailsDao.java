@@ -8,7 +8,9 @@ import java.util.List;
 
 public interface OrderDetailsDao {
     OrderDetails create(Order order, Dish dish, int quantity);
+
     void create(Order order, Dish[] dish, int[] quantity);
+
     List<OrderDetails> getOrderDetails(int idOrder);
 
 
