@@ -91,8 +91,9 @@ public class DishServiceImpl implements DishService {
     @Transactional (readOnly = true)
     @Override
     public List<Dish> searchDishesByName(String text) {
+        String escapedText = text.replace("/", "\\/").replace("%", "\\%");
         LOGGER.atDebug().setMessage("Getting dishes with name: {}").addArgument(text).log();
-        return dishDao.searchDishesByName(text);
+        return dishDao.searchDishesByName(escapedText);
     }
 
     @Transactional (readOnly = false)
@@ -163,11 +164,12 @@ public class DishServiceImpl implements DishService {
     @Transactional (readOnly = true)
     @Override
     public List<Dish> searchDishesByNameAndChef(String text,Chef chef) {
+        String escapedText = text.replace("/", "\\/").replace("%", "\\%");
         LOGGER.atDebug().setMessage("Getting dishes with name:{} from user with id: {}")
                 .addArgument(text)
                 .addArgument(chef.getId())
                 .log();
-        return dishDao.searchDishesByNameAndChef(text,chef);
+        return dishDao.searchDishesByNameAndChef(escapedText,chef);
     }
 
     @Transactional (readOnly = true)
