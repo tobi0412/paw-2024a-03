@@ -66,9 +66,9 @@ public class MainController  {
         final ModelAndView mav = new ModelAndView("main/landing");
 
         List<Chef> chefs=chefService.getChefs(category,neighborhood);
-        for(Chef c : chefs){
-            c.setCategoryList(categoryService.getCategoriesFromChef(c));
-        }
+//        for(Chef c : chefs){
+//            c.setCategoryList(categoryService.getCategoriesFromChef(c));
+//        }
         mav.addObject("chefs", chefs);
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));

@@ -29,7 +29,7 @@ public class CategoryDaoJPA implements CategoryDao {
     public List<Category> getCategoriesAndCant() {
         String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
                 "FROM category c " +
-                "INNER JOIN dish d ON c.id_category = d.fk_category" +
+                "INNER JOIN dish d ON c.id_category = d.fk_category " +
                 "WHERE d.status = true " +
                 "GROUP BY c.id_category, c.name " +
                 "ORDER BY c.name ASC";
@@ -54,7 +54,7 @@ public class CategoryDaoJPA implements CategoryDao {
         String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
                 "FROM category c " +
                 "INNER JOIN dish d ON c.id_category = d.fk_category " +
-                "WHERE d.status = true AND d.fk_user <> ?1" +
+                "WHERE d.status = true AND d.fk_user <> ?1 " +
                 "GROUP BY c.id_category, c.name " +
                 "ORDER BY c.name ASC";
 
@@ -87,7 +87,7 @@ public class CategoryDaoJPA implements CategoryDao {
         String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
                 "FROM category c " +
                 "INNER JOIN dish d ON c.id_category = d.fk_category " +
-                "WHERE d.status = true AND d.fk_user = ?1 " + // Se utiliza ?1 como marcador de posición del parámetro
+                "WHERE d.status = true AND d.fk_user = ?1 " +
                 "GROUP BY c.id_category, c.name " +
                 "ORDER BY c.name ASC";
 
