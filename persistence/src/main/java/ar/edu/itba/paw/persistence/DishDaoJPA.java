@@ -40,31 +40,26 @@ public class DishDaoJPA implements DishDao {
         return query.getResultList().stream().findFirst();
     }
 
-    private List<Dish> getDishesById(List<Long> ids){
-        if (ids.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        StringBuilder queryString = new StringBuilder("FROM Dish d WHERE d.id IN (");
-        for (int i = 0; i < ids.size(); i++) {
-            if (i > 0) {
-                queryString.append(", ");
-            }
-            queryString.append(":id").append(i);
-        }
-        queryString.append(")");
-
-        TypedQuery<Dish> query = em.createQuery(queryString.toString(), Dish.class);
-        for (int i = 0; i < ids.size(); i++) {
-            query.setParameter("id" + i, ids.get(i).intValue());
-        }
-
+    private List<Dish> getDishesById(List<Integer> ids){
+//        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.dishId = :i0 OR d.dishId = :i1 OR d.dishId = :i2 OR d.dishId = :i3 OR d.dishId = :i4 OR d.dishId = :i5 OR d.dishId = :i6 OR d.dishId = :i7 OR d.dishId = :i8 OR d.dishId = :i9 OR d.dishId = :i10 OR d.dishId = :i11", Dish.class);
+//        int len = ids.size();
+//        for (int i =0;i<PAGE_QUANTITY;i++) {
+//            if(len<= i)
+//                query.setParameter("i"+i, ids.get(i));
+//            else
+//                query.setParameter("i"+i, -1);
+//        }
+//
+//        return query.getResultList();
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.dishId in :list", Dish.class);
+        query.setParameter("list",ids);
         return query.getResultList();
     }
 
+
     @Override
     public List<Dish> getDishes(int page, User user) {
-        Query query = em.createNativeQuery("SELECT id_dish FROM dish where fk_user != :id");
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish where fk_user != :id AND deleted = false AND status = true");
         query.setParameter("id",user.getId());
         query.setFirstResult((page-1)*PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
@@ -72,8 +67,8 @@ public class DishDaoJPA implements DishDao {
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
 
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {
@@ -91,8 +86,8 @@ public class DishDaoJPA implements DishDao {
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
 
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {
@@ -112,8 +107,8 @@ public class DishDaoJPA implements DishDao {
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
 
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {
@@ -133,10 +128,9 @@ public class DishDaoJPA implements DishDao {
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
 
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
-
         if (idList.isEmpty()) {
             return new ArrayList<>();
         }
@@ -155,8 +149,8 @@ public class DishDaoJPA implements DishDao {
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
 
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {
@@ -174,9 +168,8 @@ public class DishDaoJPA implements DishDao {
         query.setMaxResults(PAGE_QUANTITY);
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
-
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {
@@ -194,9 +187,8 @@ public class DishDaoJPA implements DishDao {
         query.setMaxResults(PAGE_QUANTITY);
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
-
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {
@@ -215,9 +207,8 @@ public class DishDaoJPA implements DishDao {
         query.setMaxResults(PAGE_QUANTITY);
         @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
-
-        List<Long> idList = idObjects.stream()
-                .map(id -> ((Number) id).longValue())
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
         if (idList.isEmpty()) {

@@ -29,7 +29,7 @@ public class Dish {
     @Column(nullable = false, length = 255)
     private Double price;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     @Column(name="fk_step", nullable = false)
     private Step step;
 
