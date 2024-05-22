@@ -22,15 +22,13 @@ public class OrderController {
 
 
     private final OrderDetailsService orderDetailsService;
-    private final ChefService chefService;
     private final OrderService orderService;
 
 
 
     @Autowired
-    public OrderController(final OrderDetailsService orderDetailsService, final ChefService chefService, final OrderService orderService) {
+    public OrderController(final OrderDetailsService orderDetailsService, final OrderService orderService) {
         this.orderDetailsService = orderDetailsService;
-        this.chefService = chefService;
         this.orderService = orderService;
 
     }

@@ -61,14 +61,19 @@ public class ChefMenuController {
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(
             @PathVariable("userId")int userId,
-            @RequestParam(value = "category", required = false) Category[] category){
+            @RequestParam(value = "category", required = false) int[] category){
         LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
 
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         Chef chef = chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
         mav.addObject("user",chef);
 
-        Menu menu = dishService.getMenuByChef(chef, category);;
+        Category [] categories = new Category[category.length];
+        for (int i = 0; i < category.length; i++) {
+            categories[i] = categoryService.getCategory(category[i]).orElse(null);
+        }
+
+        Menu menu = dishService.getMenuByChef(chef, categories);;
         mav.addObject("entries", menu.getEntries());
         mav.addObject("mainDishes", menu.getMainDishes());
         mav.addObject("desserts", menu.getDesserts());
