@@ -64,15 +64,19 @@ public class MainController  {
             currentPage = 1;
         }
         final ModelAndView mav = new ModelAndView("main/landing");
-
-        Category [] categories = new Category[category.length];
-        for (int i = 0; i < category.length; i++) {
-            categories[i] = categoryService.getCategory(category[i]).orElse(null);
+        Category[] categories = null;
+        if(category != null) {
+             categories= new Category[category.length];
+            for (int i = 0; i < category.length; i++) {
+                categories[i] = categoryService.getCategory(category[i]).orElse(null);
+            }
         }
-
-        Neighborhood [] neighborhoods = new Neighborhood[neighborhood.length];
-        for (int i = 0; i < neighborhood.length; i++) {
-            neighborhoods[i] = neighborhoodService.getNeighborhood(neighborhood[i]).orElse(null);
+        Neighborhood [] neighborhoods = null;
+        if(neighborhood != null) {
+            neighborhoods = new Neighborhood[neighborhood.length];
+            for (int i = 0; i < neighborhood.length; i++) {
+                neighborhoods[i] = neighborhoodService.getNeighborhood(neighborhood[i]).orElse(null);
+            }
         }
 
 

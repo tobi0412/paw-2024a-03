@@ -41,6 +41,7 @@ public class NeighborhoodDaoJPA implements NeighborhoodDao {
     }
     @Override
     public List<Neighborhood> getNeighborhoodsAndCant(User user) {
+
         String sql = "select id_neighborhood,n.name, count(*) as cant from neighborhood n INNER JOIN chef c on c.fk_neighborhood = n.id_neighborhood inner join users u on u.id_user = c.id_chef  inner join dish d on d.fk_user = u.id_user where d.status = true AND d.fk_user <> ?1 AND d.deleted = false group by id_neighborhood order by name asc";
 
         List<Object[]> results = em.createNativeQuery(sql)
@@ -62,7 +63,7 @@ public class NeighborhoodDaoJPA implements NeighborhoodDao {
 
     @Override
     public List<Neighborhood> getNeighborhoods() {
-        TypedQuery<Neighborhood> query = em.createQuery("from Neighborhood order by name asc", Neighborhood.class);
+        TypedQuery<Neighborhood> query = em.createQuery("from Neighborhood", Neighborhood.class);
         return query.getResultList();
     }
 

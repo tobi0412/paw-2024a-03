@@ -41,16 +41,7 @@ public class DishDaoJPA implements DishDao {
     }
 
     private List<Dish> getDishesById(List<Integer> ids){
-//        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.dishId = :i0 OR d.dishId = :i1 OR d.dishId = :i2 OR d.dishId = :i3 OR d.dishId = :i4 OR d.dishId = :i5 OR d.dishId = :i6 OR d.dishId = :i7 OR d.dishId = :i8 OR d.dishId = :i9 OR d.dishId = :i10 OR d.dishId = :i11", Dish.class);
-//        int len = ids.size();
-//        for (int i =0;i<PAGE_QUANTITY;i++) {
-//            if(len<= i)
-//                query.setParameter("i"+i, ids.get(i));
-//            else
-//                query.setParameter("i"+i, -1);
-//        }
-//
-//        return query.getResultList();
+        System.out.println(ids);
         TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.dishId in :list", Dish.class);
         query.setParameter("list",ids);
         return query.getResultList();

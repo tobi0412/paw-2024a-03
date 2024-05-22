@@ -190,6 +190,9 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = true)
     @Override
     public boolean nextPage(Category[] category, Neighborhood [] neighborhood, int currentPage, User user){
+        // Inefi pero sirve x ahora
+        return !getDishes(category,neighborhood,currentPage+1,user).isEmpty();
+
 //        if(category !=null && neighborhood != null){
 //            return dishDao.nextPageByCategoryAndNeighborhood(category,neighborhood,currentPage,fkUser);
 //        }else if(category!= null){
@@ -198,7 +201,6 @@ public class DishServiceImpl implements DishService {
 //            return dishDao.nextPageByNeighborhood(neighborhood,currentPage,fkUser);
 //        }
 //        return dishDao.nextPage(currentPage,fkUser);
-        return true;
     }
 
     @Transactional (readOnly = true)
