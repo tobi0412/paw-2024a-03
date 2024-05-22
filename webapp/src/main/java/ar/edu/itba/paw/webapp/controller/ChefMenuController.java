@@ -68,9 +68,12 @@ public class ChefMenuController {
         Chef chef = chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
         mav.addObject("user",chef);
 
-        Category [] categories = new Category[category.length];
-        for (int i = 0; i < category.length; i++) {
-            categories[i] = categoryService.getCategory(category[i]).orElse(null);
+        Category[] categories = null;
+        if(category != null) {
+            categories= new Category[category.length];
+            for (int i = 0; i < category.length; i++) {
+                categories[i] = categoryService.getCategory(category[i]).orElse(null);
+            }
         }
 
         Menu menu = dishService.getMenuByChef(chef, categories);;
