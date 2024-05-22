@@ -34,6 +34,6 @@ public class ImageDaoJPA implements ImageDao {
     public byte[] getImage(int fkImage) {
        TypedQuery<Image> query = em.createQuery("from Image where id = :id_image", Image.class);
        query.setParameter("id_image", fkImage);
-       return query.getResultList().getFirst().getBytes();
+       return query.getResultList().get(0).getBytes();
     }
 }
