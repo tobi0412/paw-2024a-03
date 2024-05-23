@@ -45,7 +45,7 @@
 <%@ include file="../components/AppBar.jsp" %>
 <div class="d-flex align-items-start">
     <div class="nav flex-column nav-pills me-4 panel mt-2 ms-4" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-        <h3 class="mt-2">Panel de control</h3>
+        <h3 class="mt-2"><spring:message code="chef.mySales.controlPanel"></h3>
         <c:url var="goTo1" value="/chef/mySales/1" />
         <a href="${goTo1}">
             <c:if test="${code == 1}">

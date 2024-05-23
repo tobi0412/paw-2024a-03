@@ -100,7 +100,7 @@
                             <div>
                                 <spring:message code="chef.myDishes.stock" var="stock"/>
                                 <spring:message code="chef.myDishes.update" var="update"/>
-                                <label>Nuevo stock:</label>
+                                <label><spring:message code="chef.myDishes.stock"/></label>
                                 <form:input path="stock" type="number" id="stock_${dish.id}" name="stock" value="${stock}" />
                                 <form:errors path="stock" element="p" cssStyle="color:red"/>
                             </div>

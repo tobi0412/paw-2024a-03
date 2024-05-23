@@ -464,7 +464,7 @@
         // Actualizar el contenido del modal con la información del plato seleccionado
         document.getElementById("modalDishName").textContent = nombre;
         document.getElementById("modalDishPrice").textContent = "$" + precio;
-        document.getElementById("modalDishStock").textContent = "Quedan: " + stock + " porciones";
+        document.getElementById("modalDishStock").textContent =  stock ;
         document.getElementById("modalDishDescription").textContent = descripcion;
         var imgElement = document.querySelector("#dishModal .modal-body .col-md-6 img");
         imgElement.src = img;
