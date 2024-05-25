@@ -98,14 +98,21 @@ public class MainController  {
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/landing")
-    public ModelAndView showDishes(
-            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category,
-            @ModelAttribute("currentUser") User current) {
-
-
-
-        return showDishes(0, neighborhood, category,current);
+    public ModelAndView showDishes() {
+        final ModelAndView mav = new ModelAndView("main/landing");
+        List<Chef> chefs=chefService.getChefs(null, null, null, 1);
+        for(Chef c : chefs){
+            c.setCategoryList(categoryService.getCategoriesFromChef(c));
+        }
+        mav.addObject("chefs", chefs);
+        List<Chef> chefs2=chefService.getChefs(null, null, null, 2);
+        for(Chef c : chefs2){
+            c.setCategoryList(categoryService.getCategoriesFromChef(c));
+        }
+        mav.addObject("chefs2", chefs2);
+        mav.addObject("dishes", dishService.getDishes(null, null,1,null));
+        mav.addObject("dishes2", dishService.getDishes(null, null,2,null));
+        return mav;
     }
     @GetMapping("/getImage/{imageId}")
     public ResponseEntity<Resource> getImage(@PathVariable("imageId") int imageId) throws IOException {

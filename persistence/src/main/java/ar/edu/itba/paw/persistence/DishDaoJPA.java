@@ -23,14 +23,14 @@ public class DishDaoJPA implements DishDao {
 
     @PersistenceContext
     private EntityManager em;
-    private final static int PAGE_QUANTITY = 12;
+    private final static int PAGE_QUANTITY = 4;
 
-    private final ImageService imageService;
-
-    @Autowired
-    public DishDaoJPA( ImageService imageService) {
-        this.imageService = imageService;
-    }
+//    private final ImageService imageService;
+//
+//    @Autowired
+//    public DishDaoJPA( ImageService imageService) {
+//        this.imageService = imageService;
+//    }
 
 
     @Override

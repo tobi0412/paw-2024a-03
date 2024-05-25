@@ -22,92 +22,14 @@
 <%@ include file="../components/AppBar.jsp" %>
 
 <div class="container">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-6">
-                <c:url value="/searchDish" var="searchDish"/>
-                <form:form action="${searchDish}" method="get" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
-                    <div class="input-group mb-3">
-                        <spring:message code="main.landing.filterByName" var="searchPlaceholder" />
-                        <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${searchPlaceholder}" />
-                        <div class="input-group-append">
-                            <button class="button" type="submit"><spring:message code="main.landing.search"/></button>
-                        </div>
-                    </div>
-                </form:form>
-            </div>
-        </div>
-    </div>
 
     <div class="row">
-        <c:if test="${!isSearch}">
-        <div class="col-2">
-            <form method="get">
-                <div class="row">
-                    <h6><spring:message code="main.landing.filterByNeighborhood"/></h6>
-                </div>
-                <div class="row">
-                    <div class="form-check lista-scroll">
-                        <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="n${neighborhood.id}"
-                            <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
-                                   <c:if test="${selectedNeighb == neighborhood.id}">checked</c:if>
-                            </c:forEach>>
-                            <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
-                        </c:forEach>
-                    </div>
-                </div>
-                <div class="row">
-                    <br>
-                </div>
-                <div class="row">
-                    <h6><spring:message code="main.landing.filterByCategory"/></h6>
-                </div>
-                <div class="row">
-                    <div class="form-check lista-scroll">
-                        <c:forEach var="category" items="${categories}">
 
-                            <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
-                            <c:forEach var="selectedCat" items="${selectedCats}">
-                                   <c:if test="${selectedCat == category.id}">checked</c:if>
-                            </c:forEach>>
+        <div class="col-12">
 
-                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(${category.cant})</span></label><br>
-                        </c:forEach>
-                    </div>
-
-                </div>
-                <div class="row">
-                    <br>
-                </div>
-
-                <button class="apply-button"><spring:message code="main.landing.applyFilters"/></button>
-                <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
-                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')"><spring:message code="main.landing.clearFilters"/></button>
-                </c:if>
-            </form>
-        </div>
-        </c:if>
-        <c:if test="${!isSearch}">
-            <div class="col-10">
-        </c:if>
-        <c:if test="${isSearch}">
-             <div class="col-12">
-                 <c:if test="${dishes.size() > 0}">
-                    <h3><spring:message arguments="${searchResult}" code="main.landing.searchResult"/> </h3>
-                 </c:if>
-                 <c:if test="${dishes.size() == 0}">
-                     <h3><spring:message arguments="${searchResult}" code="main.landing.emptyResult"/> </h3>
-
-                 </c:if>
-
-        </c:if>
-        <!-- Grilla de chefs-->
-            <c:if test="${chefs.size() > 0}">
-                <h4><spring:message code="main.landing.chefs"/></h4>
                 <div class="grid-container">
+                    <h4>Chefs destacados de la semana</h4>
                     <c:forEach var="chef" items="${chefs}">
-                        <c:if test="${chef.id != currentUser.id}">
                             <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
                             <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
                                 <div style="max-width: 100%; height: 120px; overflow: hidden;">
@@ -122,53 +44,32 @@
                                     <span class="badge rounded-pill" style="background-color: #fd0101; margin-bottom: 5px;">${cat.name}</span>
                                 </c:forEach>
                             </div>
-                        </c:if>
                     </c:forEach>
                 </div>
-            </c:if>
+
+                <div class="grid-container">
+                    <h4>Chefs con mas ventas</h4>
+                    <c:forEach var="chef" items="${chefs2}">
+                        <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
+                        <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
+                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                <c:url value="/getImage/${chef.fkImage}" var="imageUrl" />
+                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                            </div>
+
+                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
+
+                            <c:forEach var="cat" items="${chef.categoryList}">
+
+                                <span class="badge rounded-pill" style="background-color: #fd0101; margin-bottom: 5px;">${cat.name}</span>
+                            </c:forEach>
+                        </div>
+                    </c:forEach>
+                </div>
 
         <!-- Grilla de platos -->
-                 <c:if test="${dishes.size()>0}">
-            <h4><spring:message code="main.landing.dishes"/></h4>
-            <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
-                <div class="row">
-                    <div class="col">
-                        <h6><spring:message code="main.landing.appliedFilters"/></h6>
-                    </div>
-                    <div class="d-flex flex-row mb-3">
-                        <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
-                                <c:if test="${selectedNeighb == neighborhood.id}">
-                                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
-                                                ${neighborhood.name}
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                                        </svg>
-                                    </button>
-                                </c:if>
-                            </c:forEach>
-                        </c:forEach>
-                        <c:forEach var="category" items="${categories}">
-                            <c:forEach var="selectedCat" items="${selectedCats}">
-                                <c:if test="${selectedCat == category.id}">
-                                        <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
-                                            <spring:message code="bd.${category.name}"/>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                                                </svg>
-                                        </button>
-                                </c:if>
-                            </c:forEach>
-                        </c:forEach>
-                    </div>
-                </div>
-                <c:if test="${dishes.size()==0}">
-                    <div class="text-center">
-                        <h2><spring:message code="main.landing.noResultsFound"/></h2>
-                    </div>
-                </c:if>
-            </c:if>
                 <div class="grid-container">
+                    <h4>Platos destacados de la semana</h4>
                     <c:forEach var="dish" items="${dishes}">
                         <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                         <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
@@ -183,73 +84,27 @@
                     </c:forEach>
                 </div>
 
-                 </c:if>
-            <br/>
-            <br/>
-                 <c:if test="${dishes.size()>0}">
-            <div class="row">
-                <nav aria-label="Page navigation example">
-                    <ul class="pagination justify-content-center">
+            <div class="grid-container">
+                <h4>Platos mas vendidos</h4>
+                <c:forEach var="dish" items="${dishes2}">
+                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
+                    <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
+                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                        </div>
 
-                        <c:if test="${page > 1}">
-                            <li class="page-item">
-                                <c:url var="prevPage" value="/landing/${page - 1}">
-                                    <c:forEach var="catId" items="${selectedCats}">
-                                        <c:param name="category" value="${catId}"/>
-                                    </c:forEach>
-                                    <c:forEach var="neighborhoodId" items="${selectedNeighbs}">
-                                        <c:param name="neighborhood" value="${neighborhoodId}"/>
-                                    </c:forEach>
-                                </c:url>
-                                <c:choose>
-                                    <c:when test="${page > 1}">
-                                        <a class="page-link" href="${prevPage}" aria-label="Previous">
-                                            <span aria-hidden="true">&laquo;</span>
-                                        </a>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="page-link" aria-hidden="true">&laquo;</span>
-                                    </c:otherwise>
-                                </c:choose>
-                            </li>
-                        </c:if>
-
-                        <c:if test="${nextPage || page > 1}">
-                            <li class="page-item">
-                                <a class="page-link" href="#" aria-label="Current">${page}</a>
-                            </li>
-                        </c:if>
-
-                        <c:if test="${nextPage}">
-                            <li class="page-item">
-                                <c:url var="nextPage" value="/landing/${page + 1}">
-                                    <c:forEach var="catId" items="${selectedCats}">
-                                        <c:param name="category" value="${catId}"/>
-                                    </c:forEach>
-                                    <c:forEach var="neighborhoodId" items="${selectedNeighbs}">
-                                        <c:param name="neighborhood" value="${neighborhoodId}"/>
-                                    </c:forEach>
-                                </c:url>
-                                <c:choose>
-                                    <c:when test="${dishes.size() > 0}">
-                                        <a class="page-link" href="${nextPage}" aria-label="Next">
-                                            <span aria-hidden="true">&raquo;</span>
-                                        </a>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="page-link" aria-hidden="true">&raquo;</span>
-                                    </c:otherwise>
-                                </c:choose>
-                            </li>
-                        </c:if>
-                    </ul>
-                </nav>
-
+                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
+                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
+                    </div>
+                </c:forEach>
             </div>
-                 </c:if>
+
+            <br/>
+            <br/>
         </div>
     </div>
-    <br/>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
