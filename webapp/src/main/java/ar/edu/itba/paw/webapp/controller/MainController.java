@@ -83,9 +83,9 @@ public class MainController  {
 
 
         List<Chef> chefs=chefService.getChefs(categories, neighborhoods);
-//        for(Chef c : chefs){
-//            c.setCategoryList(categoryService.getCategoriesFromChef(c));
-//        }
+        for(Chef c : chefs){
+            c.setCategoryList(categoryService.getCategoriesFromChef(c));
+        }
         mav.addObject("chefs", chefs);
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));

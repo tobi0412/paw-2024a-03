@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.DishDao;
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.models.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,9 +25,24 @@ public class DishDaoJPA implements DishDao {
     private EntityManager em;
     private final static int PAGE_QUANTITY = 12;
 
+    private final ImageService imageService;
+
+    @Autowired
+    public DishDaoJPA( ImageService imageService) {
+        this.imageService = imageService;
+    }
+
 
     @Override
     public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, int image, Chef chef){
+        System.out.println("Image id: "+image);
+        System.out.println("Name: "+name);
+        System.out.println("Category: "+category.getName());
+        System.out.println("stock: "+stock);
+        System.out.println("status: "+status);
+        System.out.println("Price: "+price);
+        System.out.println("Step: "+step.getName());
+        System.out.println("Chef: "+chef.getName()+" idChef: "+chef.getId());
         Dish dish=new Dish(name,description,stock,status,price,step,category,image,chef,false);
         em.persist(dish);
         return dish;
@@ -71,7 +87,7 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> getDishes(int page) {
-        Query query = em.createNativeQuery("SELECT id_dish FROM dish");
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish WHERE deleted = false AND status = true");
         query.setFirstResult((page-1)*PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
         @SuppressWarnings("unchecked")
@@ -371,33 +387,7 @@ public class DishDaoJPA implements DishDao {
         }
     }
 
-//    private String arrayNeighborhoodToFormatString(Neighborhood[] array) {
-//        StringBuilder string = new StringBuilder("(");
-//        for (int i = 0; i < array.length; i++) {
-//            string.append(array[i].getId());
-//            if (i < array.length - 1) {
-//                string.append(", ");
-//            }
-//        }
-//        string.append(")");
-//
-//        return string.toString();
-//    }
-//
-//
-//    private String arrayCategoryToFormatString(Category[] array) {
-//        StringBuilder string = new StringBuilder("(");
-//        for (int i = 0; i < array.length; i++) {
-//            string.append(array[i].getId());
-//            if (i < array.length - 1) {
-//                string.append(", ");
-//            }
-//        }
-//        string.append(")");
-//
-//        return string.toString();
-
-//
+    //
 //    @Override
 //    public boolean nextPage(int page,int fkUser) {
 //        String selectSql;
@@ -445,5 +435,33 @@ public class DishDaoJPA implements DishDao {
 //        int cantDishes = jdbcTemplate.queryForObject(selectSql, Integer.class);
 //        return cantDishes > page*PAGE_QUANTITY;
 //    }
+
+
+//    private String arrayNeighborhoodToFormatString(Neighborhood[] array) {
+//        StringBuilder string = new StringBuilder("(");
+//        for (int i = 0; i < array.length; i++) {
+//            string.append(array[i].getId());
+//            if (i < array.length - 1) {
+//                string.append(", ");
+//            }
+//        }
+//        string.append(")");
+//
+//        return string.toString();
+//    }
+//
+//
+//    private String arrayCategoryToFormatString(Category[] array) {
+//        StringBuilder string = new StringBuilder("(");
+//        for (int i = 0; i < array.length; i++) {
+//            string.append(array[i].getId());
+//            if (i < array.length - 1) {
+//                string.append(", ");
+//            }
+//        }
+//        string.append(")");
+//
+//        return string.toString();
+
 
 }

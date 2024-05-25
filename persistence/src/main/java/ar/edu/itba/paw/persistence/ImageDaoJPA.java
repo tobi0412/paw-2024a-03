@@ -24,10 +24,16 @@ public class ImageDaoJPA implements ImageDao {
     private EntityManager em;
     @Override
     public int uploadImage(byte[] image) {
-        Image im = new Image(image);
-        em.persist(im);
-        em.flush();
-        return im.getIdImage();
+        try {
+            Image im = new Image(image);
+            em.persist(im);
+            em.flush();
+            return im.getIdImage();
+        } catch (Exception e) {
+            // hay q hacer un log
+            e.printStackTrace();
+            return -1;
+        }
     }
 
    @Override

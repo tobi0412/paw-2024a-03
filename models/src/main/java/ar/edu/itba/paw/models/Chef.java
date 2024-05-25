@@ -24,13 +24,7 @@ public class Chef extends User {
 
     @Column(nullable = false)
     private String description;
-//
-//    @ManyToMany
-//    @JoinTable(
-//            name = "chef_category",
-//            joinColumns = @JoinColumn(name = "id_chef"),
-//            inverseJoinColumns = @JoinColumn(name = "id_category")
-//    )
+
     @Transient
     private List<Category> categoryList;
 

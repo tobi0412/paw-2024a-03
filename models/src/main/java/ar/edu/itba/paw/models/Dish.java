@@ -26,7 +26,7 @@ public class Dish {
     @Column(nullable = false)
     private boolean status;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false)
     private Double price;
 
     @Enumerated(EnumType.ORDINAL)
