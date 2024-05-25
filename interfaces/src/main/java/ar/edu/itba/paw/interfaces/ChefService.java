@@ -20,5 +20,7 @@ public interface ChefService {
 
     List<Chef> searchChefsByName(String text);
 
+    List<Chef> getTopChefs(int cant);
+
     boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
 }

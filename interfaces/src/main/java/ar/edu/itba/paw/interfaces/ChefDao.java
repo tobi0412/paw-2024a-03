@@ -21,6 +21,8 @@ public interface ChefDao {
 
     Optional<Chef> findChefById(int idChef);
 
+    List<Chef> getTopChefs(int cant);
+
     List<Chef> searchChefsByName(String text);
 }
 

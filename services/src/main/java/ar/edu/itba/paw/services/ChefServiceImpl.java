@@ -99,4 +99,9 @@ public class ChefServiceImpl implements ChefService {
         return !getChefs(category,neighborhood,user,currentPage+1).isEmpty();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<Chef> getTopChefs(int cant){
+        return chefDao.getTopChefs(cant);
+    }
 }

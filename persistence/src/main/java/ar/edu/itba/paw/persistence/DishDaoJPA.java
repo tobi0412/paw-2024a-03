@@ -62,6 +62,24 @@ public class DishDaoJPA implements DishDao {
         return query.getResultList();
     }
 
+    @Override
+    public List<Dish> getTopDishes(int cant){
+        Query query = em.createNativeQuery("SELECT DISTINCT d.id_dish, COUNT(*) as cant FROM dish d INNER JOIN order_detail od ON d.id_dish = od.id_dish GROUP BY d.id_dish ORDER BY cant DESC");
+        query.setMaxResults(cant);
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> idObjects = query.getResultList();
+        List<Integer> idList = new ArrayList<>();
+        for(Object[] result : idObjects) {
+            int idChef = ((Number) result[0]).intValue();
+            idList.add(idChef);
+        }
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
 
     @Override
     public List<Dish> getDishes(int page, User user) {

@@ -13,6 +13,8 @@ public interface DishDao {
 
     List<Dish> getDishes(int page, User user);
 
+    List<Dish> getTopDishes(int cant);
+
     Optional<Dish> getDishById(int dishId);
 
     List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page);

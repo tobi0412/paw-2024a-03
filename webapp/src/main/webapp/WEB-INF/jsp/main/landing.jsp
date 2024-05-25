@@ -18,17 +18,52 @@
         return Math.round(price).toLocaleString('es-ES');
     }
 </script>
+<style>
+    .col-4 {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+    }
+
+    .centered-image {
+        display: block;
+    }
+</style>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
 <div class="container">
 
     <div class="row">
-
+        <div class="col-2"></div>
+        <div class="col-4">
+            <c:url var="landingChef" value="/landingChef"/>
+            <c:url var="chef" value="/media/cocinero.png"/>
+            <a href="${landingChef}" class="btn btn-outline-dark">
+                <img src="${chef}" alt="Cocinero" height="100" width="100" class="centered-image">
+                <h5>Chefs</h5>
+            </a>
+        </div>
+        <div class="col-4">
+            <c:url var="landingDish" value="/landingDish"/>
+            <c:url var="dish" value="/media/plato.png" />
+            <a href="${landingDish}" class="btn btn-outline-dark">
+                <img src="${dish}" alt="Plato" height="100" width="100">
+                <h5>Dishes</h5>
+            </a>
+        </div>
+        <div class="col-2"></div>
+    </div>
+    <br/>
+    <br/>
+    <div class="row">
         <div class="col-12">
-
+            <div class="row">
+                <h4>Chefs destacados</h4>
+            </div>
+            <div class="row">
                 <div class="grid-container">
-                    <h4>Chefs destacados de la semana</h4>
                     <c:forEach var="chef" items="${chefs}">
                             <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
                             <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
@@ -46,30 +81,15 @@
                             </div>
                     </c:forEach>
                 </div>
-
-                <div class="grid-container">
-                    <h4>Chefs con mas ventas</h4>
-                    <c:forEach var="chef" items="${chefs2}">
-                        <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
-                        <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
-                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                <c:url value="/getImage/${chef.fkImage}" var="imageUrl" />
-                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                            </div>
-
-                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
-
-                            <c:forEach var="cat" items="${chef.categoryList}">
-
-                                <span class="badge rounded-pill" style="background-color: #fd0101; margin-bottom: 5px;">${cat.name}</span>
-                            </c:forEach>
-                        </div>
-                    </c:forEach>
-                </div>
-
+            </div>
+            <br/>
+            <br/>
         <!-- Grilla de platos -->
+            <div class="row">
+                <h4>Platos destacados</h4>
+            </div>
+            <div class="row">
                 <div class="grid-container">
-                    <h4>Platos destacados de la semana</h4>
                     <c:forEach var="dish" items="${dishes}">
                         <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                         <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
@@ -83,23 +103,7 @@
                         </div>
                     </c:forEach>
                 </div>
-
-            <div class="grid-container">
-                <h4>Platos mas vendidos</h4>
-                <c:forEach var="dish" items="${dishes2}">
-                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
-                    <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
-                            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                        </div>
-
-                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                        <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
-                    </div>
-                </c:forEach>
             </div>
-
             <br/>
             <br/>
         </div>

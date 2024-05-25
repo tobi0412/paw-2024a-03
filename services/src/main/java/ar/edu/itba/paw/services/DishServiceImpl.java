@@ -109,7 +109,11 @@ public class DishServiceImpl implements DishService {
         }
     }
 
-
+    @Transactional (readOnly = true)
+    @Override
+    public List<Dish> getTopDishes(int cant){
+        return dishDao.getTopDishes(cant);
+    }
 
     @Transactional (readOnly = true)
     @Override

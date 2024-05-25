@@ -28,7 +28,6 @@ public class MainController  {
 
     private final DishService dishService;
     private final CategoryService categoryService;
-    private final NeighborhoodService neighborhoodService;
     private final ImageService imageService;
     private final UserService userService;
     private final ChefService chefService;
@@ -36,82 +35,24 @@ public class MainController  {
     protected int currentPage = 1;
 
     @Autowired
-    public MainController(final UserService userService, final DishService dishService, final ImageService imageService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService) {
+    public MainController(final UserService userService, final DishService dishService, final ImageService imageService, final CategoryService categoryService, final ChefService chefService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
-        this.neighborhoodService = neighborhoodService;
         this.imageService = imageService;
         this.userService = userService;
         this.chefService = chefService;
     }
 
 
-
-    @RequestMapping(method = RequestMethod.GET, path="/")
-    public ModelAndView landing(){
-        return new ModelAndView("redirect:/landing/");
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/landing/{page:\\d+}")
-    public ModelAndView showDishes(
-            @PathVariable(value = "page", required = false) Integer page,
-            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category,
-            @ModelAttribute("currentUser") User current) {
-
-        currentPage = page;
-        if(currentPage < 1){
-            currentPage = 1;
-        }
-        final ModelAndView mav = new ModelAndView("main/landing");
-
-
-        List<Chef> chefs=chefService.getChefs(category, neighborhood, current, currentPage);
-        for(Chef c : chefs){
-            c.setCategoryList(categoryService.getCategoriesFromChef(c));
-        }
-        mav.addObject("chefs", chefs);
-        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
-        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
-        mav.addObject("selectedCats", category);
-        mav.addObject("selectedNeighbs", neighborhood);
-        mav.addObject("page", currentPage);
-        mav.addObject("dishes", dishService.getDishes(category, neighborhood,currentPage,current));
-        mav.addObject("isSearch",false);
-        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
-        return mav;
-    }
-    @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
-    public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
-                                   final BindingResult errors,
-                                   @ModelAttribute("currentUser") User current)  {
-
-        final ModelAndView mav = new ModelAndView("main/landing");
-        List<Dish> dishes = dishService.searchDishesByName(form.getText());
-        mav.addObject("chefs", chefService.searchChefsByName(form.getText()));
-        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
-        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
-        mav.addObject("page", currentPage);
-        mav.addObject("dishes", dishes);
-        mav.addObject("isSearch",true);
-        mav.addObject("searchResult",form.getText());
-        return mav;
-    }
-    @RequestMapping(method = RequestMethod.GET, path = "/landing")
+    @RequestMapping(method = RequestMethod.GET, path = "/")
     public ModelAndView showDishes() {
         final ModelAndView mav = new ModelAndView("main/landing");
-        List<Chef> chefs=chefService.getChefs(null, null, null, 1);
+        List<Chef> chefs=chefService.getTopChefs(5);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
         mav.addObject("chefs", chefs);
-        List<Chef> chefs2=chefService.getChefs(null, null, null, 2);
-        for(Chef c : chefs2){
-            c.setCategoryList(categoryService.getCategoriesFromChef(c));
-        }
-        mav.addObject("chefs2", chefs2);
-        mav.addObject("dishes", dishService.getDishes(null, null,1,null));
-        mav.addObject("dishes2", dishService.getDishes(null, null,2,null));
+        mav.addObject("dishes", dishService.getTopDishes(5));
         return mav;
     }
     @GetMapping("/getImage/{imageId}")

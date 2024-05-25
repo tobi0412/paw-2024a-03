@@ -83,6 +83,24 @@ public class ChefDaoJPA implements ChefDao {
     }
 
     @Override
+    public List<Chef> getTopChefs(int cant){
+        Query query = em.createNativeQuery("SELECT DISTINCT id_chef, COUNT(*) as cant FROM chef c INNER JOIN orders o ON c.id_chef = o.fk_chef INNER JOIN order_detail d ON d.id_order = o.id_order GROUP BY id_chef ORDER BY cant DESC");
+        query.setMaxResults(cant);
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> idObjects = query.getResultList();
+        List<Integer> idList = new ArrayList<>();
+        for(Object[] result : idObjects) {
+            int idChef = ((Number) result[0]).intValue();
+            idList.add(idChef);
+        }
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return getChefsById(idList);
+    }
+
+    @Override
     public List<Chef> getChefsByNeighborhood(int[] neigh, User user, int page) {
         Query query;
         if(user == null){

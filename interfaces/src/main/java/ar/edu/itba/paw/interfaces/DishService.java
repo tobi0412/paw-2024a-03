@@ -40,6 +40,8 @@ public interface DishService {
 
     boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
 
+    List<Dish> getTopDishes(int cant);
+
 }
 
 
