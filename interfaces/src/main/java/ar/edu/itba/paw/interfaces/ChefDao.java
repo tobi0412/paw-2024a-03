@@ -11,13 +11,13 @@ import java.util.Optional;
 public interface ChefDao {
     Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description);
 
-    List<Chef>getChefs();
+    List<Chef>getChefs( User current, int page);
 
-    List<Chef>getChefsByCategory(Category[] categories);
+    List<Chef>getChefsByCategory(int[] categories, User current, int page);
 
-    List<Chef>getChefsByNeighborhood(Neighborhood[] neighborhoods);
+    List<Chef>getChefsByNeighborhood(int[] neighborhoods, User current, int page);
 
-    List<Chef>getChefsByCategoryAndNeighborhood(Category[] categories, Neighborhood[] neighborhoods);
+    List<Chef>getChefsByCategoryAndNeighborhood(int[] categories, int[] neighborhoods, User current, int page);
 
     Optional<Chef> findChefById(int idChef);
 }

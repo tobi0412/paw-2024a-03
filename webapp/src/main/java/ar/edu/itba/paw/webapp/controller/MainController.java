@@ -66,7 +66,7 @@ public class MainController  {
         final ModelAndView mav = new ModelAndView("main/landing");
 
 
-        List<Chef> chefs=chefService.getChefs(category, neighborhood, current,page);
+        List<Chef> chefs=chefService.getChefs(category, neighborhood, current, currentPage);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
