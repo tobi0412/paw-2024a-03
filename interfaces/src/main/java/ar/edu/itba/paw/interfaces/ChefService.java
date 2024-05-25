@@ -14,7 +14,7 @@ public interface ChefService {
 
     void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description) throws IOException;
 
-    List<Chef> getChefs(Category[] categories, Neighborhood[] neighborhoods);
+    List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page);
 
     Optional<Chef> findChefById(int id);
 }

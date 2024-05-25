@@ -35,6 +35,11 @@ public class ChefDaoJPA implements ChefDao {
         return query.getResultList();
     }
 
+    private List<Chef> getChefsById(List<Integer> ids){
+        TypedQuery<Chef> query = em.createQuery("FROM Dish d WHERE d.dishId in :list", Chef.class);
+        query.setParameter("list",ids);
+        return query.getResultList();
+    }
     @Override
     public List<Chef> getChefsByCategory(Category[] cat) {
         return getChefs();

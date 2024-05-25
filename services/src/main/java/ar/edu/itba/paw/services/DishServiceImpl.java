@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.DishDao;
-import ar.edu.itba.paw.interfaces.DishService;
-import ar.edu.itba.paw.interfaces.ImageService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,12 +18,17 @@ public class DishServiceImpl implements DishService {
     private final DishDao dishDao;
     private final ImageService imageService;
 
+    private final NeighborhoodService neighborhoodService;
+    private final CategoryService categoryService;
+
     private final static Logger LOGGER = LoggerFactory.getLogger(DishServiceImpl.class);
 
     @Autowired
-    public DishServiceImpl(DishDao dishDao, ImageService imageService) {
+    public DishServiceImpl(DishDao dishDao, ImageService imageService,NeighborhoodService neighborhoodService,CategoryService categoryService) {
         this.dishDao = dishDao;
         this.imageService = imageService;
+        this.neighborhoodService=neighborhoodService;
+        this.categoryService=categoryService;
     }
     @Transactional(readOnly = false)
     @Override
@@ -61,34 +64,48 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishes(Category[] category, Neighborhood[] neighborhood, int page, User user) {
+    public List<Dish> getDishes(int[] icategories, int[] ineighborhoods, int page, User user) {
         LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {}")
-                .addArgument(category)
-                .addArgument(neighborhood)
+                .addArgument(icategories)
+                .addArgument(ineighborhoods)
                 .log();
-        if(category == null && neighborhood == null){
+        Category[] categories = null;
+        if(icategories != null) {
+            categories= new Category[icategories.length];
+            for (int i = 0; i < icategories.length; i++) {
+                categories[i] = categoryService.getCategory(icategories[i]).orElse(null);
+            }
+        }
+        Neighborhood [] neighborhoods = null;
+        if(ineighborhoods != null) {
+            neighborhoods = new Neighborhood[ineighborhoods.length];
+            for (int i = 0; i < ineighborhoods.length; i++) {
+                neighborhoods[i] = neighborhoodService.getNeighborhood(ineighborhoods[i]).orElse(null);
+            }
+        }
+        if(categories == null && neighborhoods == null){
             if(user == null) {
                 return dishDao.getDishes(page);
             }else {
                 return dishDao.getDishes(page,user);
             }
-        }else if(category == null){
+        }else if(categories == null){
             if(user ==null) {
-                return dishDao.getDishByNeighborhood(neighborhood, page);
+                return dishDao.getDishByNeighborhood(neighborhoods, page);
             }else{
-                return dishDao.getDishByNeighborhood(neighborhood,page,user);
+                return dishDao.getDishByNeighborhood(neighborhoods,page,user);
             }
-        } else if(neighborhood == null){
+        } else if(neighborhoods == null){
             if(user == null) {
-                return dishDao.getDishByCategory(category, page);
+                return dishDao.getDishByCategory(categories, page);
             }else{
-                return dishDao.getDishByCategory(category,page,user);
+                return dishDao.getDishByCategory(categories,page,user);
             }
         }
         if(user == null) {
-            return dishDao.getDishByCategoryandNeighborhood(category, neighborhood, page);
+            return dishDao.getDishByCategoryandNeighborhood(categories, neighborhoods, page);
         }else{
-            return dishDao.getDishByCategoryandNeighborhood(category,neighborhood,page,user);
+            return dishDao.getDishByCategoryandNeighborhood(categories,neighborhoods,page,user);
         }
     }
 
@@ -195,7 +212,7 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(Category[] category, Neighborhood [] neighborhood, int currentPage, User user){
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user){
         // Inefi pero sirve x ahora
         return !getDishes(category,neighborhood,currentPage+1,user).isEmpty();
 

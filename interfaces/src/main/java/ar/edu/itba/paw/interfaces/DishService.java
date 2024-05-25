@@ -12,7 +12,7 @@ public interface DishService {
 
     Optional<Dish> getDishById(int dishId);
 
-    List<Dish> getDishes(Category[] category, Neighborhood[] neighborhood, int page, User user);
+    List<Dish> getDishes(int[] category, int[] neighborhood, int page, User user);
 
     List<Dish> searchDishesByName(String text);
 
@@ -38,7 +38,7 @@ public interface DishService {
 
     void deleteDish(int userId,int dishId);
 
-    boolean nextPage(Category[] category, Neighborhood [] neighborhood, int currentPage,User user);
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
 
 }
 

@@ -23,13 +23,17 @@ public class ChefServiceImpl implements ChefService {
 
     private final ChefDao chefDao;
     private final ImageService imageService;
+    private final NeighborhoodService neighborhoodService;
+    private final CategoryService categoryService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
-    public ChefServiceImpl(ChefDao chefDao, ImageService imageService) {
+    public ChefServiceImpl(ChefDao chefDao, ImageService imageService,NeighborhoodService neighborhoodService,CategoryService categoryService) {
         this.chefDao = chefDao;
         this.imageService=imageService;
+        this.neighborhoodService=neighborhoodService;
+        this.categoryService=categoryService;
     }
     @Transactional(readOnly = false)
     @Override
@@ -40,7 +44,21 @@ public class ChefServiceImpl implements ChefService {
     }
     @Transactional (readOnly = true)
     @Override
-    public List<Chef> getChefs(Category[] categories, Neighborhood[] neighborhoods) {
+    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
+        Category[] categories = null;
+        if(icategories != null) {
+            categories= new Category[icategories.length];
+            for (int i = 0; i < icategories.length; i++) {
+                categories[i] = categoryService.getCategory(icategories[i]).orElse(null);
+            }
+        }
+        Neighborhood [] neighborhoods = null;
+        if(ineighborhoods != null) {
+            neighborhoods = new Neighborhood[ineighborhoods.length];
+            for (int i = 0; i < ineighborhoods.length; i++) {
+                neighborhoods[i] = neighborhoodService.getNeighborhood(ineighborhoods[i]).orElse(null);
+            }
+        }
         LOGGER.atDebug().setMessage("Getting all chefs").log();
         if(categories == null && neighborhoods == null) {
             return chefDao.getChefs();

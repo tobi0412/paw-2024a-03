@@ -64,25 +64,9 @@ public class MainController  {
             currentPage = 1;
         }
         final ModelAndView mav = new ModelAndView("main/landing");
-        Category[] categories = null;
-        if(category != null) {
-             categories= new Category[category.length];
-            for (int i = 0; i < category.length; i++) {
-                categories[i] = categoryService.getCategory(category[i]).orElse(null);
-            }
-        }
-        Neighborhood [] neighborhoods = null;
-        if(neighborhood != null) {
-            neighborhoods = new Neighborhood[neighborhood.length];
-            for (int i = 0; i < neighborhood.length; i++) {
-                neighborhoods[i] = neighborhoodService.getNeighborhood(neighborhood[i]).orElse(null);
-            }
-        }
 
 
-
-
-        List<Chef> chefs=chefService.getChefs(categories, neighborhoods);
+        List<Chef> chefs=chefService.getChefs(category, neighborhood, current,page);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
@@ -92,9 +76,9 @@ public class MainController  {
         mav.addObject("selectedCats", category);
         mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", currentPage);
-        mav.addObject("dishes", dishService.getDishes(categories, neighborhoods,currentPage,current));
+        mav.addObject("dishes", dishService.getDishes(category, neighborhood,currentPage,current));
         mav.addObject("isSearch",false);
-        mav.addObject("nextPage",dishService.nextPage(categories,neighborhoods,currentPage,current));
+        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
