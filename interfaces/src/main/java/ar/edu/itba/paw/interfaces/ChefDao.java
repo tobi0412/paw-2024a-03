@@ -20,5 +20,7 @@ public interface ChefDao {
     List<Chef>getChefsByCategoryAndNeighborhood(int[] categories, int[] neighborhoods, User current, int page);
 
     Optional<Chef> findChefById(int idChef);
+
+    List<Chef> searchChefsByName(String text);
 }
 

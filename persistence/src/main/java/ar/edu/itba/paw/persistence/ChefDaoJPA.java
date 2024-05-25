@@ -133,6 +133,14 @@ public class ChefDaoJPA implements ChefDao {
         return Optional.ofNullable(em.find(Chef.class, id));
     }
 
+    @Override
+    public List<Chef> searchChefsByName(String text) {
+        TypedQuery<Chef> query = em.createQuery("SELECT c FROM Chef c WHERE c.firstName LIKE :text OR c.lastName LIKE :text", Chef.class);
+        query.setParameter("text", "%" + text + "%");
+        return query.getResultList();
+    }
+
+
     private String arrayToFormatString(int[] array) {
         StringBuilder string = new StringBuilder("(");
         for (int i = 0; i < array.length; i++) {

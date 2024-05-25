@@ -42,6 +42,13 @@ public class ChefServiceImpl implements ChefService {
         int fkImg = imageService.uploadImage(image);
         chefDao.registerChef(user,neighborhood,address,fkImg,description);
     }
+
+    @Transactional (readOnly = true)
+    @Override
+    public List<Chef> searchChefsByName(String text){
+        String escapedText = text.replace("/", "\\/").replace("%", "\\%");
+        return chefDao.searchChefsByName(escapedText);
+    }
     @Transactional (readOnly = true)
     @Override
     public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {

@@ -88,8 +88,7 @@ public class MainController  {
 
         final ModelAndView mav = new ModelAndView("main/landing");
         List<Dish> dishes = dishService.searchDishesByName(form.getText());
-        List<Chef> chefs = new ArrayList<>();
-        mav.addObject("chefs", chefs);
+        mav.addObject("chefs", chefService.searchChefsByName(form.getText()));
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
         mav.addObject("page", currentPage);
