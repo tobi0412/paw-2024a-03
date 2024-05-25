@@ -21,7 +21,7 @@ public class ChefDaoJPA implements ChefDao {
 
     @PersistenceContext
     private EntityManager em;
-    private final static int PAGE_QUANTITY = 2;
+    private final static int PAGE_QUANTITY = 12;
     @Override
     public Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description) {
         Chef chef = new Chef(user,neighborhood,address,fkImage,description);

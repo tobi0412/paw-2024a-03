@@ -1,0 +1,96 @@
+package ar.edu.itba.paw.webapp.controller;
+
+import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Dish;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.form.LoginForm;
+import ar.edu.itba.paw.webapp.form.SearchForm;
+import ar.edu.itba.paw.webapp.form.UserForm;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+
+import javax.validation.Valid;
+import java.io.IOException;
+import java.util.List;
+
+
+@Controller
+public class MainDishController {
+
+    private final DishService dishService;
+    private final CategoryService categoryService;
+    private final NeighborhoodService neighborhoodService;
+
+    protected int currentPage = 1;
+
+    @Autowired
+    public MainDishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService) {
+        this.dishService = dishService;
+        this.categoryService = categoryService;
+        this.neighborhoodService = neighborhoodService;
+    }
+
+
+
+    @RequestMapping(method = RequestMethod.GET, path = "/landingDish/{page:\\d+}")
+    public ModelAndView showDishes(
+            @PathVariable(value = "page", required = false) Integer page,
+            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
+            @RequestParam(value = "category", required = false) int[] category,
+            @ModelAttribute("currentUser") User current) {
+
+        currentPage = page;
+        if(currentPage < 1){
+            currentPage = 1;
+        }
+        final ModelAndView mav = new ModelAndView("main/landingDish");
+        List <Dish> list= dishService.getDishes(category, neighborhood,currentPage,current);
+        if(list.isEmpty() && currentPage != 1){
+            return showDishes(1,neighborhood,category,current);
+        }
+        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
+        mav.addObject("selectedCats", category);
+        mav.addObject("selectedNeighbs", neighborhood);
+        mav.addObject("page", currentPage);
+        mav.addObject("dishes", list);
+        mav.addObject("isSearch",false);
+        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
+        return mav;
+    }
+    @RequestMapping(method = RequestMethod.GET, path = "/landingDish/searchDish")
+    public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
+                                   final BindingResult errors,
+                                   @ModelAttribute("currentUser") User current)  {
+
+        final ModelAndView mav = new ModelAndView("main/landingDish");
+        List<Dish> dishes = dishService.searchDishesByName(form.getText());
+        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
+        mav.addObject("page", currentPage);
+        mav.addObject("dishes", dishes);
+        mav.addObject("isSearch",true);
+        mav.addObject("searchResult",form.getText());
+        return mav;
+    }
+    @RequestMapping(method = RequestMethod.GET, path = "/landingDish")
+    public ModelAndView showDishes(
+            @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
+            @RequestParam(value = "category", required = false) int[] category,
+            @ModelAttribute("currentUser") User current) {
+
+
+        return showDishes(0, neighborhood, category,current);
+    }
+
+
+}

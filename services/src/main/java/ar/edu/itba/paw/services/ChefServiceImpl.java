@@ -93,5 +93,10 @@ public class ChefServiceImpl implements ChefService {
         return chefDao.findChefById(id);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user){
+        return !getChefs(category,neighborhood,user,currentPage+1).isEmpty();
+    }
 
 }

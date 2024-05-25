@@ -19,4 +19,6 @@ public interface ChefService {
     Optional<Chef> findChefById(int id);
 
     List<Chef> searchChefsByName(String text);
+
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
 }
