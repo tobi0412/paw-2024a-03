@@ -158,6 +158,23 @@ public class ChefDaoJPA implements ChefDao {
         return query.getResultList();
     }
 
+    @Override
+    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image) {
+        Chef chef = findChefById(id).orElse(null);
+        if(chef!=null){
+            if(image!=-1){
+                chef.setFkImage(image);
+            }
+            chef.setFirstName(firstName);
+            chef.setLastName(lastName);
+            chef.setAddress(address);
+            chef.setNeighborhood(neighborhood);
+            chef.setDescription(description);
+            chef.setPhoneNumber(phone);
+        }
+        return chef;
+    }
+
 
     private String arrayToFormatString(int[] array) {
         StringBuilder string = new StringBuilder("(");

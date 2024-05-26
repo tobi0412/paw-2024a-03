@@ -104,4 +104,15 @@ public class ChefServiceImpl implements ChefService {
     public List<Chef> getTopChefs(int cant){
         return chefDao.getTopChefs(cant);
     }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image) throws IOException {
+        if(image.isEmpty()){
+            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),-1);
+        }else{
+            int fkImage = imageService.uploadImage(image);
+            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),fkImage);
+        }
+    }
 }

@@ -144,7 +144,6 @@ public class ChefController {
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoods());
         Dish dish = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         mav.addObject("dish",dish);
-        //TODO: FIX
         if(form.getName() == null && form.getDescription() == null && form.getPrice() == null) {
             form.setName(dish.getName());
             form.setCategory(dish.getCategory().getId());

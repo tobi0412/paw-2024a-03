@@ -36,16 +36,14 @@ public class DishController {
     private final DishService dishService;
     private final CategoryService categoryService;
     private final NeighborhoodService neighborhoodService;
-    private final ChefService chefService;
     private final OrderService orderService;
 
 
     @Autowired
-    public DishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService, final OrderService orderService) {
+    public DishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
-        this.chefService = chefService;
         this.orderService = orderService;
     }
 

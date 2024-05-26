@@ -12,6 +12,8 @@ public class Chef extends User {
 //    @Column(name="id_chef", nullable = false)
 //    private int idChef;
 
+
+
     @ManyToOne
     @JoinColumn(name = "fk_neighborhood", nullable = false)
     private Neighborhood neighborhood;
@@ -48,7 +50,13 @@ public class Chef extends User {
         // Just for hibernate
     }
 
+    public Neighborhood getNeighborhood() {
+        return neighborhood;
+    }
 
+    public void setNeighborhood(Neighborhood neighborhood) {
+        this.neighborhood = neighborhood;
+    }
     public int getFkImage() {
         return fkImage;
     }

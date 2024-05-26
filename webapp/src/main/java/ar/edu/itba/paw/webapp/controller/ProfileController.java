@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -100,6 +101,34 @@ public class ProfileController {
         }
         mav.addObject("chefs", chefs);
         mav.addObject("orders", orders);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/profile/editChefProfile")
+    public ModelAndView editChefProfile(@Valid @ModelAttribute("EditChefForm") EditChefForm form,
+                                       final BindingResult errors,
+                                       @ModelAttribute("currentUser") User current) throws IOException {
+        if(errors.hasErrors()) {
+            return editChefProfile(form,current);
+        }
+        chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage());
+        return myProfile();
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path="/profile/editChefProfile")
+    public ModelAndView editChefProfile(@ModelAttribute("EditChefForm") EditChefForm form,
+                                        @ModelAttribute("currentUser") User current){
+        final ModelAndView mav = new ModelAndView("profile/editChefProfile");
+        mav.addObject("neighborhoods",neighborhoodService.getNeighborhoods());
+        Chef chef = chefService.findChefById(current.getId()).orElseThrow(ChefNotFoundException::new);
+        if(form.getFirstName()==null && form.getLastName()==null && form.getDescription()==null && form.getAddress()==null && form.getPhone()==null){
+            form.setFirstName(chef.getFirstName());
+            form.setLastName(chef.getLastName());
+            form.setPhone(chef.getPhoneNumber());
+            form.setAddress(chef.getAddress());
+            form.setDescription(chef.getDescription());
+            form.setFkNeighborhood(chef.getNeighborhood().getId());
+        }
         return mav;
     }
 

@@ -39,7 +39,26 @@
         <div class="row">
             <h6><b><spring:message  code="profile.myProfile.address"/> </b>${currentUser.address}</h6>
         </div>
+        <div class="row text-center">
+            <div class="col-6">
+                <div class="position-relative">
+                    <c:url value="/profile/changePassword" var="changePassword" />
+                    <a href="${changePassword}">
+                        <button class="button2 btn-block"><spring:message  code="profile.changePassword.changePassword"/></button>
+                    </a>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="position-relative">
+                    <c:url value="/profile/editChefProfile" var="editProf" />
+                    <a href="${editProf}">
+                        <button class="button2 btn-block"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                    </a>
+                </div>
+            </div>
+        </div>
     </c:if>
+    <c:if test="${currentUser.isChef == false}">
         <div class="row text-center">
             <div class="position-relative">
                 <c:url value="/profile/changePassword" var="changePassword" />
@@ -48,6 +67,7 @@
                 </a>
             </div>
         </div>
+    </c:if>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
