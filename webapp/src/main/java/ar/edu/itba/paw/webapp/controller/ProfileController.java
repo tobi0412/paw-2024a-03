@@ -113,7 +113,7 @@ public class ProfileController {
             return editChefProfile(form,current);
         }
         chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage());
-        return myProfile();
+        return new ModelAndView("redirect:/profile/myProfile");
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/profile/editChefProfile")

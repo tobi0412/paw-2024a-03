@@ -11,41 +11,109 @@
     <link href="${cssCreateDishUrl}" rel="stylesheet"/>
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
+    <style>
+        body {
+            font-family: 'Bitter', serif;
+            background-color: #f9f9f9;
+        }
+        .container-profile {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 800px; /* Ajuste del ancho máximo */
+        }
+        .profile-header {
+            text-align: center;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .profile-image {
+            max-width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 20px;
+        }
+        .profile-details {
+            text-align: left;
+            padding: 20px;
+            color: #333333;
+        }
+        .badge-chemist {
+            background-color: #fd0101;
+            color: #ffffff;
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .btn-custom {
+            background-color: #fd0101;
+            color: #ffffff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            margin: 10px 0;
+        }
+        .btn-custom:hover {
+            background-color: #c80000;
+        }
+        .text-info {
+            color: #ff0101;
+        }
+        .profile-content {
+            display: flex;
+            align-items: center;
+        }
+    </style>
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
-<div class="container-createDish">
-    <h2><spring:message  code="profile.myProfile.myProfile"/></h2>
-    <c:if test="${currentUser.isChef == true}">
-        <span class="badge rounded-pill text-center d-block mx-auto mb-2" style="width: fit-content; background-color: #fd0101"><spring:message  code="profile.myProfile.chef"/></span>
-        <div style="max-width: 100%; height: 120px; overflow: hidden;">
-            <c:url value="/getImage/${currentUser.fkImage}" var="imageUrl" />
-            <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-        </div>
-    </c:if>
-    <div class="row">
-        <h6> <b><spring:message  code="profile.myProfile.name"/> </b> ${currentUser.name}</h6>
+<div class="container container-profile">
+    <div class="profile-header">
+        <h2>${currentUser.name}</h2>
+        <c:if test="${currentUser.isChef == true}">
+            <span class="badge badge-chemist"><spring:message code="profile.myProfile.chef"/></span>
+        </c:if>
     </div>
-    <div class="row">
-        <h6><b><spring:message  code="profile.myProfile.email"/> </b>${currentUser.email}</h6>
-    </div>
-    <div class="row">
-        <h6><b><spring:message  code="profile.myProfile.phone"/> </b>${currentUser.phoneNumber}</h6>
-    </div>
-    <c:if test="${currentUser.isChef == true}">
-        <div class="row">
-            <h6> <b><spring:message  code="profile.myProfile.description"/> </b> ${currentUser.description}</h6>
+    <div class="profile-content">
+        <c:if test="${currentUser.isChef == true}">
+            <div class="profile-image">
+                <c:url value="/getImage/${currentUser.fkImage}" var="imageUrl" />
+                <img src="${imageUrl}" alt="Imagen" style="width: 100%; height: auto; display: block;">
+            </div>
+        </c:if>
+        <div class="profile-details">
+            <div class="row">
+                <h6 class="text-info"><b><spring:message code="profile.myProfile.email"/>:</b> ${currentUser.email}</h6>
+            </div>
+            <div class="row">
+                <h6 class="text-info"><b><spring:message code="profile.myProfile.phone"/>:</b> ${currentUser.phoneNumber}</h6>
+            </div>
+            <c:if test="${currentUser.isChef == true}">
+                <div class="row">
+                    <h6 class="text-info"><b><spring:message code="profile.myProfile.address"/>:</b> ${currentUser.address}</h6>
+                </div>
+                <br/>
+                <div class="row">
+                    <h6 class="text-info">${currentUser.description}</h6>
+                </div>
+            </c:if>
         </div>
-        <div class="row">
-            <h6><b><spring:message  code="profile.myProfile.address"/> </b>${currentUser.address}</h6>
-        </div>
-        <div class="row text-center">
+    </div>
+    <br/>
+    <div class="row text-center">
+        <c:if test="${currentUser.isChef == true}">
             <div class="col-6">
                 <div class="position-relative">
                     <c:url value="/profile/changePassword" var="changePassword" />
                     <a href="${changePassword}">
-                        <button class="button2 btn-block"><spring:message  code="profile.changePassword.changePassword"/></button>
+                        <button class="btn-custom btn-block"><spring:message code="profile.changePassword.changePassword"/></button>
                     </a>
                 </div>
             </div>
@@ -53,22 +121,22 @@
                 <div class="position-relative">
                     <c:url value="/profile/editChefProfile" var="editProf" />
                     <a href="${editProf}">
-                        <button class="button2 btn-block"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                        <button class="btn-custom btn-block"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
                     </a>
                 </div>
             </div>
-        </div>
-    </c:if>
-    <c:if test="${currentUser.isChef == false}">
-        <div class="row text-center">
-            <div class="position-relative">
-                <c:url value="/profile/changePassword" var="changePassword" />
-                <a href="${changePassword}">
-                    <button class="button2"><spring:message  code="profile.changePassword.changePassword"/></button>
-                </a>
+        </c:if>
+        <c:if test="${currentUser.isChef == false}">
+            <div class="col-12">
+                <div class="position-relative">
+                    <c:url value="/profile/changePassword" var="changePassword" />
+                    <a href="${changePassword}">
+                        <button class="btn-custom btn-block"><spring:message code="profile.changePassword.changePassword"/></button>
+                    </a>
+                </div>
             </div>
-        </div>
-    </c:if>
+        </c:if>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
