@@ -13,6 +13,7 @@
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
 </head>
 
@@ -42,8 +43,8 @@
                 <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                 <div class="product">
                     <div class="overlap"  style="position: relative;">
-                        <div class="dropdown" style="position: absolute; top: 0; left: 0;">
-                            <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style=" background-color: #fd0101; border-radius: 20px">
+                        <div class="dropdown" style="position: absolute; top: 0; right: 0;">
+                            <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style=" background-color: #fd0101; border-radius: 20px; align-content: flex-end">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
                                     <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
                                 </svg>
