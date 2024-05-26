@@ -24,18 +24,18 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public List<Order> getOrders(int userId) {
-        TypedQuery<Order> query = em.createQuery("from Order where user.id = :id", Order.class);
-        query.setParameter("id", userId);
+    public List<Order> getOrders(User user) {
+        TypedQuery<Order> query = em.createQuery("from Order where user = :user", Order.class);
+        query.setParameter("user", user);
         return query.getResultList();
     }
 
 
     // TODO: CHECK
     @Override
-    public List<Order> getOrdersByFkOrderPayment(int userId, OrderStatus status) {
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user.id = :userId AND o.status = :code", Order.class);
-        query.setParameter("userId", userId);
+    public List<Order> getOrdersByFkOrderPayment(User user, OrderStatus status) {
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.status = :code", Order.class);
+        query.setParameter("user", user);
         query.setParameter("code", status);
         return query.getResultList();
     }

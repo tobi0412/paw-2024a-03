@@ -46,7 +46,7 @@
 <%@ include file="../components/AppBar.jsp" %>
 <div class="d-flex align-items-start">
     <div class="nav flex-column nav-pills me-4 panel mt-2 ms-4" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-        <h3 class="mt-2"><spring:message code="chef.mySales.controlPanel"></h3>
+        <h3 class="mt-2"> <spring:message code="chef.mySales.controlPanel"/> </h3>
         <c:url var="goTo1" value="/chef/mySales/1" />
         <a href="${goTo1}">
             <c:if test="${code == 1}">
@@ -75,6 +75,7 @@
             </c:if>
         </a>
     </div>
+
     <div class="tab-content" id="v-pills-tabContent">
         <!-- Pendientes a confirmación  -->
         <c:if test="${code == 1}">
@@ -115,6 +116,7 @@
         </c:if>
 
     </div>
+
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>

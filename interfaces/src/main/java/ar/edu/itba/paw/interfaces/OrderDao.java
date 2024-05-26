@@ -10,9 +10,9 @@ import java.util.Optional;
 public interface OrderDao {
     Order create(User user, Chef chef, Timestamp date);
 
-    List<Order> getOrders(int userId);
+    List<Order> getOrders(User user);
 
-    List<Order> getOrdersByFkOrderPayment(int userId, OrderStatus orderStatus);
+    List<Order> getOrdersByFkOrderPayment(User user, OrderStatus orderStatus);
 
     Optional<Order> getOrderById(int id);
 

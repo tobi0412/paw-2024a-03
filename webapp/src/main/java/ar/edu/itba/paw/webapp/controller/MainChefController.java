@@ -73,7 +73,7 @@ public class MainChefController {
         mav.addObject("searchResult",form.getText());
         return mav;
     }
-    @RequestMapping(method = RequestMethod.GET, path = "/landingChef")
+    @RequestMapping(method = RequestMethod.GET, path = "/landingChef/")
     public ModelAndView showChefs(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
             @RequestParam(value = "category", required = false) int[] category,

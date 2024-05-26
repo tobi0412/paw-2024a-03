@@ -52,30 +52,7 @@ public class ChefServiceImpl implements ChefService {
     @Transactional (readOnly = true)
     @Override
     public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
-        LOGGER.atDebug().setMessage("Getting all chefs").log();
-//        Category[] categories = null;
-//        if(icategories != null) {
-//            categories= new Category[icategories.length];
-//            for (int i = 0; i < icategories.length; i++) {
-//                categories[i] = categoryService.getCategory(icategories[i]).orElse(null);
-//            }
-//        }
-//        Neighborhood [] neighborhoods = null;
-//        if(ineighborhoods != null) {
-//            neighborhoods = new Neighborhood[ineighborhoods.length];
-//            for (int i = 0; i < ineighborhoods.length; i++) {
-//                neighborhoods[i] = neighborhoodService.getNeighborhood(ineighborhoods[i]).orElse(null);
-//            }
-//        }
-
-//        if(categories == null && neighborhoods == null) {
-//            return chefDao.getChefs(current,page);
-//        }else if(categories!=null && neighborhoods == null){
-//            return chefDao.getChefsByCategory(categories,current,page);
-//        }else if(categories == null){
-//            return chefDao.getChefsByNeighborhood(neighborhoods,current,page);
-//        }
-//        return chefDao.getChefsByCategoryAndNeighborhood(categories,neighborhoods,current,page);
+        LOGGER.atDebug().setMessage("Getting chefs").log();
         if(icategories == null && ineighborhoods == null) {
             return chefDao.getChefs(current,page);
         }else if(icategories!=null && ineighborhoods == null){

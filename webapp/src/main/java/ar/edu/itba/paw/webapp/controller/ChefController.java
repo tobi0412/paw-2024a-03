@@ -84,13 +84,16 @@ public class ChefController {
         final ModelAndView mav = new ModelAndView("chef/mySales");
         List<Order> sales;
         if(code == 1) {
-            sales = orderService.getOrdersPendingConf(current.getId());
+            System.out.println("Traigo las pendientes");
+            sales = orderService.getOrdersPendingConf(current);
         }
         else if(code == 2) {
-            sales = orderService.getPaidOrders(current.getId());
+            System.out.println("Traigo las pagas");
+            sales = orderService.getPaidOrders(current);
         }
         else if(code == 3) {
-            sales = orderService.getFinishedOrders(current.getId());
+            System.out.println("Traigo las terminadas");
+            sales = orderService.getFinishedOrders(current);
         }
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();

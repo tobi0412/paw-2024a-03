@@ -14,13 +14,13 @@ public interface OrderService {
 
     Order create(User user, Chef chef, Timestamp date, int idDish, int cant, String baseUrl, Locale locale);
 
-    List<Order> getOrders(int userId);
+    List<Order> getOrders(User user);
 
-    List<Order> getOrdersPendingConf(int userId);
+    List<Order> getOrdersPendingConf(User user);
 
-    List<Order> getPaidOrders(int userId);
+    List<Order> getPaidOrders(User user);
 
-    List<Order> getFinishedOrders(int userId);
+    List<Order> getFinishedOrders(User user);
 
     Optional<Order> getOrderById(int id);
 

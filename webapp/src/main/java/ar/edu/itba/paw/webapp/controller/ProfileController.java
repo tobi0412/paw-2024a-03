@@ -93,7 +93,7 @@ public class ProfileController {
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
     public ModelAndView myOrders(@ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("profile/myOrders");
-        List<Order> orders = orderService.getOrders(current.getId());
+        List<Order> orders = orderService.getOrders(current);
         List<User> chefs = new ArrayList<>();
         for(Order order : orders) {
             order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));

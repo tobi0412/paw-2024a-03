@@ -90,30 +90,30 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Order> getOrders(int userId) {
-        LOGGER.atDebug().setMessage("Getting orders for user: {}").addArgument(userId).log();
-        return orderDao.getOrders(userId);
+    public List<Order> getOrders(User user) {
+        LOGGER.atDebug().setMessage("Getting orders for user: {}").addArgument(user).log();
+        return orderDao.getOrders(user);
     }
 
 
 
     @Transactional (readOnly = true)
     @Override
-    public List<Order> getOrdersPendingConf(int userId){
-        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(userId).log();
-        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,OrderStatus.PENDING_CONFIRMATION));
+    public List<Order> getOrdersPendingConf(User user){
+        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(user).log();
+        return getDetails(orderDao.getOrdersByFkOrderPayment(user,OrderStatus.PENDING_CONFIRMATION));
     }
     @Transactional (readOnly = true)
     @Override
-    public List<Order> getPaidOrders(int userId){
-        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(userId).log();
-        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,OrderStatus.PAYMENT_MADE));
+    public List<Order> getPaidOrders(User user){
+        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(user).log();
+        return getDetails(orderDao.getOrdersByFkOrderPayment(user,OrderStatus.PAYMENT_MADE));
     }
     @Transactional (readOnly = true)
     @Override
-    public List<Order> getFinishedOrders(int userId){
-        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(userId).log();
-        return getDetails(orderDao.getOrdersByFkOrderPayment(userId,OrderStatus.READY_FOR_PICKUP));
+    public List<Order> getFinishedOrders(User user){
+        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(user).log();
+        return getDetails(orderDao.getOrdersByFkOrderPayment(user,OrderStatus.READY_FOR_PICKUP));
     }
     @Transactional (readOnly = true)
     @Override

@@ -123,9 +123,9 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page, User user) {
-        Query query = em.createNativeQuery("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN :neigh AND fk_user !=:id");
-        query.setParameter("id",user.getId());
-        query.setParameter("neigh", Arrays.asList(neighborhood));
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_user != ?2 ");
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setParameter(2,user.getId());
         query.setFirstResult((page-1)*PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
         @SuppressWarnings("unchecked")
@@ -144,9 +144,9 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> getDishByCategory(Category[] category, int page, User user) {
-        Query query = em.createNativeQuery("SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN :cat AND fk_user !=:id");
-        query.setParameter("id",user.getId());
-        query.setParameter("cat", Arrays.asList(category));
+        Query query = em.createNativeQuery("SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN ?1 AND fk_user != ?2 ");
+        query.setParameter(1, Arrays.asList(category));
+        query.setParameter(2,user.getId());
         query.setFirstResult((page-1)*PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
         @SuppressWarnings("unchecked")

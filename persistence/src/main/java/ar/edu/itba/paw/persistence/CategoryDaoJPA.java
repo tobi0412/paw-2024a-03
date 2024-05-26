@@ -113,7 +113,6 @@ public class CategoryDaoJPA implements CategoryDao {
 
     @Override
     public List<Category> getCategoriesFromChef(Chef chef) {
-        System.out.println("Quiero las categories del chef: "+chef.getId());
         String sql = "SELECT DISTINCT c.id_category, c.name FROM Category c JOIN Dish d ON c.id_category = d.fk_category WHERE d.status = true AND d.deleted = false AND d.fk_user = ?1";
         List<Object[]> results = em.createNativeQuery(sql)
                 .setParameter(1, chef.getId())
