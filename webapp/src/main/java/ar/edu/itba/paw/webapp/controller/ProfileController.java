@@ -109,6 +109,7 @@ public class ProfileController {
                                        final BindingResult errors,
                                        @ModelAttribute("currentUser") User current) throws IOException {
         if(errors.hasErrors()) {
+            System.out.println("Ocurriero errores: "+errors.toString());
             return editChefProfile(form,current);
         }
         chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage());

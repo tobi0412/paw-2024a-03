@@ -3,10 +3,7 @@ package ar.edu.itba.paw.webapp.form;
 import ar.edu.itba.paw.webapp.validation.Image;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import javax.validation.constraints.*;
 
 public class EditChefForm {
 
@@ -33,7 +30,7 @@ public class EditChefForm {
     @NotEmpty
     private String description;
 
-    @Image
+    //@Image
     private MultipartFile image;
 
     public String getAddress() {

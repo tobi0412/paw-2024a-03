@@ -25,6 +25,34 @@
             <c:url value="/profile/editChefProfile" var="reg"/>
             <form:form action="${reg}" method="post" modelAttribute="EditChefForm" enctype="multipart/form-data">
                 <div class="row">
+                    <label for="firstName" class="form-label">
+                        <spring:message code="main.createUser.name"/>
+                        <spring:message code="main.createUser.name1" var="name"/>
+                        <form:input path="firstName" placeholder="${name}" type="text" class="form-control"/>
+                    </label>
+                    <form:errors path="firstName" element="p" cssClass="error"/>
+                </div>
+
+                <div class="row">
+                    <label for="lastName" class="form-label">
+                        <spring:message code="main.createUser.lname"/>
+                        <spring:message code="main.createUser.lname1" var="lname"/>
+                        <form:input path="lastName" placeholder="${lname}" type="text" class="form-control"/>
+                    </label>
+                    <form:errors path="lastName" element="p" cssClass="error"/>
+                </div>
+
+                <div class="row">
+                    <label for="phone">
+                        <spring:message code="main.createUser.phone"/>
+                        <spring:message code="main.createUser.phone1" var="phone"/>
+                        <form:input path="phone" placeholder="${phone}" type="text"/>
+                    </label>
+                    <form:errors path="phone" element="p" cssClass="error"/>
+                </div>
+
+
+                <div class="row">
                         <label for="address" class="form-label">
                             <spring:message  code="profile.registerChef.address"/>
                             <spring:message  code="profile.registerChef.address1" var="address"/>
@@ -38,7 +66,12 @@
                         <label><spring:message code="profile.registerChef.neighborhood"/></label>
                         <form:select path="fkNeighborhood">
                             <c:forEach var="neighborhood" items="${neighborhoods}">
-                                <option value="${neighborhood.id}">${neighborhood.name}</option>
+                                <c:if test="${EditChefForm.fkNeighborhood == neighborhood.id}">
+                                    <option value="${neighborhood.id}" selected>${neighborhood.name}</option>
+                                </c:if>
+                                <c:if test="${EditChefForm.fkNeighborhood != neighborhood.id}">
+                                    <option value="${neighborhood.id}">${neighborhood.name}</option>
+                                </c:if>
                             </c:forEach>
                         </form:select>
                     </div>

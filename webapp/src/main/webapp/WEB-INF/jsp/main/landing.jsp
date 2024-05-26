@@ -39,7 +39,7 @@
     <div class="row">
         <div class="col-2"></div>
         <div class="col-4">
-            <c:url var="landingChef" value="/landingChef"/>
+            <c:url var="landingChef" value="/landingChef/"/>
             <c:url var="chef" value="/media/cocinero.png"/>
             <a href="${landingChef}" class="btn btn-outline-dark">
                 <img src="${chef}" alt="Cocinero" height="100" width="100" class="centered-image">
@@ -47,7 +47,7 @@
             </a>
         </div>
         <div class="col-4">
-            <c:url var="landingDish" value="/landingDish"/>
+            <c:url var="landingDish" value="/landingDish/"/>
             <c:url var="dish" value="/media/plato.png" />
             <a href="${landingDish}" class="btn btn-outline-dark">
                 <img src="${dish}" alt="Plato" height="100" width="100">
