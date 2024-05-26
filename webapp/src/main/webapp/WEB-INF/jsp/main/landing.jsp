@@ -14,102 +14,134 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <%@ include file="../components/favicon.jsp" %>
 </head>
-<script>
-    function formatPrice(price) {
-        return Math.round(price).toLocaleString('es-ES');
-    }
-</script>
 <style>
-    .col-4 {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
+    body {
+        font-family: 'Bitter', serif;
+        background-color: #f8f9fa;
     }
-
-    .centered-image {
-        display: block;
+    .container {
+        margin-top: 40px;
+    }
+    .category-card {
+        text-align: center;
+        padding: 20px;
+        border-radius: 15px;
+        transition: transform 0.2s;
+    }
+    .category-card:hover {
+        transform: scale(1.05);
+    }
+    .category-card img {
+        margin-bottom: 10px;
+    }
+    .grid-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+    }
+    .product {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+        text-align: center;
+        width: 250px; /* Tamaño uniforme para las tarjetas */
+    }
+    .product:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+    .product img {
+        margin-bottom: 10px;
+        max-height: 120px;
+        object-fit: cover;
+    }
+    .product h3 {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .product p {
+        color: #666666;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .badge {
+        background-color: #fd0101;
+        margin-bottom: 5px;
     }
 </style>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
 <div class="container">
-
     <div class="row">
-        <div class="col-2"></div>
-        <div class="col-4">
+        <div class="col-12 text-center mb-4">
+            <h2>Explora nuestro menú</h2>
+            <p>Encuentra a los mejores chefs y platos destacados</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6 d-flex justify-content-center mb-4">
             <c:url var="landingChef" value="/landingChef/"/>
-            <c:url var="chef" value="/media/cocinero.png"/>
-            <a href="${landingChef}" class="btn btn-outline-dark">
-                <img src="${chef}" alt="Cocinero" height="100" width="100" class="centered-image">
+            <c:url var="chefImage" value="/media/cocinero.png"/>
+            <a href="${landingChef}" class="btn btn-outline-dark category-card">
+                <img src="${chefImage}" alt="Cocinero" height="100" width="100">
                 <h5>Chefs</h5>
             </a>
         </div>
-        <div class="col-4">
+        <div class="col-6 d-flex justify-content-center mb-4">
             <c:url var="landingDish" value="/landingDish/"/>
-            <c:url var="dish" value="/media/plato.png" />
-            <a href="${landingDish}" class="btn btn-outline-dark">
-                <img src="${dish}" alt="Plato" height="100" width="100">
+            <c:url var="dishImage" value="/media/plato.png"/>
+            <a href="${landingDish}" class="btn btn-outline-dark category-card">
+                <img src="${dishImage}" alt="Plato" height="100" width="100">
                 <h5>Dishes</h5>
             </a>
         </div>
-        <div class="col-2"></div>
     </div>
-    <br/>
-    <br/>
     <div class="row">
         <div class="col-12">
-            <div class="row">
-                <h4>Chefs destacados</h4>
-            </div>
-            <div class="row">
-                <div class="grid-container">
-                    <c:forEach var="chef" items="${chefs}">
-                            <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
-                            <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
-                                <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                    <c:url value="/getImage/${chef.fkImage}" var="imageUrl" />
-                                    <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                                </div>
-
-                                <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${chef.name}</h3>
-
-                                <c:forEach var="cat" items="${chef.categoryList}">
-
-                                    <span class="badge rounded-pill" style="background-color: #fd0101; margin-bottom: 5px;">${cat.name}</span>
-                                </c:forEach>
-                            </div>
-                    </c:forEach>
-                </div>
-            </div>
-            <br/>
-            <br/>
-        <!-- Grilla de platos -->
-            <div class="row">
-                <h4>Platos destacados</h4>
-            </div>
-            <div class="row">
-                <div class="grid-container">
-                    <c:forEach var="dish" items="${dishes}">
-                        <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
-                        <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
-                                <img src="${imageUrl}" alt="Imagen" style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                            </div>
-
-                            <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
-                            <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
+            <h4 class="mb-4">Chefs destacados</h4>
+            <div class="grid-container">
+                <c:forEach var="chef" items="${chefs}">
+                    <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
+                    <div class="product" onclick="window.location='${goToChefMenu}'" style="cursor: pointer">
+                        <div style="height: 120px; overflow: hidden;">
+                            <c:url value="/getImage/${chef.fkImage}" var="imageUrl" />
+                            <img src="${imageUrl}" alt="Imagen" style="height: 100%; display: block; margin: 0 auto;">
                         </div>
-                    </c:forEach>
-                </div>
+                        <h3>${chef.name}</h3>
+                        <c:forEach var="cat" items="${chef.categoryList}">
+                            <span class="badge rounded-pill">${cat.name}</span>
+                        </c:forEach>
+                    </div>
+                </c:forEach>
             </div>
-            <br/>
-            <br/>
         </div>
     </div>
-
+    <div class="row mt-5">
+        <div class="col-12">
+            <h4 class="mb-4">Platos destacados</h4>
+            <div class="grid-container">
+                <c:forEach var="dish" items="${dishes}">
+                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
+                    <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                        <div style="height: 120px; overflow: hidden;">
+                            <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
+                            <img src="${imageUrl}" alt="Imagen" style="height: 100%; display: block; margin: 0 auto;">
+                        </div>
+                        <h3>${dish.name}</h3>
+                        <p><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
+                    </div>
+                </c:forEach>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
@@ -118,7 +150,6 @@
 <%--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--%>
 
 <script>
-
     function validateSearch() {
         var searchInput = document.getElementById('search-input').value.trim();
         if (searchInput === '') {
@@ -144,11 +175,7 @@
         window.location.href = url.toString();
         event.preventDefault();
     }
-
-
-
-
-    </script>
+</script>
 
 </body>
 </html>

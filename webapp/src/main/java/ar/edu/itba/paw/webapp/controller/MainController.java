@@ -47,12 +47,12 @@ public class MainController  {
     @RequestMapping(method = RequestMethod.GET, path = "/")
     public ModelAndView showDishes() {
         final ModelAndView mav = new ModelAndView("main/landing");
-        List<Chef> chefs=chefService.getTopChefs(5);
+        List<Chef> chefs=chefService.getTopChefs(4);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
         mav.addObject("chefs", chefs);
-        mav.addObject("dishes", dishService.getTopDishes(5));
+        mav.addObject("dishes", dishService.getTopDishes(8));
         return mav;
     }
     @GetMapping("/getImage/{imageId}")
