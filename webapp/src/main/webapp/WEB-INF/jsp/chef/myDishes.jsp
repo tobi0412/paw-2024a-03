@@ -15,16 +15,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
+
+    <style>
+        .product.no-hover {
+            transition: none !important;
+        }
+
+        .product.no-hover:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .row{
+            --bs-gutter-x: none;
+        }
+    </style>
 </head>
 
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 <div class="row">
     <div>
-        <c:if test="${dishes.size()==0}">
+        <c:if test="${empty dishes}">
             <div class="text-center">
                 <h2>No tienes platos!</h2>
-                <c:url var="goHome" value="/landing" />
+                <c:url var="goHome" value="/" />
                 <c:url var="create" value="/dish/createDish" />
                 <a href="${create}">
                     <div class="col">
@@ -41,7 +56,7 @@
         <div class="grid-container" style="margin: 15px;">
             <c:forEach var="dish" items="${dishes}">
                 <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
-                <div class="product">
+                <div class="product no-hover" style=>
                     <div class="overlap"  style="position: relative;">
                         <div class="dropdown" style="position: absolute; top: 0; right: 0;">
                             <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style=" background-color: #fd0101; border-radius: 20px; align-content: flex-end">
@@ -149,10 +164,10 @@
 
 
 </div>
-<div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="20000" data-bs-autohide="true" style="background-color: #ff0101;">
+<div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="7500" data-bs-autohide="true" style="background-color: #ff0101;">
     <div class="d-flex">
         <div class="toast-body">
-            El plato se ha eliminado con exito
+            <spring:message code="chef.myDishes.deleted"/>
         </div>
         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>

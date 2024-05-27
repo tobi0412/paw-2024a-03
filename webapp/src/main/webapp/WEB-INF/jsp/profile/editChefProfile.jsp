@@ -101,9 +101,9 @@
 
                 <div class="row">
                     <div class="col">
-                        <c:url value="/" var="home"/>
+                        <c:url value="/profile/myProfile" var="goBack"/>
                         <center>
-                            <a href="${home}">
+                            <a href="${goBack}">
                                 <button class="button2">
                                     <spring:message code="dish.updateDish.cancel"/>
                                 </button>

@@ -82,7 +82,7 @@
 <div class="container">
     <div class="row">
         <div class="col-12 text-center mb-4">
-            <h2>Explora nuestro menú</h2>
+            <h2>Explorá nuestro catálogo</h2>
             <p>Encuentra a los mejores chefs y platos destacados</p>
         </div>
     </div>
@@ -106,7 +106,7 @@
     </div>
     <div class="row">
         <div class="col-12">
-            <h4 class="mb-4">Chefs destacados</h4>
+            <h4 class="mb-4 text-center">Chefs destacados</h4>
             <div class="grid-container">
                 <c:forEach var="chef" items="${chefs}">
                     <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
@@ -126,7 +126,7 @@
     </div>
     <div class="row mt-5">
         <div class="col-12">
-            <h4 class="mb-4">Platos destacados</h4>
+            <h4 class="mb-4 text-center">Platos destacados</h4>
             <div class="grid-container">
                 <c:forEach var="dish" items="${dishes}">
                     <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />

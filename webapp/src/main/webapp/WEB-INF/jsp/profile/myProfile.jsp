@@ -13,7 +13,6 @@
     <link href="${cssUrl}" rel="stylesheet"/>
     <style>
         body {
-            font-family: 'Bitter', serif;
             background-color: #f9f9f9;
         }
         .container-profile {
@@ -34,7 +33,6 @@
         .profile-image {
             max-width: 150px;
             height: 150px;
-            border-radius: 50%;
             overflow: hidden;
             margin-right: 20px;
         }
@@ -50,20 +48,6 @@
             border-radius: 10px;
             display: inline-block;
             margin-bottom: 10px;
-        }
-        .btn-custom {
-            background-color: #fd0101;
-            color: #ffffff;
-            border: none;
-            border-radius: 20px;
-            padding: 10px 20px;
-            margin: 10px 0;
-        }
-        .btn-custom:hover {
-            background-color: #c80000;
-        }
-        .text-info {
-            color: #ff0101;
         }
         .profile-content {
             display: flex;
@@ -90,18 +74,18 @@
         </c:if>
         <div class="profile-details">
             <div class="row">
-                <h6 class="text-info"><b><spring:message code="profile.myProfile.email"/>:</b> ${currentUser.email}</h6>
+                <h6><b><spring:message code="profile.myProfile.email"/>:</b> ${currentUser.email}</h6>
             </div>
             <div class="row">
-                <h6 class="text-info"><b><spring:message code="profile.myProfile.phone"/>:</b> ${currentUser.phoneNumber}</h6>
+                <h6><b><spring:message code="profile.myProfile.phone"/>:</b> ${currentUser.phoneNumber}</h6>
             </div>
             <c:if test="${currentUser.isChef == true}">
                 <div class="row">
-                    <h6 class="text-info"><b><spring:message code="profile.myProfile.address"/>:</b> ${currentUser.address}</h6>
+                    <h6><b><spring:message code="profile.myProfile.address"/>:</b> ${currentUser.address}</h6>
                 </div>
                 <br/>
                 <div class="row">
-                    <h6 class="text-info">${currentUser.description}</h6>
+                    <h6>${currentUser.description}</h6>
                 </div>
             </c:if>
         </div>
@@ -113,7 +97,7 @@
                 <div class="position-relative">
                     <c:url value="/profile/changePassword" var="changePassword" />
                     <a href="${changePassword}">
-                        <button class="btn-custom btn-block"><spring:message code="profile.changePassword.changePassword"/></button>
+                        <button class="btn button2"><spring:message code="profile.changePassword.changePassword"/></button>
                     </a>
                 </div>
             </div>
@@ -121,7 +105,7 @@
                 <div class="position-relative">
                     <c:url value="/profile/editChefProfile" var="editProf" />
                     <a href="${editProf}">
-                        <button class="btn-custom btn-block"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                        <button class="btn button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
                     </a>
                 </div>
             </div>
@@ -131,7 +115,7 @@
                 <div class="position-relative">
                     <c:url value="/profile/changePassword" var="changePassword" />
                     <a href="${changePassword}">
-                        <button class="btn-custom btn-block"><spring:message code="profile.changePassword.changePassword"/></button>
+                        <button class="btn button2"><spring:message code="profile.changePassword.changePassword"/></button>
                     </a>
                 </div>
             </div>

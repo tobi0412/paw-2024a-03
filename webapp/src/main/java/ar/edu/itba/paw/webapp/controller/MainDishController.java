@@ -67,9 +67,8 @@ public class MainDishController {
         mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
         return mav;
     }
-    @RequestMapping(method = RequestMethod.GET, path = "/landingDish/searchDish")
-    public ModelAndView searchDish(@Valid @ModelAttribute("search") SearchForm form,
-                                   final BindingResult errors,
+    @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
+    public ModelAndView searchDish(@ModelAttribute("search") SearchForm form,
                                    @ModelAttribute("currentUser") User current)  {
 
         final ModelAndView mav = new ModelAndView("main/landingDish");

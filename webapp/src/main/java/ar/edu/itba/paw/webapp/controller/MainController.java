@@ -11,6 +11,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +30,7 @@ import java.util.*;
 @Controller
 public class MainController  {
 
+    //private final AuthenticationManager authenticationManager;
     private final DishService dishService;
     private final CategoryService categoryService;
     private final ImageService imageService;
@@ -35,12 +40,13 @@ public class MainController  {
     protected int currentPage = 1;
 
     @Autowired
-    public MainController(final UserService userService, final DishService dishService, final ImageService imageService, final CategoryService categoryService, final ChefService chefService) {
+    public MainController(final UserService userService, final DishService dishService, final ImageService imageService, final CategoryService categoryService, final ChefService chefService/*, final AuthenticationManager authenticationManager*/) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.imageService = imageService;
         this.userService = userService;
         this.chefService = chefService;
+       // this.authenticationManager = authenticationManager;
     }
 
 
@@ -83,6 +89,11 @@ public class MainController  {
             return register(form);
         }
         userService.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
+
+//        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getMail(), form.getPassword());
+//        Authentication authentication = authenticationManager.authenticate(token);
+//        SecurityContextHolder.getContext().setAuthentication(authentication);
+
         return new ModelAndView("/main/welcome");
 
     }

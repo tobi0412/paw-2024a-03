@@ -60,8 +60,7 @@ public class MainChefController {
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchChef")
-    public ModelAndView searchChef(@Valid @ModelAttribute("search") SearchForm form,
-                                   final BindingResult errors,
+    public ModelAndView searchChef(@ModelAttribute("search") SearchForm form,
                                    @ModelAttribute("currentUser") User current)  {
 
         final ModelAndView mav = new ModelAndView("main/landingChef");

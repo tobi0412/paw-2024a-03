@@ -29,7 +29,7 @@
                 <c:url value="/searchChef" var="searchChef"/>
                 <form:form action="${searchChef}" method="get" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
                     <div class="input-group mb-3">
-                        <spring:message code="main.landing.filterByName" var="searchPlaceholder" />
+                        <spring:message code="main.landing.filterByChefName" var="searchPlaceholder" />
                         <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${searchPlaceholder}" />
                         <div class="input-group-append">
                             <button class="button" type="submit"><spring:message code="main.landing.search"/></button>
@@ -94,7 +94,7 @@
         </c:if>
         <c:if test="${isSearch}">
              <div class="col-12">
-                 <c:if test="${chefs.size() > 0}">
+                 <c:if test="${not empty chefs}">
                     <h3><spring:message arguments="${searchResult}" code="main.landing.searchResult"/> </h3>
                  </c:if>
                  <c:if test="${chefs.size() == 0}">
@@ -104,7 +104,48 @@
 
         </c:if>
         <!-- Grilla de chefs-->
-            <c:if test="${chefs.size() > 0}">
+                 <c:if test="${not empty chefs}">
+                     <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
+                         <div class="row">
+                             <div class="col">
+                                 <h6><spring:message code="main.landing.appliedFilters"/></h6>
+                             </div>
+                             <div class="d-flex flex-row mb-3">
+                                 <c:forEach var="neighborhood" items="${neighborhoods}">
+                                     <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
+                                         <c:if test="${selectedNeighb == neighborhood.id}">
+                                             <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
+                                                     ${neighborhood.name}
+                                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                                     <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+                                                 </svg>
+                                             </button>
+                                         </c:if>
+                                     </c:forEach>
+                                 </c:forEach>
+                                 <c:forEach var="category" items="${categories}">
+                                     <c:forEach var="selectedCat" items="${selectedCats}">
+                                         <c:if test="${selectedCat == category.id}">
+                                             <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
+                                                 <spring:message code="bd.${category.name}"/>
+                                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                                     <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
+                                                 </svg>
+                                             </button>
+                                         </c:if>
+                                     </c:forEach>
+                                 </c:forEach>
+                             </div>
+                         </div>
+                         <c:if test="${empty chefs}">
+                             <div class="text-center">
+                                 <h2><spring:message code="main.landing.noResultsFound"/></h2>
+                             </div>
+                         </c:if>
+                     </c:if>
+
+                 </c:if>
+            <c:if test="${not empty chefs}">
                 <h4><spring:message code="main.landing.chefs"/></h4>
                 <div class="grid-container">
                     <c:forEach var="chef" items="${chefs}">
@@ -128,51 +169,10 @@
                 </div>
             </c:if>
 
-        <!-- Grilla de platos -->
-                 <c:if test="${chefs.size()>0}">
-            <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
-                <div class="row">
-                    <div class="col">
-                        <h6><spring:message code="main.landing.appliedFilters"/></h6>
-                    </div>
-                    <div class="d-flex flex-row mb-3">
-                        <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
-                                <c:if test="${selectedNeighb == neighborhood.id}">
-                                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
-                                                ${neighborhood.name}
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                                        </svg>
-                                    </button>
-                                </c:if>
-                            </c:forEach>
-                        </c:forEach>
-                        <c:forEach var="category" items="${categories}">
-                            <c:forEach var="selectedCat" items="${selectedCats}">
-                                <c:if test="${selectedCat == category.id}">
-                                        <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
-                                            <spring:message code="bd.${category.name}"/>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
-                                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                                                </svg>
-                                        </button>
-                                </c:if>
-                            </c:forEach>
-                        </c:forEach>
-                    </div>
-                </div>
-                <c:if test="${chefs.size()==0}">
-                    <div class="text-center">
-                        <h2><spring:message code="main.landing.noResultsFound"/></h2>
-                    </div>
-                </c:if>
-            </c:if>
 
-                 </c:if>
             <br/>
             <br/>
-                 <c:if test="${chefs.size()>0}">
+                 <c:if test="${not empty chefs}">
             <div class="row">
                 <nav aria-label="Page navigation example">
                     <ul class="pagination justify-content-center">

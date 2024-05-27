@@ -29,7 +29,7 @@
                 <c:url value="/searchDish" var="searchDish"/>
                 <form:form action="${searchDish}" method="get" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
                     <div class="input-group mb-3">
-                        <spring:message code="main.landing.filterByName" var="searchPlaceholder" />
+                        <spring:message code="main.landing.filterByDishName" var="searchPlaceholder" />
                         <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${searchPlaceholder}" />
                         <div class="input-group-append">
                             <button class="button" type="submit"><spring:message code="main.landing.search"/></button>
@@ -105,7 +105,7 @@
         </c:if>
 
         <!-- Grilla de platos -->
-                 <c:if test="${dishes.size()>0}">
+                 <c:if test="${not empty dishes}">
             <h4><spring:message code="main.landing.dishes"/></h4>
             <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                 <div class="row">
@@ -139,7 +139,7 @@
                         </c:forEach>
                     </div>
                 </div>
-                <c:if test="${dishes.size()==0}">
+                <c:if test="${empty dishes}">
                     <div class="text-center">
                         <h2><spring:message code="main.landing.noResultsFound"/></h2>
                     </div>
@@ -163,7 +163,7 @@
                  </c:if>
             <br/>
             <br/>
-                 <c:if test="${dishes.size()>0}">
+                 <c:if test="${not empty dishes}">
             <div class="row">
                 <nav aria-label="Page navigation example">
                     <ul class="pagination justify-content-center">
