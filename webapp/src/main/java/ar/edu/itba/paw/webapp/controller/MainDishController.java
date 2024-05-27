@@ -47,6 +47,9 @@ public class MainDishController {
             @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
             @RequestParam(value = "category", required = false) int[] category,
+            @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
+            @RequestParam(value="minPrice", required = false, defaultValue = "0") int minPrice,
+            @RequestParam(value="maxPrice", required = false, defaultValue = "0") int maxPrice,
             @ModelAttribute("currentUser") User current) {
 
         currentPage = page;
@@ -56,7 +59,7 @@ public class MainDishController {
         final ModelAndView mav = new ModelAndView("main/landingDish");
         List <Dish> list= dishService.getDishes(category, neighborhood,currentPage,current);
         if(list.isEmpty() && currentPage != 1){
-            return showDishes(1,neighborhood,category,current);
+            return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice, current);
         }
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
@@ -65,6 +68,9 @@ public class MainDishController {
         mav.addObject("page", currentPage);
         mav.addObject("dishes", list);
         mav.addObject("isSearch",false);
+        mav.addObject("orderBy", orderBy);
+        mav.addObject("minPrice", minPrice);
+        mav.addObject("maxPrice", maxPrice);
         mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
         return mav;
     }
@@ -86,9 +92,12 @@ public class MainDishController {
     public ModelAndView showDishes(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
             @RequestParam(value = "category", required = false) int[] category,
+            @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
+            @RequestParam(value="minPrice", required = false, defaultValue = "0") int minPrice,
+            @RequestParam(value="maxPrice", required = false, defaultValue = "0") int maxPrice,
             @ModelAttribute("currentUser") User current) {
 
-        return showDishes(0, neighborhood, category,current);
+        return showDishes(0, neighborhood, category, orderBy, minPrice, maxPrice, current);
     }
 
 

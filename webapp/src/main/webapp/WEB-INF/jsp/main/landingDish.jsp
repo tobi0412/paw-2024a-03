@@ -43,7 +43,23 @@
     <div class="row">
         <c:if test="${!isSearch}">
         <div class="col-2">
-            <form method="get">
+            <c:url var="landingDish" value="/landingDish"/>
+            <form method="get" action="${landingDish}">
+            <div class="row">
+                <h6>Precio</h6>
+            </div>
+            <div class="row">
+                <div class="col-5">
+                    <input id="minPrice" name="minPrice" placeholder="Min" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${minPrice != 0}">value="${minPrice}"</c:if> >
+                </div>
+                <div class="col-1">
+                    <p>-</p>
+                </div>
+                <div class="col-5">
+                    <input id="maxPrice" name="maxPrice" placeholder="Max" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${maxPrice != 0}">value="${maxPrice}"</c:if> >
+                </div>
+            </div>
+
                 <div class="row">
                     <h6><spring:message code="main.landing.filterByNeighborhood"/></h6>
                 </div>
@@ -86,8 +102,8 @@
                 </div>
 
                 <button class="apply-button"><spring:message code="main.landing.applyFilters"/></button>
-                <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
-                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood')"><spring:message code="main.landing.clearFilters"/></button>
+                <c:if test="${not empty selectedNeighbs or not empty selectedCats or minPrice != 0 or maxPrice != 0 or orderBy!=0}">
+                    <button class="apply-button" style="margin-top:5px" onClick="removeFilters('category', 'neighborhood', 'maxPrice', 'minPrice', 'orderBy')"><spring:message code="main.landing.clearFilters"/></button>
                 </c:if>
             </form>
         </div>
@@ -109,7 +125,43 @@
 
         <!-- Grilla de platos -->
                  <c:if test="${not empty dishes}">
-            <h4><spring:message code="main.landing.dishes"/></h4>
+
+                         <div class="row justify-content-between">
+                             <div class="col-8">
+                                <h4><spring:message code="main.landing.dishes"/></h4>
+                             </div>
+                             <div class="col-4">
+                                 <div class="row align-items-center justify-content-end">
+                                     <div class="col float-end text-end">
+                                         <h6>Ordenar por</h6>
+                                     </div>
+                                     <div class="col">
+                                         <div class="dropdown mb-2">
+                                             <button class="btn dropdown-toggle" id="ordenarPorDropdown" type="button"
+                                                     data-bs-toggle="dropdown" aria-expanded="false">
+                                                 <c:if test="${orderBy == 1}">Menor precio</c:if>
+                                                 <c:if test="${orderBy == -1}">Mayor precio</c:if>
+                                                 <c:if test="${orderBy == 0}">Seleccionar</c:if>
+                                             </button>
+                                             <ul class="dropdown-menu dropdown">
+                                                 <li><a id="menorPrecio"
+                                                        class="dropdown-item <c:if test="${orderBy == 1}"> active </c:if>"
+                                                        onClick="updateURLParameter('orderBy', 1)"
+                                                        >Menor precio
+                                                 </a></li>
+                                                 <li><a id="mayorPrecio"
+                                                        class="dropdown-item <c:if test="${orderBy == -1}"> active </c:if>"
+                                                        onClick="updateURLParameter('orderBy', -1)"
+                                                        >Mayor precio
+                                                 </a></li>
+                                             </ul>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+                         </div>
+
+
             <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                 <div class="row">
                     <div class="col">
@@ -255,18 +307,26 @@
         window.location.href = url.toString();
     }
 
-    function removeFilters(paramName1, paramName2) {
+    function removeFilters(paramName1, paramName2, paramName3, paramName4, paramName5) {
         var url = new URL(window.location.href);
         var searchParams = new URLSearchParams(url.search);
         searchParams.delete(paramName1);
         searchParams.delete(paramName2);
+        searchParams.delete(paramName3);
+        searchParams.delete(paramName4);
+        searchParams.delete(paramName5);
         url.search = searchParams.toString();
         window.location.href = url.toString();
         event.preventDefault();
     }
 
-
-
+    function updateURLParameter(paramName, paramValue) {
+        var url = new URL(window.location.href);
+        var searchParams = new URLSearchParams(url.search);
+        searchParams.set(paramName, paramValue);
+        url.search = searchParams.toString();
+        window.location.href = url.toString();
+    }
 
     </script>
 
