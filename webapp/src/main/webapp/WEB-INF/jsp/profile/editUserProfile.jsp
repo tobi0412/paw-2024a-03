@@ -1,0 +1,83 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+
+<html>
+
+    <head>
+        <c:url var="cssCreateDishUrl" value="/css/createDish.css" />
+        <link href="${cssCreateDishUrl}" rel="stylesheet"/>
+        <c:url var="cssUrl" value="/css/style.css" />
+        <link href="${cssUrl}" rel="stylesheet"/>
+
+        <title>LunchBox</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+        <%@ include file="../components/favicon.jsp" %>
+    </head>
+    <c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
+    <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
+
+        <div class="container-createDish">
+            <h2><spring:message code="profile.registerChef.editChef"/></h2>
+            <c:url value="/profile/editUserProfile" var="reg"/>
+            <form:form action="${reg}" method="post" modelAttribute="EditUserForm" enctype="multipart/form-data">
+                <div class="row">
+                    <label for="firstName" class="form-label">
+                        <spring:message code="main.createUser.name"/>
+                        <spring:message code="main.createUser.name1" var="name"/>
+                        <form:input path="firstName" placeholder="${name}" type="text" class="form-control"/>
+                    </label>
+                    <form:errors path="firstName" element="p" cssClass="error"/>
+                </div>
+
+                <div class="row">
+                    <label for="lastName" class="form-label">
+                        <spring:message code="main.createUser.lname"/>
+                        <spring:message code="main.createUser.lname1" var="lname"/>
+                        <form:input path="lastName" placeholder="${lname}" type="text" class="form-control"/>
+                    </label>
+                    <form:errors path="lastName" element="p" cssClass="error"/>
+                </div>
+
+                <div class="row">
+                    <label for="phone">
+                        <spring:message code="main.createUser.phone"/>
+                        <spring:message code="main.createUser.phone1" var="phone"/>
+                        <form:input path="phone" placeholder="${phone}" type="text"/>
+                    </label>
+                    <form:errors path="phone" element="p" cssClass="error"/>
+                </div>
+
+            <center>
+                    <div class="col-4">
+                        <input type="submit" class="button2" value=<spring:message code="main.createUser.send"/>>
+                    </div>
+            </center>
+            </form:form>
+
+                <div class="row">
+                    <div class="col">
+                        <c:url value="/profile/myProfile" var="goBack"/>
+                        <center>
+                            <a href="${goBack}">
+                                <button class="button2">
+                                    <spring:message code="dish.updateDish.cancel"/>
+                                </button>
+                            </a>
+                        </center>
+                    </div>
+                </div>
+            <br/>
+            <br/>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+
+    </body>
+</html>
+
+
+

@@ -85,4 +85,9 @@ public class UserServiceImpl implements UserService {
         return userDao.getUserName(idUser);
     }
 
+    @Transactional(readOnly = false)
+    @Override
+    public User editUser(int id, String firstName, String lastName, String phone){
+        return userDao.editUser(id, firstName, lastName, phone);
+    }
 }

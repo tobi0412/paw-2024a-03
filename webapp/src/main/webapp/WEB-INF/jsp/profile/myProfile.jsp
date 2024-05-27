@@ -92,7 +92,7 @@
     </div>
     <br/>
     <div class="row text-center">
-        <c:if test="${currentUser.isChef == true}">
+
             <div class="col-6">
                 <div class="position-relative">
                     <c:url value="/profile/changePassword" var="changePassword" />
@@ -102,24 +102,24 @@
                 </div>
             </div>
             <div class="col-6">
-                <div class="position-relative">
-                    <c:url value="/profile/editChefProfile" var="editProf" />
-                    <a href="${editProf}">
-                        <button class="btn button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
-                    </a>
-                </div>
+                <c:if test="${currentUser.isChef == true}">
+                    <div class="position-relative">
+                        <c:url value="/profile/editChefProfile" var="editProf" />
+                        <a href="${editProf}">
+                            <button class="btn button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                        </a>
+                    </div>
+                </c:if>
+                <c:if test="${currentUser.isChef == false}">
+                    <div class="position-relative">
+                        <c:url value="/profile/editUserProfile" var="editUProf" />
+                        <a href="${editUProf}">
+                            <button class="btn button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                        </a>
+                    </div>
+                </c:if>
             </div>
-        </c:if>
-        <c:if test="${currentUser.isChef == false}">
-            <div class="col-12">
-                <div class="position-relative">
-                    <c:url value="/profile/changePassword" var="changePassword" />
-                    <a href="${changePassword}">
-                        <button class="btn button2"><spring:message code="profile.changePassword.changePassword"/></button>
-                    </a>
-                </div>
-            </div>
-        </c:if>
+
     </div>
 </div>
 

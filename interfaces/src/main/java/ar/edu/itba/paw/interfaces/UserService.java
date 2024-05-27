@@ -20,4 +20,6 @@ public interface UserService {
 
     String getUserName (int idUser);
 
+    User editUser(int id, String firstName, String lastName, String phone);
+
 }

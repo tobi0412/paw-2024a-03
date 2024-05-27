@@ -63,6 +63,17 @@ public class UserDaoJPA implements UserDao {
 //            em.merge(user);
         }
     }
+
+    @Override
+    public User editUser(int id, String firstName, String lastName, String phone){
+        User user = em.find(User.class, id);
+        if (user != null) {
+            user.setFirstName(firstName);
+            user.setLastName(lastName);
+            user.setPhoneNumber(phone);
+        }
+        return user;
+    }
     @Override
     public String getUserName(int idUser) {
         User user = em.find(User.class, idUser);

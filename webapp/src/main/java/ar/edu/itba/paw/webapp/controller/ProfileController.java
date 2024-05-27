@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -109,7 +110,6 @@ public class ProfileController {
                                        final BindingResult errors,
                                        @ModelAttribute("currentUser") User current) throws IOException {
         if(errors.hasErrors()) {
-            System.out.println("Ocurriero errores: "+errors.toString());
             return editChefProfile(form,current);
         }
         chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage());
@@ -133,6 +133,29 @@ public class ProfileController {
         return mav;
     }
 
+    @RequestMapping(method = RequestMethod.POST, path ="/profile/editUserProfile")
+    public ModelAndView editUserProfile(@Valid @ModelAttribute("EditUserForm") EditUserForm form,
+                                        final BindingResult errors,
+                                        @ModelAttribute("currentUser") User current){
+        if(errors.hasErrors()) {
+            return editUserProfile(form,current);
+        }
+        userService.editUser(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone());
+        return new ModelAndView("redirect:/profile/myProfile");
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path="/profile/editUserProfile")
+    public ModelAndView editUserProfile(@ModelAttribute("EditUserForm") EditUserForm form,
+                                        @ModelAttribute("currentUser") User current){
+        final ModelAndView mav = new ModelAndView("profile/editUserProfile");
+        User user = userService.findById(current.getId()).orElseThrow(UserNotFoundException::new);
+        if(form.getFirstName()==null && form.getLastName()==null && form.getPhone()==null){
+            form.setFirstName(user.getFirstName());
+            form.setLastName(user.getLastName());
+            form.setPhone(user.getPhoneNumber());
+        }
+        return mav;
+    }
     private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +

@@ -56,6 +56,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                     .antMatchers("/getImage/{imageId}","/","/landingDish/{page}","/landingDish/","/landingDish","/landingChef","/landingChef/{page}","/landingChef/").permitAll()
                     .antMatchers("/register","/login").anonymous()
                     .antMatchers("/profile/registerChef","/profile/changePassword","/profile/myProfile","/profile/myOrders").hasAnyRole("PROFILE")
+                    .antMatchers("profile/editChefProfile").hasAnyRole("EDITCHEFPROFILE")
+                    .antMatchers("profile/editUserProfile").hasAnyRole("EDITUSERPROFILE")
                     .antMatchers("/profile/updateStatusPayment/{idOrder}/{newStatus}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
                     .antMatchers("/order/orderDetail/{idOrder}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
                     .antMatchers("/order/saleDetail/{saleId}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.saleBelongs(#saleId)"))

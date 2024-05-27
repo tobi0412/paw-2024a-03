@@ -19,5 +19,8 @@ public interface UserDao {
     void setIsChef(int idUser);
 
     String getUserName (int idUser);
+
+    User editUser(int id, String firstName, String lastName, String phone);
+
 }
 
