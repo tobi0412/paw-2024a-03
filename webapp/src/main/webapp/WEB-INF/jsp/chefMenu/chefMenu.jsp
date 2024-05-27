@@ -58,6 +58,8 @@
     }
 
     function agregar(name, cant, id, price, stock) {
+        document.getElementById("div-total").style.display = "block";
+
         // x el formato de los Double en java, todos los precios los pasa multiplicados x 10
         price = price / 10;
         var toastElement = document.getElementById('noStockToast');
@@ -119,6 +121,7 @@
         }
         console.log(JSON.stringify(order));
     }
+    
 
     function eliminarDelCarrito(id) {
         var itemToRemove = document.getElementById("item_" + id);
@@ -127,7 +130,10 @@
 
             // Filtrar el carrito para eliminar el elemento con el ID dado
             order = order.filter(item => item.id !== id);
+            if(order.length === 0){
+                document.getElementById("div-total").style.display = "none";
 
+            }
             // Actualizar el precio total
             actualizarPrecioTotal();
         }
@@ -456,26 +462,21 @@
                     </div>
                 </div>
             </div>
-            <div class="mx-1">
+            <div class="mx-1" id="div-total" style="display:none;">
                 <h3><spring:message code="chefMenu.chefMenu.myCart"/></h3>
-                <ol class="list-group list-group-numbered" id="carrito">
-
-
-                </ol>
+                <ol class="list-group list-group-numbered" id="carrito"></ol>
                 <div class="d-flex justify-content-between">
                     <h4>Total</h4>
                     <h4 class="me-1">$ <b id="precio-total"> 0 </b></h4>
                 </div>
 
-
                 <c:url value="/chefMenu/makeOrder" var="makeOrder"/>
                 <form:form action="${makeOrder}" method="post" modelAttribute="json">
                     <input type="hidden" id="orderInput" name="json" value="">
-                    <input type="submit" class="button" value=
-                        <spring:message code="chefMenu.chefMenu.Order"/> id="pedirBtn" disabled>
-
+                    <input type="submit" class="button" value=<spring:message code="chefMenu.chefMenu.Order"/> id="pedirBtn" disabled>
                 </form:form>
             </div>
+
         </div>
     </div>
 

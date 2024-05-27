@@ -20,6 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -48,6 +49,7 @@ public class MainDishController {
             @RequestParam(value = "category", required = false) int[] category,
             @ModelAttribute("currentUser") User current) {
 
+        System.out.println("Los barrios son: "+ Arrays.toString(neighborhood));
         currentPage = page;
         if(currentPage < 1){
             currentPage = 1;
