@@ -259,13 +259,13 @@
 
                                 <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
                                 <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
-                                    <spring:message arguments="${mainDish.price}" code="chefMenu.chefMenu.price"
-                                                    htmlEscape="true"/></p>
+                                    <spring:message arguments="${mainDish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/>
+                                </p>
                             </div>
                             <div class="row">
                                 <div class="col">
-                                    <input type="number" id="cantidadInput${mainDish.id}" placeholder=
-                                        <spring:message code="chefMenu.chefMenu.quantity"/>/>
+                                    <spring:message code="chefMenu.chefMenu.quantity" var="placePrice"/>
+                                    <input type="number" id="cantidadInput${mainDish.id}" placeholder="${placePrice}"/>
                                 </div>
                                 <div class="col">
                                     <button class="button2 mt-2"

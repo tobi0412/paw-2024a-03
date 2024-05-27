@@ -38,7 +38,7 @@
     </div>
     <div>
         <h3><spring:message code="errors.error403.pageIsPrivate"/></h3>
-        <c:url var="goBack" value="/landing"/>
+        <c:url var="goBack" value="/"/>
         <a href="${goBack}">
             <button class="button"><spring:message code="errors.backToHome"/></button>
         </a>

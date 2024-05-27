@@ -21,7 +21,7 @@
         <div class="text-center">
             <div class="text-center">
                 <h2><spring:message code="profile.myOrders.noOrdersYet"/></h2>
-                <c:url var="goHome" value="/landing" />
+                <c:url var="goHome" value="/" />
                 <a href="${goHome}">
                     <div class="col">
                         <button class="button2" style="margin-top:10px;"><spring:message code="profile.myOrders.backToHome"/></button>

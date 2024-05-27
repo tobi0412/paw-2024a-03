@@ -10,9 +10,9 @@ import java.io.Serializable;
 public class User implements Serializable{
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_user_seq")
     @Column(name="id_user", nullable = false)
-    @SequenceGenerator(sequenceName = "users_id_seq", name = "users_id_seq", allocationSize = 1)
+    @SequenceGenerator(sequenceName = "users_id_user_seq", name = "users_id_user_seq", allocationSize = 1)
     private int id;
 
     @Column(name="first_name", nullable = false, length = 255)

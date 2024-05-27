@@ -9,9 +9,9 @@ public class Neighborhood {
 
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "neighborhood_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "neighborhood_id_neighborhood_seq")
     @Column(name="id_neighborhood", nullable = false)
-    @SequenceGenerator(sequenceName = "neighborhood_id_seq", name = "neighborhood_id_seq", allocationSize = 1)
+    @SequenceGenerator(sequenceName = "neighborhood_id_neighborhood_seq", name = "neighborhood_id_neighborhood_seq", allocationSize = 1)
     private int idNeighborhood;
 
     @Column(name="name", nullable = false)

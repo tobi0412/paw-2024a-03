@@ -8,9 +8,9 @@ import java.text.DecimalFormat;
 public class Dish {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "dish_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "dish_id_dish_seq")
     @Column(name="id_dish", nullable = false)
-    @SequenceGenerator(sequenceName = "dish_id_seq", name = "dish_id_seq", allocationSize = 1)
+    @SequenceGenerator(sequenceName = "dish_id_dish_seq", name = "dish_id_dish_seq", allocationSize = 1)
     private int dishId;
 
     @Column(nullable = false, length = 255)

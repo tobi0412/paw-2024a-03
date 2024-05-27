@@ -38,7 +38,7 @@
     </div>
     <div>
         <h3><spring:message code="errors.error500.serverProblem"/></h3>
-        <c:url var="goBack" value="/landing"/>
+        <c:url var="goBack" value="/"/>
         <a href="${goBack}">
             <button class="button"><spring:message code="errors.backToHome"/></button>
         </a>

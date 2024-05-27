@@ -8,9 +8,9 @@ public class Category {
 
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "category_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "category_id_category_seq")
     @Column(name="id_category", nullable = false)
-    @SequenceGenerator(sequenceName = "category_id_seq", name = "category_id_seq", allocationSize = 1)
+    @SequenceGenerator(sequenceName = "category_id_category_seq", name = "category_id_category_seq", allocationSize = 1)
     private int idCategory;
 
     @Column(nullable = false)

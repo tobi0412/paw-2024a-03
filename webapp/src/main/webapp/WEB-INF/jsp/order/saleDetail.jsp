@@ -45,7 +45,7 @@
 
         <c:if test="${not empty errorMessage}">
         <h2>${errorMessage}</h2>
-            <c:url var="goBack" value="/landing"/>
+            <c:url var="goBack" value="/chef/mySales"/>
         <a href="${goBack}">
             <button><spring:message code="errors.backToHome"/></button>
         </a>

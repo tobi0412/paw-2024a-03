@@ -50,7 +50,7 @@
                 </div>
                 <div class="row mt-4">
                     <div class="col">
-                        <c:url var="goBack" value="/landing"/>
+                        <c:url var="goBack" value="/landingDish"/>
                         <a href="${goBack}">
                             <button class="w-100 button"><spring:message code="myDishes.showSelectedDish.goBack"/></button>
                         </a>
@@ -80,7 +80,7 @@
                 </c:if>
                 <c:if test="${not empty errorMessage}">
                     <h2>${errorMessage}</h2>
-                    <c:url var="goBack" value="/landing"/>
+                    <c:url var="goBack" value="/"/>
                     <a href="${goBack}">
                         <button><spring:message code="myDishes.showSelectedDish.goBack"/></button>
                     </a>

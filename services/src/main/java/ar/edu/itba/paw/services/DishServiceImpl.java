@@ -34,10 +34,15 @@ public class DishServiceImpl implements DishService {
     @Override
     public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, MultipartFile image, Chef chef) throws IOException {
         LOGGER.atDebug().setMessage("Creating dish {}.").addArgument(name).log();
+        int newFk = imageService.uploadImage(image);
+        if(newFk > 0) {
+            Dish dish = dishDao.create(name, category, description, stock, status, price, step, newFk, chef);
+            return dish;
+        }
+        else{
+            return null;
+        }
 
-        Dish dish = dishDao.create(name, category, description, stock, status, price, step,  1, chef);
-        //updateDish(dish.getId(),name,category,description,stock,price,step,image);
-        return dish;
     }
     @Transactional (readOnly = false)
     @Override

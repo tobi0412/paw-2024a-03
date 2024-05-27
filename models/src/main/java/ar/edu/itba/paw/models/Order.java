@@ -9,9 +9,9 @@ import java.util.List;
 public class Order {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "orders_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "orders_id_order_seq")
     @Column(name="id_order", nullable = false)
-    @SequenceGenerator(sequenceName = "orders_id_seq", name = "orders_id_seq", allocationSize = 1)
+    @SequenceGenerator(sequenceName = "orders_id_order_seq", name = "orders_id_order_seq", allocationSize = 1)
     private int idOrder;
 
     @ManyToOne

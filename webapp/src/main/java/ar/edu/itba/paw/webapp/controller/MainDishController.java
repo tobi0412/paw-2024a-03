@@ -49,7 +49,6 @@ public class MainDishController {
             @RequestParam(value = "category", required = false) int[] category,
             @ModelAttribute("currentUser") User current) {
 
-        System.out.println("Los barrios son: "+ Arrays.toString(neighborhood));
         currentPage = page;
         if(currentPage < 1){
             currentPage = 1;
@@ -88,7 +87,6 @@ public class MainDishController {
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
             @RequestParam(value = "category", required = false) int[] category,
             @ModelAttribute("currentUser") User current) {
-
 
         return showDishes(0, neighborhood, category,current);
     }

@@ -51,17 +51,19 @@
                     <div class="form-check lista-scroll">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
                             <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="n${neighborhood.id}"
-                            <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
-                                   <c:if test="${selectedNeighb == neighborhood.id}">checked</c:if>
-                            </c:forEach>>
-                            <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
+                                <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
+                                       <c:if test="${selectedNeighb == neighborhood.id}">checked</c:if>
+                                </c:forEach>
+                            />
+                            <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">
+                                    ${neighborhood.name} <span>(${neighborhood.cant})</span>
+                            </label>
+                            <br>
                         </c:forEach>
                     </div>
                 </div>
-                <div class="row">
-                    <br>
-                </div>
-                <div class="row">
+
+                <div class="row mt-5">
                     <h6><spring:message code="main.landing.filterByCategory"/></h6>
                 </div>
                 <div class="row">
@@ -69,9 +71,10 @@
                         <c:forEach var="category" items="${categories}">
 
                             <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
-                            <c:forEach var="selectedCat" items="${selectedCats}">
-                                   <c:if test="${selectedCat == category.id}">checked</c:if>
-                            </c:forEach>>
+                                <c:forEach var="selectedCat" items="${selectedCats}">
+                                       <c:if test="${selectedCat == category.id}">checked</c:if>
+                                </c:forEach>
+                            >
 
                             <label class="form-check-label" for="c${category.id}" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(${category.cant})</span></label><br>
                         </c:forEach>
