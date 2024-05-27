@@ -161,6 +161,89 @@ public class DishDaoJPA implements DishDao {
 
         return getDishesById(idList);
     }
+    @Override
+    public List<Dish> getDishByPrice(Double minPrice, Double maxPrice,Boolean asc, int page, User user){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_user != ?1 ORDER BY price ?2";
+        }else{
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND price BETWEEN ?1 AND ?2 AND fk_user != ?3 ORDER BY price ?4";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1,user.getId());
+        query.setParameter(2,asc?"ASC":"DESC");
+        query.setParameter(3,minPrice);
+        query.setParameter(4,maxPrice);
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
+    @Override
+    public List<Dish> getDishbyCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,Boolean asc, int page, User user){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN ?1 AND fk_user != ?2 ORDER BY price ?3";
+        }else{
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN ?1 AND price BETWEEN ?2 AND ?3 AND fk_user != ?4 ORDER BY price ?5";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1, Arrays.asList(category));
+        query.setParameter(2,user.getId());
+        query.setParameter(3,asc?"ASC":"DESC");
+        query.setParameter(4,minPrice);
+        query.setParameter(5,maxPrice);
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
+    @Override
+    public List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page, User user){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_user != ?2 ORDER BY price ?3";
+        }else{
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND price BETWEEN ?2 AND ?3 AND fk_user != ?4 ORDER BY price ?5";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setParameter(2,user.getId());
+        query.setParameter(3,asc?"ASC":"DESC");
+        query.setParameter(4,minPrice);
+        query.setParameter(5,maxPrice);
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user){
@@ -183,6 +266,35 @@ public class DishDaoJPA implements DishDao {
 
         return getDishesById(idList);
 
+    }
+    @Override
+    public List<Dish> getDishByCategoryandNeighborhoodandPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page, User user){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_category IN ?2 AND fk_user != ?3 ORDER BY price ?4";
+        }else{
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_category IN ?2 AND price BETWEEN ?3 AND ?4 AND fk_user != ?5 ORDER BY price ?6";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setParameter(2, Arrays.asList(category));
+        query.setParameter(3,user.getId());
+        query.setParameter(4,asc?"ASC":"DESC");
+        query.setParameter(5,minPrice);
+        query.setParameter(6,maxPrice);
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
     }
     @Override
     public List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood, int page) {
@@ -221,6 +333,31 @@ public class DishDaoJPA implements DishDao {
 
         return getDishesById(idList);
     }
+    @Override
+    public List<Dish> getDishByPrice(Double minPrice, Double maxPrice,Boolean asc, int page){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false ORDER BY price ?1";
+        }else{
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND price BETWEEN ?1 AND ?2 ORDER BY price ?3";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1,asc?"ASC":"DESC");
+        query.setParameter(2,minPrice);
+        query.setParameter(3,maxPrice);
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);}
 
     @Override
     public List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page){
@@ -235,6 +372,91 @@ public class DishDaoJPA implements DishDao {
                 .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
 
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
+    @Override
+    public List<Dish> getDishByCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,Boolean asc, int page){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN ?1 ORDER BY price ?2";
+        }else{
+            sql= "SELECT id_dish FROM dish WHERE status = TRUE AND deleted = false AND fk_category IN ?1 AND price BETWEEN ?2 AND ?3 ORDER BY price ?4";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1, Arrays.asList(category));
+        query.setParameter(2,asc?"ASC":"DESC");
+        query.setParameter(3,minPrice);
+        query.setParameter(4,maxPrice);
+
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
+    @Override
+    public List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 ORDER BY price ?2";
+        }else{
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND price BETWEEN ?2 AND ?3 ORDER BY price ?4";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setParameter(2,asc?"ASC":"DESC");
+        query.setParameter(3,minPrice);
+        query.setParameter(4,maxPrice);
+
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return getDishesById(idList);
+    }
+    @Override
+    public List<Dish> getDishByCategoryandNeighborhoodandPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page){
+        String sql;
+        if(minPrice<0 || maxPrice<=0 || minPrice>maxPrice ){
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_category IN ?2 ORDER BY price ?3";
+        }else{
+            sql= "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND c.fk_neighborhood IN ?1 AND fk_category IN ?2 AND price BETWEEN ?3 AND ?4 ORDER BY price ?5";
+        }
+        Query query = em.createNativeQuery(sql);
+        query.setParameter(1, Arrays.asList(neighborhood));
+        query.setParameter(2, Arrays.asList(category));
+        query.setParameter(3,asc?"ASC":"DESC");
+        query.setParameter(4,minPrice);
+        query.setParameter(5,maxPrice);
+
+        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+        @SuppressWarnings("unchecked")
+        List<Object> idObjects = query.getResultList();
+
+        List<Integer> idList = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
         if (idList.isEmpty()) {
             return new ArrayList<>();
         }

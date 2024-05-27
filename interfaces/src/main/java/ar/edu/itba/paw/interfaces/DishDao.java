@@ -21,13 +21,29 @@ public interface DishDao {
 
     List<Dish> getDishByCategory(Category[] category, int page);
 
+    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,Boolean asc, int page);
+
+    List<Dish> getDishByCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,Boolean asc, int page);
+
+    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page);
+
     List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page);
+
+    List<Dish> getDishByCategoryandNeighborhoodandPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page);
 
     List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page, User user);
 
     List<Dish> getDishByCategory(Category[] category, int page, User user);
 
+    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,Boolean asc, int page, User user);
+
+    List<Dish> getDishbyCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,Boolean asc, int page, User user);
+
+    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page, User user);
+
     List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user);
+
+    List<Dish> getDishByCategoryandNeighborhoodandPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page, User user);
 
     List<Dish> getDishByUser(User user);
 
