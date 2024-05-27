@@ -90,17 +90,17 @@
         <div class="col-6 d-flex justify-content-center mb-4">
             <c:url var="landingChef" value="/landingChef/"/>
             <c:url var="chefImage" value="/media/cocinero.png"/>
-            <a href="${landingChef}" class="btn btn-outline-dark category-card">
+            <a href="${landingChef}" class="btn btn-outline-danger category-card" style="border-color: black !important;">
                 <img src="${chefImage}" alt="Cocinero" height="100" width="100">
-                <h5>Chefs</h5>
+                <h5 style="color: black !important;">Chefs</h5>
             </a>
         </div>
         <div class="col-6 d-flex justify-content-center mb-4">
             <c:url var="landingDish" value="/landingDish/"/>
             <c:url var="dishImage" value="/media/plato.png"/>
-            <a href="${landingDish}" class="btn btn-outline-dark category-card">
+            <a href="${landingDish}" class="btn btn-outline-danger category-card" style="border-color: black !important;">
                 <img src="${dishImage}" alt="Plato" height="100" width="100">
-                <h5>Dishes</h5>
+                <h5 style="color: black !important;">Dishes</h5>
             </a>
         </div>
     </div>
@@ -143,6 +143,8 @@
         </div>
     </div>
 </div>
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>

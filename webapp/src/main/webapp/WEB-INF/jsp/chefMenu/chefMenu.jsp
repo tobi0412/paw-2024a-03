@@ -58,7 +58,6 @@
     }
 
     function agregar(name, cant, id, price, stock) {
-        document.getElementById("div-total").style.display = "block";
 
         // x el formato de los Double en java, todos los precios los pasa multiplicados x 10
         price = price / 10;
@@ -116,7 +115,7 @@
             }
 
             // Actualizar el precio total
-
+            document.getElementById("div-total").style.display = "block";
             actualizarPrecioTotal();
         }
         console.log(JSON.stringify(order));
@@ -132,7 +131,6 @@
             order = order.filter(item => item.id !== id);
             if(order.length === 0){
                 document.getElementById("div-total").style.display = "none";
-
             }
             // Actualizar el precio total
             actualizarPrecioTotal();
