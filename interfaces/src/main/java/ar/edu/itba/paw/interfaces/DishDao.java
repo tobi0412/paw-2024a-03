@@ -21,29 +21,13 @@ public interface DishDao {
 
     List<Dish> getDishByCategory(Category[] category, int page);
 
-    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,Boolean asc, int page);
-
-    List<Dish> getDishByCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,Boolean asc, int page);
-
-    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page);
-
     List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page);
-
-    List<Dish> getDishByCategoryandNeighborhoodandPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page);
 
     List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page, User user);
 
     List<Dish> getDishByCategory(Category[] category, int page, User user);
 
-    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,Boolean asc, int page, User user);
-
-    List<Dish> getDishbyCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,Boolean asc, int page, User user);
-
-    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page, User user);
-
     List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user);
-
-    List<Dish> getDishByCategoryandNeighborhoodandPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,Boolean asc, int page, User user);
 
     List<Dish> getDishByUser(User user);
 
@@ -71,7 +55,24 @@ public interface DishDao {
 
     void deleteDish(int dish);
 
-    void updateImage(int idDish, int image);
+    List<Dish> getDishByCategoryAndNeighborhoodAndPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page);
+
+    List<Dish> getDishByCategoryAndNeighborhoodAndPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page, User user);
+
+    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,boolean asc, int page);
+
+    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,boolean asc, int page, User user);
+
+    List<Dish> getDishByCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,boolean asc, int page);
+
+    List<Dish> getDishByCategoryAndPrice(Category[] category, Double minPrice, Double maxPrice,boolean asc, int page, User user);
+
+    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page);
+
+    List<Dish> getDishByNeighborhoodAndPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page, User user);
+
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order);
+
 
 //    boolean nextPage(int page, int fkUser);
 //    boolean nextPageByCategory(int[] category, int page, int fkUser);

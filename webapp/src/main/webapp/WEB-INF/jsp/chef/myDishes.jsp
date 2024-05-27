@@ -56,7 +56,12 @@
         <div class="grid-container" style="margin: 15px;">
             <c:forEach var="dish" items="${dishes}">
                 <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
-                <div class="product no-hover" style=>
+                <c:if test="${dish.status == true and dish.stock > 0}">
+                    <div class="product no-hover">
+                </c:if>
+                <c:if test="${dish.status == false or dish.stock == 0}">
+                    <div class="product no-hover" style="background-color: #cfcfcd">
+                </c:if>
                     <div class="overlap"  style="position: relative;">
                         <div class="dropdown" style="position: absolute; top: 0; right: 0;">
                             <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style=" background-color: #fd0101; border-radius: 20px; align-content: flex-end">
@@ -123,9 +128,15 @@
                             <input type="submit" class="button2" style="width:80%; margin-top:10px;" value="${update}">
                         </form:form>
 
-                        <p><spring:message code="chef.myDishes.remaining" arguments="${dish.stock}" htmlEscape="true"/> </p>
+                        <c:if test="${dish.stock>0}">
+                            <p><spring:message code="chef.myDishes.remaining" arguments="${dish.stock}" htmlEscape="true"/> </p>
+                        </c:if>
+                        <c:if test="${dish.stock==0}">
+                            <b><spring:message code="chef.myDishes.remaining" arguments="${dish.stock}" htmlEscape="true"/> </b>
+                        </c:if>
+
                         <c:if test="${!dish.status}">
-                            <p><spring:message code="chef.myDishes.disabled"/></p>
+                            <b><spring:message code="chef.myDishes.disabled"/></b>
                         </c:if>
                     </div>
                 </div>

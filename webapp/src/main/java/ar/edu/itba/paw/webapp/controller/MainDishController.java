@@ -54,7 +54,8 @@ public class MainDishController {
             currentPage = 1;
         }
         final ModelAndView mav = new ModelAndView("main/landingDish");
-        List <Dish> list= dishService.getDishes(category, neighborhood,currentPage,current);
+        //List <Dish> list= dishService.getDishes(category, neighborhood,currentPage,current);
+        List <Dish> list = dishService.queryBuilder(neighborhood,category,current,1,0,0,0);
         if(list.isEmpty() && currentPage != 1){
             return showDishes(1,neighborhood,category,current);
         }

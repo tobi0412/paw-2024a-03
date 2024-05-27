@@ -38,9 +38,11 @@ public interface DishService {
 
     void deleteDish(int userId,int dishId);
 
-    boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user);
 
     List<Dish> getTopDishes(int cant);
+
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order);
 
 }
 
