@@ -589,6 +589,14 @@ public class DishDaoJPA implements DishDao {
 
     }
 
+    @Override
+    public void updateImage(int dish,int image){
+        Dish d = getDishById(dish).orElse(null);
+        if(d != null) {
+            d.setFkImage(image);
+        }
+    }
+
     private void changeStock(Dish d, int n) {
         d.setStock(n);
 //        em.merge(d);

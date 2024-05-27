@@ -71,6 +71,8 @@ public interface DishDao {
 
     void deleteDish(int dish);
 
+    void updateImage(int idDish, int image);
+
 //    boolean nextPage(int page, int fkUser);
 //    boolean nextPageByCategory(int[] category, int page, int fkUser);
 //    boolean nextPageByNeighborhood(int[] neighborhood, int page, int fkUser);

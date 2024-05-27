@@ -33,12 +33,10 @@ public class Dish {
     @Column(name="fk_step", nullable = false)
     private Step step;
 
-
     @ManyToOne
     @JoinColumn(name = "fk_category", nullable = false)
     private Category category;
 
-    //Lo dejamos como int xq lo traemos en tiempo real
     @Column(name="fk_image", nullable = false)
     private int fkImage;
 
