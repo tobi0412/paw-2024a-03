@@ -21,7 +21,7 @@
     <body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 
         <div class="container-createDish">
-            <h2>Crear plato</h2>
+            <h2><spring:message code="components.AppBar.createDish"/></h2>
             <c:url value="/dish/createDish" var="dish"/>
             <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
                 <div class="row">

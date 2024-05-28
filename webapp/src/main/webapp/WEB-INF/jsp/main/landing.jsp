@@ -82,8 +82,8 @@
 <div class="container">
     <div class="row">
         <div class="col-12 text-center" style="margin-bottom: -75px">
-            <h2>Explorá nuestro catálogo</h2>
-            <p>Encuentra a los mejores chefs y platos destacados</p>
+            <h2><spring:message code="main.landing.catalog"/></h2>
+            <p><spring:message code="main.landing.find"/></p>
         </div>
     </div>
     <div class="row">
@@ -92,7 +92,7 @@
             <c:url var="chefImage" value="/media/cocinero.png"/>
             <a href="${landingChef}" class="btn btn-outline-danger category-card" style="border-color: black !important;">
                 <img src="${chefImage}" alt="Cocinero" height="100" width="100">
-                <h5 style="color: black !important;">Chefs</h5>
+                <h5 style="color: black !important;"><spring:message code="main.landing.chefs"/></h5>
             </a>
         </div>
         <div class="col-6 d-flex justify-content-center mb-4">
@@ -100,13 +100,13 @@
             <c:url var="dishImage" value="/media/plato.png"/>
             <a href="${landingDish}" class="btn btn-outline-danger category-card" style="border-color: black !important;">
                 <img src="${dishImage}" alt="Plato" height="100" width="100">
-                <h5 style="color: black !important;">Dishes</h5>
+                <h5 style="color: black !important;"><spring:message code="main.landing.dishes"/></h5>
             </a>
         </div>
     </div>
     <div class="row">
         <div class="col-12">
-            <h4 class="mb-4 text-center">Chefs destacados</h4>
+            <h4 class="mb-4 text-center"><spring:message code="main.landing.bestChefs"/></h4>
             <div class="grid-container">
                 <c:forEach var="chef" items="${chefs}">
                     <c:url var="goToChefMenu" value="/chefMenu/${chef.id}" />
@@ -126,14 +126,14 @@
     </div>
     <div class="row mt-5">
         <div class="col-12">
-            <h4 class="mb-4 text-center">Platos destacados</h4>
+            <h4 class="mb-4 text-center"><spring:message code="main.landing.bestDishes"/></h4>
             <div class="grid-container">
                 <c:forEach var="dish" items="${dishes}">
                     <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
                     <div class="product" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div style="height: 120px; overflow: hidden;">
                             <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
-                            <img src="${imageUrl}" alt="Imagen" style="height: 100%; display: block; margin: 0 auto;">
+                            <img src="${imageUrl}" alt="<spring:message code="image"/>" style="height: 100%; display: block; margin: 0 auto;">
                         </div>
                         <h3>${dish.name}</h3>
                         <p><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
