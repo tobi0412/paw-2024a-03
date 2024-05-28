@@ -73,21 +73,24 @@
             </div>
         </c:if>
         <div class="profile-details">
-            <div class="row">
-                <h6><b><spring:message code="profile.myProfile.email"/>:</b> ${currentUser.email}</h6>
-            </div>
-            <div class="row">
-                <h6><b><spring:message code="profile.myProfile.phone"/>:</b> ${currentUser.phoneNumber}</h6>
-            </div>
+            <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+
+                <h6><b><spring:message code="profile.myProfile.email"/></b> ${currentUser.email}</h6>
+            </li>
+            <li class="list-group-item">
+                <h6><b><spring:message code="profile.myProfile.phone"/></b> ${currentUser.phoneNumber}</h6>
+            </li>
             <c:if test="${currentUser.isChef == true}">
-                <div class="row">
-                    <h6><b><spring:message code="profile.myProfile.address"/>:</b> ${currentUser.address}</h6>
-                </div>
+            <li class="list-group-item">
+                    <h6><b><spring:message code="profile.myProfile.address"/></b> ${currentUser.address}</h6>
+            </li>
                 <br/>
-                <div class="row">
+            <li class="list-group-item">
                     <h6>${currentUser.description}</h6>
-                </div>
+            </li>
             </c:if>
+            </ul>
         </div>
     </div>
     <br/>
@@ -105,16 +108,16 @@
                 <c:if test="${currentUser.isChef == true}">
                     <div class="position-relative">
                         <c:url value="/profile/editChefProfile" var="editProf" />
-                        <a href="${editProf}">
-                            <button class="btn button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                        <a href="${editProf}" style="text-decoration: none">
+                            <button class="button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
                         </a>
                     </div>
                 </c:if>
                 <c:if test="${currentUser.isChef == false}">
                     <div class="position-relative">
                         <c:url value="/profile/editUserProfile" var="editUProf" />
-                        <a href="${editUProf}">
-                            <button class="btn button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
+                        <a href="${editUProf}" style="text-decoration: none">
+                            <button class="button2"><spring:message code="profile.editChefProfile.editChefProfile"/></button>
                         </a>
                     </div>
                 </c:if>

@@ -46,7 +46,7 @@
             <c:url var="landingDish" value="/landingDish"/>
             <form method="get" action="${landingDish}">
             <div class="row">
-                <h6>Precio</h6>
+                <h6> <spring:message code="main.landing.price"/></h6>
             </div>
             <div class="row">
                 <div class="col-5">
@@ -133,26 +133,26 @@
                              <div class="col-4">
                                  <div class="row align-items-center justify-content-end">
                                      <div class="col float-end text-end">
-                                         <h6>Ordenar por</h6>
+                                         <h6><spring:message code="main.landing.orderBy"/></h6>
                                      </div>
                                      <div class="col">
                                          <div class="dropdown mb-2">
                                              <button class="btn dropdown-toggle" id="ordenarPorDropdown" type="button"
                                                      data-bs-toggle="dropdown" aria-expanded="false">
-                                                 <c:if test="${orderBy == 1}">Menor precio</c:if>
-                                                 <c:if test="${orderBy == -1}">Mayor precio</c:if>
-                                                 <c:if test="${orderBy == 0}">Seleccionar</c:if>
+                                                 <c:if test="${orderBy == 1}"><spring:message code="main.landing.minPrice"/></c:if>
+                                                 <c:if test="${orderBy == -1}"><spring:message code="main.landing.maxPrice"/></c:if>
+                                                 <c:if test="${orderBy == 0}"><spring:message code="main.landing.select"/></c:if>
                                              </button>
                                              <ul class="dropdown-menu dropdown">
                                                  <li><a id="menorPrecio"
                                                         class="dropdown-item <c:if test="${orderBy == 1}"> active </c:if>"
                                                         onClick="updateURLParameter('orderBy', 1)"
-                                                        >Menor precio
+                                                        ><spring:message code="main.landing.minPrice"/>
                                                  </a></li>
                                                  <li><a id="mayorPrecio"
                                                         class="dropdown-item <c:if test="${orderBy == -1}"> active </c:if>"
                                                         onClick="updateURLParameter('orderBy', -1)"
-                                                        >Mayor precio
+                                                        ><spring:message code="main.landing.maxPrice"/>
                                                  </a></li>
                                              </ul>
                                          </div>

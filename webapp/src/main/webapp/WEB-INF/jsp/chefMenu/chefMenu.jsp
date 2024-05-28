@@ -37,6 +37,15 @@
         .row{
             --bs-gutter-x: none;
         }
+
+        .product.no-hover {
+            transition: none !important;
+        }
+
+        .product.no-hover:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
     </style>
 </head>
 <script>
@@ -244,7 +253,7 @@
                  data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
                 <div class="grid-container">
                     <c:forEach var="mainDish" items="${dishes}">
-                        <div class="product">
+                        <div class="product no-hover">
                             <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl"/>
                             <div data-bs-toggle="modal"
                                  onclick="mostrarModal('${mainDish.name}', ${mainDish.price}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')"
@@ -262,8 +271,8 @@
                             </div>
                             <div class="row">
                                 <div class="col">
-                                    <spring:message code="chefMenu.chefMenu.quantity" var="placePrice"/>
-                                    <input type="number" id="cantidadInput${mainDish.id}" placeholder="${placePrice}"/>
+                                    <spring:message code="chefMenu.chefMenu.quantity" var="quantity"/>
+                                    <input type="number" id="cantidadInput${mainDish.id}" placeholder="${quantity}"/>
                                 </div>
                                 <div class="col">
                                     <button class="button2 mt-2"
@@ -328,7 +337,7 @@
                         <h4 id="entries"><spring:message code="chefMenu.chefMenu.starters"/></h4>
                         <div class="grid-container">
                             <c:forEach var="entry" items="${entries}">
-                                <div class="product">
+                                <div class="product no-hover">
                                     <c:url value="/getImage/${entry.fkImage}" var="chefImageUrl"/>
                                     <div data-bs-toggle="modal"
                                          onclick="mostrarModal('${entry.name}', '${entry.price}', ${entry.stock}, '${entry.description}','${chefImageUrl}')"
@@ -367,7 +376,7 @@
                         <h4 id="mainDishes"><spring:message code="chefMenu.chefMenu.mainCourses"/></h4>
                         <div class="grid-container">
                             <c:forEach var="mainDish" items="${mainDishes}">
-                                <div class="product">
+                                <div class="product no-hover">
                                     <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl"/>
                                     <div data-bs-toggle="modal"
                                          onclick="mostrarModal('${mainDish.name}', '${mainDish.price}', ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')"
@@ -406,7 +415,7 @@
                         <h4 id="desserts"><spring:message code="chefMenu.chefMenu.desserts"/></h4>
                         <div class="grid-container">
                             <c:forEach var="dessert" items="${desserts}">
-                                <div class="product">
+                                <div class="product no-hover">
                                     <c:url value="/getImage/${dessert.fkImage}" var="chefImageUrl"/>
                                     <div data-bs-toggle="modal"
                                          onclick="mostrarModal('${dessert.name}', '${dessert.price}', ${dessert.stock}, '${dessert.description}','${chefImageUrl}')"
