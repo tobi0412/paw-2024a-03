@@ -187,14 +187,14 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> searchDishesByName(String text) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND d.name LIKE :text", Dish.class);
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ", Dish.class);
         query.setParameter("text", "%" + text + "%");
         return query.getResultList();
     }
 
     @Override
     public List<Dish> searchDishesByNameAndChef(String text,Chef chef) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND d.name LIKE :text AND d.chef != :chef", Dish.class);
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text)  AND d.chef != :chef", Dish.class);
         query.setParameter("text", "%" + text + "%");
         query.setParameter("chef",chef);
         return query.getResultList();
