@@ -23,7 +23,7 @@ public class DishDaoJPA implements DishDao {
 
     @PersistenceContext
     private EntityManager em;
-    private final static int PAGE_QUANTITY = 4;
+    private final static int PAGE_QUANTITY = 16;
 
     private String arrayToFormatString(int[] array) {
         StringBuilder string = new StringBuilder("(");
@@ -48,9 +48,14 @@ public class DishDaoJPA implements DishDao {
         if(categories != null){
             stringQuery.append(" AND fk_category IN ").append(arrayToFormatString(categories));
         }
-        if(!(minPrice<0 || maxPrice<=0 || minPrice>maxPrice )){
+        if(minPrice>=0 && maxPrice>0 && maxPrice>minPrice){
             stringQuery.append(" AND price BETWEEN ").append(minPrice).append(" AND ").append(maxPrice);
+        }else if(minPrice>0 && maxPrice <=0){
+            stringQuery.append(" AND price > ").append(minPrice);
+        }else if(minPrice <= 0 && maxPrice > 0){
+            stringQuery.append(" AND price < ").append(maxPrice);
         }
+
         if(user != null){
             stringQuery.append(" AND fk_user != ").append(user.getId());
         }

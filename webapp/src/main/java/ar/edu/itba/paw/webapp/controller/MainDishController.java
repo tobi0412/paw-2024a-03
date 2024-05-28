@@ -57,7 +57,6 @@ public class MainDishController {
             currentPage = 1;
         }
         final ModelAndView mav = new ModelAndView("main/landingDish");
-        //List <Dish> list= dishService.getDishes(category, neighborhood,currentPage,current);
         List <Dish> list = dishService.queryBuilder(neighborhood,category,current,1,minPrice,maxPrice,orderBy);
         if(list.isEmpty() && currentPage != 1){
             return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice, current);
@@ -72,7 +71,7 @@ public class MainDishController {
         mav.addObject("orderBy", orderBy);
         mav.addObject("minPrice", minPrice);
         mav.addObject("maxPrice", maxPrice);
-        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current));
+        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current,minPrice,maxPrice,orderBy));
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchDish")

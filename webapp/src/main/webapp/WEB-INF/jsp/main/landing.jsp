@@ -81,7 +81,7 @@
 
 <div class="container">
     <div class="row">
-        <div class="col-12 text-center mb-4">
+        <div class="col-12 text-center" style="margin-bottom: -75px">
             <h2>Explorá nuestro catálogo</h2>
             <p>Encuentra a los mejores chefs y platos destacados</p>
         </div>

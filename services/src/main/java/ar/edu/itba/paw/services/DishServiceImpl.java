@@ -72,12 +72,15 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishes(int[] icategories, int[] ineighborhoods, int page, User user,int min,int max,int order) {
-        LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {}")
-                .addArgument(icategories)
-                .addArgument(ineighborhoods)
+    public List<Dish> getDishes(int[] categories, int[] neighborhoods, int page, User user,int min,int max,int order) {
+        LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {} and minPrice {} and maxPrice {} and order {}")
+                .addArgument(categories)
+                .addArgument(neighborhoods)
+                .addArgument(min)
+                .addArgument(max)
+                .addArgument(order)
                 .log();
-        return dishDao.queryBuilder(ineighborhoods,icategories,user,page,min,max,order);
+        return dishDao.queryBuilder(neighborhoods,categories,user,page,min,max,order);
 //        Category[] categories = null;
 //        if(icategories != null) {
 //            categories= new Category[icategories.length];
