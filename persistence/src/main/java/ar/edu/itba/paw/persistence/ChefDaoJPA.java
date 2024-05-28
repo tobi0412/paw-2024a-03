@@ -153,7 +153,7 @@ public class ChefDaoJPA implements ChefDao {
 
     @Override
     public List<Chef> searchChefsByName(String text) {
-        TypedQuery<Chef> query = em.createQuery("SELECT c FROM Chef c WHERE c.firstName LIKE :text OR c.lastName LIKE :text", Chef.class);
+        TypedQuery<Chef> query = em.createQuery("SELECT c FROM Chef c WHERE LOWER( c.firstName) LIKE LOWER(:text) OR LOWER(c.lastName)  LIKE LOWER(:text)", Chef.class);
         query.setParameter("text", "%" + text + "%");
         return query.getResultList();
     }
