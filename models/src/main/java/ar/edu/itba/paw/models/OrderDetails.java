@@ -36,6 +36,10 @@ public class OrderDetails {
         return order;
     }
 
+    public String getDishName() {
+        return dish.getName();
+    }
+
     public Dish getDish() {
         return dish;
     }

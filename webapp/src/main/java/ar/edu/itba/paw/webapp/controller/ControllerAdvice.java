@@ -23,6 +23,9 @@ public class ControllerAdvice {
     @ModelAttribute("currentUser")
     public User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if(auth == null){
+            return null;
+        }
         String mail = auth.getName();
         User user = userService.findByMail(mail).orElse(null);
         if(user != null && user.isIsChef()){

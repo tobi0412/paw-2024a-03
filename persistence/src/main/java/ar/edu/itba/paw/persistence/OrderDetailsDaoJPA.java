@@ -44,7 +44,7 @@ public class OrderDetailsDaoJPA implements OrderDetailsDao {
 
     @Override
     public List<OrderDetails> getOrderDetails(int idOrder) {
-        TypedQuery<OrderDetails> query = em.createQuery("FROM OrderDetails o WHERE o.id = :orderId", OrderDetails.class);
+        TypedQuery<OrderDetails> query = em.createQuery("FROM OrderDetails o WHERE o.order.idOrder = :orderId", OrderDetails.class);
         query.setParameter("orderId", idOrder);
         return query.getResultList();
     }

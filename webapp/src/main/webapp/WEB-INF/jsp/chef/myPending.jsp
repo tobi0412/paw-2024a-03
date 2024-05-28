@@ -11,7 +11,7 @@
         <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.idOrder}" />
         <div class="product" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer">
             <div class="d-flex w-100 justify-content-between">
-                <h5 class="mb-1">${sale.client.name}</h5>
+                <h5 class="mb-1">${sale.user.name}</h5>
                 <small><fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" /></small>
             </div>
             <h6>Platos pedidos: </h6>
