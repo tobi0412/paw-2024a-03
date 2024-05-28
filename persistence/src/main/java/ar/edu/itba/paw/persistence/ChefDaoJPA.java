@@ -24,18 +24,30 @@ public class ChefDaoJPA implements ChefDao {
     private final static int PAGE_QUANTITY = 16;
     @Override
     public Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description) {
-        Chef chef = new Chef(user,neighborhood,address,fkImage,description);
-        em.persist(chef);
-        return chef;
+//        System.out.println("Voy a registrar como chef al user de id: "+user.getId());
+//        Chef chef = new Chef(user,neighborhood,address,fkImage,description);
+//        em.persist(chef);
+//        return chef;
+
+        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description) VALUES (?, ?, ?, ?, ?)";
+        Query query = em.createNativeQuery(sql);
+
+        query.setParameter(1, user.getId());
+        query.setParameter(2, neighborhood.getId());
+        query.setParameter(3, address);
+        query.setParameter(4, fkImage);
+        query.setParameter(5, description);
+        query.executeUpdate();
+        return new Chef(user, neighborhood, address, fkImage, description);
     }
 
     @Override
     public List<Chef> getChefs(User user, int page){
         Query query;
         if(user == null){
-            query = em.createNativeQuery("SELECT id_chef FROM chef WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT id_chef FROM chef WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
         }else {
-            query = em.createNativeQuery("SELECT id_chef FROM chef where id_chef != :id and id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true) ");
+            query = em.createNativeQuery("SELECT id_chef FROM chef where id_chef != :id and id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
             query.setParameter("id", user.getId());
         }
         query.setFirstResult((page-1)*PAGE_QUANTITY);

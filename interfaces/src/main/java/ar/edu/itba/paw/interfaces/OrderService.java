@@ -16,11 +16,17 @@ public interface OrderService {
 
     List<Order> getOrders(User user);
 
-    List<Order> getOrdersPendingConf(User user);
+    List<Order> getOrdersPendingConfByUser(User user);
 
-    List<Order> getPaidOrders(User user);
+    List<Order> getPaidOrdersByUser(User user);
 
-    List<Order> getFinishedOrders(User user);
+    List<Order> getFinishedOrdersByUser(User user);
+
+    List<Order> getOrdersPendingConfByChef(Chef chef);
+
+    List<Order> getPaidOrdersByChef(Chef chef);
+
+    List<Order> getFinishedOrdersByChef(Chef chef);
 
     Optional<Order> getOrderById(int id);
 

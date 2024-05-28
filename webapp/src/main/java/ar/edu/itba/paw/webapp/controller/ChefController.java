@@ -19,6 +19,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -84,16 +85,13 @@ public class ChefController {
         final ModelAndView mav = new ModelAndView("chef/mySales");
         List<Order> sales;
         if(code == 1) {
-            System.out.println("Traigo las pendientes");
-            sales = orderService.getOrdersPendingConf(current);
+            sales = orderService.getOrdersPendingConfByChef((Chef)current);
         }
         else if(code == 2) {
-            System.out.println("Traigo las pagas");
-            sales = orderService.getPaidOrders(current);
+            sales = orderService.getPaidOrdersByChef((Chef)current);
         }
         else if(code == 3) {
-            System.out.println("Traigo las terminadas");
-            sales = orderService.getFinishedOrders(current);
+            sales = orderService.getFinishedOrdersByChef((Chef)current);
         }
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();
@@ -111,7 +109,7 @@ public class ChefController {
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
 
-        orderService.updatePaymentStatus(idOrder,newStatus,getBaseUrl(request),request.getLocale());
+        orderService.updatePaymentStatus(idOrder,newStatus+1,getBaseUrl(request),request.getLocale());
         LOGGER.atDebug().setMessage("Update status payment").log();
         if(newStatus <=3) {
             return new ModelAndView("redirect:/chef/mySales/1");

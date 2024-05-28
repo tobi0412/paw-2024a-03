@@ -60,7 +60,7 @@
                 </div>
             </div>
 
-                <div class="row">
+                <div class="row mt-5">
                     <h6><spring:message code="main.landing.filterByNeighborhood"/></h6>
                 </div>
                 <div class="row">

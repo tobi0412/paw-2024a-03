@@ -2,11 +2,12 @@ package ar.edu.itba.paw.models;
 
 public enum OrderStatus {
 
-    PENDING_CONFIRMATION(1, "pendiente_conf"),
-    REJECTED(2, "rechazado"),
-    PENDING_PAYMENT(3, "pendiente_pago"),
-    PAYMENT_MADE(4, "pago_realizado"),
-    READY_FOR_PICKUP(5, "listo");
+    NULL(1,"null"),// para algun caso borde
+    PENDING_CONFIRMATION(2, "pendiente_conf"),
+    REJECTED(3, "rechazado"),
+    PENDING_PAYMENT(4, "pendiente_pago"),
+    PAYMENT_MADE(5, "pago_realizado"),
+    READY_FOR_PICKUP(6, "listo");
 
     private int code;
     private String status;

@@ -31,7 +31,7 @@
             <div class="list-group">
                 <c:set var="totalPrice" value="0"/>
                 <c:forEach var="order" items="${orderDetails}">
-                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.idDish}" />
+                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
                     <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-evenly">
                             <div class="col-6">
@@ -41,9 +41,9 @@
                                 <h6><spring:message arguments="${order.quantity}" code="order.quantity"/></h6>
                             </div>
                             <div class="col-2">
-                                <h6>$${order.dishPrice * order.quantity}</h6>
+                                <h6>$${order.dish.price * order.quantity}</h6>
                             </div>
-                            <c:set var="totalPrice" value="${totalPrice + (order.dishPrice * order.quantity)}" />
+                            <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
                         </div>
                     </div>
                 </c:forEach>

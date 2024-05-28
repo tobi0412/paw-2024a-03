@@ -12,7 +12,9 @@ public interface OrderDao {
 
     List<Order> getOrders(User user);
 
-    List<Order> getOrdersByFkOrderPayment(User user, OrderStatus orderStatus);
+    List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus orderStatus);
+
+    List<Order> getOrdersFromChefByFkOrderPayment(Chef chef, OrderStatus orderStatus);
 
     Optional<Order> getOrderById(int id);
 

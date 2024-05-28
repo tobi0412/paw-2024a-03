@@ -42,13 +42,13 @@
                         <h5 class="mb-1">${chefs[loop.index].name}</h5>
                     </div>
                     <div class="col-2">
-                        <span class="badge rounded-pill bg-dark align-middle"><spring:message code="orderStatus.${order.status}"/></span>
+                        <span class="badge rounded-pill bg-dark align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
                     </div>
                     <div class="col-2">
                         <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                     </div>
                     <div class="col-3">
-                        <c:if test="${order.status eq 'Pendiente de pago'}">
+                        <c:if test="${order.status.code eq 4}">
                             <div class="btn-group">
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
                                 <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">

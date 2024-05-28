@@ -89,9 +89,12 @@ public class ChefMenuController {
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/makeOrder")
-    public ModelAndView makeOrder(@ModelAttribute("json") String j, @ModelAttribute("currentUser") User current,HttpServletRequest request) {
-
-        int id = current.getId();
+    public ModelAndView makeOrder(@ModelAttribute("json") String j,
+                                  @ModelAttribute("currentUser") User current,
+                                  HttpServletRequest request) {
+        if(current == null){
+            throw new UserNotFoundException();
+        }
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
         int[] dishIds = new int[jsonArray.size()];
@@ -101,7 +104,6 @@ public class ChefMenuController {
             dishIds[i] = jsonObject.get("id").getAsInt();
             cantidades[i] = jsonObject.get("cant").getAsInt();
         }
-        int idChef;
         Dish d = dishService.getDishById(dishIds[0]).orElseThrow(DishNotFoundException::new);
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
