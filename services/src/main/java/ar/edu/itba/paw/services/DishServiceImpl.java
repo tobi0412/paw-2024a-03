@@ -30,6 +30,7 @@ public class DishServiceImpl implements DishService {
         this.neighborhoodService=neighborhoodService;
         this.categoryService=categoryService;
     }
+
     @Transactional(readOnly = false)
     @Override
     public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, MultipartFile image, Chef chef) throws IOException {
@@ -71,49 +72,53 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> getDishes(int[] icategories, int[] ineighborhoods, int page, User user) {
-        LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {}")
-                .addArgument(icategories)
-                .addArgument(ineighborhoods)
+    public List<Dish> getDishes(int[] categories, int[] neighborhoods, int page, User user,int min,int max,int order) {
+        LOGGER.atDebug().setMessage("Getting dishes by category {} and neighborhood {} and minPrice {} and maxPrice {} and order {}")
+                .addArgument(categories)
+                .addArgument(neighborhoods)
+                .addArgument(min)
+                .addArgument(max)
+                .addArgument(order)
                 .log();
-        Category[] categories = null;
-        if(icategories != null) {
-            categories= new Category[icategories.length];
-            for (int i = 0; i < icategories.length; i++) {
-                categories[i] = categoryService.getCategory(icategories[i]).orElse(null);
-            }
-        }
-        Neighborhood [] neighborhoods = null;
-        if(ineighborhoods != null) {
-            neighborhoods = new Neighborhood[ineighborhoods.length];
-            for (int i = 0; i < ineighborhoods.length; i++) {
-                neighborhoods[i] = neighborhoodService.getNeighborhood(ineighborhoods[i]).orElse(null);
-            }
-        }
-        if(categories == null && neighborhoods == null){
-            if(user == null) {
-                return dishDao.getDishes(page);
-            }else {
-                return dishDao.getDishes(page,user);
-            }
-        }else if(categories == null){
-            if(user ==null) {
-                return dishDao.getDishByNeighborhood(neighborhoods, page);
-            }else{
-                return dishDao.getDishByNeighborhood(neighborhoods,page,user);
-            }
-        } else if(neighborhoods == null){
-            if(user == null) {
-                return dishDao.getDishByCategory(categories, page);
-            }else{
-                return dishDao.getDishByCategory(categories,page,user);
-            }
-        }
-        if(user == null) {
-            return dishDao.getDishByCategoryandNeighborhood(categories, neighborhoods, page);
-        }else{
-            return dishDao.getDishByCategoryandNeighborhood(categories,neighborhoods,page,user);
-        }
+        return dishDao.queryBuilder(neighborhoods,categories,user,page,min,max,order);
+//        Category[] categories = null;
+//        if(icategories != null) {
+//            categories= new Category[icategories.length];
+//            for (int i = 0; i < icategories.length; i++) {
+//                categories[i] = categoryService.getCategory(icategories[i]).orElse(null);
+//            }
+//        }
+//        Neighborhood [] neighborhoods = null;
+//        if(ineighborhoods != null) {
+//            neighborhoods = new Neighborhood[ineighborhoods.length];
+//            for (int i = 0; i < ineighborhoods.length; i++) {
+//                neighborhoods[i] = neighborhoodService.getNeighborhood(ineighborhoods[i]).orElse(null);
+//            }
+//        }
+//        if(categories == null && neighborhoods == null){
+//            if(user == null) {
+//                return dishDao.getDishes(page);
+//            }else {
+//                return dishDao.getDishes(page,user);
+//            }
+//        }else if(categories == null){
+//            if(user ==null) {
+//                return dishDao.getDishByNeighborhood(neighborhoods, page);
+//            }else{
+//                return dishDao.getDishByNeighborhood(neighborhoods,page,user);
+//            }
+//        } else if(neighborhoods == null){
+//            if(user == null) {
+//                return dishDao.getDishByCategory(categories, page);
+//            }else{
+//                return dishDao.getDishByCategory(categories,page,user);
+//            }
+//        }
+//        if(user == null) {
+//            return dishDao.getDishByCategoryandNeighborhood(categories, neighborhoods, page);
+//        }else{
+//            return dishDao.getDishByCategoryandNeighborhood(categories,neighborhoods,page,user);
+//        }
     }
 
     @Transactional (readOnly = true)
@@ -223,9 +228,9 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user){
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user,int min,int max,int order){
         // Inefi pero sirve x ahora
-        return !getDishes(category,neighborhood,currentPage+1,user).isEmpty();
+        return !getDishes(category,neighborhood,currentPage+1,user,min,max,order).isEmpty();
 
 //        if(category !=null && neighborhood != null){
 //            return dishDao.nextPageByCategoryAndNeighborhood(category,neighborhood,currentPage,fkUser);

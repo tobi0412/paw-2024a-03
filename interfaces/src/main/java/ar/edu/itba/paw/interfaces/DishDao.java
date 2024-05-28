@@ -9,25 +9,11 @@ public interface DishDao {
 
     Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, int image, Chef chef);
 
-    List<Dish> getDishes(int page);
-
-    List<Dish> getDishes(int page, User user);
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order);
 
     List<Dish> getTopDishes(int cant);
 
     Optional<Dish> getDishById(int dishId);
-
-    List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page);
-
-    List<Dish> getDishByCategory(Category[] category, int page);
-
-    List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page);
-
-    List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page, User user);
-
-    List<Dish> getDishByCategory(Category[] category, int page, User user);
-
-    List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user);
 
     List<Dish> getDishByUser(User user);
 
@@ -55,23 +41,36 @@ public interface DishDao {
 
     void deleteDish(int dish);
 
-    List<Dish> getDishByCategoryAndNeighborhoodAndPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page);
+//    List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page);
+//
+//    List<Dish> getDishByCategory(Category[] category, int page);
+//
+//    List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page);
+//
+//    List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page, User user);
+//
+//    List<Dish> getDishByCategory(Category[] category, int page, User user);
+//
+//    List<Dish> getDishByCategoryandNeighborhood(Category[] category, Neighborhood[] neighborhood, int page, User user);
 
-    List<Dish> getDishByCategoryAndNeighborhoodAndPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page, User user);
 
-    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,boolean asc, int page);
 
-    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,boolean asc, int page, User user);
+//    List<Dish> getDishByCategoryAndNeighborhoodAndPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page);
+//
+//    List<Dish> getDishByCategoryAndNeighborhoodAndPrice(Category[] category, Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page, User user);
+//
+//    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,boolean asc, int page);
+//
+//    List<Dish> getDishByPrice(Double minPrice, Double maxPrice,boolean asc, int page, User user);
+//
+//    List<Dish> getDishByCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,boolean asc, int page);
+//
+//    List<Dish> getDishByCategoryAndPrice(Category[] category, Double minPrice, Double maxPrice,boolean asc, int page, User user);
+//
+//    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page);
+//
+//    List<Dish> getDishByNeighborhoodAndPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page, User user);
 
-    List<Dish> getDishByCategoryandPrice(Category[] category, Double minPrice, Double maxPrice,boolean asc, int page);
-
-    List<Dish> getDishByCategoryAndPrice(Category[] category, Double minPrice, Double maxPrice,boolean asc, int page, User user);
-
-    List<Dish> getDishByNeighborhoodandPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page);
-
-    List<Dish> getDishByNeighborhoodAndPrice(Neighborhood[] neighborhood, Double minPrice, Double maxPrice,boolean asc, int page, User user);
-
-    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order);
 
 
 //    boolean nextPage(int page, int fkUser);
