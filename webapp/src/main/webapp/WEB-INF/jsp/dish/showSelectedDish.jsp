@@ -13,6 +13,18 @@
 
         <%@ include file="../components/favicon.jsp" %>
     </head>
+    <style>
+        .button-outline {
+            padding: 8px 16px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff0101;
+            background-color: #fff !important;
+            border-color: #ff0101;
+            border-radius: 5px !important;
+            cursor: pointer;
+        }
+    </style>
 
     <body>
     <%@ include file="../components/AppBar.jsp" %>
@@ -52,17 +64,17 @@
                     <div class="col">
                         <c:url var="goBack" value="/landingDish"/>
                         <a href="${goBack}">
-                            <button class="w-100 button"><spring:message code="myDishes.showSelectedDish.goBack"/></button>
+                            <button class="w-100 button-outline"><spring:message code="myDishes.showSelectedDish.goBack"/></button>
                         </a>
                     </div>
                     <div class="col">
-                        <button id="compartirBtn" class="w-100 button"><spring:message code="myDishes.showSelectedDish.share"/></button>
+                        <button id="compartirBtn" class="w-100 button-outline"><spring:message code="myDishes.showSelectedDish.share"/></button>
                     </div>
                     <div class="col">
                         <c:if test="${chef.id != currentUser.id}">
                             <c:url var="goToChef" value="/chefMenu/${chef.id}"/>
                             <a href="${goToChef}">
-                                <button type="button" class="w-100 button">
+                                <button type="button" class="w-100 button-outline">
                                     <spring:message code="dish.showSelectedDish.seeMoreChefDishes"/>
                                 </button>
                             </a>
@@ -70,7 +82,7 @@
                         <c:if test="${chef.id == currentUser.id}">
                             <c:url var="myDishes" value="/chef/myDishes"/>
                             <a href="${myDishes}">
-                                <button type="button" class="w-100 button">
+                                <button type="button" class="w-100 button-outline">
                                     <spring:message code="dish.showSelectedDish.goToMyDishes"/>
                                 </button>
                             </a>
@@ -88,7 +100,7 @@
             </div>
         </div>
 
-    <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="copiedToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="7500" data-bs-autohide="true" style="background-color: #ff0101;">
+    <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="copiedToast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="20000" data-bs-autohide="true" style="background-color: #ff0101;">
         <div class="d-flex">
             <div class="toast-body">
                 <spring:message code="dish.showSelectedDish.copiedUrl"/>

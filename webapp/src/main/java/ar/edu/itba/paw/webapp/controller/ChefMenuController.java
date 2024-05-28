@@ -57,7 +57,6 @@ public class ChefMenuController {
         return mav;
     }
 
-    // TODO: RECIBE ARRAY DE CATEGORIES - VER SI SIRVE
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(
             @PathVariable("userId")int userId,

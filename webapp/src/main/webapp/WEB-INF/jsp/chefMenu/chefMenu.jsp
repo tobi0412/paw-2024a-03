@@ -234,11 +234,13 @@
             </div>
 
 
-            <button class="apply-button mt-2" style="margin-left:5px;"><spring:message
-                    code="chefMenu.chefMenu.applyFilters"/></button>
+            <button class="apply-button mt-2" style="margin-left:5px;">
+                <spring:message code="chefMenu.chefMenu.applyFilters"/>
+            </button>
             <c:if test="${not empty selectedCats}">
                 <button class="apply-button mt-2" style="margin-left:5px" onClick="removeFilters('category', 'neighborhood')">
-                    <spring:message code="chefMenu.chefMenu.cleanFilters"/></button>
+                    <spring:message code="chefMenu.chefMenu.cleanFilters"/>
+                </button>
             </c:if>
         </form>
     </div>
@@ -246,8 +248,9 @@
         </c:if>
         <c:if test="${isSearch}">
         <div class="col-9">
-            <h3><spring:message arguments="${searchResult}" code="chefMenu.chefMenu.searchResults"
-                                htmlEscape="true"/></h3>
+            <h3>
+                <spring:message arguments="${searchResult}" code="chefMenu.chefMenu.searchResults" htmlEscape="true"/>
+            </h3>
 
             <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%"
                  data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
@@ -281,8 +284,9 @@
                                         <spring:message code="chefMenu.chefMenu.add"/>
                                     </button>
                                 </div>
-                                <p><spring:message arguments="${mainDish.stock}" code="chefMenu.chefMenu.remaining"
-                                                   htmlEscape="true"/></p>
+                                <p>
+                                    <spring:message arguments="${mainDish.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/>
+                                </p>
                             </div>
                         </div>
                     </c:forEach>
@@ -293,7 +297,7 @@
             </c:if>
 
             <c:if test="${!isSearch}">
-                <c:if test="${not empty entries and not empty mainDishes and not empty desserts}">
+                <c:if test="${empty entries and empty mainDishes and empty desserts}">
                     <div class="text-center">
                         <h2><spring:message code="chefMenu.chefMenu.noResults"/></h2>
                         <c:url var="goHome" value="/"/>
