@@ -71,28 +71,32 @@ public class ChefDaoJPA implements ChefDao {
         return query.getResultList();
     }
 
-    @Override
-    public List<Chef> getChefsByCategory(int[] cat, User user, int page) {
-        Query query;
-        if(user == null){
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-        }else {
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-            query.setParameter("id", user.getId());
+    public List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page){
+        return getChefsById(idsQueryBuilder(neighborhoods,categories,user,page));
+    }
+
+    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page) {
+        StringBuilder stringQuery = new StringBuilder("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+        if (neighborhoods != null) {
+            stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
         }
-        query.setFirstResult((page-1)*PAGE_QUANTITY);
+        if (categories != null) {
+            stringQuery.append(" AND d.fk_category IN ").append(arrayToFormatString(categories));
+        }
+        if (user != null) {
+            stringQuery.append(" AND d.fk_user != ").append(user.getId());
+        }
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
-        @SuppressWarnings("unchecked")
+
         List<Object> idObjects = query.getResultList();
-        List<Integer> idList = idObjects.stream()
+
+        return idObjects.stream()
                 .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
-
-        if (idList.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return getChefsById(idList);
     }
+
 
     @Override
     public List<Chef> getTopChefs(int cant){
@@ -111,52 +115,74 @@ public class ChefDaoJPA implements ChefDao {
         }
         return getChefsById(idList);
     }
-
-    @Override
-    public List<Chef> getChefsByNeighborhood(int[] neigh, User user, int page) {
-        Query query;
-        if(user == null){
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-        }else {
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef != :id AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-            query.setParameter("id", user.getId());
-        }
-        query.setFirstResult((page-1)*PAGE_QUANTITY);
-        query.setMaxResults(PAGE_QUANTITY);
-        @SuppressWarnings("unchecked")
-        List<Object> idObjects = query.getResultList();
-        List<Integer> idList = idObjects.stream()
-                .map(id -> ((Number) id).intValue())
-                .collect(Collectors.toList());
-
-        if (idList.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return getChefsById(idList);
-    }
-
-    @Override
-    public List<Chef> getChefsByCategoryAndNeighborhood(int[] cat, int[] neigh, User user, int page) {
-        Query query;
-        if(user == null){
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-        }else {
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-            query.setParameter("id", user.getId());
-        }
-        query.setFirstResult((page-1)*PAGE_QUANTITY);
-        query.setMaxResults(PAGE_QUANTITY);
-        @SuppressWarnings("unchecked")
-        List<Object> idObjects = query.getResultList();
-        List<Integer> idList = idObjects.stream()
-                .map(id -> ((Number) id).intValue())
-                .collect(Collectors.toList());
-
-        if (idList.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return getChefsById(idList);
-    }
+//
+//    @Override
+//    public List<Chef> getChefsByCategory(int[] cat, User user, int page) {
+//        Query query;
+//        if(user == null){
+//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
+//        }else {
+//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
+//            query.setParameter("id", user.getId());
+//        }
+//        query.setFirstResult((page-1)*PAGE_QUANTITY);
+//        query.setMaxResults(PAGE_QUANTITY);
+//        @SuppressWarnings("unchecked")
+//        List<Object> idObjects = query.getResultList();
+//        List<Integer> idList = idObjects.stream()
+//                .map(id -> ((Number) id).intValue())
+//                .collect(Collectors.toList());
+//
+//        if (idList.isEmpty()) {
+//            return new ArrayList<>();
+//        }
+//        return getChefsById(idList);
+//    }
+//    @Override
+//    public List<Chef> getChefsByNeighborhood(int[] neigh, User user, int page) {
+//        Query query;
+//        if(user == null){
+//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
+//        }else {
+//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef != :id AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
+//            query.setParameter("id", user.getId());
+//        }
+//        query.setFirstResult((page-1)*PAGE_QUANTITY);
+//        query.setMaxResults(PAGE_QUANTITY);
+//        @SuppressWarnings("unchecked")
+//        List<Object> idObjects = query.getResultList();
+//        List<Integer> idList = idObjects.stream()
+//                .map(id -> ((Number) id).intValue())
+//                .collect(Collectors.toList());
+//
+//        if (idList.isEmpty()) {
+//            return new ArrayList<>();
+//        }
+//        return getChefsById(idList);
+//    }
+//
+//    @Override
+//    public List<Chef> getChefsByCategoryAndNeighborhood(int[] cat, int[] neigh, User user, int page) {
+//        Query query;
+//        if(user == null){
+//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
+//        }else {
+//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
+//            query.setParameter("id", user.getId());
+//        }
+//        query.setFirstResult((page-1)*PAGE_QUANTITY);
+//        query.setMaxResults(PAGE_QUANTITY);
+//        @SuppressWarnings("unchecked")
+//        List<Object> idObjects = query.getResultList();
+//        List<Integer> idList = idObjects.stream()
+//                .map(id -> ((Number) id).intValue())
+//                .collect(Collectors.toList());
+//
+//        if (idList.isEmpty()) {
+//            return new ArrayList<>();
+//        }
+//        return getChefsById(idList);
+//    }
 
     @Override
     public Optional<Chef> findChefById(int id) {
@@ -187,6 +213,10 @@ public class ChefDaoJPA implements ChefDao {
         return chef;
     }
 
+    @Override
+    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page){
+        return !idsQueryBuilder(neighborhoods,categories,user,page).isEmpty();
+    }
 
     private String arrayToFormatString(int[] array) {
         StringBuilder string = new StringBuilder("(");

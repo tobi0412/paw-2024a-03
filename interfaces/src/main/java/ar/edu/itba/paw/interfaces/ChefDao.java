@@ -14,17 +14,21 @@ public interface ChefDao {
 
     List<Chef>getChefs( User current, int page);
 
-    List<Chef>getChefsByCategory(int[] categories, User current, int page);
-
-    List<Chef>getChefsByNeighborhood(int[] neighborhoods, User current, int page);
-
-    List<Chef>getChefsByCategoryAndNeighborhood(int[] categories, int[] neighborhoods, User current, int page);
+//    List<Chef>getChefsByCategory(int[] categories, User current, int page);
+//
+//    List<Chef>getChefsByNeighborhood(int[] neighborhoods, User current, int page);
+//
+//    List<Chef>getChefsByCategoryAndNeighborhood(int[] categories, int[] neighborhoods, User current, int page);
 
     Optional<Chef> findChefById(int idChef);
 
     List<Chef> getTopChefs(int cant);
 
     List<Chef> searchChefsByName(String text);
+
+    List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page);
+
+    boolean nextPage(int [] neighborhoods, int [] categories, User user, int page);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image);
 }

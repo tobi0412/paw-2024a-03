@@ -56,7 +56,6 @@ public class DishDaoJPA implements DishDao {
         } else if (minPrice <= 0 && maxPrice > 0) {
             stringQuery.append(" AND price < ").append(maxPrice);
         }
-
         if (user != null) {
             stringQuery.append(" AND fk_user != ").append(user.getId());
         }

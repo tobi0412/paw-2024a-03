@@ -53,14 +53,15 @@ public class ChefServiceImpl implements ChefService {
     @Override
     public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
         LOGGER.atDebug().setMessage("Getting chefs").log();
-        if(icategories == null && ineighborhoods == null) {
-            return chefDao.getChefs(current,page);
-        }else if(icategories!=null && ineighborhoods == null){
-            return chefDao.getChefsByCategory(icategories,current,page);
-        }else if(icategories == null){
-            return chefDao.getChefsByNeighborhood(ineighborhoods,current,page);
-        }
-        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
+        return chefDao.queryBuilder(ineighborhoods,icategories,current,page);
+//        if(icategories == null && ineighborhoods == null) {
+//            return chefDao.getChefs(current,page);
+//        }else if(icategories!=null && ineighborhoods == null){
+//            return chefDao.getChefsByCategory(icategories,current,page);
+//        }else if(icategories == null){
+//            return chefDao.getChefsByNeighborhood(ineighborhoods,current,page);
+//        }
+//        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
     }
 
     @Transactional (readOnly = true)
@@ -73,7 +74,7 @@ public class ChefServiceImpl implements ChefService {
     @Transactional(readOnly = true)
     @Override
     public boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user){
-        return !getChefs(category,neighborhood,user,currentPage+1).isEmpty();
+        return chefDao.nextPage(neighborhood,category,user,currentPage);
     }
 
     @Transactional(readOnly = true)
