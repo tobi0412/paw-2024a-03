@@ -132,23 +132,27 @@
             <br/>
         </div>
 
-        <div class="row justify-content-around">
-            <div class="col-4">
-                    <c:url value="/chef/myDishes" var="myDishes"/>
-                    <a href="${myDishes}">
-                        <button class="button2">
-                            <spring:message code="dish.updateDish.cancel"/>
-                        </button>
-                    </a>
+            <div class="row">
+                <div class="col text-center">
+                    <input type="submit" class="button2" value="<spring:message code="dish.updateDish.send"/> ">
+                </div>
             </div>
-            <div class="col-4">
-                <input type="submit" class="button2" value="<spring:message code="dish.updateDish.send"/> ">
-            </div>
-        </div>
-
     </form:form>
 
+
+    <div class="row">
+        <div class="col text-center">
+        <c:url value="/chef/myDishes" var="myDishes"/>
+            <a href="${myDishes}">
+                <button style="font-size:16px; font-weight: bold; color: #ff0101; background-color: white; border: none; cursor:pointer;" >
+                    <u><spring:message code="dish.updateDish.cancel"/></u>
+                </button>
+            </a>
+        </div>
+    </div>
 </div>
+
+
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 

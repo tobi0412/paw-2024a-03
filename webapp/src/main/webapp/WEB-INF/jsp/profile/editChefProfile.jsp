@@ -92,27 +92,23 @@
                     <b><spring:message code="dish.createDish.updateImage"/></b>
                 </div>
 
-            <center>
-                    <div class="col-4">
-                        <input type="submit" class="button2" value=<spring:message code="main.createUser.send"/>>
+            <div class="row">
+                <div class="col text-center">
+                        <input type="submit" class="button2 mt-4" value=<spring:message code="main.createUser.send"/>>
                     </div>
-            </center>
+            </div>
             </form:form>
 
-                <div class="row">
-                    <div class="col">
+            <div class="row">
+                <div class="col text-center">
                         <c:url value="/profile/myProfile" var="goBack"/>
-                        <center>
                             <a href="${goBack}">
-                                <button class="button2">
-                                    <spring:message code="dish.updateDish.cancel"/>
+                                <button style="font-size:16px; font-weight: bold; color: #ff0101; background-color: white; border: none; cursor:pointer;" >
+                                    <u><spring:message code="dish.updateDish.cancel"/></u>
                                 </button>
                             </a>
-                        </center>
                     </div>
                 </div>
-            <br/>
-            <br/>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>

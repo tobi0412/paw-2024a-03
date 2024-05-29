@@ -238,8 +238,18 @@
                 <spring:message code="chefMenu.chefMenu.applyFilters"/>
             </button>
             <c:if test="${not empty selectedCats}">
-                <button class="apply-button mt-2" style="margin-left:5px" onClick="removeFilters('category', 'neighborhood')">
-                    <spring:message code="chefMenu.chefMenu.cleanFilters"/>
+                <button class="mt-2"
+                        style="margin-left:5px;
+                            padding: 10px 20px;
+                            font-size: 16px;
+                            font-weight: bold;
+                            color: #ff0101;
+                            background-color: transparent;
+                            border: none;
+                            cursor: pointer;
+                            width: 85%;"
+                        onClick="removeFilters('category', 'neighborhood')">
+                    <u><spring:message code="chefMenu.chefMenu.cleanFilters"/></u>
                 </button>
             </c:if>
         </form>
