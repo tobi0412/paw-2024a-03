@@ -1,7 +1,7 @@
 <div style="margin-top:20px">
     <c:if test="${empty sales}">
         <div class="text-center">
-            <h4><spring:message code="chef.myFinishedOrders.noFinishedOrders"/></h4>
+            <h4><spring:message code="chef.myPending.noPending"/></h4>
         </div>
     </c:if>
 </div>
