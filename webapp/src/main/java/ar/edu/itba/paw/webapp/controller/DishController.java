@@ -48,7 +48,7 @@ public class DishController {
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
-    public ModelAndView createDish(@Valid @ModelAttribute("Dishform") DishForm form,
+    public ModelAndView createDish(@Valid @ModelAttribute("DishForm") DishForm form,
                                    final BindingResult errors,
                                    @ModelAttribute("currentUser") User current) throws IOException {
         if (errors.hasErrors()) {
@@ -60,7 +60,7 @@ public class DishController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/dish/createDish")
-    public ModelAndView createDish(@ModelAttribute("Dishform") DishForm form) {
+    public ModelAndView createDish(@ModelAttribute("DishForm") DishForm form) {
 
         final ModelAndView mav = new ModelAndView("dish/createDish");
         mav.addObject("categories", categoryService.getCategories());
