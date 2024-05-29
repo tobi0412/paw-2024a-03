@@ -17,13 +17,15 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDao orderDao;
     private final OrderDetailsService orderDetailsService;
     private final EmailService emailService;
+    private final DishService dishService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
-    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService) {
+    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService,DishService dishService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService=emailService;
+        this.dishService =dishService;
     }
 
     @Transactional(readOnly = false)
@@ -148,6 +150,13 @@ public class OrderServiceImpl implements OrderService {
                 .log();
         orderDao.updatePaymentStatus(idOrder, OrderStatus.getStatusByCode(newStatus));
         Order order = this.getOrderById(idOrder).orElse(null);
+        if(newStatus == 3){
+            System.out.println("Pedido cancelado");
+            List<OrderDetails> list= orderDetailsService.getOrderDetails(idOrder);
+            for(OrderDetails od : list){
+                dishService.increaseStock(od.getDish().getId(),od.getQuantity());
+            }
+        }
         if(order != null) {
             sendMail(order.getChef(),order.getUser(),order,newStatus-1,baseUrl,locale);
         }

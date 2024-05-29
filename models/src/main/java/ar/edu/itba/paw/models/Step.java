@@ -2,10 +2,10 @@ package ar.edu.itba.paw.models;
 
 public enum Step {
 
-    NULL (1, "Error"),
-    ENTRADA (2, "Entrada"),
-    PRINCIPAL(3, "Plato principal"),
-    POSTRE(4, "Postre");
+    NULL (0, "Error"),
+    ENTRADA (1, "Entrada"),
+    PRINCIPAL(2, "Plato principal"),
+    POSTRE(3, "Postre");
 
     private String name;
     private int code;

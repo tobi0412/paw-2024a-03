@@ -55,6 +55,12 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
         Dish[] dishes = new Dish[quantity.length];
         for(int i=0;i<quantity.length;i++){
             dishes[i]=dishService.getDishById(idDish[i]).orElse(null);
+
+            int newStock=this.dishService.decreaseStock(idDish[i],quantity[i]);
+            if(newStock<0){
+                dishService.increaseStock(idDish[i],quantity[i]);
+            }
+
         }
         orderDetailsDao.create(order, dishes, quantity);
     }

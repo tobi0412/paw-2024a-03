@@ -206,7 +206,7 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> getDishByUserWithoutStatus(User user) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.deleted = FALSE AND d.chef=:user ORDER BY d.status DESC, d.name ASC", Dish.class);
+        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.deleted = FALSE AND d.chef=:user ORDER BY d.status DESC , d.stock DESC , d.name ASC", Dish.class);
         query.setParameter("user", user);
         return query.getResultList();
     }

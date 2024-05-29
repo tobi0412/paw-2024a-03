@@ -33,7 +33,7 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus status) {
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.status = :code", Order.class);
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.status = :code ORDER BY date DESC", Order.class);
         query.setParameter("user", user);
         query.setParameter("code", status);
         return query.getResultList();
@@ -42,7 +42,7 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public List<Order> getOrdersFromChefByFkOrderPayment(Chef chef, OrderStatus status) {
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.chef = :chef AND o.status = :code", Order.class);
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.chef = :chef AND o.status = :code ORDER BY date DESC", Order.class);
         query.setParameter("chef", chef);
         query.setParameter("code", status);
         return query.getResultList();
