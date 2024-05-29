@@ -11,12 +11,12 @@ import java.util.Objects;
 public class OrderDetailsId implements Serializable {
 
 //    @ManyToOne
-    private Long order;
+    private Order order;
 
 //    @ManyToOne
-    private Long dish;
+    private Dish dish;
 
-    public OrderDetailsId(Long order, Long dish) {
+    public OrderDetailsId(Order order, Dish dish) {
         this.order = order;
         this.dish = dish;
     }

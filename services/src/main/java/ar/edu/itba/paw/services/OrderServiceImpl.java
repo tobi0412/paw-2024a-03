@@ -37,7 +37,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create(user, chef, date);
         orderDetailsService.create(order,idDish,cants);
-//        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
+        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
         return order;
     }
@@ -52,7 +52,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( user,chef, date);
         orderDetailsService.create(order,idDish,cants);
-//        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
+        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
 
         return order;
     }
@@ -147,10 +147,10 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(newStatus)
                 .log();
         orderDao.updatePaymentStatus(idOrder, OrderStatus.getStatusByCode(newStatus));
-//        Order order = this.getOrderById(idOrder).orElse(null);
-//        if(order != null) {
-//            sendMail(order.getChef(),order.getUser(),order,newStatus-1,baseUrl,locale);
-//        }
+        Order order = this.getOrderById(idOrder).orElse(null);
+        if(order != null) {
+            sendMail(order.getChef(),order.getUser(),order,newStatus-1,baseUrl,locale);
+        }
     }
 
 

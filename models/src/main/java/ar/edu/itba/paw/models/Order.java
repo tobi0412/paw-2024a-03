@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models;
 import javax.persistence.*;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name="orders")
@@ -82,6 +83,18 @@ public class Order {
 
     public void setUser(User user){
         this.user = user;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idOrder);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(obj instanceof Order)
+            return idOrder==(((Order)obj).idOrder);
+        return false;
     }
 
 }

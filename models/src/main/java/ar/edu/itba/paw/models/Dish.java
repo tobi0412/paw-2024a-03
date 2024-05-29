@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
 import java.text.DecimalFormat;
+import java.util.Objects;
 
 @Entity
 @Table(name="dish")
@@ -144,4 +145,15 @@ public class Dish {
         return category;
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(dishId);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if(obj instanceof Dish)
+            return dishId==(((Dish)obj).getId());
+        return false;
+    }
 }
