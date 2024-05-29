@@ -140,7 +140,7 @@ public class ChefController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/editDish/{dishId:\\d+}")
     public ModelAndView editDish(@PathVariable int dishId,
-                                 @ModelAttribute("updateDishForm") UpdateDishForm form) {
+                                 @ModelAttribute("UpdateDishForm") UpdateDishForm form) {
 
         LOGGER.atDebug().setMessage("Edit dish dish {} ").addArgument(dishId).log();
         final ModelAndView mav = new ModelAndView("dish/editDish");
@@ -161,7 +161,7 @@ public class ChefController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/chef/editDish/{dishId:\\d+}")
     public ModelAndView editDish(@PathVariable int dishId,
-                                 @ModelAttribute("updateDishForm") UpdateDishForm form,
+                                 @ModelAttribute("UpdateDishForm") UpdateDishForm form,
                                  final BindingResult errors) throws IOException {
 
         if(errors.hasErrors()){

@@ -23,7 +23,7 @@
         <div class="container-createDish">
             <h2><spring:message code="components.AppBar.createDish"/></h2>
             <c:url value="/dish/createDish" var="dish"/>
-            <form:form action="${dish}" method="post" modelAttribute="dishform" enctype="multipart/form-data">
+            <form:form action="${dish}" method="post" modelAttribute="Dishform" enctype="multipart/form-data">
                 <div class="row">
                         <label for="name" class="form-label">
                             <spring:message code="dish.createDish.dishName"/>
