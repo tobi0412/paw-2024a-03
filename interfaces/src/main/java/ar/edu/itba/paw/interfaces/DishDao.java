@@ -41,6 +41,8 @@ public interface DishDao {
 
     void deleteDish(int dish);
 
+    boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order);
+
 //    List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page);
 //
 //    List<Dish> getDishByCategory(Category[] category, int page);
