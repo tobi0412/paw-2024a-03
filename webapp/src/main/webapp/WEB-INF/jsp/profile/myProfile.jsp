@@ -99,8 +99,8 @@
             <div class="col-6">
                 <div class="position-relative">
                     <c:url value="/profile/changePassword" var="changePassword" />
-                    <a href="${changePassword}">
-                        <button class="btn button2"><spring:message code="profile.changePassword.changePassword"/></button>
+                    <a href="${changePassword}" style="text-decoration: none">
+                        <button class="button2"><spring:message code="profile.changePassword.changePassword"/></button>
                     </a>
                 </div>
             </div>

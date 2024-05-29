@@ -110,13 +110,27 @@
                  <c:if test="${not empty chefs}">
                     <h3><spring:message arguments="${searchResult}" code="main.landing.searchResult"/> </h3>
                  </c:if>
-                 <c:if test="${chefs.size() == 0}">
-                     <h3><spring:message arguments="${searchResult}" code="main.landing.emptyResult"/> </h3>
-
-                 </c:if>
-
         </c:if>
         <!-- Grilla de chefs-->
+                 <c:if test="${empty chefs}">
+                     <h3><spring:message code="main.landing.emptyResult"/> </h3>
+                     <c:url var="cleanChef" value="landingChef/"/>
+                     <a class="apply-button"
+                        href="${cleanChef}"
+                        style="margin-left:5px;
+                                margin-top: 5px;
+                                padding: 10px 20px;
+                                font-size: 16px;
+                                font-weight: bold;
+                                color: #ff0101;
+                                background-color: transparent;
+                                border: none;
+                                cursor: pointer;
+                                width: 85%;">
+                         <spring:message code="main.landing.cleanFilters"/>
+                     </a>
+                 </c:if>
+
                  <c:if test="${not empty chefs}">
                      <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
                          <div class="row">

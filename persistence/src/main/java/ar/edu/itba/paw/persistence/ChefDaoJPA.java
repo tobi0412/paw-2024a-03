@@ -75,9 +75,9 @@ public class ChefDaoJPA implements ChefDao {
     public List<Chef> getChefsByCategory(int[] cat, User user, int page) {
         Query query;
         if(user == null){
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
         }else {
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
             query.setParameter("id", user.getId());
         }
         query.setFirstResult((page-1)*PAGE_QUANTITY);
@@ -116,9 +116,9 @@ public class ChefDaoJPA implements ChefDao {
     public List<Chef> getChefsByNeighborhood(int[] neigh, User user, int page) {
         Query query;
         if(user == null){
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
         }else {
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef != :id AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef != :id AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
             query.setParameter("id", user.getId());
         }
         query.setFirstResult((page-1)*PAGE_QUANTITY);
@@ -139,9 +139,9 @@ public class ChefDaoJPA implements ChefDao {
     public List<Chef> getChefsByCategoryAndNeighborhood(int[] cat, int[] neigh, User user, int page) {
         Query query;
         if(user == null){
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
         }else {
-            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true)");
+            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
             query.setParameter("id", user.getId());
         }
         query.setFirstResult((page-1)*PAGE_QUANTITY);

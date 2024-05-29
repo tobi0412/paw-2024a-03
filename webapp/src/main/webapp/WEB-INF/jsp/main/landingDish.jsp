@@ -136,6 +136,24 @@
         </c:if>
 
         <!-- Grilla de platos -->
+                 <c:if test="${empty dishes}">
+                     <h3><spring:message code="main.landingDish.noResult"/> </h3>
+                     <c:url var="cleanDish" value="landingDish/"/>
+                     <a class="apply-button"
+                        href="${cleanDish}"
+                        style="margin-left:5px;
+                                margin-top: 5px;
+                                padding: 10px 20px;
+                                font-size: 16px;
+                                font-weight: bold;
+                                color: #ff0101;
+                                background-color: transparent;
+                                border: none;
+                                cursor: pointer;
+                                width: 85%;">
+                         <spring:message code="main.landing.cleanFilters"/>
+                     </a>
+                 </c:if>
                  <c:if test="${not empty dishes}">
 
                          <div class="row justify-content-between">
