@@ -13,6 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
+
     <%@ include file="../components/favicon.jsp" %>
     <style>
         .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
@@ -315,7 +316,7 @@
                 </c:if>
 
 
-                <nav id="navbar-example2" class="navbar bg-light px-3 mb-3">
+                <nav id="navbar-example2" class="navbar bg-light px-3 mb-3 sticky-top">
                     <ul class="nav nav-pills">
                         <c:if test="${not empty entries}">
                             <li class="nav-item">
