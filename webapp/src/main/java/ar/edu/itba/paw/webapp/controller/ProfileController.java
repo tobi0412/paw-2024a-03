@@ -97,9 +97,7 @@ public class ProfileController {
         List<User> chefs = new ArrayList<>();
         for(Order order : orders) {
             order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
-            chefs.add(order.getChef());
         }
-        mav.addObject("chefs", chefs);
         mav.addObject("orders", orders);
         return mav;
     }

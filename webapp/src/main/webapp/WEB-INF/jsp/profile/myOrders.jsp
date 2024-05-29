@@ -32,14 +32,32 @@
     </c:if>
 <c:if test="${not empty orders}">
 <h4 class="text-center"><spring:message code="profile.myOrders.myOrders"/></h4>
-<div class="col mx-auto" style="margin-top:20px">
+    <div class="row">
+        <div class="col-1"></div>
+        <div class="col-10 mx-auto" style="margin-top:20px;">
     <div class="list-group">
+        <div class="product list-group-item list-group-item-action" style="height:60px; background-color: #6fa8cf">
+            <div class="d-flex w-100 justify-content-between">
+            <div class="col-5">
+                <h4><b><spring:message code="profile.myOrders.chefName"/></b></h4>
+            </div>
+            <div class="col-2">
+                <h4><b><spring:message code="profile.myOrders.status"/></b></h4>
+            </div>
+            <div class="col-2">
+                <h4><b><spring:message code="profile.myOrders.date"/></b></h4>
+            </div>
+            <div class="col-3">
+
+            </div>
+        </div>
+        </div>
         <c:forEach var="order" items="${orders}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.idOrder}" />
             <div class="product list-group-item list-group-item-action" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer; height:60px;">
-                <div class="d-flex w-100 justify-content-between">
+                <div class="d-flex w-100 justify-content-between mt-2">
                     <div class="col-5">
-                        <h5 class="mb-1">${chefs[loop.index].name}</h5>
+                        <h5 class="mb-1">${order.chef.name}</h5>
                     </div>
                     <div class="col-2">
                         <span class="badge rounded-pill bg-dark align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
@@ -66,6 +84,8 @@
         </c:forEach>
     </div>
 </div>
+        <div class="col-1"></div>
+    </div>
 </c:if>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>

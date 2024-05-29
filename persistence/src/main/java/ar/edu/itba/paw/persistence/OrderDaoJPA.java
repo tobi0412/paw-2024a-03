@@ -25,7 +25,7 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public List<Order> getOrders(User user) {
-        TypedQuery<Order> query = em.createQuery("from Order where user = :user", Order.class);
+        TypedQuery<Order> query = em.createQuery("from Order where user = :user ORDER BY date DESC ", Order.class);
         query.setParameter("user", user);
         return query.getResultList();
     }

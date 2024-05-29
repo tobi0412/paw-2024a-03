@@ -4,7 +4,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
 <head>
-    <title><spring:message code="order.orderDetail.details"/>></title>
+    <title><spring:message code="order.orderDetail.details"/></title>
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
     <c:url var="cssDishUrl" value="/css/showDish.css" />

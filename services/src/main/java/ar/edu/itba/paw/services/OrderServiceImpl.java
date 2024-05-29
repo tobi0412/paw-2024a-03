@@ -45,8 +45,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order create( User user, Chef chef, Timestamp date, int idDish, int cants, String baseUrl,Locale locale) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
-                .addArgument(user.getId())
-                .addArgument(chef.getId())
+                .addArgument(user)
+                .addArgument(chef)
                 .addArgument(date)
                 .log();
 
