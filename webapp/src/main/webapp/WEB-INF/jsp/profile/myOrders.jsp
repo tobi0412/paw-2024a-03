@@ -5,7 +5,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
 <head>
-    <title>Mis Pedidos</title>
+    <title><spring:message code="components.AppBar.myOrders"/></title>
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
     <c:url var="cssDishUrl" value="/css/showDish.css" />

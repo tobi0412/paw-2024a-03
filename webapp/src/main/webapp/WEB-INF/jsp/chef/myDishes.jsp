@@ -5,7 +5,7 @@
 
 <html>
 <head>
-    <title>Mis Platos</title>
+    <title><spring:message code="chef.myDishes.myDishes"/></title>
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
     <c:url var="cssDishUrl" value="/css/showDish.css" />
