@@ -30,7 +30,7 @@ import java.util.*;
 @Controller
 public class MainController  {
 
-    //private final AuthenticationManager authenticationManager;
+    private final AuthenticationManager authenticationManager;
     private final DishService dishService;
     private final CategoryService categoryService;
     private final ImageService imageService;
@@ -40,13 +40,20 @@ public class MainController  {
     protected int currentPage = 1;
 
     @Autowired
-    public MainController(final UserService userService, final DishService dishService, final ImageService imageService, final CategoryService categoryService, final ChefService chefService/*, final AuthenticationManager authenticationManager*/) {
+    public MainController(
+            final UserService userService,
+            final DishService dishService,
+            final ImageService imageService,
+            final CategoryService categoryService,
+            final ChefService chefService,
+            final AuthenticationManager authenticationManager
+    ) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.imageService = imageService;
         this.userService = userService;
         this.chefService = chefService;
-       // this.authenticationManager = authenticationManager;
+        this.authenticationManager = authenticationManager;
     }
 
 
@@ -90,11 +97,11 @@ public class MainController  {
         }
         userService.register(form.getFirstName(), form.getLastName(), form.getMail(), form.getPassword(), form.getPhone());
 
-//        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getMail(), form.getPassword());
-//        Authentication authentication = authenticationManager.authenticate(token);
-//        SecurityContextHolder.getContext().setAuthentication(authentication);
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getMail(), form.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        return new ModelAndView("/main/welcome");
+        return new ModelAndView("redirect:/");
 
     }
 
