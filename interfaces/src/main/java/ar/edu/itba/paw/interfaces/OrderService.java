@@ -24,6 +24,8 @@ public interface OrderService {
 
     List<Order> getOrdersPendingConfByChef(Chef chef);
 
+    List<Order> getOrdersPendingPaymentByChef(Chef chef);
+
     List<Order> getPaidOrdersByChef(Chef chef);
 
     List<Order> getFinishedOrdersByChef(Chef chef);

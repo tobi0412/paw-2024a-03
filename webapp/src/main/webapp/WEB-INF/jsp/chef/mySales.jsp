@@ -56,6 +56,19 @@
                 <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
             </c:if>
         </a>
+        <c:url var="goTo4" value="/chef/mySales/4" />
+        <a href="${goTo4}">
+            <c:if test="${code == 4}">
+                <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                    <spring:message code="chef.mySales.pendingForPayment"/>
+                </button>
+            </c:if>
+            <c:if test="${code != 4}">
+                <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                    <spring:message code="chef.mySales.pendingForPayment"/>
+                </button>
+            </c:if>
+        </a>
         <c:url var="goTo2" value="/chef/mySales/2" />
         <a href="${goTo2}">
             <c:if test="${code == 2}">
@@ -90,6 +103,17 @@
                 <div class="container-fluid">
                     <%@ include file="myPending.jsp" %>
                 </div>
+            </div>
+        </c:if>
+        <!-- Pedidos finalizados  -->
+        <c:if test="${code == 4}">
+            <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                <%@ include file="myPendingPayment.jsp" %>
+            </div>
+        </c:if>
+        <c:if test="${code != 4}">
+            <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                <%@ include file="myPendingPayment.jsp" %>
             </div>
         </c:if>
         <!-- Pedidos pagos  -->

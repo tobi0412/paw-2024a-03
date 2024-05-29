@@ -92,6 +92,8 @@ public class ChefController {
         }
         else if(code == 3) {
             sales = orderService.getFinishedOrdersByChef((Chef)current);
+        }else if(code == 4){
+            sales = orderService.getOrdersPendingPaymentByChef((Chef) current);
         }
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();

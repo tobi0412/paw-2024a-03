@@ -129,6 +129,14 @@ public class OrderServiceImpl implements OrderService {
         LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
         return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PAYMENT_MADE));
     }
+
+    @Transactional (readOnly = true)
+    @Override
+    public List<Order> getOrdersPendingPaymentByChef(Chef chef){
+        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
+        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_PAYMENT));
+    }
+
     @Transactional (readOnly = true)
     @Override
     public List<Order> getFinishedOrdersByChef(Chef chef){
