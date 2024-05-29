@@ -16,7 +16,7 @@
                         <h5 class="card-title mb-1">${sale.user.name}</h5>
                         <small class="text-muted"><fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                     </div>
-                    <h6><spring:message code='chef.myPaidOrders.dishesOrdered'/>"Platos pedidos:</h6>
+                    <h6><spring:message code='chef.myPaidOrders.dishesOrdered'/></h6>
                     <ul class="list-group list-group-flush list-with-dots">
                         <c:forEach var="subItem" items="${sale.details}">
                             <li class="list-group-item"><span class="dot"></span> <b>${subItem.quantity}</b> ${subItem.dishName}</li>
