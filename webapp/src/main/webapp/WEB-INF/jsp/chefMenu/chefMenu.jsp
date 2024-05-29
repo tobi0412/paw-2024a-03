@@ -17,12 +17,12 @@
     <style>
         .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
             color: white;
-            background-color: #fd0101;
+            background-color: #5581cf;
         }
 
         .nav {
-            --bs-nav-link-hover-color: #d60000;
-            --bs-nav-link-color: #fd0101;
+            --bs-nav-link-hover-color: #6692d2;
+            --bs-nav-link-color: #5581cf;
         }
         .button-outline {
             padding: 8px 16px;
@@ -310,22 +310,25 @@
                         <c:if test="${not empty entries}">
                             <li class="nav-item">
                                 <c:url var="goToEntries" value="/chefMenu/${user.id}/#entries"/>
-                                <a class="nav-link" href="${goToEntries}"><spring:message
-                                        code="chefMenu.chefMenu.starters"/></a>
+                                <a class="nav-link" href="${goToEntries}">
+                                    <spring:message code="chefMenu.chefMenu.starters"/>
+                                </a>
                             </li>
                         </c:if>
                         <c:if test="${not empty mainDishes}">
                             <li class="nav-item">
                                 <c:url var="goToMainDishes" value="/chefMenu/${user.id}/#mainDishes"/>
-                                <a class="nav-link" href="${goToMainDishes}"><spring:message
-                                        code="chefMenu.chefMenu.mainCourses"/></a>
+                                <a class="nav-link" href="${goToMainDishes}">
+                                    <spring:message code="chefMenu.chefMenu.mainCourses"/>
+                                </a>
                             </li>
                         </c:if>
                         <c:if test="${not empty desserts}">
                             <li class="nav-item">
                                 <c:url var="goToDesserts" value="/chefMenu/${user.id}/#desserts"/>
-                                <a class="nav-link" href="${goToDesserts}"><spring:message
-                                        code="chefMenu.chefMenu.desserts"/></a>
+                                <a class="nav-link" href="${goToDesserts}">
+                                    <spring:message code="chefMenu.chefMenu.desserts"/>
+                                </a>
                             </li>
                         </c:if>
                     </ul>
@@ -365,7 +368,7 @@
                                         <div class="col">
                                             <button class="button2 mt-2"
                                                     onclick="agregar('${entry.name}', document.getElementById('cantidadInput${entry.id}').value, ${entry.id}, parseInt('${entry.price}'.replace(/\./g, '')), ${entry.stock})"
-                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                                 <spring:message code="chefMenu.chefMenu.add"/>
                                             </button>
                                         </div>
@@ -404,7 +407,7 @@
                                         <div class="col">
                                             <button class="button2 mt-2"
                                                     onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})"
-                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                                 <spring:message code="chefMenu.chefMenu.add"/>
                                             </button>
                                         </div>
@@ -443,7 +446,7 @@
                                         <div class="col">
                                             <button class="button2 mt-2"
                                                     onclick="agregar('${dessert.name}', document.getElementById('cantidadInput${dessert.id}').value, ${dessert.id}, parseInt('${dessert.price}'.replace(/\./g, '')), ${dessert.stock})"
-                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                                 <spring:message code="chefMenu.chefMenu.add"/>
                                             </button>
                                         </div>
@@ -465,7 +468,7 @@
                     <h2 class="card-title">Chef: ${user.name}</h2>
                     <c:url value="/getImage/${user.fkImage}" var="chefImageUrl"/>
                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}"
-                         style="width: 150px; height: 150px;">
+                         style="height: 200px; width: auto;">
                     <p>${user.description}</p>
                     <div class="col">
                         <button id="compartirBtn" class="button-outline"><spring:message
@@ -473,6 +476,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="mx-1" id="div-total" style="display:none;">
                 <h3><spring:message code="chefMenu.chefMenu.myCart"/></h3>
                 <ol class="list-group list-group-numbered" id="carrito"></ol>

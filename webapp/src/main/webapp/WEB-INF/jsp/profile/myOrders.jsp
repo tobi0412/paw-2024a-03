@@ -36,7 +36,7 @@
         <div class="col-1"></div>
         <div class="col-10 mx-auto" style="margin-top:20px;">
     <div class="list-group">
-        <div class="product list-group-item list-group-item-action" style="height:60px; background-color: #6fa8cf">
+        <div class="product list-group-item list-group-item-action" style="height:60px; background-color: #5581cf">
             <div class="d-flex w-100 justify-content-between">
             <div class="col-5">
                 <h4><b><spring:message code="profile.myOrders.chefName"/></b></h4>

@@ -28,17 +28,31 @@
         </div>
     </div>
         <div class="col-6" style="margin-top:20px">
+            <div class="product d-flex justify-content-center" style="background-color: #5581cf">
+                <div class="d-flex w-100 justify-content-between" >
+                    <div class="col-7" style="text-align: left">
+                        <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
+                    </div>
+                    <div class="col-3" style="text-align: left">
+                        <b><h5><spring:message code="order.saleDetail.quantity"/></h5></b>
+                    </div>
+                    <div class="col-2" style="text-align: left">
+                        <b><h5><spring:message code="order.saleDetail.total"/></h5></b>
+                    </div>
+                </div>
+            </div>
+            <br/>
             <div class="list-group">
                 <c:set var="totalPrice" value="0"/>
                 <c:forEach var="order" items="${orderDetails}">
                     <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
                     <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-evenly">
-                            <div class="col-6">
+                            <div class="col-7" style="text-align: left;">
                                 <h5 class="mb-1">${order.dishName}</h5>
                             </div>
-                            <div class="col-4">
-                                <h6><spring:message arguments="${order.quantity}" code="order.quantity"/></h6>
+                            <div class="col-3">
+                                <h6>${order.quantity}</h6>
                             </div>
                             <div class="col-2">
                                 <h6>$${order.dish.price * order.quantity}</h6>
