@@ -18,51 +18,84 @@
 
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
     <%@ include file="../components/favicon.jsp" %>
+    <style>
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+        .button2 {
+            width: min-content;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #ff0101;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .button2:hover {
+            background-color: #d10000;
+        }
+        .card {
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            max-height: 600px;
+            margin: 20px;
+        }
+    </style>
 </head>
+
 <body>
 
 <div class="imagen-con-borde">
     <c:url var="landingImg" value="/media/landingPhoto.png" />
     <img src="${landingImg}" alt="Imagen de la landing page" style="width:100%; height:100%; object-fit: cover;">
 </div>
-<div class="container">
-    <div class="d-flex justify-content-center h-100">
+<div class="container mt-5">
+    <div class="d-flex justify-content-center">
         <div class="card">
             <div class="card-header">
-                <h3><spring:message code="profile.changePassword.changePassword"/></h3>
+                <h3 class="text-center"><spring:message code="profile.changePassword.changePassword"/></h3>
             </div>
-            <div class="card-body mx-auto">
+            <div class="card-body">
                 <c:url value="/profile/changePassword" var="updatePass"/>
                 <form:form action="${updatePass}" method="post" modelAttribute="changePasswordForm">
-                    <spring:message code="profile.changePassword.password" var="pass"/>
-                    <div class="row">
+                    <div class="form-group">
                         <label for="password" class="form-label">
                             <spring:message code="profile.changePassword.newPassword"/>
-
                             <form:input path="password" placeholder="${pass}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="password" element="p" cssClass="error"/>
                     </div>
-
-                    <div class="row">
+                    <div class="form-group">
                         <label for="repeatPassword" class="form-label">
                             <spring:message code="profile.changePassword.repeatNewPassword"/>
-                                <form:input path="repeatPassword" placeholder="${pass}" type="password" class="form-control"/>
+                            <form:input path="repeatPassword" placeholder="${pass}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="repeatPassword" element="p" cssClass="error"/>
                     </div>
-                        <div class="row">
-                            <div class="position-relative">
-                                <div class="position-absolute top-50 start-50 translate-middle">
-                                    <input type="submit" class="button2" style="width:min-content; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #fff; background-color: #ff0101; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;" value="<spring:message code="dish.createDish.send"/>">
-                                </div>
-                            </div>
-                        </div>
+                    <div class="d-flex justify-content-center mt-4">
+                        <input type="submit" class="button2" value="<spring:message code="dish.createDish.send"/>">
+                    </div>
                 </form:form>
+                <div class="row">
+                    <div class="col text-center">
+                        <c:url value="/profile/myProfile" var="goBack"/>
+                        <a href="${goBack}">
+                            <button style="font-size:16px; font-weight: bold; color: #ff0101; background-color: white; border: none; cursor:pointer;" >
+                                <u><spring:message code="dish.updateDish.cancel"/></u>
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
             </div>
         </div>
     </div>
 </div>
+
 </body>
 </html>
-
