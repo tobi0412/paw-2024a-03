@@ -17,13 +17,33 @@
 <%@ include file="../components/AppBar.jsp" %>
         <div class="col-md-6 mx-auto" style="margin-top:20px">
             <div class="list-group">
+                <div class="product d-flex justify-content-center" style="background-color: #5581cf">
+                    <div class="d-flex w-100 justify-content-between" >
+                        <div class="col-6" style="text-align: left">
+                            <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
+                        </div>
+                        <div class="col-3" style="text-align: left">
+                            <b><h5><spring:message code="order.saleDetail.quantity"/></h5></b>
+                        </div>
+                        <div class="col-3" style="text-align: left">
+                            <b><h5><spring:message code="order.saleDetail.total"/></h5></b>
+                        </div>
+                    </div>
+                </div>
+                <br/>
                 <c:forEach var="order" items="${orderDetails}">
                     <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
                     <div class="product d-flex justify-content-center" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
-                            <h5 class="mb-1">${order.dishName}</h5>
-                            <h6><spring:message arguments="${order.quantity}" code="order.quantity"/></h6>
-                            <h6>$${order.dish.price * order.quantity}</h6>
+                            <div class="col-6" style="text-align: left">
+                                <h5 class="mb-1">${order.dishName}</h5>
+                            </div>
+                            <div class="col-3" style="text-align: left">
+                                <h6>${order.quantity}</h6>
+                            </div>
+                            <div class="col-3" style="text-align: left">
+                                <h6>$${order.dish.price * order.quantity}</h6>
+                            </div>
                         </div>
                     </div>
                 </c:forEach>
