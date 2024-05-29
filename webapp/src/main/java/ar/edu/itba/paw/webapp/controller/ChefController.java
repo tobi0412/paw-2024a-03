@@ -92,7 +92,8 @@ public class ChefController {
         }
         else if(code == 3) {
             sales = orderService.getFinishedOrdersByChef((Chef)current);
-        }else if(code == 4){
+        }
+        else if(code == 4) {
             sales = orderService.getOrdersPendingPaymentByChef((Chef) current);
         }
         else{

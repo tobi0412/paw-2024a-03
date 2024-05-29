@@ -16,14 +16,14 @@
     <%@ include file="../components/favicon.jsp" %>
     <style>
         .nav-pills .nav-link.active {
-            background-color: #fd0101;
+            background-color: #5581cf;
             color: white;
             margin-left: 10px;
             margin-right: 10px;
         }
 
         .nav-pills .nav-link:not(.active) {
-            color: #fd0101;
+            color: #5581cf;
         }
 
         .panel{
@@ -44,106 +44,108 @@
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-<div class="d-flex align-items-start">
-    <div class="nav flex-column nav-pills me-4 panel mt-2 ms-4" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-        <h3 class="mt-2"> <spring:message code="chef.mySales.controlPanel"/> </h3>
-        <c:url var="goTo1" value="/chef/mySales/1" />
-        <a href="${goTo1}">
-            <c:if test="${code == 1}">
-                <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
-            </c:if>
-            <c:if test="${code != 1}">
-                <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
-            </c:if>
-        </a>
-        <c:url var="goTo4" value="/chef/mySales/4" />
-        <a href="${goTo4}">
-            <c:if test="${code == 4}">
-                <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
-                    <spring:message code="chef.mySales.pendingForPayment"/>
-                </button>
-            </c:if>
-            <c:if test="${code != 4}">
-                <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
-                    <spring:message code="chef.mySales.pendingForPayment"/>
-                </button>
-            </c:if>
-        </a>
-        <c:url var="goTo2" value="/chef/mySales/2" />
-        <a href="${goTo2}">
-            <c:if test="${code == 2}">
-                <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
-            </c:if>
-            <c:if test="${code != 2}">
-                <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
-            </c:if>
-        </a>
-        <c:url var="goTo3" value="/chef/mySales/3" />
-        <a href="${goTo3}">
-            <c:if test="${code == 3}">
-                <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
-            </c:if>
-            <c:if test="${code != 3}">
-                <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
-            </c:if>
-        </a>
+<div class="container-fluid">
+    <div class="row mt-2 ml-10">
+        <div class="col-md-3 mx-auto panel">
+            <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <h3 class="mt-2"><spring:message code="chef.mySales.controlPanel"/></h3>
+                <c:url var="goTo1" value="/chef/mySales/1" />
+                <a href="${goTo1}">
+                    <c:if test="${code == 1}">
+                        <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
+                    </c:if>
+                    <c:if test="${code != 1}">
+                        <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
+                    </c:if>
+                </a>
+                <c:url var="goTo4" value="/chef/mySales/4" />
+                <a href="${goTo4}">
+                    <c:if test="${code == 4}">
+                        <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                            <spring:message code="chef.mySales.pendingForPayment"/>
+                        </button>
+                    </c:if>
+                    <c:if test="${code != 4}">
+                        <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                            <spring:message code="chef.mySales.pendingForPayment"/>
+                        </button>
+                    </c:if>
+                </a>
+                <c:url var="goTo2" value="/chef/mySales/2" />
+                <a href="${goTo2}">
+                    <c:if test="${code == 2}">
+                        <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
+                    </c:if>
+                    <c:if test="${code != 2}">
+                        <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
+                    </c:if>
+                </a>
+                <c:url var="goTo3" value="/chef/mySales/3" />
+                <a href="${goTo3}">
+                    <c:if test="${code == 3}">
+                        <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
+                    </c:if>
+                    <c:if test="${code != 3}">
+                        <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
+                    </c:if>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="tab-content" id="v-pills-tabContent">
+                <!-- Pendientes a confirmación  -->
+                <c:if test="${code == 1}">
+                    <div class="tab-pane fade show active" style="width: 100%;" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                        <div class="container-fluid">
+                            <%@ include file="myPending.jsp" %>
+                        </div>
+                    </div>
+                </c:if>
+                <c:if test="${code != 1}">
+                    <div class="tab-pane fade" id="v-pills-home" style="width: 100%;" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                        <div class="container-fluid">
+                            <%@ include file="myPending.jsp" %>
+                        </div>
+                    </div>
+                </c:if>
+                <!-- Pedidos finalizados  -->
+                <c:if test="${code == 4}">
+                    <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                        <%@ include file="myPendingPayment.jsp" %>
+                    </div>
+                </c:if>
+                <c:if test="${code != 4}">
+                    <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                        <%@ include file="myPendingPayment.jsp" %>
+                    </div>
+                </c:if>
+                <!-- Pedidos pagos  -->
+                <c:if test="${code == 2}">
+                    <div class="tab-pane show active" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+                        <%@ include file="myPaidOrders.jsp" %>
+                    </div>
+                </c:if>
+                <c:if test="${code != 2}">
+                    <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+                        <%@ include file="myPaidOrders.jsp" %>
+                    </div>
+                </c:if>
+                <!-- Pedidos finalizados  -->
+                <c:if test="${code == 3}">
+                    <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                        <%@ include file="myFinishedOrders.jsp" %>
+                    </div>
+                </c:if>
+                <c:if test="${code != 3}">
+                    <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                        <%@ include file="myFinishedOrders.jsp" %>
+                    </div>
+                </c:if>
+            </div>
+        </div>
     </div>
-
-    <div class="tab-content" id="v-pills-tabContent">
-        <!-- Pendientes a confirmación  -->
-        <c:if test="${code == 1}">
-            <div class="tab-pane fade show active" style="width: 100%;" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
-                <div class="container-fluid">
-                    <%@ include file="myPending.jsp" %>
-                </div>
-            </div>
-        </c:if>
-        <c:if test="${code != 1}">
-            <div class="tab-pane fade" id="v-pills-home" style="width: 100%;" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
-                <div class="container-fluid">
-                    <%@ include file="myPending.jsp" %>
-                </div>
-            </div>
-        </c:if>
-        <!-- Pedidos finalizados  -->
-        <c:if test="${code == 4}">
-            <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
-                <%@ include file="myPendingPayment.jsp" %>
-            </div>
-        </c:if>
-        <c:if test="${code != 4}">
-            <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
-                <%@ include file="myPendingPayment.jsp" %>
-            </div>
-        </c:if>
-        <!-- Pedidos pagos  -->
-        <c:if test="${code == 2}">
-            <div class="tab-pane show active" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
-                <%@ include file="myPaidOrders.jsp" %>
-            </div>
-        </c:if>
-        <c:if test="${code != 2}">
-            <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
-                <%@ include file="myPaidOrders.jsp" %>
-            </div>
-        </c:if>
-        <!-- Pedidos finalizados  -->
-        <c:if test="${code == 3}">
-            <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
-                <%@ include file="myFinishedOrders.jsp" %>
-            </div>
-        </c:if>
-        <c:if test="${code != 3}">
-            <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
-                <%@ include file="myFinishedOrders.jsp" %>
-            </div>
-        </c:if>
-
-    </div>
-
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
-
 </body>
 </html>
