@@ -29,7 +29,7 @@ public class Order {
     @Enumerated(EnumType.ORDINAL)
     private OrderStatus status;
 
-    @OneToMany(mappedBy = "order")
+    @Transient
     private List<OrderDetails> details;
 
 

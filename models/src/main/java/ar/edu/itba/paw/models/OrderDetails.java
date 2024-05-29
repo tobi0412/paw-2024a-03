@@ -17,6 +17,7 @@ public class OrderDetails {
     @JoinColumn(name = "id_dish", nullable = false)
     private Dish dish;
 
+
     @Column(nullable = false)
     private int quantity;
 
@@ -46,6 +47,18 @@ public class OrderDetails {
 
     public int getQuantity() {
         return quantity;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
+    }
+
+    public void setDish(Dish dish) {
+        this.dish = dish;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 
     @Override

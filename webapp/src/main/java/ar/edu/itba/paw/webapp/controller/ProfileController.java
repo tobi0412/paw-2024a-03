@@ -86,7 +86,6 @@ public class ProfileController {
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
-
         orderService.updatePaymentStatus(idOrder, newStatus+1,getBaseUrl(request),request.getLocale());
         return new ModelAndView("redirect:/profile/myOrders");
     }

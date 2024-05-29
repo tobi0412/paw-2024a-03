@@ -31,7 +31,6 @@ public class OrderDaoJPA implements OrderDao {
     }
 
 
-    // TODO: CHECK
     @Override
     public List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus status) {
         TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.status = :code", Order.class);

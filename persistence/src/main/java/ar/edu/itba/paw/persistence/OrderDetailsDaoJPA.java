@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.OrderDetailsDao;
-import ar.edu.itba.paw.models.Dish;
-import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.OrderDetails;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
@@ -15,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import javax.sql.DataSource;
 import java.sql.PreparedStatement;
@@ -31,9 +29,19 @@ public class OrderDetailsDaoJPA implements OrderDetailsDao {
 
     @Override
     public OrderDetails create(Order order, Dish dish, int quantity) {
-        final OrderDetails orderDetails = new OrderDetails(order,dish,quantity);
-        em.persist(orderDetails);
-        return orderDetails;
+//        System.out.println("Creo el detalle de la orden: "+ order.getIdOrder()+" dish: "+dish.getName()+" cant: "+quantity);
+//        final OrderDetails orderDetails = new OrderDetails(order,dish,quantity);
+//        em.persist(orderDetails);
+//        System.out.println("Ya persisti");
+//        return orderDetails;
+        String sql = "INSERT INTO order_detail (id_order, id_dish, quantity) VALUES (?, ?, ?)";
+        Query query = em.createNativeQuery(sql);
+
+        query.setParameter(1, order.getIdOrder());
+        query.setParameter(2, dish.getId());
+        query.setParameter(3, quantity);
+        query.executeUpdate();
+        return new OrderDetails(order,dish,quantity);
     }
     @Override
     public void create(Order order, Dish[] dish, int[] quantity) {
