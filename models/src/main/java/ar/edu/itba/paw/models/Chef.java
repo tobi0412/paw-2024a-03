@@ -21,23 +21,39 @@ public class Chef extends User {
     @Column(nullable = false)
     private String description;
 
+    @Column(nullable = false)
+    private boolean cash;
+
+    @Column(nullable = false)
+    private boolean transfer;
+
+    @Column(nullable = false, length = 255)
+    private String cbu;
+
+
     @Transient
     private List<Category> categoryList;
 
-    public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description) {
+    public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu) {
         super(firstName,lastName,email,phoneNumber,password,isChef);
         this.neighborhood = neighborhood;
         this.address = address;
         this.fkImage=fkImage;
         this.description = description;
+        this.cash=cash;
+        this.transfer=transfer;
+        this.cbu=cbu;
     }
 
-    public Chef(User u, Neighborhood neighborhood, String address, int fkImage,  String description ){
+    public Chef(User u, Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu){
         super(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isIsChef());
         this.neighborhood = neighborhood;
         this.address = address;
         this.fkImage = fkImage;
         this.description = description;
+        this.cash=cash;
+        this.transfer=transfer;
+        this.cbu=cbu;
     }
 
     public Chef() {
@@ -82,4 +98,29 @@ public class Chef extends User {
     public void setCategoryList(List<Category> category_list) {
         this.categoryList = category_list;
     }
+
+    public boolean isCash() {
+        return cash;
+    }
+
+    public void setCash(boolean cash) {
+        this.cash = cash;
+    }
+
+    public boolean isTransfer() {
+        return transfer;
+    }
+
+    public void setTransfer(boolean transfer) {
+        this.transfer = transfer;
+    }
+
+    public String getCbu() {
+        return cbu;
+    }
+
+    public void setCbu(String cbu) {
+        this.cbu = cbu;
+    }
+
 }

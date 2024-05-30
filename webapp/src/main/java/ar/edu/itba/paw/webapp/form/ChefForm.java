@@ -12,9 +12,7 @@ public class ChefForm {
     @Size(min=3, max = 255)
     private String address;
 
-
     private int fkNeighborhood;
-//    private Neighborhood neighborhood;
 
     @NotEmpty
     private String description;
@@ -22,6 +20,37 @@ public class ChefForm {
     @NotNull()
     @Image
     private MultipartFile image;
+
+    private boolean cash;
+
+    private boolean transfer;
+
+    @Size(max=63)
+    private String cbu;
+
+    public boolean isCash() {
+        return cash;
+    }
+
+    public void setCash(boolean cash) {
+        this.cash = cash;
+    }
+
+    public boolean isTransfer() {
+        return transfer;
+    }
+
+    public void setTransfer(boolean transfer) {
+        this.transfer = transfer;
+    }
+
+    public String getCbu() {
+        return cbu;
+    }
+
+    public void setCbu(String cbu) {
+        this.cbu = cbu;
+    }
 
     public String getAddress() {
         return address;

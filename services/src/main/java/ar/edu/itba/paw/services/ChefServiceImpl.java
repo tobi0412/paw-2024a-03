@@ -24,23 +24,21 @@ public class ChefServiceImpl implements ChefService {
     private final ChefDao chefDao;
     private final ImageService imageService;
     private final NeighborhoodService neighborhoodService;
-    private final CategoryService categoryService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
-    public ChefServiceImpl(ChefDao chefDao, ImageService imageService,NeighborhoodService neighborhoodService,CategoryService categoryService) {
+    public ChefServiceImpl(ChefDao chefDao, ImageService imageService,NeighborhoodService neighborhoodService) {
         this.chefDao = chefDao;
         this.imageService=imageService;
         this.neighborhoodService=neighborhoodService;
-        this.categoryService=categoryService;
     }
     @Transactional(readOnly = false)
     @Override
-    public void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description) throws IOException {
+    public void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description,boolean cash, boolean transfer, String cbu) throws IOException {
         LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(user.getId()).log();
         int fkImg = imageService.uploadImage(image);
-        chefDao.registerChef(user,neighborhood,address,fkImg,description);
+        chefDao.registerChef(user,neighborhood,address,fkImg,description,cash,transfer,cbu);
     }
 
     @Transactional (readOnly = true)
@@ -48,20 +46,6 @@ public class ChefServiceImpl implements ChefService {
     public List<Chef> searchChefsByName(String text){
         String escapedText = text.replace("/", "\\/").replace("%", "\\%");
         return chefDao.searchChefsByName(escapedText);
-    }
-    @Transactional (readOnly = true)
-    @Override
-    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
-        LOGGER.atDebug().setMessage("Getting chefs").log();
-        return chefDao.queryBuilder(ineighborhoods,icategories,current,page);
-//        if(icategories == null && ineighborhoods == null) {
-//            return chefDao.getChefs(current,page);
-//        }else if(icategories!=null && ineighborhoods == null){
-//            return chefDao.getChefsByCategory(icategories,current,page);
-//        }else if(icategories == null){
-//            return chefDao.getChefsByNeighborhood(ineighborhoods,current,page);
-//        }
-//        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
     }
 
     @Transactional (readOnly = true)
@@ -85,12 +69,28 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = false)
     @Override
-    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image) throws IOException {
+    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image,boolean cash, boolean transfer, String cbu) throws IOException {
         if(image.isEmpty()){
-            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),-1);
+            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),-1,cash,transfer,cbu);
         }else{
             int fkImage = imageService.uploadImage(image);
-            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),fkImage);
+            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),fkImage,cash,transfer,cbu);
         }
     }
+    @Transactional (readOnly = true)
+    @Override
+    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
+        LOGGER.atDebug().setMessage("Getting chefs").log();
+        return chefDao.queryBuilder(ineighborhoods,icategories,current,page);
+//        if(icategories == null && ineighborhoods == null) {
+//            return chefDao.getChefs(current,page);
+//        }else if(icategories!=null && ineighborhoods == null){
+//            return chefDao.getChefsByCategory(icategories,current,page);
+//        }else if(icategories == null){
+//            return chefDao.getChefsByNeighborhood(ineighborhoods,current,page);
+//        }
+//        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
+    }
+
+
 }

@@ -23,13 +23,13 @@ public class ChefDaoJPA implements ChefDao {
     private EntityManager em;
     private final static int PAGE_QUANTITY = 16;
     @Override
-    public Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description) {
+    public Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description,boolean cash, boolean transfer, String cbu) {
 //        System.out.println("Voy a registrar como chef al user de id: "+user.getId());
 //        Chef chef = new Chef(user,neighborhood,address,fkImage,description);
 //        em.persist(chef);
 //        return chef;
 
-        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description,cash,transfer,cbu) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         Query query = em.createNativeQuery(sql);
 
         query.setParameter(1, user.getId());
@@ -37,8 +37,11 @@ public class ChefDaoJPA implements ChefDao {
         query.setParameter(3, address);
         query.setParameter(4, fkImage);
         query.setParameter(5, description);
+        query.setParameter(6,cash);
+        query.setParameter(7,transfer);
+        query.setParameter(8,cbu);
         query.executeUpdate();
-        return new Chef(user, neighborhood, address, fkImage, description);
+        return new Chef(user, neighborhood, address, fkImage, description,cash,  transfer, cbu);
     }
 
     @Override
@@ -115,7 +118,56 @@ public class ChefDaoJPA implements ChefDao {
         }
         return getChefsById(idList);
     }
-//
+    @Override
+    public Optional<Chef> findChefById(int id) {
+        return Optional.ofNullable(em.find(Chef.class, id));
+    }
+
+    @Override
+    public List<Chef> searchChefsByName(String text) {
+        TypedQuery<Chef> query = em.createQuery("SELECT c FROM Chef c WHERE LOWER( c.firstName) LIKE LOWER(:text) OR LOWER(c.lastName)  LIKE LOWER(:text)", Chef.class);
+        query.setParameter("text", "%" + text + "%");
+        return query.getResultList();
+    }
+
+    @Override
+    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image,boolean cash, boolean transfer, String cbu) {
+        Chef chef = findChefById(id).orElse(null);
+        if(chef!=null){
+            if(image!=-1){
+                chef.setFkImage(image);
+            }
+            chef.setFirstName(firstName);
+            chef.setLastName(lastName);
+            chef.setAddress(address);
+            chef.setNeighborhood(neighborhood);
+            chef.setDescription(description);
+            chef.setPhoneNumber(phone);
+            chef.setCash(cash);
+            chef.setTransfer(transfer);
+            chef.setCbu(cbu);
+        }
+        return chef;
+    }
+
+    @Override
+    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page){
+        return !idsQueryBuilder(neighborhoods,categories,user,page+1).isEmpty();
+    }
+
+    private String arrayToFormatString(int[] array) {
+        StringBuilder string = new StringBuilder("(");
+        for (int i = 0; i < array.length; i++) {
+            string.append(array[i]);
+            if (i < array.length - 1) {
+                string.append(", ");
+            }
+        }
+        string.append(")");
+
+        return string.toString();
+    }
+    //
 //    @Override
 //    public List<Chef> getChefsByCategory(int[] cat, User user, int page) {
 //        Query query;
@@ -184,50 +236,5 @@ public class ChefDaoJPA implements ChefDao {
 //        return getChefsById(idList);
 //    }
 
-    @Override
-    public Optional<Chef> findChefById(int id) {
-        return Optional.ofNullable(em.find(Chef.class, id));
-    }
 
-    @Override
-    public List<Chef> searchChefsByName(String text) {
-        TypedQuery<Chef> query = em.createQuery("SELECT c FROM Chef c WHERE LOWER( c.firstName) LIKE LOWER(:text) OR LOWER(c.lastName)  LIKE LOWER(:text)", Chef.class);
-        query.setParameter("text", "%" + text + "%");
-        return query.getResultList();
-    }
-
-    @Override
-    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image) {
-        Chef chef = findChefById(id).orElse(null);
-        if(chef!=null){
-            if(image!=-1){
-                chef.setFkImage(image);
-            }
-            chef.setFirstName(firstName);
-            chef.setLastName(lastName);
-            chef.setAddress(address);
-            chef.setNeighborhood(neighborhood);
-            chef.setDescription(description);
-            chef.setPhoneNumber(phone);
-        }
-        return chef;
-    }
-
-    @Override
-    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page){
-        return !idsQueryBuilder(neighborhoods,categories,user,page+1).isEmpty();
-    }
-
-    private String arrayToFormatString(int[] array) {
-        StringBuilder string = new StringBuilder("(");
-        for (int i = 0; i < array.length; i++) {
-            string.append(array[i]);
-            if (i < array.length - 1) {
-                string.append(", ");
-            }
-        }
-        string.append(")");
-
-        return string.toString();
-    }
 }

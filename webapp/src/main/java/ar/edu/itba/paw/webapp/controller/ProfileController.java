@@ -50,12 +50,13 @@ public class ProfileController {
     public ModelAndView registerChef(@Valid @ModelAttribute("ChefForm") ChefForm form,
                                      final BindingResult errors,
                                      @ModelAttribute("currentUser") User current) throws IOException {
+        System.out.println("Cash: "+form.isCash()+" transfe: "+form.isTransfer()+" CBU: "+form.getCbu());
         if(errors.hasErrors()) {
             return registerChef(form);
         }
         userService.setIsChef(current.getId());
         Neighborhood neighborhood = neighborhoodService.getNeighborhood(form.getFkNeighborhood()).orElse(null);
-        chefService.registerChef(current, neighborhood,form.getAddress(),form.getImage(),form.getDescription());
+        chefService.registerChef(current, neighborhood,form.getAddress(),form.getImage(),form.getDescription(),form.isCash(), form.isTransfer(),form.getCbu());
         return new ModelAndView("/profile/welcomeChef");
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")
@@ -109,7 +110,7 @@ public class ProfileController {
         if(errors.hasErrors()) {
             return editChefProfile(form,current);
         }
-        chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage());
+        chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage(),form.isCash(), form.isTransfer(),form.getCbu());
         return new ModelAndView("redirect:/profile/myProfile");
     }
 

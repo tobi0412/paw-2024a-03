@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ChefDao {
-    Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description);
+    Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description,boolean cash, boolean transfer, String cbu);
 
     List<Chef>getChefs( User current, int page);
 
@@ -30,6 +30,6 @@ public interface ChefDao {
 
     boolean nextPage(int [] neighborhoods, int [] categories, User user, int page);
 
-    Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image);
+    Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image,boolean cash, boolean transfer, String cbu);
 }
 
