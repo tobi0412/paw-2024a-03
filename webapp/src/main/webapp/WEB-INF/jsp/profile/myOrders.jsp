@@ -14,6 +14,20 @@
 <%--    <link href="https://getbootstrap.com/docs/5.2/assets/css/docs.css" rel="stylesheet">--%>
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
+    <style>
+        .row{
+            --bs-gutter-x: none;
+        }
+
+        .header {
+            transition: none !important;
+        }
+
+        .header:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+    </style>
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
@@ -36,7 +50,7 @@
         <div class="col-1"></div>
         <div class="col-10 mx-auto" style="margin-top:20px;">
     <div class="list-group">
-        <div class="product list-group-item list-group-item-action" style="height:60px; background-color: #5581cf; color: white">
+        <div class="product list-group-item list-group-item-action header" style="height:60px; background-color: #5581cf; color: white">
             <div class="d-flex w-100 justify-content-between">
             <div class="col-5">
                 <h4><b><spring:message code="profile.myOrders.chefName"/></b></h4>

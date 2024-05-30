@@ -12,12 +12,22 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
+    <style>
+        .header {
+            transition: none !important;
+        }
+
+        .header:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+    </style>
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
         <div class="col-md-6 mx-auto" style="margin-top:20px">
             <div class="list-group">
-                <div class="product d-flex justify-content-center" style="background-color: #5581cf; color: white">
+                <div class="product d-flex justify-content-center header" style="background-color: #5581cf; color: white">
                     <div class="d-flex w-100 justify-content-between" >
                         <div class="col-6" style="text-align: left">
                             <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
@@ -54,7 +64,7 @@
                     <div class="position-relative">
                         <div class="position-absolute top-50 start-50 translate-middle">
                             <a href="${goBack}" >
-                                <button class=" text-center mt-4" style="font-size:16px; font-weight: bold; color: #ff0101; background-color: white; border: none; cursor:pointer; width:min-content" ><spring:message  code="order.goBack"/></button>
+                                <button class=" text-center mt-4" style="font-size:16px; font-weight: bold; color: #ff0101; background-color: transparent; border: none; cursor:pointer; width:min-content" ><u><spring:message  code="order.goBack"/></u></button>
                             </a>
                         </div>
                     </div>

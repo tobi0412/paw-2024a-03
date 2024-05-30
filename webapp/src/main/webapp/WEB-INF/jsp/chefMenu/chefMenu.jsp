@@ -476,14 +476,22 @@
         <div class="col-3">
             <div class="card mx-1">
                 <div class="card-body text-center">
-                    <h2 class="card-title">Chef: ${user.name}</h2>
+                    <h3 class="card-title">Chef: ${user.name}</h3>
+                    <h6>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">
+                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+                        </svg> ${user.neighborhood.name}
+                    </h6>
                     <c:url value="/getImage/${user.fkImage}" var="chefImageUrl"/>
                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}"
                          style="height: 200px; width: auto;">
                     <p>${user.description}</p>
                     <div class="col">
-                        <button id="compartirBtn" class="button-outline"><spring:message
-                                code="chefMenu.chefMenu.shareChef"/></button>
+                        <button id="compartirBtn" class="button-outline">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-share-fill" viewBox="0 0 16 16">
+                                <path d="M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5"/>
+                            </svg>
+                            <spring:message code="chefMenu.chefMenu.shareChef"/></button>
                     </div>
                 </div>
             </div>
