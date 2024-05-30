@@ -32,6 +32,8 @@ public class ChefController {
     private final NeighborhoodService neighborhoodService;
     private final OrderService orderService;
 
+    private int currentPage=1;
+
 
     @Autowired
     public ChefController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
@@ -76,34 +78,57 @@ public class ChefController {
     }
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
     public ModelAndView mySales(@ModelAttribute("currentUser") User current) {
-        return new ModelAndView("redirect:/chef/mySales/1");
+        return new ModelAndView("redirect:/chef/mySales/1/1");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
     public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
+                                @ModelAttribute("currentUser") User current) {
+        return new ModelAndView("redirect:/chef/mySales/"+code+"/1");
+    }
+
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}/{page:\\d+}")
+    public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
+                                @PathVariable(value = "page", required = true) Integer page,
                                 @ModelAttribute("currentUser") User current){
         final ModelAndView mav = new ModelAndView("chef/mySales");
+        System.out.println("Page from url: "+page);
+        if(page == null || page < 1){
+            currentPage = 1;
+        }else{
+            currentPage = page;
+        }
+        System.out.println("El current es: "+ currentPage);
         List<Order> sales;
         if(code == 1) {
-            sales = orderService.getOrdersPendingConfByChef((Chef)current);
+            sales = orderService.getOrdersFromChefByStatus((Chef) current,1,currentPage);
+            mav.addObject("nextPage",orderService.nextPage((Chef) current,1,currentPage));
         }
         else if(code == 2) {
-            sales = orderService.getPaidOrdersByChef((Chef)current);
+            sales = orderService.getOrdersFromChefByStatus((Chef) current,4,currentPage);
+            mav.addObject("nextPage",orderService.nextPage((Chef) current,4,currentPage));
         }
         else if(code == 3) {
-            sales = orderService.getFinishedOrdersByChef((Chef)current);
+            sales = orderService.getOrdersFromChefByStatus((Chef) current,5,currentPage);
+            mav.addObject("nextPage",orderService.nextPage((Chef) current,5,currentPage));
         }
         else if(code == 4) {
-            sales = orderService.getOrdersPendingPaymentByChef((Chef) current);
+            sales = orderService.getOrdersFromChefByStatus((Chef) current,3,currentPage);
+            mav.addObject("nextPage",orderService.nextPage((Chef) current,3,currentPage));
         }
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();
             return new ModelAndView("redirect:/errors/error404");
         }
+        if(sales.isEmpty() && currentPage != 1){
+            return mySales(code,1,current);
+        }
         LOGGER.atDebug().setMessage("Getting {} from my sales").addArgument(code).log();
         mav.addObject("user", current);
         mav.addObject("sales", sales);
         mav.addObject("code",code);
+
         return mav;
     }
 
@@ -115,9 +140,9 @@ public class ChefController {
         orderService.updatePaymentStatus(idOrder,newStatus+1,getBaseUrl(request),request.getLocale());
         LOGGER.atDebug().setMessage("Update status payment").log();
         if(newStatus <=3) {
-            return new ModelAndView("redirect:/chef/mySales/1");
+            return new ModelAndView("redirect:/chef/mySales/1/1");
         }else{
-            return new ModelAndView("redirect:/chef/mySales/2");
+            return new ModelAndView("redirect:/chef/mySales/2/1");
         }
     }
 

@@ -14,9 +14,11 @@ public interface OrderDao {
 
     List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus orderStatus);
 
-    List<Order> getOrdersFromChefByFkOrderPayment(Chef chef, OrderStatus orderStatus);
-
     Optional<Order> getOrderById(int id);
+
+    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
+
+    boolean nextPage (Chef chef, int status, int page);
 
     void updatePaymentStatus (int idOrder, OrderStatus newStatus);
 

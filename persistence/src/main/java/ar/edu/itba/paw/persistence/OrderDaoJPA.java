@@ -6,16 +6,20 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Repository
 public class OrderDaoJPA implements OrderDao {
 
     @PersistenceContext
     private EntityManager em;
+
+    private final static int PAGE_QUANTITY = 16;
     @Override
     public Order create(User user, Chef chef, Timestamp date) {
         final Order order = new Order(user,chef,date,OrderStatus.PENDING_CONFIRMATION ,null);
@@ -39,15 +43,30 @@ public class OrderDaoJPA implements OrderDao {
         return query.getResultList();
     }
 
+    private List<Integer> idsQueryBuilder(Chef chef, int status, int page){
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND fk_code_payment = "+status+" ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+
+        List<Object> idObjects = query.getResultList();
+
+        return idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+    }
 
     @Override
-    public List<Order> getOrdersFromChefByFkOrderPayment(Chef chef, OrderStatus status) {
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.chef = :chef AND o.status = :code ORDER BY date DESC", Order.class);
-        query.setParameter("chef", chef);
-        query.setParameter("code", status);
+    public List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page){
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
+        query.setParameter(1, idsQueryBuilder(chef,status,page));
         return query.getResultList();
     }
 
+    @Override
+    public boolean nextPage(Chef chef, int status, int page) {
+        return !idsQueryBuilder(chef,status,page+1).isEmpty();
+    }
 
     @Override
     public Optional<Order> getOrderById(int id) {

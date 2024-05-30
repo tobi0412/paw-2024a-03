@@ -39,7 +39,7 @@
                                 <c:if test="${currentUser.isChef == true}">
                                     <c:url var="myDishes" value="/chef/myDishes" />
                                     <li><a class="dropdown-item" href="${myDishes}"><spring:message code="components.AppBar.myDishes"/></a></li>
-                                    <c:url var="mySales" value="/chef/mySales/1" />
+                                    <c:url var="mySales" value="/chef/mySales" />
                                     <li><a class="dropdown-item" href="${mySales}"><spring:message code="components.AppBar.mySales"/></a></li>
                                 </c:if>
                                 <c:url var="myOrders" value="/profile/myOrders" />

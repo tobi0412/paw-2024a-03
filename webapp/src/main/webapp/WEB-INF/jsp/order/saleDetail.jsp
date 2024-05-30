@@ -49,12 +49,12 @@
                 </c:forEach>
                 <br/>
                 <br/>
-                <c:url var="goBack" value="/chef/mySales/1"/>
+                <c:url var="goBack" value="/chef/mySales/1/1"/>
                 <div class="row">
                     <div class="position-relative">
                         <div class="position-absolute top-50 start-50 translate-middle">
-                            <a href="${goBack}">
-                                <button class="button2 text-center mt-4" style="width:min-content"><spring:message  code="order.goBack"/></button>
+                            <a href="${goBack}" >
+                                <button class=" text-center mt-4" style="font-size:16px; font-weight: bold; color: #ff0101; background-color: white; border: none; cursor:pointer; width:min-content" ><spring:message  code="order.goBack"/></button>
                             </a>
                         </div>
                     </div>

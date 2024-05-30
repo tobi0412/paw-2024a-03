@@ -117,32 +117,47 @@ public class OrderServiceImpl implements OrderService {
         return getDetails(orderDao.getOrdersFromUserByFkOrderPayment(user,OrderStatus.READY_FOR_PICKUP));
     }
 
-    @Transactional (readOnly = true)
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getOrdersPendingConfByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_CONFIRMATION));
+//    }
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getPaidOrdersByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PAYMENT_MADE));
+//    }
+//
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getOrdersPendingPaymentByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_PAYMENT));
+//    }
+//
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getFinishedOrdersByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.READY_FOR_PICKUP));
+//    }
+
+    @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersPendingConfByChef(Chef chef){
-        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(chef).log();
-        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_CONFIRMATION));
-    }
-    @Transactional (readOnly = true)
-    @Override
-    public List<Order> getPaidOrdersByChef(Chef chef){
-        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
-        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PAYMENT_MADE));
+    public List<Order> getOrdersFromChefByStatus(Chef chef, int status, int page){
+        return orderDao.getOrdersFromChefByStatus(chef,status,page);
     }
 
-    @Transactional (readOnly = true)
+    @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersPendingPaymentByChef(Chef chef){
-        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
-        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_PAYMENT));
+    public boolean nextPage(Chef chef, int status, int page){
+        return orderDao.nextPage(chef,status,page);
     }
 
-    @Transactional (readOnly = true)
-    @Override
-    public List<Order> getFinishedOrdersByChef(Chef chef){
-        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(chef).log();
-        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.READY_FOR_PICKUP));
-    }
+
+
     @Transactional (readOnly = true)
     @Override
     public Optional<Order> getOrderById(int id) {

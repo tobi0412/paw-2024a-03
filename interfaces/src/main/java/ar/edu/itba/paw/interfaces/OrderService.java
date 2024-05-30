@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 
 import java.sql.Timestamp;
@@ -22,13 +23,17 @@ public interface OrderService {
 
     List<Order> getFinishedOrdersByUser(User user);
 
-    List<Order> getOrdersPendingConfByChef(Chef chef);
+//    List<Order> getOrdersPendingConfByChef(Chef chef);
+//
+//    List<Order> getOrdersPendingPaymentByChef(Chef chef);
+//
+//    List<Order> getPaidOrdersByChef(Chef chef);
+//
+//    List<Order> getFinishedOrdersByChef(Chef chef);
 
-    List<Order> getOrdersPendingPaymentByChef(Chef chef);
+    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
 
-    List<Order> getPaidOrdersByChef(Chef chef);
-
-    List<Order> getFinishedOrdersByChef(Chef chef);
+    boolean nextPage (Chef chef, int status, int page);
 
     Optional<Order> getOrderById(int id);
 

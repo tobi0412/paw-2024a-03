@@ -49,7 +49,7 @@
         <div class="col-md-3 mx-auto panel">
             <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                 <h3 class="mt-2"><spring:message code="chef.mySales.controlPanel"/></h3>
-                <c:url var="goTo1" value="/chef/mySales/1" />
+                <c:url var="goTo1" value="/chef/mySales/1/1" />
                 <a href="${goTo1}">
                     <c:if test="${code == 1}">
                         <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
@@ -58,7 +58,7 @@
                         <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
                     </c:if>
                 </a>
-                <c:url var="goTo4" value="/chef/mySales/4" />
+                <c:url var="goTo4" value="/chef/mySales/4/1" />
                 <a href="${goTo4}">
                     <c:if test="${code == 4}">
                         <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
@@ -71,7 +71,7 @@
                         </button>
                     </c:if>
                 </a>
-                <c:url var="goTo2" value="/chef/mySales/2" />
+                <c:url var="goTo2" value="/chef/mySales/2/1" />
                 <a href="${goTo2}">
                     <c:if test="${code == 2}">
                         <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
@@ -80,7 +80,7 @@
                         <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
                     </c:if>
                 </a>
-                <c:url var="goTo3" value="/chef/mySales/3" />
+                <c:url var="goTo3" value="/chef/mySales/3/1" />
                 <a href="${goTo3}">
                     <c:if test="${code == 3}">
                         <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
@@ -143,6 +143,51 @@
                 </c:if>
             </div>
         </div>
+    </div>
+    <div class="row">
+        <nav aria-label="Page navigation example">
+            <ul class="pagination justify-content-center">
+
+                <c:if test="${page > 1}">
+                    <li class="page-item">
+                        <c:url var="prevPage" value="/chef/mySales/${code}/${page-1}"/>
+                        <c:choose>
+                            <c:when test="${page > 1}">
+                                <a class="page-link" href="${prevPage}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="page-link" aria-hidden="true">&laquo;</span>
+                            </c:otherwise>
+                        </c:choose>
+                    </li>
+                </c:if>
+
+                <c:if test="${nextPage || page > 1}">
+                    <li class="page-item">
+                        <a class="page-link" href="#" aria-label="Current">${page}</a>
+                    </li>
+                </c:if>
+
+                <c:if test="${nextPage}">
+                    <li class="page-item">
+                        <c:url var="next" value="/chef/mySales/${code}/${page + 1}"/>
+                        <c:choose>
+                            <c:when test="${nextPage}">
+                                <a class="page-link" href="${next}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="page-link" aria-hidden="true">&raquo;</span>
+                            </c:otherwise>
+                        </c:choose>
+                    </li>
+                </c:if>
+            </ul>
+        </nav>
+
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
