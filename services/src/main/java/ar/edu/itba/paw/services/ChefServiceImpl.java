@@ -33,6 +33,7 @@ public class ChefServiceImpl implements ChefService {
         this.imageService=imageService;
         this.neighborhoodService=neighborhoodService;
     }
+
     @Transactional(readOnly = false)
     @Override
     public void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description,boolean cash, boolean transfer, String cbu) throws IOException {

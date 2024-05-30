@@ -90,6 +90,43 @@
                 </div>
 
                 <div class="row">
+                    <h4>
+                        <spring:message code="profile.registerChef.paymentMethods"/>
+                    </h4>
+                </div>
+
+                <div class="row">
+                    <label for="cash">
+                        <spring:message code="profile.registerChef.cash"/>
+                        <form:checkbox path="cash" cssStyle="margin-top: 5px"/>
+                    </label>
+                </div>
+
+                <div class="row">
+                    <label for="transfer">
+                        <spring:message code="profile.registerChef.transfer"/>
+                        <form:checkbox path="transfer" id="transferCheckbox" cssStyle="margin-top: 5px"/>
+                    </label>
+                </div>
+
+                    <c:if test="${EditChefForm.transfer}">
+                <div class="row" id="cbuRow" style="display: block">
+                    </c:if>
+                    <c:if test="${EditChefForm.transfer == false}">
+                <div class="row" id="cbuRow" style="display: none">
+                    </c:if>
+                    <label for="cbu" class="form-label">
+                        <spring:message  code="profile.registerChef.cbu"/>
+                        <spring:message  code="profile.registerChef.cbu" var="cbu"/>
+                        <form:input path="cbu" placeholder="${cbu}" type="text" class="form-control" />
+                    </label>
+                    <form:errors path="cbu" element="p" cssClass="error"/>
+                </div>
+
+                <br/>
+                <br/>
+
+                <div class="row">
                     <label for="image"><spring:message code="dish.createDish.photo"/></label>
 
                     <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png"/>
@@ -117,6 +154,16 @@
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 
+        <script>
+            document.getElementById('transferCheckbox').addEventListener('change', function() {
+                var cbuRow = document.getElementById('cbuRow');
+                if (this.checked) {
+                    cbuRow.style.display = 'block';
+                } else {
+                    cbuRow.style.display = 'none';
+                }
+            });
+        </script>
     </body>
 </html>
 

@@ -50,7 +50,12 @@ public class ProfileController {
     public ModelAndView registerChef(@Valid @ModelAttribute("ChefForm") ChefForm form,
                                      final BindingResult errors,
                                      @ModelAttribute("currentUser") User current) throws IOException {
-        System.out.println("Cash: "+form.isCash()+" transfe: "+form.isTransfer()+" CBU: "+form.getCbu());
+        if(!form.isCash() && !form.isTransfer()){
+            errors.rejectValue("selectPaymentMethod", "no.method", "Debe elegir un metodo de pago");
+        }
+        if(form.isTransfer() && form.getCbu().isEmpty()){
+            errors.rejectValue("noCBU", "no.cbu", "Debe ingresar su CBU");
+        }
         if(errors.hasErrors()) {
             return registerChef(form);
         }
@@ -127,6 +132,9 @@ public class ProfileController {
             form.setAddress(chef.getAddress());
             form.setDescription(chef.getDescription());
             form.setFkNeighborhood(chef.getNeighborhood().getId());
+            form.setCash(chef.isCash());
+            form.setTransfer(chef.isTransfer());
+            form.setCbu(chef.getCbu());
         }
         return mav;
     }
