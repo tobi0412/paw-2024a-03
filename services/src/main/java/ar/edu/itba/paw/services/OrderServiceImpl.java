@@ -147,6 +147,12 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     @Override
     public List<Order> getOrdersFromChefByStatus(Chef chef, int status, int page){
+        return getDetails(orderDao.getOrdersFromChefByStatus(chef,status,page));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page){
         return orderDao.getOrdersFromChefByStatus(chef,status,page);
     }
 
