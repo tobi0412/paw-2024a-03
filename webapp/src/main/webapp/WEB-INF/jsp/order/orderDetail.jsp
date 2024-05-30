@@ -28,7 +28,7 @@
         </div>
     </div>
         <div class="col-6" style="margin-top:20px">
-            <div class="product d-flex justify-content-center" style="background-color: #5581cf">
+            <div class="product d-flex justify-content-center" style="background-color: #5581cf; color: white">
                 <div class="d-flex w-100 justify-content-between" >
                     <div class="col-7" style="text-align: left">
                         <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>

@@ -34,36 +34,39 @@
                 </div>
 
                 <div class="row">
-                    <label for="lastName" class="form-label">
-                        <spring:message code="main.createUser.lname"/>
-                        <spring:message code="main.createUser.lname1" var="lname"/>
-                        <form:input path="lastName" placeholder="${lname}" type="text" class="form-control"/>
-                    </label>
-                    <form:errors path="lastName" element="p" cssClass="error"/>
+                    <div class="col-6">
+                        <label for="lastName" class="form-label">
+                            <spring:message code="main.createUser.lname"/>
+                            <spring:message code="main.createUser.lname1" var="lname"/>
+                            <form:input path="lastName" placeholder="${lname}" type="text" class="form-control"/>
+                        </label>
+                        <form:errors path="lastName" element="p" cssClass="error"/>
+                    </div>
+                    <div class="col-6">
+                        <label for="phone">
+                            <spring:message code="main.createUser.phone"/>
+                            <spring:message code="main.createUser.phone1" var="phone"/>
+                            <form:input path="phone" placeholder="${phone}" type="text"/>
+                        </label>
+                        <form:errors path="phone" element="p" cssClass="error"/>
+                    </div>
                 </div>
 
-                <div class="row">
-                    <label for="phone">
-                        <spring:message code="main.createUser.phone"/>
-                        <spring:message code="main.createUser.phone1" var="phone"/>
-                        <form:input path="phone" placeholder="${phone}" type="text"/>
-                    </label>
-                    <form:errors path="phone" element="p" cssClass="error"/>
-                </div>
 
 
                 <div class="row">
+                    <div class="col-6">
                         <label for="address" class="form-label">
                             <spring:message  code="profile.registerChef.address"/>
                             <spring:message  code="profile.registerChef.address1" var="address"/>
                             <form:input path="address" placeholder="${address}" type="text" class="form-control"/>
                         </label>
                         <form:errors path="address" element="p" cssClass="error"/>
-                </div>
-
-                <div class="row">
-                    <div class="col">
-                        <label><spring:message code="profile.registerChef.neighborhood"/></label>
+                    </div>
+                    <div class="col-6">
+                        <label>
+                            <spring:message code="profile.registerChef.neighborhood"/>
+                        </label>
                         <form:select path="fkNeighborhood">
                             <c:forEach var="neighborhood" items="${neighborhoods}">
                                 <c:if test="${EditChefForm.fkNeighborhood == neighborhood.id}">
@@ -76,6 +79,7 @@
                         </form:select>
                     </div>
                 </div>
+
                 <div class="row">
                     <label for="description">
                         <spring:message code="dish.createDish.description"/>

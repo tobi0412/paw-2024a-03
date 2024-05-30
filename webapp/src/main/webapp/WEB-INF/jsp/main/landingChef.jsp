@@ -113,8 +113,8 @@
         </c:if>
         <!-- Grilla de chefs-->
                  <c:if test="${empty chefs}">
-                     <h3><spring:message code="main.landing.emptyResult"/> </h3>
-                     <c:url var="cleanChef" value="landingChef/"/>
+                     <h3><spring:message code="main.landingChef.noResult"/> </h3>
+                     <c:url var="cleanChef" value="/landingChef/"/>
                      <a class="apply-button"
                         href="${cleanChef}"
                         style="margin-left:5px;
@@ -235,7 +235,7 @@
 
                         <c:if test="${nextPage}">
                             <li class="page-item">
-                                <c:url var="nextPage" value="/landingChef/${page + 1}">
+                                <c:url var="goNextPage" value="/landingChef/${page + 1}">
                                     <c:forEach var="catId" items="${selectedCats}">
                                         <c:param name="category" value="${catId}"/>
                                     </c:forEach>
@@ -245,7 +245,7 @@
                                 </c:url>
                                 <c:choose>
                                     <c:when test="${chefs.size() > 0}">
-                                        <a class="page-link" href="${nextPage}" aria-label="Next">
+                                        <a class="page-link" href="${goNextPage}" aria-label="Next">
                                             <span aria-hidden="true">&raquo;</span>
                                         </a>
                                     </c:when>

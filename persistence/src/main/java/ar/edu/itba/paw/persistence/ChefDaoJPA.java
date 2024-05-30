@@ -215,7 +215,7 @@ public class ChefDaoJPA implements ChefDao {
 
     @Override
     public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page){
-        return !idsQueryBuilder(neighborhoods,categories,user,page).isEmpty();
+        return !idsQueryBuilder(neighborhoods,categories,user,page+1).isEmpty();
     }
 
     private String arrayToFormatString(int[] array) {
