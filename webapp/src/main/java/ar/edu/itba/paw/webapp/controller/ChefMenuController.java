@@ -2,10 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
-import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
-import ar.edu.itba.paw.webapp.exception.InvalidOrderException;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.exception.*;
 import ar.edu.itba.paw.webapp.form.OrderOneDishForm;
 import ar.edu.itba.paw.webapp.form.SearchInChefForm;
 import com.google.gson.Gson;
@@ -91,7 +88,22 @@ public class ChefMenuController {
 
     }
 
-    public User getCurrentUser() {
+    // agregar a permisos q la orden le pertenezca
+    @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/confirmedOrder/{orderId:\\d+}")
+    public ModelAndView confirmedOrder(@PathVariable("orderId")int orderId){
+        LOGGER.atDebug().setMessage("confirmed order {}").addArgument(orderId).log();
+        final ModelAndView mav = new ModelAndView("chefMenu/confirmedOrder");
+        Order order = orderService.getOrderByIdWithDetail(orderId);
+        if(order == null){
+            throw new OrderNotFoundException();
+        }
+        mav.addObject("order",order);
+
+        return mav;
+
+    }
+
+    private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if(auth == null){
             return null;
@@ -108,12 +120,14 @@ public class ChefMenuController {
     public ModelAndView makeOrder(@ModelAttribute("json") String j,
                                   @PathVariable("chef")int chefId,
                                   HttpServletRequest request) {
+        System.out.println("Valido el chef de id: "+chefId);
         Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
         User current = getCurrentUser();
+        System.out.println("Valido el user");
         if(current == null){
+            System.out.println("El user es null");
             throw new UserNotFoundException();
         }
-        System.out.println("El chef es: "+chef.getName()+" el current es: "+current.getName());
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
         int[] dishIds = new int[jsonArray.size()];
@@ -123,15 +137,14 @@ public class ChefMenuController {
             dishIds[i] = jsonObject.get("id").getAsInt();
             cantidades[i] = jsonObject.get("cant").getAsInt();
             if(!dishService.isValid(chef,dishIds[i],cantidades[i])){
-                System.out.println("Es invalido");
+                System.out.println("Pedido invalido");
                 throw new InvalidOrderException();
             }
         }
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
         Order order =orderService.create(current, chef, time, dishIds,cantidades,getBaseUrl(request),request.getLocale());
-        return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
-
+        return confirmedOrder(order.getIdOrder());
     }
     private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
