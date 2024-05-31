@@ -30,7 +30,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants, String baseUrl, Locale locale) {
+    public Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(user.getId())
                 .addArgument(chef.getId())
@@ -39,13 +39,11 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create(user, chef, date);
         orderDetailsService.create(order,idDish,cants);
-        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
-
         return order;
     }
     @Transactional (readOnly = false)
     @Override
-    public Order create( User user, Chef chef, Timestamp date, int idDish, int cants, String baseUrl,Locale locale) {
+    public Order create( User user, Chef chef, Timestamp date, int idDish, int cants) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(user)
                 .addArgument(chef)
@@ -54,12 +52,10 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderDao.create( user,chef, date);
         orderDetailsService.create(order,idDish,cants);
-        sendMail(order.getChef(),order.getUser(),order,1,baseUrl,locale);
-
         return order;
     }
 
-    private void sendMail(User chef, User current, Order order,int status, String baseUrl,Locale locale){
+    private void sendMail( Order order,int status, String baseUrl,Locale locale){
 
         Map<String, Object> params = new HashMap<>();
 
@@ -68,6 +64,8 @@ public class OrderServiceImpl implements OrderService {
         for(OrderDetails od : list){
             stringlist.add(od.toString());
         }
+        Chef chef = order.getChef();
+        User current = order.getUser();
         params.put("orderDetails", stringlist);
         params.put("chefName", chef.getName());
         params.put("userName", current.getName());
@@ -117,33 +115,6 @@ public class OrderServiceImpl implements OrderService {
         return getDetails(orderDao.getOrdersFromUserByFkOrderPayment(user,OrderStatus.READY_FOR_PICKUP));
     }
 
-//    @Transactional (readOnly = true)
-//    @Override
-//    public List<Order> getOrdersPendingConfByChef(Chef chef){
-//        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(chef).log();
-//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_CONFIRMATION));
-//    }
-//    @Transactional (readOnly = true)
-//    @Override
-//    public List<Order> getPaidOrdersByChef(Chef chef){
-//        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
-//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PAYMENT_MADE));
-//    }
-//
-//    @Transactional (readOnly = true)
-//    @Override
-//    public List<Order> getOrdersPendingPaymentByChef(Chef chef){
-//        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
-//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_PAYMENT));
-//    }
-//
-//    @Transactional (readOnly = true)
-//    @Override
-//    public List<Order> getFinishedOrdersByChef(Chef chef){
-//        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(chef).log();
-//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.READY_FOR_PICKUP));
-//    }
-
     @Transactional(readOnly = true)
     @Override
     public List<Order> getOrdersFromChefByStatus(Chef chef, int status, int page){
@@ -170,6 +141,35 @@ public class OrderServiceImpl implements OrderService {
         LOGGER.atDebug().setMessage("Getting order with ID: {}").addArgument(id).log();
         return orderDao.getOrderById(id);
     }
+
+    @Transactional (readOnly = true)
+    @Override
+    public Order getOrderByIdWithDetail(int id) {
+        LOGGER.atDebug().setMessage("Getting order with ID: {}").addArgument(id).log();
+        Order or = orderDao.getOrderById(id).orElse(null);
+        if(or == null){
+            return or;
+        }
+        or.setDetails(orderDetailsService.getOrderDetails(or.getIdOrder()));
+        return or;
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public void finishOrder(int orderId, int code, User user, String baseUrl, Locale locale) {
+        Order order = getOrderById(orderId).orElse(null);
+        if(order != null) {
+            PaymentMethod paymentMethod;
+            if(code == 0){
+                orderDao.finishOrder(orderId,PaymentMethod.CASH,baseUrl,locale);
+            }else{
+                orderDao.finishOrder(orderId,PaymentMethod.TRANSFER,baseUrl,locale);
+            }
+            orderDetailsService.updateStockWhenOrderIsFinished(orderId);
+            sendMail(order, 1, baseUrl, locale);
+        }
+    }
+
     @Transactional (readOnly = false)
     @Override
     public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl,Locale locale) {
@@ -187,7 +187,7 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         if(order != null) {
-            sendMail(order.getChef(),order.getUser(),order,newStatus-1,baseUrl,locale);
+            sendMail(order,newStatus-1,baseUrl,locale);
         }
     }
 
@@ -199,4 +199,30 @@ public class OrderServiceImpl implements OrderService {
         return l;
     }
 
+    //    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getOrdersPendingConfByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_CONFIRMATION));
+//    }
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getPaidOrdersByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PAYMENT_MADE));
+//    }
+//
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getOrdersPendingPaymentByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.PENDING_PAYMENT));
+//    }
+//
+//    @Transactional (readOnly = true)
+//    @Override
+//    public List<Order> getFinishedOrdersByChef(Chef chef){
+//        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(chef).log();
+//        return getDetails(orderDao.getOrdersFromChefByFkOrderPayment(chef,OrderStatus.READY_FOR_PICKUP));
+//    }
 }

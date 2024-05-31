@@ -13,45 +13,64 @@
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
     <style>
-        .row{
+        .row {
             --bs-gutter-x: none;
         }
-
         .header {
             transition: none !important;
         }
-
         .header:hover {
             transform: none !important;
             box-shadow: none !important;
+        }
+        .form-check-label h5 {
+            display: inline;
+        }
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
         }
     </style>
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-<div class="row">
-    <h2>Cada vez estas mas cerca de realizar tu pedido!</h2>
+<div class="row" style="text-align: center">
+    <h2>Cada vez estás más cerca de realizar tu pedido!</h2>
 </div>
 <div class="row">
     <div class="col-1"></div>
     <div class="col-7">
-        <h3>
-            Seleccione un metodo de pago:
-        </h3>
-        <c:if test="${order.chef.cash}">
-            <h5>Efectivo</h5>
-        </c:if>
-        <c:if test="${order.chef.transfer}">
-            <h5>Transferencia a ${order.chef.cbu}</h5>
-        </c:if>
+        <h3>Seleccione un método de pago:</h3>
+        <form id="paymentForm" action="" method="get">
+            <div class="payment-methods">
+                <c:if test="${order.chef.cash}">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="0" onchange="updateFormAction('${order.idOrder}')">
+                        <label class="form-check-label" for="cash">
+                            <h5>Efectivo</h5>
+                        </label>
+                    </div>
+                </c:if>
+                <c:if test="${order.chef.transfer}">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="1" onchange="updateFormAction('${order.idOrder}')">
+                        <label class="form-check-label" for="transfer">
+                            <h5>Transferencia a ${order.chef.cbu}</h5>
+                        </label>
+                    </div>
+                </c:if>
+            </div>
+            <button type="button" class="btn btn-primary mt-3" onclick="submitPaymentForm()">Confirmar</button>
+        </form>
         <hr/>
-        <h4> Retirar por <b>${order.chef.address}</b> </h4>
+        <h4>Retirar por <b>${order.chef.address}</b></h4>
         <br/>
-        <h4>Recibiras la confirmacion por mail cuando tu pedido este listo!</h4>
+        <h4>¡Recibirás la confirmación por mail cuando tu pedido esté listo!</h4>
     </div>
     <div class="col-3" style="margin-top:20px">
         <div class="product d-flex justify-content-center header" style="background-color: #5581cf; color: white">
-            <div class="d-flex w-100 justify-content-between" >
+            <div class="d-flex w-100 justify-content-between">
                 <div class="col-7" style="text-align: left">
                     <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
                 </div>
@@ -83,15 +102,32 @@
                 </div>
             </c:forEach>
             <h3>Total: $${totalPrice}</h3>
-
         </div>
     </div>
     <div class="col-1"></div>
 </div>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+<script>
+    function updateFormAction(orderId) {
+        const paymentMethodInput = document.querySelector('input[name="paymentMethod"]:checked');
+        if (paymentMethodInput) {
+            const paymentMethod = paymentMethodInput.value;
+            const actionUrl = "/chefMenu/confirmedOrder/"+orderId+"/"+paymentMethod;
+            console.log("Updated Action URL: ", actionUrl);
+            document.getElementById('paymentForm').action = actionUrl;
+        }
+    }
 
+    function submitPaymentForm() {
+        const paymentForm = document.getElementById('paymentForm');
+        if (paymentForm.action) {
+            paymentForm.submit();
+        } else {
+            alert('Por favor, seleccione un método de pago.');
+        }
+    }
+</script>
 </body>
 </html>

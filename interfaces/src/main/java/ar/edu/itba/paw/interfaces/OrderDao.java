@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.*;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,5 +22,8 @@ public interface OrderDao {
     boolean nextPage (Chef chef, int status, int page);
 
     void updatePaymentStatus (int idOrder, OrderStatus newStatus);
+
+    void finishOrder(int orderId, PaymentMethod paymentMethod ,String baseUrl, Locale locale);
+
 
 }

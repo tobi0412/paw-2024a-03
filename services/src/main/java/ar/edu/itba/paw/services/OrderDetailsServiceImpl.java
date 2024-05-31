@@ -8,6 +8,7 @@ import ar.edu.itba.paw.interfaces.OrderDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,11 +36,11 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
                 .addArgument(quantity)
                 .log();
 
-        int newStock=this.dishService.decreaseStock(idDish,quantity);
-        if(newStock<0){
-            dishService.increaseStock(idDish,quantity);
-            return null;
-        }
+//        int newStock=this.dishService.decreaseStock(idDish,quantity);
+//        if(newStock<0){
+//            dishService.increaseStock(idDish,quantity);
+//            return null;
+//        }
         return orderDetailsDao.create(order, dishService.getDishById(idDish).orElse(null), quantity);
     }
 
@@ -56,13 +57,27 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
         for(int i=0;i<quantity.length;i++){
             dishes[i]=dishService.getDishById(idDish[i]).orElse(null);
 
-            int newStock=this.dishService.decreaseStock(idDish[i],quantity[i]);
-            if(newStock<0){
-                dishService.increaseStock(idDish[i],quantity[i]);
-            }
+//            int newStock=this.dishService.decreaseStock(idDish[i],quantity[i]);
+//            if(newStock<0){
+//                dishService.increaseStock(idDish[i],quantity[i]);
+//            }
 
         }
         orderDetailsDao.create(order, dishes, quantity);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public void updateStockWhenOrderIsFinished(int order){
+        List<OrderDetails> orderDetails = getOrderDetails(order);
+        int newStock;
+        for (OrderDetails od :orderDetails){
+            newStock = dishService.decreaseStock(od.getDish().getId(),od.getQuantity());
+            if(newStock<0){
+                dishService.increaseStock(od.getDish().getId(),od.getQuantity());
+                orderDetails.remove(od);
+            }
+        }
     }
 
     @Transactional (readOnly = true)

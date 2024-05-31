@@ -89,8 +89,7 @@ public class DishController {
             @PathVariable("dishId")int dishId,
             @Valid @ModelAttribute("orderForm") OrderOneDishForm form,
             BindingResult error,
-            @ModelAttribute("currentUser") User current,
-            HttpServletRequest request) {
+            @ModelAttribute("currentUser") User current) {
         Dish d = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         int stock =d.getStock();
 
@@ -102,7 +101,7 @@ public class DishController {
         }
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order = orderService.create(current,d.getChef(), time,dishId,form.getCant(),getBaseUrl(request),request.getLocale());
+        Order order = orderService.create(current,d.getChef(), time,dishId,form.getCant());
         return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
 
     }

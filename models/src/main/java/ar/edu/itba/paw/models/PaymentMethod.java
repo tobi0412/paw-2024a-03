@@ -1,8 +1,9 @@
 package ar.edu.itba.paw.models;
 
 public enum PaymentMethod {
-    CASH(0,"cash"),// para algun caso borde
-    TRANSFER(1, "transfer");
+    UNDEFINED(0,"undefined"),
+    CASH(1,"cash"),
+    TRANSFER(2, "transfer");
 
     private int code;
 

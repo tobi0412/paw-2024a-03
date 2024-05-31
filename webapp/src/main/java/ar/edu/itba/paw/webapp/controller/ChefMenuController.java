@@ -103,6 +103,16 @@ public class ChefMenuController {
 
     }
 
+    @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/confirmedOrder/{orderId:\\d+}/{code:\\d+}")
+    public ModelAndView finishedOrder(@PathVariable("orderId")int orderId,
+                                      @PathVariable("code")int code,
+                                      HttpServletRequest request){
+        LOGGER.atDebug().setMessage("finished order {}").addArgument(orderId).log();
+        orderService.finishOrder(orderId, code, getCurrentUser() ,getBaseUrl(request),request.getLocale());
+        return new ModelAndView("redirect:/order/orderDetail/"+orderId);
+    }
+
+
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if(auth == null){
@@ -120,12 +130,9 @@ public class ChefMenuController {
     public ModelAndView makeOrder(@ModelAttribute("json") String j,
                                   @PathVariable("chef")int chefId,
                                   HttpServletRequest request) {
-        System.out.println("Valido el chef de id: "+chefId);
         Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
         User current = getCurrentUser();
-        System.out.println("Valido el user");
-        if(current == null){
-            System.out.println("El user es null");
+        if(current == null || chef == null) {
             throw new UserNotFoundException();
         }
         Gson gson = new Gson();
@@ -137,13 +144,12 @@ public class ChefMenuController {
             dishIds[i] = jsonObject.get("id").getAsInt();
             cantidades[i] = jsonObject.get("cant").getAsInt();
             if(!dishService.isValid(chef,dishIds[i],cantidades[i])){
-                System.out.println("Pedido invalido");
                 throw new InvalidOrderException();
             }
         }
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order =orderService.create(current, chef, time, dishIds,cantidades,getBaseUrl(request),request.getLocale());
+        Order order =orderService.create(current, chef, time, dishIds,cantidades);
         return confirmedOrder(order.getIdOrder());
     }
     private String getBaseUrl(HttpServletRequest req) {

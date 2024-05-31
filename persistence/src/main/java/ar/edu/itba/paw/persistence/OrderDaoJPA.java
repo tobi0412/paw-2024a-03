@@ -10,6 +10,7 @@ import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -22,14 +23,14 @@ public class OrderDaoJPA implements OrderDao {
     private final static int PAGE_QUANTITY = 16;
     @Override
     public Order create(User user, Chef chef, Timestamp date) {
-        final Order order = new Order(user,chef,date,OrderStatus.PENDING_CONFIRMATION ,null,null,false);
+        final Order order = new Order(user, chef, date, OrderStatus.PENDING_CONFIRMATION ,null,PaymentMethod.UNDEFINED,false,false);
         em.persist(order);
         return order;
     }
 
     @Override
     public List<Order> getOrders(User user) {
-        TypedQuery<Order> query = em.createQuery("from Order where user = :user ORDER BY date DESC ", Order.class);
+        TypedQuery<Order> query = em.createQuery("from Order where user = :user AND confirmed = true ORDER BY date DESC ", Order.class);
         query.setParameter("user", user);
         return query.getResultList();
     }
@@ -37,14 +38,14 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus status) {
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.status = :code ORDER BY date DESC", Order.class);
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.status = :code AND confirmed = true  ORDER BY date DESC", Order.class);
         query.setParameter("user", user);
         query.setParameter("code", status);
         return query.getResultList();
     }
 
     private List<Integer> idsQueryBuilder(Chef chef, int status, int page){
-        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND fk_code_payment = "+status+" ORDER BY date DESC");
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND confirmed = true AND fk_code_payment = "+status+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
@@ -58,7 +59,7 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page){
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
         query.setParameter(1, idsQueryBuilder(chef,status,page));
         return query.getResultList();
     }
@@ -70,7 +71,7 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public Optional<Order> getOrderById(int id) {
-        TypedQuery<Order> query = em.createQuery("from Order where id = :id", Order.class);
+        TypedQuery<Order> query = em.createQuery("from Order where id = :id ", Order.class);
         query.setParameter("id", id);
         return query.getResultList().stream().findFirst();
     }
@@ -83,4 +84,15 @@ public class OrderDaoJPA implements OrderDao {
         }
     }
 
+    @Override
+    public void finishOrder(int orderId, PaymentMethod paymentMethod ,String baseUrl, Locale locale){
+        Order o = getOrderById(orderId).orElse(null);
+
+        if(o!=null){
+            o.setPaymentMethod(paymentMethod);
+            o.setPaid(paymentMethod.getCode() == PaymentMethod.CASH.getCode());
+            o.setConfirmed(true);
+
+        }
+    }
 }

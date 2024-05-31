@@ -11,9 +11,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 public interface OrderService {
-    Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants, String baseUrl, Locale locale);
+    Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants);
 
-    Order create(User user, Chef chef, Timestamp date, int idDish, int cant, String baseUrl, Locale locale);
+    Order create(User user, Chef chef, Timestamp date, int idDish, int cant);
 
     List<Order> getOrders(User user);
 
@@ -32,6 +32,10 @@ public interface OrderService {
 //    List<Order> getFinishedOrdersByChef(Chef chef);
 
     List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
+
+    Order getOrderByIdWithDetail(int id);
+
+    void finishOrder(int orderId, int code, User user,String baseUrl, Locale locale);
 
     List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page);
 

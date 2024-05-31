@@ -30,12 +30,15 @@ public class Order {
     @Enumerated(EnumType.ORDINAL)
     private OrderStatus status;
 
-    @Column(name="fk_method_payment", nullable = false)
+    @Column(name="fk_method_payment")
     @Enumerated(EnumType.ORDINAL)
     private PaymentMethod paymentMethod;
 
-    @Column(nullable = false)
+    @Column()
     private boolean paid;
+
+    @Column(nullable = false)
+    private boolean confirmed;
 
     @Transient
     private List<OrderDetails> details;
@@ -45,7 +48,7 @@ public class Order {
         // Just for Hibernate
     }
 
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details,PaymentMethod paymentMethod,boolean paid) {
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed) {
         this.user = user;
         this.chef = chef;
         this.date = date;
@@ -53,9 +56,14 @@ public class Order {
         this.details = details;
         this.paymentMethod=paymentMethod;
         this.paid=paid;
+        this.confirmed=confirmed;
     }
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid) {
-        new Order(user,chef,date,status,null,paymentMethod,paid);
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid,boolean confirmed) {
+        new Order(user,chef,date,status,null,paymentMethod,paid,confirmed);
+    }
+
+    public Order(User user, Chef chef, Timestamp date,OrderStatus status){
+        new Order(user,chef,date,status,null,false,false);
     }
 
     public int getIdOrder() {
@@ -108,6 +116,14 @@ public class Order {
 
     public void setPaid(boolean paid) {
         this.paid = paid;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        this.confirmed = confirmed;
     }
 
     @Override

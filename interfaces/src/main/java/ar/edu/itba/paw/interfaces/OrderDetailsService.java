@@ -11,4 +11,6 @@ public interface OrderDetailsService {
     void create(Order order, int[] idDish, int[] quantity);
 
     List<OrderDetails> getOrderDetails(int idOrder);
+
+    void updateStockWhenOrderIsFinished(int order);
 }
