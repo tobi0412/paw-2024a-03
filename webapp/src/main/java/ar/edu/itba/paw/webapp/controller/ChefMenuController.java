@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
+import ar.edu.itba.paw.webapp.exception.InvalidOrderException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.OrderOneDishForm;
 import ar.edu.itba.paw.webapp.form.SearchInChefForm;
@@ -13,6 +14,8 @@ import com.google.gson.JsonObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -32,14 +35,16 @@ public class ChefMenuController {
     private final CategoryService categoryService;
     private final OrderService orderService;
     private final ChefService chefService;
+    private final UserService userService;
 
 
     @Autowired
-    public ChefMenuController( final DishService dishService, final CategoryService categoryService, final OrderService orderService, final ChefService chefService) {
+    public ChefMenuController( final DishService dishService, final CategoryService categoryService, final OrderService orderService, final ChefService chefService, final UserService userService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.orderService = orderService;
         this.chefService = chefService;
+        this.userService = userService;
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
@@ -79,7 +84,6 @@ public class ChefMenuController {
         mav.addObject("entries", menu.getEntries());
         mav.addObject("mainDishes", menu.getMainDishes());
         mav.addObject("desserts", menu.getDesserts());
-
         mav.addObject("categories",categoryService.getCategoriesAndCantFromChef(chef));
         mav.addObject("selectedCats", category);
         mav.addObject("isSearch",false);
@@ -87,13 +91,29 @@ public class ChefMenuController {
 
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/makeOrder")
+    public User getCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if(auth == null){
+            return null;
+        }
+        String mail = auth.getName();
+        User user = userService.findByMail(mail).orElse(null);
+        if(user != null && user.isIsChef()){
+            return chefService.findChefById(user.getId()).orElse(null);
+        }
+        return user;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/{chef:\\d+}/makeOrder")
     public ModelAndView makeOrder(@ModelAttribute("json") String j,
-                                  @ModelAttribute("currentUser") User current,
+                                  @PathVariable("chef")int chefId,
                                   HttpServletRequest request) {
+        Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
+        User current = getCurrentUser();
         if(current == null){
             throw new UserNotFoundException();
         }
+        System.out.println("El chef es: "+chef.getName()+" el current es: "+current.getName());
         Gson gson = new Gson();
         JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
         int[] dishIds = new int[jsonArray.size()];
@@ -102,11 +122,14 @@ public class ChefMenuController {
             JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
             dishIds[i] = jsonObject.get("id").getAsInt();
             cantidades[i] = jsonObject.get("cant").getAsInt();
+            if(!dishService.isValid(chef,dishIds[i],cantidades[i])){
+                System.out.println("Es invalido");
+                throw new InvalidOrderException();
+            }
         }
-        Dish d = dishService.getDishById(dishIds[0]).orElseThrow(DishNotFoundException::new);
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
-        Order order =orderService.create(current, d.getChef(), time, dishIds,cantidades,getBaseUrl(request),request.getLocale());
+        Order order =orderService.create(current, chef, time, dishIds,cantidades,getBaseUrl(request),request.getLocale());
         return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
 
     }

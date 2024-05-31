@@ -22,7 +22,7 @@ public class OrderDaoJPA implements OrderDao {
     private final static int PAGE_QUANTITY = 16;
     @Override
     public Order create(User user, Chef chef, Timestamp date) {
-        final Order order = new Order(user,chef,date,OrderStatus.PENDING_CONFIRMATION ,null);
+        final Order order = new Order(user,chef,date,OrderStatus.PENDING_CONFIRMATION ,null,null,false);
         em.persist(order);
         return order;
     }

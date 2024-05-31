@@ -46,6 +46,17 @@ public class DishServiceImpl implements DishService {
 
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public boolean isValid(Chef chef, int idDish, int cant){
+        Optional<Dish> optional = getDishById(idDish);
+        if(optional.isPresent()){
+            Dish dish = optional.get();
+            return dish.getChef().getId() == chef.getId() && dish.getStock() >= cant;
+        }
+        return false;
+    }
+
     @Transactional (readOnly = true)
     @Override
     public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order){

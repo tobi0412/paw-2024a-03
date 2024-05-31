@@ -34,6 +34,8 @@ public interface DishService {
 
     void updateStock(int userId,int newStock,int dishId);
 
+    boolean isValid(Chef chef, int idDish, int cant);
+
     List<Dish> getDishByUserWithoutStatus(User user);
 
     void deleteDish(int userId,int dishId);

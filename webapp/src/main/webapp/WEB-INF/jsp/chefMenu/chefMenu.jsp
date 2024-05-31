@@ -504,7 +504,7 @@
                     <h4 class="me-1">$ <b id="precio-total"> 0 </b></h4>
                 </div>
 
-                <c:url value="/chefMenu/makeOrder" var="makeOrder"/>
+                <c:url value="/chefMenu/${user.id}/makeOrder" var="makeOrder"/>
                 <form:form action="${makeOrder}" method="post" modelAttribute="json">
                     <input type="hidden" id="orderInput" name="json" value="">
                     <input type="submit" class="button" value=<spring:message code="chefMenu.chefMenu.Order"/> id="pedirBtn" disabled>

@@ -30,6 +30,13 @@ public class Order {
     @Enumerated(EnumType.ORDINAL)
     private OrderStatus status;
 
+    @Column(name="fk_method_payment", nullable = false)
+    @Enumerated(EnumType.ORDINAL)
+    private PaymentMethod paymentMethod;
+
+    @Column(nullable = false)
+    private boolean paid;
+
     @Transient
     private List<OrderDetails> details;
 
@@ -38,15 +45,17 @@ public class Order {
         // Just for Hibernate
     }
 
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details) {
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details,PaymentMethod paymentMethod,boolean paid) {
         this.user = user;
         this.chef = chef;
         this.date = date;
         this.status = status;
         this.details = details;
+        this.paymentMethod=paymentMethod;
+        this.paid=paid;
     }
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status) {
-        new Order(user,chef,date,status,null);
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid) {
+        new Order(user,chef,date,status,null,paymentMethod,paid);
     }
 
     public int getIdOrder() {
@@ -83,6 +92,22 @@ public class Order {
 
     public void setUser(User user){
         this.user = user;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public boolean isPaid() {
+        return paid;
+    }
+
+    public void setPaid(boolean paid) {
+        this.paid = paid;
     }
 
     @Override
