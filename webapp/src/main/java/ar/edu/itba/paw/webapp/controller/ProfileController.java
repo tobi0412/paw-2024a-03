@@ -19,22 +19,18 @@ import java.util.*;
 
 
 @Controller
-public class ProfileController {
+public class ProfileController extends AbstractController{
 
     private final NeighborhoodService neighborhoodService;
-    private final UserService userService;
     private final OrderService orderService;
     private final OrderDetailsService orderDetailsService;
-    private final ChefService chefService;
-
 
     @Autowired
     public ProfileController(final UserService userService, final NeighborhoodService neighborhoodService, final OrderService orderService, final OrderDetailsService orderDetailsService, final ChefService chefService) {
+        super(userService, chefService);
         this.neighborhoodService = neighborhoodService;
         this.orderService = orderService;
         this.orderDetailsService = orderDetailsService;
-        this.userService = userService;
-        this.chefService = chefService;
     }
 
 
@@ -48,8 +44,8 @@ public class ProfileController {
 
     @RequestMapping(method = RequestMethod.POST, path ="/profile/registerChef")
     public ModelAndView registerChef(@Valid @ModelAttribute("ChefForm") ChefForm form,
-                                     final BindingResult errors,
-                                     @ModelAttribute("currentUser") User current) throws IOException {
+                                     final BindingResult errors) throws IOException {
+        User current = getCurrentUser();
         if(!form.isCash() && !form.isTransfer()){
             errors.rejectValue("selectPaymentMethod", "no.method", "Debe elegir un metodo de pago");
         }
@@ -66,8 +62,8 @@ public class ProfileController {
     }
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")
     public ModelAndView changePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
-                                       final BindingResult errors,
-                                       @ModelAttribute("currentUser") User current)  {
+                                       final BindingResult errors)  {
+        User current = getCurrentUser();
         if(!form.getPassword().equals(form.getRepeatPassword())){
             errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
         }
@@ -97,7 +93,8 @@ public class ProfileController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
-    public ModelAndView myOrders(@ModelAttribute("currentUser") User current){
+    public ModelAndView myOrders(){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("profile/myOrders");
         List<Order> orders = orderService.getOrders(current);
         List<User> chefs = new ArrayList<>();
@@ -110,18 +107,18 @@ public class ProfileController {
 
     @RequestMapping(method = RequestMethod.POST, path ="/profile/editChefProfile")
     public ModelAndView editChefProfile(@Valid @ModelAttribute("EditChefForm") EditChefForm form,
-                                       final BindingResult errors,
-                                       @ModelAttribute("currentUser") User current) throws IOException {
+                                       final BindingResult errors) throws IOException {
+        User current = getCurrentUser();
         if(errors.hasErrors()) {
-            return editChefProfile(form,current);
+            return editChefProfile(form);
         }
         chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage(),form.isCash(), form.isTransfer(),form.getCbu());
         return new ModelAndView("redirect:/profile/myProfile");
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/profile/editChefProfile")
-    public ModelAndView editChefProfile(@ModelAttribute("EditChefForm") EditChefForm form,
-                                        @ModelAttribute("currentUser") User current){
+    public ModelAndView editChefProfile(@ModelAttribute("EditChefForm") EditChefForm form){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("profile/editChefProfile");
         mav.addObject("neighborhoods",neighborhoodService.getNeighborhoods());
         Chef chef = chefService.findChefById(current.getId()).orElseThrow(ChefNotFoundException::new);
@@ -141,18 +138,18 @@ public class ProfileController {
 
     @RequestMapping(method = RequestMethod.POST, path ="/profile/editUserProfile")
     public ModelAndView editUserProfile(@Valid @ModelAttribute("EditUserForm") EditUserForm form,
-                                        final BindingResult errors,
-                                        @ModelAttribute("currentUser") User current){
+                                        final BindingResult errors){
+        User current = getCurrentUser();
         if(errors.hasErrors()) {
-            return editUserProfile(form,current);
+            return editUserProfile(form);
         }
         userService.editUser(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone());
         return new ModelAndView("redirect:/profile/myProfile");
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/profile/editUserProfile")
-    public ModelAndView editUserProfile(@ModelAttribute("EditUserForm") EditUserForm form,
-                                        @ModelAttribute("currentUser") User current){
+    public ModelAndView editUserProfile(@ModelAttribute("EditUserForm") EditUserForm form){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("profile/editUserProfile");
         User user = userService.findById(current.getId()).orElseThrow(UserNotFoundException::new);
         if(form.getFirstName()==null && form.getLastName()==null && form.getPhone()==null){

@@ -15,19 +15,18 @@ import java.util.List;
 
 
 @Controller
-public class MainChefController {
+public class MainChefController extends AbstractController {
 
     private final CategoryService categoryService;
     private final NeighborhoodService neighborhoodService;
-    private final ChefService chefService;
 
     protected int currentPage = 1;
 
     @Autowired
-    public MainChefController(final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService) {
+    public MainChefController(final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService, final UserService userService) {
+        super(userService,chefService);
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
-        this.chefService = chefService;
     }
 
 
@@ -35,9 +34,8 @@ public class MainChefController {
     public ModelAndView showChefs(
             @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category,
-            @ModelAttribute("currentUser") User current) {
-
+            @RequestParam(value = "category", required = false) int[] category) {
+        User current = getCurrentUser();
         currentPage = page;
         if(currentPage < 1){
             currentPage = 1;
@@ -60,8 +58,8 @@ public class MainChefController {
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchChef")
-    public ModelAndView searchChef(@ModelAttribute("search") SearchForm form,
-                                   @ModelAttribute("currentUser") User current)  {
+    public ModelAndView searchChef(@ModelAttribute("search") SearchForm form)  {
+        User current = getCurrentUser();
 
         final ModelAndView mav = new ModelAndView("main/landingChef");
         mav.addObject("chefs", chefService.searchChefsByName(form.getText()));
@@ -75,10 +73,9 @@ public class MainChefController {
     @RequestMapping(method = RequestMethod.GET, path = "/landingChef/")
     public ModelAndView showChefs(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category,
-            @ModelAttribute("currentUser") User current) {
+            @RequestParam(value = "category", required = false) int[] category) {
 
-        return showChefs(1, neighborhood, category, current);
+        return showChefs(1, neighborhood, category);
     }
 
 

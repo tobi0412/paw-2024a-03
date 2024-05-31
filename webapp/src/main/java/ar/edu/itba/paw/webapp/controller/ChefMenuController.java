@@ -26,22 +26,18 @@ import java.time.Instant;
 import java.util.*;
 
 @Controller
-public class ChefMenuController {
+public class ChefMenuController extends AbstractController{
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefMenuController.class);
     private final DishService dishService;
     private final CategoryService categoryService;
     private final OrderService orderService;
-    private final ChefService chefService;
-    private final UserService userService;
-
 
     @Autowired
     public ChefMenuController( final DishService dishService, final CategoryService categoryService, final OrderService orderService, final ChefService chefService, final UserService userService) {
+        super(userService, chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.orderService = orderService;
-        this.chefService = chefService;
-        this.userService = userService;
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
@@ -112,19 +108,6 @@ public class ChefMenuController {
         return new ModelAndView("redirect:/order/orderDetail/"+orderId);
     }
 
-
-    private User getCurrentUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if(auth == null){
-            return null;
-        }
-        String mail = auth.getName();
-        User user = userService.findByMail(mail).orElse(null);
-        if(user != null && user.isIsChef()){
-            return chefService.findChefById(user.getId()).orElse(null);
-        }
-        return user;
-    }
 
     @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/{chef:\\d+}/makeOrder")
     public ModelAndView makeOrder(@ModelAttribute("json") String j,

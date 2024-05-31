@@ -32,7 +32,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 
 @Controller
-public class DishController {
+public class DishController extends AbstractController{
     private final DishService dishService;
     private final CategoryService categoryService;
     private final NeighborhoodService neighborhoodService;
@@ -40,7 +40,8 @@ public class DishController {
 
 
     @Autowired
-    public DishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
+    public DishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService, final ChefService chefService, final UserService userService) {
+        super(userService, chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
@@ -49,8 +50,8 @@ public class DishController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/dish/createDish")
     public ModelAndView createDish(@Valid @ModelAttribute("DishForm") DishForm form,
-                                   final BindingResult errors,
-                                   @ModelAttribute("currentUser") User current) throws IOException {
+                                   final BindingResult errors) throws IOException {
+        User current = getCurrentUser();
         if (errors.hasErrors()) {
             return createDish(form);
         }
@@ -88,8 +89,8 @@ public class DishController {
     public ModelAndView showSelectedDish(
             @PathVariable("dishId")int dishId,
             @Valid @ModelAttribute("orderForm") OrderOneDishForm form,
-            BindingResult error,
-            @ModelAttribute("currentUser") User current) {
+            BindingResult error) {
+        User current = getCurrentUser();
         Dish d = dishService.getDishById(dishId).orElseThrow(DishNotFoundException::new);
         int stock =d.getStock();
 

@@ -25,7 +25,7 @@ import java.util.List;
 
 
 @Controller
-public class MainDishController {
+public class MainDishController extends AbstractController{
 
     private final DishService dishService;
     private final CategoryService categoryService;
@@ -34,7 +34,8 @@ public class MainDishController {
     protected int currentPage = 1;
 
     @Autowired
-    public MainDishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService) {
+    public MainDishController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final ChefService chefService, final UserService userService) {
+        super(userService, chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
@@ -49,8 +50,9 @@ public class MainDishController {
             @RequestParam(value = "category", required = false) int[] category,
             @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
             @RequestParam(value="minPrice", required = false, defaultValue = "0") int minPrice,
-            @RequestParam(value="maxPrice", required = false, defaultValue = "0") int maxPrice,
-            @ModelAttribute("currentUser") User current) {
+            @RequestParam(value="maxPrice", required = false, defaultValue = "0") int maxPrice) {
+
+        User current = getCurrentUser();
 
         currentPage = page;
         if(currentPage < 1){
@@ -59,7 +61,7 @@ public class MainDishController {
         final ModelAndView mav = new ModelAndView("main/landingDish");
         List <Dish> list = dishService.queryBuilder(neighborhood,category,current,currentPage,minPrice,maxPrice,orderBy);
         if(list.isEmpty() && currentPage != 1){
-            return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice, current);
+            return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice);
         }
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
@@ -75,9 +77,9 @@ public class MainDishController {
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
-    public ModelAndView searchDish(@ModelAttribute("search") SearchForm form,
-                                   @ModelAttribute("currentUser") User current)  {
+    public ModelAndView searchDish(@ModelAttribute("search") SearchForm form)  {
 
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("main/landingDish");
         List<Dish> dishes = dishService.searchDishesByName(form.getText());
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
@@ -94,10 +96,9 @@ public class MainDishController {
             @RequestParam(value = "category", required = false) int[] category,
             @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
             @RequestParam(value="minPrice", required = false, defaultValue = "0") int minPrice,
-            @RequestParam(value="maxPrice", required = false, defaultValue = "0") int maxPrice,
-            @ModelAttribute("currentUser") User current) {
+            @RequestParam(value="maxPrice", required = false, defaultValue = "0") int maxPrice) {
 
-        return showDishes(0, neighborhood, category, orderBy, minPrice, maxPrice, current);
+        return showDishes(0, neighborhood, category, orderBy, minPrice, maxPrice);
     }
 
 

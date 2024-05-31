@@ -28,16 +28,13 @@ import java.util.*;
 
 
 @Controller
-public class MainController  {
+public class MainController extends AbstractController {
 
     private final AuthenticationManager authenticationManager;
     private final DishService dishService;
     private final CategoryService categoryService;
     private final ImageService imageService;
-    private final UserService userService;
-    private final ChefService chefService;
 
-    protected int currentPage = 1;
 
     @Autowired
     public MainController(
@@ -48,11 +45,10 @@ public class MainController  {
             final ChefService chefService,
             final AuthenticationManager authenticationManager
     ) {
+        super(userService,chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.imageService = imageService;
-        this.userService = userService;
-        this.chefService = chefService;
         this.authenticationManager = authenticationManager;
     }
 

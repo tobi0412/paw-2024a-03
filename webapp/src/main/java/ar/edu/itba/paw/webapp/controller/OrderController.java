@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Controller
-public class OrderController {
+public class OrderController extends AbstractController{
 
 
     private final OrderDetailsService orderDetailsService;
@@ -27,7 +27,8 @@ public class OrderController {
 
 
     @Autowired
-    public OrderController(final OrderDetailsService orderDetailsService, final OrderService orderService) {
+    public OrderController(final OrderDetailsService orderDetailsService, final OrderService orderService, final ChefService chefService, final UserService userService) {
+        super(userService, chefService);
         this.orderDetailsService = orderDetailsService;
         this.orderService = orderService;
 

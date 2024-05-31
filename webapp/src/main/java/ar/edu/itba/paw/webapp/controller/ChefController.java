@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Controller
-public class ChefController {
+public class ChefController extends AbstractController {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefController.class);
     private final DishService dishService;
@@ -36,7 +36,8 @@ public class ChefController {
 
 
     @Autowired
-    public ChefController(final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
+    public ChefController(UserService userService, ChefService chefService,final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
+        super(userService,chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
@@ -46,8 +47,8 @@ public class ChefController {
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/myDishes")
-    public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form,
-                                 @ModelAttribute("currentUser") User current){
+    public ModelAndView myDishes(@ModelAttribute("updateStockForm") UpdateStockForm form){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("chef/myDishes");
         LOGGER.atDebug().setMessage("Showing my dishes").log();
         mav.addObject("dishes", dishService.getDishByUserWithoutStatus(current));
@@ -57,11 +58,11 @@ public class ChefController {
     @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStockDish/{dishId:\\d+}")
     public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form,
                                         final BindingResult errors,
-                                        @PathVariable(value = "dishId", required = true) int dishId,
-                                        @ModelAttribute("currentUser") User current){
+                                        @PathVariable(value = "dishId", required = true) int dishId){
+        User current = getCurrentUser();
         if(errors.hasErrors() ){
             LOGGER.atInfo().setMessage("Update stock form empty or negative").log();
-            return updateStockDish(form,dishId,current);
+            return updateStockDish(form,dishId);
         }
 
         dishService.updateStock(current.getId(), form.getStock(), dishId);
@@ -71,27 +72,24 @@ public class ChefController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/updateStockDish/{dishId:\\d+}")
     public ModelAndView updateStockDish(@ModelAttribute("updateStockForm") UpdateStockForm form,
-                                        @PathVariable int dishId,
-                                        @ModelAttribute("currentUser") User current){
-
+                                        @PathVariable int dishId){
         return new ModelAndView("redirect:/chef/myDishes");
     }
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales")
-    public ModelAndView mySales(@ModelAttribute("currentUser") User current) {
+    public ModelAndView mySales() {
         return new ModelAndView("redirect:/chef/mySales/1/1");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}")
-    public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
-                                @ModelAttribute("currentUser") User current) {
+    public ModelAndView mySales(@PathVariable(value = "code", required = true) int code) {
         return new ModelAndView("redirect:/chef/mySales/"+code+"/1");
     }
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/mySales/{code:\\d+}/{page:\\d+}")
     public ModelAndView mySales(@PathVariable(value = "code", required = true) int code,
-                                @PathVariable(value = "page", required = true) Integer page,
-                                @ModelAttribute("currentUser") User current){
+                                @PathVariable(value = "page", required = true) Integer page){
+        User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("chef/mySales");
         System.out.println("Page from url: "+page);
         if(page == null || page < 1){
@@ -122,7 +120,7 @@ public class ChefController {
             return new ModelAndView("redirect:/errors/error404");
         }
         if(sales.isEmpty() && currentPage != 1){
-            return mySales(code,1,current);
+            return mySales(code,1);
         }
         LOGGER.atDebug().setMessage("Getting {} from my sales").addArgument(code).log();
         mav.addObject("user", current);
@@ -147,7 +145,8 @@ public class ChefController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/deleteDish/{dishId:\\d+}")
-    public ModelAndView deleteDish( @PathVariable int dishId, @ModelAttribute("currentUser") User current) {
+    public ModelAndView deleteDish( @PathVariable int dishId) {
+        User current = getCurrentUser();
         dishService.deleteDish(current.getId(),dishId);
         LOGGER.atDebug().setMessage("Dish {} deleted").addArgument(dishId).log();
         return new ModelAndView("redirect:/chef/myDishes?deleted=1");
