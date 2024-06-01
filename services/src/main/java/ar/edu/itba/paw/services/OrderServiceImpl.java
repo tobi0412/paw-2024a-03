@@ -8,6 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -18,14 +21,16 @@ public class OrderServiceImpl implements OrderService {
     private final OrderDetailsService orderDetailsService;
     private final EmailService emailService;
     private final DishService dishService;
+    private final ImageService imageService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
-    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService,DishService dishService) {
+    public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService,EmailService emailService,DishService dishService,ImageService imageService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService=emailService;
         this.dishService =dishService;
+        this.imageService = imageService;
     }
 
     @Transactional(readOnly = false)
@@ -94,6 +99,12 @@ public class OrderServiceImpl implements OrderService {
         return orderDao.getOrders(user,page);
     }
 
+    @Transactional(readOnly = false)
+    @Override
+    public void uploadPaymentReceipt(int orderId, MultipartFile image) throws IOException {
+        int fk = imageService.uploadImage(image);
+        orderDao.uploadPaymentReceipt(orderId,fk);
+    }
 
     @Transactional(readOnly = true)
     @Override

@@ -52,26 +52,41 @@
             <div class="list-group">
         <div class="product list-group-item list-group-item-action header" style="height:60px; background-color: #5581cf; color: white">
             <div class="d-flex w-100 justify-content-between">
-            <div class="col-5">
-                <h4><b><spring:message code="profile.myOrders.chefName"/></b></h4>
-            </div>
-            <div class="col-2">
-                <h4><b><spring:message code="profile.myOrders.status"/></b></h4>
-            </div>
-            <div class="col-2">
-                <h4><b><spring:message code="profile.myOrders.date"/></b></h4>
-            </div>
-            <div class="col-3">
+                <div class="col-4">
+                    <h4><b><spring:message code="profile.myOrders.chefName"/></b></h4>
+                </div>
+                <div class="col-2">
 
+                </div>
+                <div class="col-2">
+                    <h4><b><spring:message code="profile.myOrders.status"/></b></h4>
+                </div>
+                <div class="col-2">
+                    <h4><b><spring:message code="profile.myOrders.date"/></b></h4>
+                </div>
+                <div class="col-3">
+
+                </div>
             </div>
-        </div>
         </div>
         <c:forEach var="order" items="${orders}" varStatus="loop">
             <c:url var="goToSelectedOrder" value="/order/orderDetail/${order.idOrder}" />
             <div class="product list-group-item list-group-item-action" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer; height:60px;">
                 <div class="d-flex w-100 justify-content-between mt-2">
-                    <div class="col-5">
+                    <div class="col-4">
                         <h5 class="mb-1">${order.chef.name}</h5>
+                    </div>
+                    <div class="col-2">
+                        <c:if test="${order.paymentMethod.code == 1}">
+                        <span class="badge bg-success">
+                            <spring:message code="chef.mySales.cash"/>
+                        </span>
+                        </c:if>
+                        <c:if test="${order.paymentMethod.code == 2}">
+                        <span class="badge bg-success">
+                            <spring:message code="chef.mySales.transfer"/>
+                        </span>
+                        </c:if>
                     </div>
                     <div class="col-2">
                         <span class="badge rounded-pill bg-dark align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
@@ -79,7 +94,7 @@
                     <div class="col-2">
                         <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                     </div>
-                    <div class="col-3">
+                    <div class="col-2">
                         <c:if test="${order.status.code eq 4}">
                             <div class="btn-group">
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>

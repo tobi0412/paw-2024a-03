@@ -112,6 +112,16 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
+    public void uploadPaymentReceipt(int orderId, int image){
+        Order o = getOrderById(orderId).orElse(null);
+        if(o!=null){
+            o.setPaid(true);
+            o.setFkImagePayment(image);
+        }
+    }
+
+
+    @Override
     public void finishOrder(int orderId, PaymentMethod paymentMethod ,String baseUrl, Locale locale){
         Order o = getOrderById(orderId).orElse(null);
 

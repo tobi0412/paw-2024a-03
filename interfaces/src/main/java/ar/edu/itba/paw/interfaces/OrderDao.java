@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -26,6 +27,8 @@ public interface OrderDao {
     void updatePaymentStatus (int idOrder, OrderStatus newStatus);
 
     void finishOrder(int orderId, PaymentMethod paymentMethod ,String baseUrl, Locale locale);
+
+    void uploadPaymentReceipt(int orderId, int image);
 
 
 }

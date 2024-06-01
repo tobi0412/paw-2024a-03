@@ -29,18 +29,21 @@
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-<div class="row">
-    <div class="col-3">
-        <div class="card" style="margin:20px;">
-            <c:url var="goToChef" value="/chefMenu/${chef.id}" />
-            <div class="card-body text-center" onclick="window.location='${goToChef}'" style="cursor:pointer">
-                <h2 class="card-title"><spring:message arguments="${chef.name}" code="order.orderDetail.chef"/></h2>
-                <c:url value="/getImage/${chef.fkImage}" var="chefImageUrl" />
-                <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
-                <p>${chef.description}</p>
+    <div class="row">
+        <div class="col-3">
+            <div class="card" style="margin:20px;">
+                <c:url var="goToChef" value="/chefMenu/${order.chef.id}" />
+                <div class="card-body text-center" onclick="window.location='${goToChef}'" style="cursor:pointer">
+                    <h2 class="card-title"><spring:message arguments="${order.chef.name}" code="order.orderDetail.chef"/></h2>
+                    <c:url value="/getImage/${order.chef.fkImage}" var="chefImageUrl" />
+                    <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                    <p>${order.chef.description}</p>
+                    <hr/>
+                    <h5><b>${order.chef.address}</b></h5>
+
+                </div>
             </div>
         </div>
-    </div>
         <div class="col-6" style="margin-top:20px">
             <div class="product d-flex justify-content-center header" style="background-color: #5581cf; color: white">
                 <div class="d-flex w-100 justify-content-between" >
@@ -88,7 +91,42 @@
                     </div>
             </div>
     </div>
-</div>
+        <div class="col-3" style="margin-top: 20px">
+            <div class="card">
+                <h4>Metodo de pago</h4>
+                <div class="card-body text-center">
+                    <c:if test="${order.paymentMethod.code == 1}">
+                        <h6><spring:message code="order.orderDetail.cash"/></h6>
+                    </c:if>
+                    <c:if test="${order.paymentMethod.code == 2}">
+                        <h6><spring:message code="order.orderDetail.transfer"/></h6>
+                        <h6>CBU: ${order.chef.cbu}</h6>
+                        <c:if test="${order.paid}">
+                            <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
+                        </c:if>
+                        <c:if test="${order.paid == false}">
+                            <p><spring:message code="order.orderDetail.isNotPaid"/></p>
+                            <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>
+                            <form:form action="${reg}" method="post" modelAttribute="UploadPaymentForm" enctype="multipart/form-data">
+                                <div class="row">
+                                    <label for="image"><spring:message code="dish.createDish.photo"/></label>
+                                    <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png"/>
+                                    <form:errors path="image" element="p" cssClass="error" />
+                                </div>
+
+
+                                <div class="row">
+                                    <div class="col text-center">
+                                        <input type="submit" class="button2 mt-5" value=<spring:message code="order.orderDetail.upload"/>>
+                                    </div>
+                                </div>
+                            </form:form>
+                        </c:if>
+                    </c:if>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
         <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>

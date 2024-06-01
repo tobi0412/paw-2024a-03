@@ -4,7 +4,9 @@ import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +36,8 @@ public interface OrderService {
     boolean nextPage (Chef chef, int status, int page);
 
     boolean nextPage (User user, int page);
+
+    void uploadPaymentReceipt(int orderId, MultipartFile image) throws IOException;
 
     Optional<Order> getOrderById(int id);
 
