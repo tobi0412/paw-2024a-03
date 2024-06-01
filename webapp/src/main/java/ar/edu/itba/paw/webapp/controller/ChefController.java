@@ -140,7 +140,7 @@ public class ChefController extends AbstractController {
         if(newStatus <=3) {
             return new ModelAndView("redirect:/chef/mySales/1/1");
         }else{
-            return new ModelAndView("redirect:/chef/mySales/2/1");
+            return new ModelAndView("redirect:/chef/mySales/1/1");
         }
     }
 

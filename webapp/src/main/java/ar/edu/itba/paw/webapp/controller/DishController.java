@@ -103,7 +103,7 @@ public class DishController extends AbstractController{
         Instant instant = Instant.now();
         Timestamp time = Timestamp.from(instant);
         Order order = orderService.create(current,d.getChef(), time,dishId,form.getCant());
-        return new ModelAndView("redirect:/order/orderDetail/"+order.getIdOrder());
+        return new ModelAndView("redirect:/chefMenu/confirmedOrder/"+order.getIdOrder());
 
     }
     private String getBaseUrl(HttpServletRequest req) {

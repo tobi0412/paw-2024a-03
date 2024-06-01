@@ -99,28 +99,34 @@
                         <h6><spring:message code="order.orderDetail.cash"/></h6>
                     </c:if>
                     <c:if test="${order.paymentMethod.code == 2}">
+
                         <h6><spring:message code="order.orderDetail.transfer"/></h6>
-                        <h6>CBU: ${order.chef.cbu}</h6>
-                        <c:if test="${order.paid}">
-                            <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
+                        <c:if test="${order.status.code eq 2}">
+                            <h6>Podra realizar el pago cuando el chef acepte su pedido</h6>
                         </c:if>
-                        <c:if test="${order.paid == false}">
-                            <p><spring:message code="order.orderDetail.isNotPaid"/></p>
-                            <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>
-                            <form:form action="${reg}" method="post" modelAttribute="UploadPaymentForm" enctype="multipart/form-data">
-                                <div class="row">
-                                    <label for="image"><spring:message code="dish.createDish.photo"/></label>
-                                    <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png"/>
-                                    <form:errors path="image" element="p" cssClass="error" />
-                                </div>
-
-
-                                <div class="row">
-                                    <div class="col text-center">
-                                        <input type="submit" class="button2 mt-5" value=<spring:message code="order.orderDetail.upload"/>>
+                        <c:if test="${order.status.code eq 4}">
+                            <h6>CBU: ${order.chef.cbu}</h6>
+                            <c:if test="${order.paid}">
+                                <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
+                            </c:if>
+                            <c:if test="${order.paid == false}">
+                                <p><spring:message code="order.orderDetail.isNotPaid"/></p>
+                                <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>
+                                <form:form action="${reg}" method="post" modelAttribute="UploadPaymentForm" enctype="multipart/form-data">
+                                    <div class="row">
+                                        <label for="image"><spring:message code="dish.createDish.photo"/></label>
+                                        <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png"/>
+                                        <form:errors path="image" element="p" cssClass="error" />
                                     </div>
-                                </div>
-                            </form:form>
+
+
+                                    <div class="row">
+                                        <div class="col text-center">
+                                            <input type="submit" class="button2 mt-5" value=<spring:message code="order.orderDetail.upload"/>>
+                                        </div>
+                                    </div>
+                                </form:form>
+                            </c:if>
                         </c:if>
                     </c:if>
                 </div>
