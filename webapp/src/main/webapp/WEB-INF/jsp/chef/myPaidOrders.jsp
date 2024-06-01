@@ -16,6 +16,16 @@
                         <h5 class="card-title mb-1">${sale.user.name}</h5>
                         <small class="text-muted"><fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                     </div>
+                    <c:if test="${sale.paymentMethod.code == 1}">
+                        <span class="badge bg-success">
+                            <spring:message code="chef.mySales.cash"/>
+                        </span>
+                    </c:if>
+                    <c:if test="${sale.paymentMethod.code == 2}">
+                        <span class="badge bg-success">
+                            <spring:message code="chef.mySales.transfer"/>
+                        </span>
+                    </c:if>
                     <h6><spring:message code='chef.myPaidOrders.dishesOrdered'/></h6>
                     <ul class="list-group list-group-flush list-with-dots">
                         <c:forEach var="subItem" items="${sale.details}">

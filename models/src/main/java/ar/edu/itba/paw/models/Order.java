@@ -43,12 +43,14 @@ public class Order {
     @Transient
     private List<OrderDetails> details;
 
+    @Column(nullable = true,name="fk_image_payment")
+    private Integer fkImagePayment;
 
     public Order(){
         // Just for Hibernate
     }
 
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed) {
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment) {
         this.user = user;
         this.chef = chef;
         this.date = date;
@@ -57,13 +59,14 @@ public class Order {
         this.paymentMethod=paymentMethod;
         this.paid=paid;
         this.confirmed=confirmed;
+        this.fkImagePayment=fkImagePayment;
     }
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid,boolean confirmed) {
-        new Order(user,chef,date,status,null,paymentMethod,paid,confirmed);
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment) {
+        new Order(user,chef,date,status,null,paymentMethod,paid,confirmed,fkImagePayment);
     }
 
     public Order(User user, Chef chef, Timestamp date,OrderStatus status){
-        new Order(user,chef,date,status,null,false,false);
+        new Order(user,chef,date,status,null,false,false,null);
     }
 
     public int getIdOrder() {
@@ -124,6 +127,14 @@ public class Order {
 
     public void setConfirmed(boolean confirmed) {
         this.confirmed = confirmed;
+    }
+
+    public Integer getFkImagePayment() {
+        return fkImagePayment;
+    }
+
+    public void setFkImagePayment(Integer fkImagePayment) {
+        this.fkImagePayment = fkImagePayment;
     }
 
     @Override

@@ -16,14 +16,22 @@
                         <h6 class="card-title mb-1">${sale.user.name}</h6>
                         <small class="text-muted"><fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                     </div>
-<%--                    <h6><spring:message code='chef.myPaidOrders.dishesOrdered'/></h6>--%>
+                    <c:if test="${sale.paymentMethod.code == 1}">
+                        <span class="badge bg-success">
+                            <spring:message code="chef.mySales.cash"/>
+                        </span>
+                    </c:if>
+                    <c:if test="${sale.paymentMethod.code == 2}">
+                        <span class="badge bg-success">
+                            <spring:message code="chef.mySales.transfer"/>
+                        </span>
+                    </c:if>
                     <ul class="list-group list-group-flush list-with-dots">
                         <c:set var="itemCount" value="0"/>
                         <c:set var="totalPrice" value="0"/>
                         <c:forEach var="subItem" items="${sale.details}">
                             <c:set var="itemCount" value="${itemCount + subItem.quantity}"/>
                             <c:set var="totalPrice" value="${totalPrice + (subItem.dish.price * subItem.quantity)}"/>
-<%--                            <li class="list-group-item"><span class="dot"></span> <b>${subItem.quantity}</b> ${subItem.dishName}</li>--%>
                         </c:forEach>
                         <li class="list-group-item"><span class="dot"></span> <h5><b>${itemCount}</b> <spring:message code="chef.myPaidOrders.dishes"/></h5> </li>
                         <li class="list-group-item"><span class="dot"></span> <h5><spring:message code="order.saleDetail.total"/> $ ${totalPrice}</h5></li>
