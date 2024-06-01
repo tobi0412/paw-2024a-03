@@ -101,14 +101,16 @@
                     <c:if test="${order.paymentMethod.code == 2}">
 
                         <h6><spring:message code="order.orderDetail.transfer"/></h6>
+                        <br/>
+                        <c:if test="${order.paid == true}">
+                            <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
+                        </c:if>
                         <c:if test="${order.status.code eq 2}">
                             <h6>Podra realizar el pago cuando el chef acepte su pedido</h6>
                         </c:if>
                         <c:if test="${order.status.code eq 4}">
                             <h6>CBU: ${order.chef.cbu}</h6>
-                            <c:if test="${order.paid}">
-                                <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
-                            </c:if>
+
                             <c:if test="${order.paid == false}">
                                 <p><spring:message code="order.orderDetail.isNotPaid"/></p>
                                 <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>

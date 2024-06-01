@@ -135,12 +135,17 @@ public class ChefController extends AbstractController {
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
 
-        orderService.updatePaymentStatus(idOrder,newStatus+1,getBaseUrl(request),request.getLocale());
-        LOGGER.atDebug().setMessage("Update status payment").log();
-        if(newStatus <=3) {
-            return new ModelAndView("redirect:/chef/mySales/1/1");
-        }else{
-            return new ModelAndView("redirect:/chef/mySales/1/1");
+        if(newStatus == 6){
+            orderService.rejectPayment(idOrder);
+            return new ModelAndView("redirect:/chef/mySales/2/1");
+        }else {
+            orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale());
+            LOGGER.atDebug().setMessage("Update status payment").log();
+            if (newStatus <= 3) {
+                return new ModelAndView("redirect:/chef/mySales/1/1");
+            } else {
+                return new ModelAndView("redirect:/chef/mySales/2/1");
+            }
         }
     }
 

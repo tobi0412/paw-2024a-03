@@ -39,6 +39,8 @@ public interface OrderService {
 
     void uploadPaymentReceipt(int orderId, MultipartFile image) throws IOException;
 
+    void rejectPayment(int orderId);
+
     Optional<Order> getOrderById(int id);
 
     void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale);

@@ -121,6 +121,14 @@ public class OrderDaoJPA implements OrderDao {
         }
     }
 
+    @Override
+    public void rejectPayment(int orderId){
+        Order o = getOrderById(orderId).orElse(null);
+        if(o!=null){
+            o.setPaid(false);
+            o.setStatus(OrderStatus.PENDING_PAYMENT);
+        }
+    }
 
     @Override
     public void finishOrder(int orderId, PaymentMethod paymentMethod ,String baseUrl, Locale locale){

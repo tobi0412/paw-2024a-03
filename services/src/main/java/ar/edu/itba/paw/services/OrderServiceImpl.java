@@ -106,6 +106,13 @@ public class OrderServiceImpl implements OrderService {
         orderDao.uploadPaymentReceipt(orderId,fk);
     }
 
+    @Transactional(readOnly = false)
+    @Override
+    public void rejectPayment(int idOrder){
+        // enviar mail avisando que el pago fue rechazado
+        orderDao.rejectPayment(idOrder);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public boolean nextPage (User user, int page) {

@@ -30,5 +30,6 @@ public interface OrderDao {
 
     void uploadPaymentReceipt(int orderId, int image);
 
+    void rejectPayment(int orderId);
 
 }
