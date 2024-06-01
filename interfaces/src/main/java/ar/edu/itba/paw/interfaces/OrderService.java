@@ -15,21 +15,13 @@ public interface OrderService {
 
     Order create(User user, Chef chef, Timestamp date, int idDish, int cant);
 
-    List<Order> getOrders(User user);
+    List<Order> getOrders(User user, int page);
 
     List<Order> getOrdersPendingConfByUser(User user);
 
     List<Order> getPaidOrdersByUser(User user);
 
     List<Order> getFinishedOrdersByUser(User user);
-
-//    List<Order> getOrdersPendingConfByChef(Chef chef);
-//
-//    List<Order> getOrdersPendingPaymentByChef(Chef chef);
-//
-//    List<Order> getPaidOrdersByChef(Chef chef);
-//
-//    List<Order> getFinishedOrdersByChef(Chef chef);
 
     List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
 
@@ -41,7 +33,18 @@ public interface OrderService {
 
     boolean nextPage (Chef chef, int status, int page);
 
+    boolean nextPage (User user, int page);
+
     Optional<Order> getOrderById(int id);
 
     void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale);
+
+//    List<Order> getOrdersPendingConfByChef(Chef chef);
+//
+//    List<Order> getOrdersPendingPaymentByChef(Chef chef);
+//
+//    List<Order> getPaidOrdersByChef(Chef chef);
+//
+//    List<Order> getFinishedOrdersByChef(Chef chef);
+
 }

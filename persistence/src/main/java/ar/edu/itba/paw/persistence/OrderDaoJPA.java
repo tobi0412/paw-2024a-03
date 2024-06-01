@@ -8,6 +8,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import javax.persistence.criteria.CriteriaBuilder;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +22,8 @@ public class OrderDaoJPA implements OrderDao {
     private EntityManager em;
 
     private final static int PAGE_QUANTITY = 16;
+
+    private final static int ORDER_QUANTITY = 12;
     @Override
     public Order create(User user, Chef chef, Timestamp date) {
         final Order order = new Order(user, chef, date, OrderStatus.PENDING_CONFIRMATION ,null,PaymentMethod.UNDEFINED,false,false);
@@ -29,12 +32,36 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public List<Order> getOrders(User user) {
-        TypedQuery<Order> query = em.createQuery("from Order where user = :user AND confirmed = true ORDER BY date DESC ", Order.class);
-        query.setParameter("user", user);
-        return query.getResultList();
+    public List<Order> getOrders(User user, int page) {
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * ORDER_QUANTITY);
+        query.setMaxResults(ORDER_QUANTITY);
+
+        List<Object> idObjects = query.getResultList();
+
+
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
+        finalQuery.setParameter(1, idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList()));
+        return finalQuery.getResultList();
     }
 
+    @Override
+    public boolean nextPage (User user, int page){
+        page ++;
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * ORDER_QUANTITY);
+        query.setMaxResults(ORDER_QUANTITY);
+
+        List<Object> idObjects = query.getResultList();
+        List <Integer> l = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        return !l.isEmpty();
+    }
 
     @Override
     public List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus status) {

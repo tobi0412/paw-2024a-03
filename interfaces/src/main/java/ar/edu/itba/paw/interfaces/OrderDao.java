@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface OrderDao {
     Order create(User user, Chef chef, Timestamp date);
 
-    List<Order> getOrders(User user);
+    List<Order> getOrders(User user, int page);
 
     List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus orderStatus);
 
@@ -20,6 +20,8 @@ public interface OrderDao {
     List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
 
     boolean nextPage (Chef chef, int status, int page);
+
+    boolean nextPage (User user, int page);
 
     void updatePaymentStatus (int idOrder, OrderStatus newStatus);
 

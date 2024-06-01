@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 public abstract class AbstractController {
 
@@ -17,6 +18,7 @@ public abstract class AbstractController {
         this.chefService = chefService;
     }
 
+    @ModelAttribute("currentUser")
     public User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if(auth == null){

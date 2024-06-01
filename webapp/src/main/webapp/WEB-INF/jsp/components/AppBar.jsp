@@ -42,7 +42,7 @@
                                     <c:url var="mySales" value="/chef/mySales" />
                                     <li><a class="dropdown-item" href="${mySales}"><spring:message code="components.AppBar.mySales"/></a></li>
                                 </c:if>
-                                <c:url var="myOrders" value="/profile/myOrders" />
+                                <c:url var="myOrders" value="/profile/myOrders/1" />
                                 <li><a class="dropdown-item" href="${myOrders}"><spring:message code="components.AppBar.myOrders"/></a></li>
                                 <c:if test="${currentUser != null}">
                                     <c:url var="logout" value="/logout" />

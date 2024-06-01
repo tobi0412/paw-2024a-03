@@ -49,7 +49,7 @@
     <div class="row">
         <div class="col-1"></div>
         <div class="col-10 mx-auto" style="margin-top:20px;">
-    <div class="list-group">
+            <div class="list-group">
         <div class="product list-group-item list-group-item-action header" style="height:60px; background-color: #5581cf; color: white">
             <div class="d-flex w-100 justify-content-between">
             <div class="col-5">
@@ -97,9 +97,56 @@
             </div>
         </c:forEach>
     </div>
-</div>
+        </div>
         <div class="col-1"></div>
     </div>
+    <br/>
+    <br/>
+    <div class="row">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-center">
+
+                    <c:if test="${page > 1}">
+                        <li class="page-item">
+                            <c:url var="prevPage" value="/profile/myOrders/${page - 1}"/>
+                            <c:choose>
+                                <c:when test="${page > 1}">
+                                    <a class="page-link" href="${prevPage}" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="page-link" aria-hidden="true">&laquo;</span>
+                                </c:otherwise>
+                            </c:choose>
+                        </li>
+                    </c:if>
+
+                    <c:if test="${nextPage || page > 1}">
+                        <li class="page-item">
+                            <a class="page-link" href="#" aria-label="Current">${page}</a>
+                        </li>
+                    </c:if>
+
+                    <c:if test="${nextPage}">
+                        <li class="page-item">
+                            <c:url var="goNextPage" value="/profile/myOrders/${page + 1}"/>
+                            <c:choose>
+                                <c:when test="${orders.size() > 0}">
+                                    <a class="page-link" href="${goNextPage}" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="page-link" aria-hidden="true">&raquo;</span>
+                                </c:otherwise>
+                            </c:choose>
+                        </li>
+                    </c:if>
+                </ul>
+            </nav>
+
+        </div>
 </c:if>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>

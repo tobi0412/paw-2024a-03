@@ -25,6 +25,8 @@ public class ProfileController extends AbstractController{
     private final OrderService orderService;
     private final OrderDetailsService orderDetailsService;
 
+    private int currentPage = 1;
+
     @Autowired
     public ProfileController(final UserService userService, final NeighborhoodService neighborhoodService, final OrderService orderService, final OrderDetailsService orderDetailsService, final ChefService chefService) {
         super(userService, chefService);
@@ -92,17 +94,28 @@ public class ProfileController extends AbstractController{
         return new ModelAndView("redirect:/profile/myOrders");
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
-    public ModelAndView myOrders(){
+    @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders/{page:\\d+}")
+    public ModelAndView myOrders(@PathVariable(value = "page", required = false) Integer page){
+        if(page == null || page < 1){
+            currentPage = 1;
+        }else{
+            currentPage = page;
+        }
         User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("profile/myOrders");
-        List<Order> orders = orderService.getOrders(current);
-        List<User> chefs = new ArrayList<>();
+        List<Order> orders = orderService.getOrders(current,currentPage);
         for(Order order : orders) {
             order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
         }
         mav.addObject("orders", orders);
+        mav.addObject("nextPage",orderService.nextPage(current,currentPage));
+        mav.addObject("page", currentPage);
         return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders")
+    public ModelAndView myOrders(){
+        return myOrders(1);
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/profile/editChefProfile")

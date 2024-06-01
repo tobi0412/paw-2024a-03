@@ -89,12 +89,17 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Order> getOrders(User user) {
+    public List<Order> getOrders(User user, int page) {
         LOGGER.atDebug().setMessage("Getting orders for user: {}").addArgument(user).log();
-        return orderDao.getOrders(user);
+        return orderDao.getOrders(user,page);
     }
 
 
+    @Transactional(readOnly = true)
+    @Override
+    public boolean nextPage (User user, int page) {
+        return orderDao.nextPage(user, page);
+    }
 
     @Transactional (readOnly = true)
     @Override
