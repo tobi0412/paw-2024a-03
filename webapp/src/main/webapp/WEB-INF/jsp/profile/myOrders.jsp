@@ -95,15 +95,17 @@
                         <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
                     </div>
                     <div class="col-2">
-                        <c:if test="${order.status.code eq 4}">
+                        <c:if test="${order.paid == false and order.paymentMethod.code eq 2 and order.status.code eq 4}">
                             <div class="btn-group">
-                                <c:url value="/profile/updateStatusPayment/${order.idOrder}/${4}" var="reg"/>
-                                <form:form action="${reg}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                    <input type="submit" class="btn btn-success" value=<spring:message code="profile.myOrders.paid"/>>
-                                </form:form>
+                                <c:url value="/order/orderDetail/${order.idOrder}" var="go"/>
+                                <a href="${go}" class="btn btn-outline-success" >Subir comprobante de pago</a>
+                            </div>
+                        </c:if>
+                        <c:if test="${order.status.code eq 2}">
+                            <div class="btn-group">
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
                                 <form:form action="${reg2}" method="post" modelAttribute="updateStatusPayment" enctype="multipart/form-data">
-                                    <input type="submit" class="btn btn-danger" value=<spring:message code="profile.myOrders.cancelOrder"/>>
+                                    <input type="submit" class="btn btn-outline-danger" value=<spring:message code="profile.myOrders.cancelOrder"/>>
                                 </form:form>
                             </div>
                         </c:if>
