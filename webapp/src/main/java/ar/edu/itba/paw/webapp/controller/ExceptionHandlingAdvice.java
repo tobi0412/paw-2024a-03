@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
+import ar.edu.itba.paw.webapp.exception.InvalidOrderException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +44,13 @@ public class ExceptionHandlingAdvice {
     public ModelAndView chefNotFound(){
         LOGGER.atError().setMessage("Chef not found").log();
         return new ModelAndView("exception/chefNotFound");
+    }
+
+    @ExceptionHandler(InvalidOrderException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ModelAndView invalidOrder(){
+        LOGGER.atError().setMessage("User not found").log();
+        return new ModelAndView("exception/InvalidOrder");
     }
 
 }
