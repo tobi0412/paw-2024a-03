@@ -68,8 +68,15 @@
                     <input id="maxPrice" name="maxPrice" placeholder="Max" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${maxPrice != 0}">value="${maxPrice}"</c:if> >
                 </div>
             </div>
+                <div class="row mt-3">
+                    <h6>Rating mínimo: <span id="ratingValue">0</span></h6>
+                </div>
+                <div class="row">
+                    <input name="rating" type="range" class="form-range" min="0" max="5" id="rating">
+                </div>
 
-                <div class="row mt-5">
+
+                <div class="row mt-3">
                     <h6><spring:message code="main.landing.filterByNeighborhood"/></h6>
                 </div>
                 <div class="row">
@@ -88,7 +95,7 @@
                     </div>
                 </div>
 
-                <div class="row mt-5">
+                <div class="row mt-3">
                     <h6><spring:message code="main.landing.filterByCategory"/></h6>
                 </div>
                 <div class="row">
@@ -111,7 +118,7 @@
                 </div>
 
                 <button class="apply-button"><spring:message code="main.landing.applyFilters"/></button>
-                <c:if test="${not empty selectedNeighbs or not empty selectedCats or minPrice != 0 or maxPrice != 0 or orderBy!=0}">
+                <c:if test="${not empty selectedNeighbs or not empty selectedCats or minPrice != 0 or maxPrice != 0 or orderBy!=0 or rating != 0}">
                     <button style="margin-top:5px;
                                 margin-left:5px;
                                 padding: 10px 20px;
@@ -122,7 +129,7 @@
                                 border: none;
                                 cursor: pointer;
                                 width: 85%;"
-                            onClick="removeFilters('category', 'neighborhood', 'maxPrice', 'minPrice', 'orderBy')">
+                            onClick="removeFilters('category', 'neighborhood', 'maxPrice', 'minPrice', 'orderBy', 'rating')">
                             <u><spring:message code="main.landing.clearFilters"/></u>
                     </button>
                 </c:if>
@@ -181,6 +188,8 @@
                                                  <c:if test="${orderBy == 1}"><spring:message code="main.landing.minPrice"/></c:if>
                                                  <c:if test="${orderBy == -1}"><spring:message code="main.landing.maxPrice"/></c:if>
                                                  <c:if test="${orderBy == 0}"><spring:message code="main.landing.select"/></c:if>
+                                                 <c:if test="${orderBy == 2}">Menor rating </c:if>
+                                                 <c:if test="${orderBy == -2}">Mayor rating </c:if>
                                              </button>
                                              <ul class="dropdown-menu dropdown">
                                                  <li><a id="menorPrecio"
@@ -192,6 +201,16 @@
                                                         class="dropdown-item <c:if test="${orderBy == -1}"> active </c:if>"
                                                         onClick="updateURLParameter('orderBy', -1)"
                                                         ><spring:message code="main.landing.maxPrice"/>
+                                                 </a></li>
+                                                 <li><a id="menorRating"
+                                                        class="dropdown-item <c:if test="${orderBy == 2}"> active </c:if>"
+                                                        onClick="updateURLParameter('orderBy', 2)"
+                                                 >Menor Rating
+                                                 </a></li>
+                                                 <li><a id="mayorRating"
+                                                        class="dropdown-item <c:if test="${orderBy == -2}"> active </c:if>"
+                                                        onClick="updateURLParameter('orderBy', -2)"
+                                                 >Mayor Rating
                                                  </a></li>
                                              </ul>
                                          </div>
@@ -252,26 +271,26 @@
                             <div class="rating-container">
                                 <div class="rating row justify-content-center">
                                     <div class="col-auto">
-                                        <p class="mr-0">${chef.rating}</p>
+                                        <p class="mr-0">${dish.rating}</p>
                                     </div>
                                     <div class="col-auto">
-                                        <c:forEach var="i" begin="1" end="${chef.rating}">
+                                        <c:forEach var="i" begin="1" end="${dish.rating}">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star-fill" viewBox="0 0 16 16">
                                                 <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
                                             </svg>
                                         </c:forEach>
-                                        <c:if test="${chef.rating % 1 != 0}">
+                                        <c:if test="${dish.rating % 1 != 0}">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star-half" viewBox="0 0 16 16">
                                                 <path d="M5.354 5.119 7.538.792A.52.52 0 0 1 8 .5c.183 0 .366.097.465.292l2.184 4.327 4.898.696A.54.54 0 0 1 16 6.32a.55.55 0 0 1-.17.445l-3.523 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256a.5.5 0 0 1-.146.05c-.342.06-.668-.254-.6-.642l.83-4.73L.173 6.765a.55.55 0 0 1-.172-.403.6.6 0 0 1 .085-.302.51.51 0 0 1 .37-.245zM8 12.027a.5.5 0 0 1 .232.056l3.686 1.894-.694-3.957a.56.56 0 0 1 .162-.505l2.907-2.77-4.052-.576a.53.53 0 0 1-.393-.288L8.001 2.223 8 2.226z"/>
                                             </svg>
-                                            <c:forEach var="i" begin="${chef.rating}" end="3">
+                                            <c:forEach var="i" begin="${dish.rating}" end="3">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star" viewBox="0 0 16 16">
                                                     <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/>
                                                 </svg>
                                             </c:forEach>
                                         </c:if>
                                         <c:if test="${chef.rating % 1 == 0}">
-                                            <c:forEach var="i" begin="${chef.rating}" end="4">
+                                            <c:forEach var="i" begin="${dish.rating}" end="4">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star" viewBox="0 0 16 16">
                                                     <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/>
                                                 </svg>
@@ -279,7 +298,7 @@
                                         </c:if>
                                     </div>
                                     <div class="col-auto">
-                                        <p class="ml-0">(${chef.ratingQty})</p>
+                                        <p class="ml-0">(${dish.ratingQty})</p>
                                     </div>
                                 </div>
                             </div>
@@ -363,6 +382,22 @@
 <%--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--%>
 
 <script>
+    // Selecciono el elemento del slider
+    var slider = document.getElementById("rating");
+
+    // Selecciono el elemento donde se mostrará el valor seleccionado
+    var output = document.getElementById("ratingValue");
+
+    // Muestro el valor inicial desde el parámetro de la URL o 1 si no está presente o es inválido
+    var urlParams = new URLSearchParams(window.location.search);
+    var initialRating = parseInt(urlParams.get('rating')) || 0;
+    output.innerHTML = initialRating;
+    slider.value = initialRating; // Establezco el valor del slider
+
+    // Actualizo el valor mostrado cuando el usuario mueve el slider
+    slider.oninput = function() {
+        output.innerHTML = this.value;
+    };
 
     function validateSearch() {
         var searchInput = document.getElementById('search-input').value.trim();
@@ -380,7 +415,7 @@
         window.location.href = url.toString();
     }
 
-    function removeFilters(paramName1, paramName2, paramName3, paramName4, paramName5) {
+    function removeFilters(paramName1, paramName2, paramName3, paramName4, paramName5, paramName6) {
         var url = new URL(window.location.href);
         var searchParams = new URLSearchParams(url.search);
         searchParams.delete(paramName1);
@@ -388,6 +423,7 @@
         searchParams.delete(paramName3);
         searchParams.delete(paramName4);
         searchParams.delete(paramName5);
+        searchParams.delete(paramName6);
         url.search = searchParams.toString();
         window.location.href = url.toString();
         event.preventDefault();

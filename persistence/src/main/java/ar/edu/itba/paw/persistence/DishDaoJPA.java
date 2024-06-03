@@ -38,16 +38,21 @@ public class DishDaoJPA implements DishDao {
         return string.toString();
     }
 
-    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order) {
+    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order, int minRating) {
         // order = 0 -> sin orden
-        // order = 1 -> asc
-        // order = -1 -> desc
+        // order = 1 -> asc price
+        // order = -1 -> desc price
+        // order = 2 -> asc rating
+        // order = -2 -> desc rating
         StringBuilder stringQuery = new StringBuilder("SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false ");
         if (neighborhoods != null) {
             stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
         }
         if (categories != null) {
             stringQuery.append(" AND fk_category IN ").append(arrayToFormatString(categories));
+        }
+        if(minRating > 0 && minRating <= 5){
+            stringQuery.append(" AND d.rating >= ").append(minRating);
         }
         if (minPrice >= 0 && maxPrice > 0 && maxPrice > minPrice) {
             stringQuery.append(" AND price BETWEEN ").append(minPrice).append(" AND ").append(maxPrice);
@@ -65,6 +70,13 @@ public class DishDaoJPA implements DishDao {
         if (order == 1) {
             stringQuery.append(" ORDER BY d.price ASC ");
         }
+        if (order == -2) {
+            stringQuery.append(" ORDER BY d.rating DESC ");
+        }
+        if (order == 2) {
+            stringQuery.append(" ORDER BY d.rating ASC ");
+        }
+
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
@@ -76,8 +88,8 @@ public class DishDaoJPA implements DishDao {
                 .collect(Collectors.toList());
     }
 
-    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order){
-        return getDishesById(idsQueryBuilder(neighborhoods,categories,user,page,minPrice,maxPrice,order),order);
+    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order, int minRating){
+        return getDishesById(idsQueryBuilder(neighborhoods,categories,user,page,minPrice,maxPrice,order, minRating),order);
     }
 
     private List<Dish> getDishesById(List<Integer> ids, int order){
@@ -86,7 +98,12 @@ public class DishDaoJPA implements DishDao {
             query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.price ASC", Dish.class);
         }else if(order == -1){
             query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.price DESC", Dish.class);
-        }else{
+        }else if(order == 2){
+            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.rating ASC", Dish.class);
+        }else if(order == -2){
+            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.rating DESC", Dish.class);
+        }
+        else{
             query = em.createQuery("FROM Dish d WHERE d.dishId in :list", Dish.class);
         }
         query.setParameter("list",ids);
@@ -281,8 +298,8 @@ public class DishDaoJPA implements DishDao {
     }
 
     @Override
-    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order){
-       return !idsQueryBuilder(neighborhoods,categories,user,page+1,minPrice,maxPrice,order).isEmpty();
+    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order, int minRating){
+       return !idsQueryBuilder(neighborhoods,categories,user,page+1,minPrice,maxPrice,order, minRating).isEmpty();
     }
 
 

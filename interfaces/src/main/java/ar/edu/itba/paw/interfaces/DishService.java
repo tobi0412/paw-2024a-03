@@ -12,7 +12,7 @@ public interface DishService {
 
     Optional<Dish> getDishById(int dishId);
 
-    List<Dish> getDishes(int[] category, int[] neighborhood, int page, User user,int min,int max,int order);
+    List<Dish> getDishes(int[] category, int[] neighborhood, int page, User user,int min,int max,int order, int minRating);
 
     List<Dish> searchDishesByName(String text);
 
@@ -40,11 +40,11 @@ public interface DishService {
 
     void deleteDish(int userId,int dishId);
 
-    boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user,int min,int max,int order);
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user,int min,int max,int order, int minRating);
 
     List<Dish> getTopDishes(int cant);
 
-    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order);
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order, int minRating);
 
 }
 
