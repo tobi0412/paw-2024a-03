@@ -28,8 +28,10 @@ public class ChefDaoJPA implements ChefDao {
 //        Chef chef = new Chef(user,neighborhood,address,fkImage,description);
 //        em.persist(chef);
 //        return chef;
+        Double rating = 0.0;
+        int ratingQty = 0;
 
-        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description,cash,transfer,cbu) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description,cash,transfer,cbu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Query query = em.createNativeQuery(sql);
 
         query.setParameter(1, user.getId());
@@ -40,8 +42,10 @@ public class ChefDaoJPA implements ChefDao {
         query.setParameter(6,cash);
         query.setParameter(7,transfer);
         query.setParameter(8,cbu);
+        query.setParameter(9, rating);
+        query.setParameter(10, ratingQty);
         query.executeUpdate();
-        return new Chef(user, neighborhood, address, fkImage, description,cash,  transfer, cbu);
+        return new Chef(user, neighborhood, address, fkImage, description,cash,  transfer, cbu, rating, ratingQty);
     }
 
     @Override
@@ -166,6 +170,13 @@ public class ChefDaoJPA implements ChefDao {
         string.append(")");
 
         return string.toString();
+    }
+
+    public void rateChef(Chef chef, int rating) {
+        if(chef!=null){
+            chef.rate(rating);
+        }
+        em.merge(chef);
     }
     //
 //    @Override

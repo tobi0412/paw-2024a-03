@@ -101,7 +101,7 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, int image, Chef chef){
-        Dish dish=new Dish(name,description,stock,status,price,step,category,image,chef,false);
+        Dish dish=new Dish(name,description,stock,status,price,step,category,image,chef,false, 0.0, 0);
         em.persist(dish);
         return dish;
     }

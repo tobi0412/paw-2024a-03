@@ -31,5 +31,7 @@ public interface ChefDao {
     boolean nextPage(int [] neighborhoods, int [] categories, User user, int page);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image,boolean cash, boolean transfer, String cbu);
+
+    void rateChef(Chef chef, int rating);
 }
 

@@ -222,6 +222,12 @@ public class OrderServiceImpl implements OrderService {
         return l;
     }
 
+    @Transactional (readOnly = false)
+    @Override
+    public void setRated(Order order){
+        orderDao.setRated(order);
+    }
+
     //    @Transactional (readOnly = true)
 //    @Override
 //    public List<Order> getOrdersPendingConfByChef(Chef chef){

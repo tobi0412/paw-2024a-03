@@ -7,6 +7,10 @@ import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -24,15 +28,23 @@ public class ProfileController extends AbstractController{
     private final NeighborhoodService neighborhoodService;
     private final OrderService orderService;
     private final OrderDetailsService orderDetailsService;
+    private final AuthenticationManager authenticationManager;
 
     private int currentPage = 1;
 
     @Autowired
-    public ProfileController(final UserService userService, final NeighborhoodService neighborhoodService, final OrderService orderService, final OrderDetailsService orderDetailsService, final ChefService chefService) {
+    public ProfileController(final UserService userService,
+                             final NeighborhoodService neighborhoodService,
+                             final OrderService orderService,
+                             final OrderDetailsService orderDetailsService,
+                             final ChefService chefService,
+                             final AuthenticationManager authenticationManager
+                             ) {
         super(userService, chefService);
         this.neighborhoodService = neighborhoodService;
         this.orderService = orderService;
         this.orderDetailsService = orderDetailsService;
+        this.authenticationManager = authenticationManager;
     }
 
 
@@ -60,8 +72,15 @@ public class ProfileController extends AbstractController{
         userService.setIsChef(current.getId());
         Neighborhood neighborhood = neighborhoodService.getNeighborhood(form.getFkNeighborhood()).orElse(null);
         chefService.registerChef(current, neighborhood,form.getAddress(),form.getImage(),form.getDescription(),form.isCash(), form.isTransfer(),form.getCbu());
+
+
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(current.getEmail(), current.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
         return new ModelAndView("/profile/welcomeChef");
     }
+
     @RequestMapping(method = RequestMethod.POST, path ="/profile/changePassword")
     public ModelAndView changePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
                                        final BindingResult errors)  {
@@ -128,6 +147,36 @@ public class ProfileController extends AbstractController{
         chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage(),form.isCash(), form.isTransfer(),form.getCbu());
         return new ModelAndView("redirect:/profile/myProfile");
     }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders/rateOrder/{idOrder:\\d+}")
+    public ModelAndView rateOrder(@PathVariable(value = "idOrder", required = true) int idOrder,
+                                  @ModelAttribute("ratingForm") RatingForm form){
+        ModelAndView mav = new ModelAndView("profile/rateOrder");
+        Order order = orderService.getOrderById(idOrder).orElse(null);
+
+        mav.addObject("order", order);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/profile/myOrders/rateOrder/{idOrder:\\d+}")
+    public ModelAndView rateOrder(@PathVariable(value = "idOrder", required = true) int idOrder,
+                                  @Valid @ModelAttribute("ratingForm") RatingForm form, BindingResult errors
+    ){
+        if(form.getRating() <= 0 || form.getRating() > 5){
+            //errors.rejectValue("rating", "rating.invalid", "La calificación debe ser un número entre 1 y 5");
+            return new ModelAndView("redirect:/profile/myOrders");
+
+        }
+        Order order = orderService.getOrderById(idOrder).orElse(null);
+
+        chefService.rateChef(order.getChef(),form.getRating());
+        orderService.setRated(order);
+
+        return new ModelAndView("redirect:/profile/myOrders");
+
+    }
+
+
 
     @RequestMapping(method = RequestMethod.GET, path="/profile/editChefProfile")
     public ModelAndView editChefProfile(@ModelAttribute("EditChefForm") EditChefForm form){

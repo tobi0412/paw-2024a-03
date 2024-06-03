@@ -31,21 +31,28 @@
     <spring:message code="main.welcomeChef.login" var="loginMsg"/>
 
     <div class="d-flex justify-content-center h-100">
-        <div class="card">
-            <div class="card-header">
-                <h3>${welcome}</h3>
-            </div>
-            <div class="card-body">
-                <h5>${msg}</h5>
-                <br/>
-                <c:url var="login" value="/logout"/>
-                <a href="${login}">
-                    <button type="button" class="w-100 button">
-                        ${loginMsg}
-                    </button>
-                </a>
-            </div>
-        </div>
+        <h1>exito</h1>
+<%--        <div class="card">--%>
+<%--            <div class="card-header">--%>
+<%--                <h3>${welcome}</h3>--%>
+<%--            </div>--%>
+<%--            <div class="card-body">--%>
+<%--                <h5>${msg}</h5>--%>
+<%--                <br/>--%>
+<%--                <c:url var="login" value="/logout"/>--%>
+<%--                <a href="${login}">--%>
+<%--                    <button type="button" class="w-100 button">--%>
+<%--                        ${loginMsg}--%>
+<%--                    </button>--%>
+<%--                </a>--%>
+<%--            </div>--%>
+<%--        </div>--%>
+        <c:url var="goHome" value="/"/>
+        <a href="${goHome}">
+            <button type="button" class="w-100 button">
+                Volver a la página principal
+            </button>
+        </a>
     </div>
 </div>
 

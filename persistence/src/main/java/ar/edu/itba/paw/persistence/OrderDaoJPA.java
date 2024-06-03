@@ -26,7 +26,7 @@ public class OrderDaoJPA implements OrderDao {
     private final static int ORDER_QUANTITY = 12;
     @Override
     public Order create(User user, Chef chef, Timestamp date) {
-        final Order order = new Order(user, chef, date, OrderStatus.PENDING_CONFIRMATION ,null,PaymentMethod.UNDEFINED,false,false,null);
+        final Order order = new Order(user, chef, date, OrderStatus.PENDING_CONFIRMATION ,null,PaymentMethod.UNDEFINED,false,false,null, false);
         em.persist(order);
         return order;
     }
@@ -140,5 +140,13 @@ public class OrderDaoJPA implements OrderDao {
             o.setConfirmed(true);
 
         }
+    }
+
+    @Override
+    public void setRated(Order order){
+        if(order!=null){
+            order.setRated(true);
+        }
+        em.merge(order);
     }
 }

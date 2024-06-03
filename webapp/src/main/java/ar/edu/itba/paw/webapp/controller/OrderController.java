@@ -39,6 +39,7 @@ public class OrderController extends AbstractController{
         this.orderService = orderService;
 
     }
+
     @RequestMapping(method = RequestMethod.GET, path = "/order/orderDetail/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId,
                                 @ModelAttribute("UploadPaymentForm") UploadPaymentForm form){
@@ -71,6 +72,4 @@ public class OrderController extends AbstractController{
         mav.addObject("orderDetails", orderDetailsService.getOrderDetails(saleId));
         return mav;
     }
-
-
 }

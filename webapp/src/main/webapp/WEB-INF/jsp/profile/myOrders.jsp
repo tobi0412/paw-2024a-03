@@ -31,7 +31,7 @@
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-    <c:if test="${orders.size()==0}">
+    <c:if test="${empty orders}">
         <div class="text-center">
             <div class="text-center">
                 <h2><spring:message code="profile.myOrders.noOrdersYet"/></h2>
@@ -101,6 +101,12 @@
                                 <a href="${go}" class="btn btn-outline-success" >Subir comprobante de pago</a>
                             </div>
                         </c:if>
+                        <div class="col-2" onclick="event.stopPropagation();">
+                            <c:if test="${order.rated == false}">
+                                <c:url value="/profile/myOrders/rateOrder/${order.idOrder}" var="rateOrder"/>
+                                <a href="${rateOrder}" class="btn btn-outline"> Calificar</a>
+                            </c:if>
+                        </div>
                         <c:if test="${order.status.code eq 2}">
                             <div class="btn-group">
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
@@ -162,10 +168,39 @@
                     </c:if>
                 </ul>
             </nav>
-
         </div>
 </c:if>
+<%--<div class="modal-dialog modal-dialog-centered" id="rateOrderModal">--%>
+<%--    <div class="modal-content">--%>
+<%--        <div class="modal-header">--%>
+<%--            <h1 class="modal-title fs-5" id="exampleModalCenterTitle">Modal title</h1>--%>
+<%--            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>--%>
+<%--        </div>--%>
+<%--        <div class="modal-body">--%>
+<%--            <p>This is a vertically centered modal.</p>--%>
+<%--        </div>--%>
+<%--        <div class="modal-footer">--%>
+<%--            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>--%>
+<%--            <button type="button" class="btn btn-primary">Save changes</button>--%>
+<%--        </div>--%>
+<%--    </div>--%>
+<%--</div>--%>
+
+<%--<div class="modal-dialog modal-dialog-centered" id="rateOrderModal">--%>
+<%--    <div class="text-align">--%>
+<%--        <h3>¿Cómo calificarías a ${order.user.name}?</h3>--%>
+<%--        <form:form action="/profile/rateOrder" method="post">--%>
+<%--            <input type="radio" name="rating" value="1" class="star">--%>
+<%--            <input type="radio" name="rating" value="2" class="star">--%>
+<%--            <input type="radio" name="rating" value="3" class="star">--%>
+<%--            <input type="radio" name="rating" value="4" class="star">--%>
+<%--            <input type="radio" name="rating" value="5" class="star">--%>
+<%--        </form:form>--%>
+<%--    </div>--%>
+<%--</div>--%>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </body>
+
 </html>

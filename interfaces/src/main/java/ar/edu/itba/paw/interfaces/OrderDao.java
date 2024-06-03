@@ -32,4 +32,5 @@ public interface OrderDao {
 
     void rejectPayment(int orderId);
 
+    void setRated(Order order);
 }

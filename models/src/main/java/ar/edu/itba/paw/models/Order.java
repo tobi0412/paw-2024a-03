@@ -46,11 +46,14 @@ public class Order {
     @Column(nullable = true,name="fk_image_payment")
     private Integer fkImagePayment;
 
+    @Column(nullable = false)
+    private boolean rated;
+
     public Order(){
         // Just for Hibernate
     }
 
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment) {
+    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment, boolean rated) {
         this.user = user;
         this.chef = chef;
         this.date = date;
@@ -60,9 +63,10 @@ public class Order {
         this.paid=paid;
         this.confirmed=confirmed;
         this.fkImagePayment=fkImagePayment;
+        this.rated = rated;
     }
     public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment) {
-        new Order(user,chef,date,status,null,paymentMethod,paid,confirmed,fkImagePayment);
+        new Order(user,chef,date,status,null,paymentMethod,paid,confirmed,fkImagePayment, false);
     }
 
     public Order(User user, Chef chef, Timestamp date,OrderStatus status){
@@ -135,6 +139,14 @@ public class Order {
 
     public void setFkImagePayment(Integer fkImagePayment) {
         this.fkImagePayment = fkImagePayment;
+    }
+
+    public boolean isRated() {
+        return rated;
+    }
+
+    public void setRated(boolean rated) {
+        this.rated = rated;
     }
 
     @Override

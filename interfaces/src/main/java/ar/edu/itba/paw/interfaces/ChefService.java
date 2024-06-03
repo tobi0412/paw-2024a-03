@@ -25,4 +25,6 @@ public interface ChefService {
     boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image,boolean cash, boolean transfer, String cbu) throws IOException;
+
+    void rateChef(Chef chef, int rating);
 }

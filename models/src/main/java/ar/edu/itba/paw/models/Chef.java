@@ -30,11 +30,17 @@ public class Chef extends User {
     @Column(nullable = false, length = 255)
     private String cbu;
 
+    @Column(nullable = false)
+    private int ratingQty;
+
+    @Column(nullable = false)
+    private Double rating;
+
 
     @Transient
     private List<Category> categoryList;
 
-    public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu) {
+    public Chef(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu, Double rating, int ratingQty) {
         super(firstName,lastName,email,phoneNumber,password,isChef);
         this.neighborhood = neighborhood;
         this.address = address;
@@ -43,9 +49,11 @@ public class Chef extends User {
         this.cash=cash;
         this.transfer=transfer;
         this.cbu=cbu;
+        this.ratingQty=ratingQty;
+        this.rating=rating;
     }
 
-    public Chef(User u, Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu){
+    public Chef(User u, Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu, Double rating, int ratingQty){
         super(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhoneNumber(), u.getPassword(), u.isIsChef());
         this.neighborhood = neighborhood;
         this.address = address;
@@ -54,6 +62,8 @@ public class Chef extends User {
         this.cash=cash;
         this.transfer=transfer;
         this.cbu=cbu;
+        this.ratingQty=ratingQty;
+        this.rating=rating;
     }
 
     public Chef() {
@@ -123,4 +133,15 @@ public class Chef extends User {
         this.cbu = cbu;
     }
 
+    public Double getRating(){
+        return rating;
+    }
+
+    public int getRatingQty() {
+        return ratingQty;
+    }
+
+    public void rate(int rating){
+        this.rating = (this.rating * ratingQty + rating) / (++ratingQty);
+    }
 }

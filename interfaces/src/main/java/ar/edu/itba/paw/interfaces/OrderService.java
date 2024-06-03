@@ -45,6 +45,8 @@ public interface OrderService {
 
     void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale);
 
+    void setRated(Order order);
+
 //    List<Order> getOrdersPendingConfByChef(Chef chef);
 //
 //    List<Order> getOrdersPendingPaymentByChef(Chef chef);

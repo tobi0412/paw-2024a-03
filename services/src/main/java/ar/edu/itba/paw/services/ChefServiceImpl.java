@@ -78,7 +78,7 @@ public class ChefServiceImpl implements ChefService {
             return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),fkImage,cash,transfer,cbu);
         }
     }
-    @Transactional (readOnly = true)
+    @Transactional(readOnly = true)
     @Override
     public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
         LOGGER.atDebug().setMessage("Getting chefs").log();
@@ -93,5 +93,10 @@ public class ChefServiceImpl implements ChefService {
 //        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
     }
 
+    @Transactional(readOnly=false)
+    @Override
+    public void rateChef(Chef chef, int rating) {
+        chefDao.rateChef(chef, rating);
+    }
 
 }
