@@ -34,7 +34,9 @@ public class MainChefController extends AbstractController {
     public ModelAndView showChefs(
             @PathVariable(value = "page", required = false) Integer page,
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category) {
+            @RequestParam(value = "category", required = false) int[] category,
+            @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
+            @RequestParam(value="rating", required=false, defaultValue="0") int rating) {
         User current = getCurrentUser();
         currentPage = page;
         if(currentPage < 1){
@@ -43,7 +45,7 @@ public class MainChefController extends AbstractController {
         final ModelAndView mav = new ModelAndView("main/landingChef");
 
 
-        List<Chef> chefs=chefService.getChefs(category, neighborhood, current, currentPage);
+        List<Chef> chefs=chefService.getChefs(category, neighborhood, current, currentPage, orderBy, rating);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
@@ -54,9 +56,12 @@ public class MainChefController extends AbstractController {
         mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", currentPage);
         mav.addObject("isSearch",false);
-        mav.addObject("nextPage",chefService.nextPage(category,neighborhood,currentPage,current));
+        mav.addObject("orderBy", orderBy);
+        mav.addObject("rating", rating);
+        mav.addObject("nextPage",chefService.nextPage(category,neighborhood,currentPage,current, orderBy, rating));
         return mav;
     }
+
     @RequestMapping(method = RequestMethod.GET, path = "/searchChef")
     public ModelAndView searchChef(@ModelAttribute("search") SearchForm form)  {
         User current = getCurrentUser();
@@ -73,9 +78,11 @@ public class MainChefController extends AbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/landingChef/")
     public ModelAndView showChefs(
             @RequestParam(value = "neighborhood", required = false) int[] neighborhood,
-            @RequestParam(value = "category", required = false) int[] category) {
+            @RequestParam(value = "category", required = false) int[] category,
+            @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
+            @RequestParam(value="rating", required=false, defaultValue="0") int rating) {
 
-        return showChefs(1, neighborhood, category);
+        return showChefs(1, neighborhood, category, orderBy, rating);
     }
 
 

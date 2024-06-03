@@ -58,8 +58,8 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user){
-        return chefDao.nextPage(neighborhood,category,user,currentPage);
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user, int orderBy, int minRating){
+        return chefDao.nextPage(neighborhood,category,user,currentPage,orderBy,minRating);
     }
 
     @Transactional(readOnly = true)
@@ -80,9 +80,9 @@ public class ChefServiceImpl implements ChefService {
     }
     @Transactional(readOnly = true)
     @Override
-    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page) {
+    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int orderBy, int minRating) {
         LOGGER.atDebug().setMessage("Getting chefs").log();
-        return chefDao.queryBuilder(ineighborhoods,icategories,current,page);
+        return chefDao.queryBuilder(ineighborhoods,icategories,current,page, orderBy, minRating);
 //        if(icategories == null && ineighborhoods == null) {
 //            return chefDao.getChefs(current,page);
 //        }else if(icategories!=null && ineighborhoods == null){

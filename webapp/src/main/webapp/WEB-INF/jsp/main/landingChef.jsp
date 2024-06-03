@@ -53,7 +53,13 @@
         <c:if test="${!isSearch}">
         <div class="col-2">
             <form method="get">
+                <div class="row mt-3">
+                    <h6>Rating mínimo: <span id="ratingValue">0</span></h6>
+                </div>
                 <div class="row">
+                    <input name="rating" type="range" class="form-range" min="0" max="5" id="rating">
+                </div>
+                <div class="row mt-3">
                     <h6><spring:message code="main.landing.filterByNeighborhood"/></h6>
                 </div>
                 <div class="row">
@@ -67,10 +73,7 @@
                         </c:forEach>
                     </div>
                 </div>
-                <div class="row">
-                    <br>
-                </div>
-                <div class="row">
+                <div class="row mt-3">
                     <h6><spring:message code="main.landing.filterByCategory"/></h6>
                 </div>
                 <div class="row">
@@ -92,7 +95,7 @@
                 </div>
 
                 <button class="apply-button"><spring:message code="main.landing.applyFilters"/></button>
-                <c:if test="${not empty selectedNeighbs or not empty selectedCats}">
+                <c:if test="${not empty selectedNeighbs or not empty selectedCats or orderBy!=0 or rating!=0}">
                     <button class="apply-button"
                             style="margin-left:5px;
                                 margin-top: 5px;
@@ -104,7 +107,7 @@
                                 border: none;
                                 cursor: pointer;
                                 width: 85%;"
-                            onClick="removeFilters('category', 'neighborhood')">
+                            onClick="removeFilters('category', 'neighborhood', 'orderBy', 'rating')">
                         <u><spring:message code="main.landing.clearFilters"/></u>
                     </button>
                 </c:if>
@@ -182,7 +185,42 @@
 
                  </c:if>
             <c:if test="${not empty chefs}">
-                <h4><spring:message code="main.landing.chefs"/></h4>
+
+                     <div class="row justify-content-between">
+                         <div class="col-8">
+                             <h4><spring:message code="main.landing.chefs"/></h4>
+                         </div>
+                         <div class="col-4">
+                             <div class="row align-items-center justify-content-end">
+                                 <div class="col float-end text-end">
+                                     <h6><spring:message code="main.landing.orderBy"/></h6>
+                                 </div>
+                                     <div class="col">
+                                         <div class="dropdown mb-2">
+                                             <button class="btn dropdown-toggle" id="ordenarPorDropdown" type="button"
+                                                     data-bs-toggle="dropdown" aria-expanded="false">
+                                                 <c:if test="${orderBy == 0}"><spring:message code="main.landing.select"/></c:if>
+                                                 <c:if test="${orderBy == 2}">Menor rating </c:if>
+                                                 <c:if test="${orderBy == -2}">Mayor rating </c:if>
+                                             </button>
+                                             <ul class="dropdown-menu dropdown">
+                                                 <li><a id="menorRating"
+                                                        class="dropdown-item <c:if test="${orderBy == 2}"> active </c:if>"
+                                                        onClick="updateURLParameter('orderBy', 2)"
+                                                 >Menor Rating
+                                                 </a></li>
+                                                 <li><a id="mayorRating"
+                                                        class="dropdown-item <c:if test="${orderBy == -2}"> active </c:if>"
+                                                        onClick="updateURLParameter('orderBy', -2)"
+                                                 >Mayor Rating
+                                                 </a></li>
+                                             </ul>
+                                         </div>
+                                     </div>
+                             </div>
+                     </div>
+
+
                 <div class="grid-container">
                     <c:forEach var="chef" items="${chefs}">
                         <c:if test="${chef.id != currentUser.id}">
@@ -314,6 +352,22 @@
 <%--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--%>
 
 <script>
+    // Selecciono el elemento del slider
+    var slider = document.getElementById("rating");
+
+    // Selecciono el elemento donde se mostrará el valor seleccionado
+    var output = document.getElementById("ratingValue");
+
+    // Muestro el valor inicial desde el parámetro de la URL o 1 si no está presente o es inválido
+    var urlParams = new URLSearchParams(window.location.search);
+    var initialRating = parseInt(urlParams.get('rating')) || 0;
+    output.innerHTML = initialRating;
+    slider.value = initialRating; // Establezco el valor del slider
+
+    // Actualizo el valor mostrado cuando el usuario mueve el slider
+    slider.oninput = function() {
+        output.innerHTML = this.value;
+    };
 
     function validateSearch() {
         var searchInput = document.getElementById('search-input').value.trim();
@@ -331,19 +385,25 @@
         window.location.href = url.toString();
     }
 
-    function removeFilters(paramName1, paramName2) {
+    function removeFilters(paramName1, paramName2, paramName3, paramName4) {
         var url = new URL(window.location.href);
         var searchParams = new URLSearchParams(url.search);
         searchParams.delete(paramName1);
         searchParams.delete(paramName2);
+        searchParams.delete(paramName3);
+        searchParams.delete(paramName4);
         url.search = searchParams.toString();
         window.location.href = url.toString();
         event.preventDefault();
     }
 
-
-
-
+    function updateURLParameter(paramName, paramValue) {
+        var url = new URL(window.location.href);
+        var searchParams = new URLSearchParams(url.search);
+        searchParams.set(paramName, paramValue);
+        url.search = searchParams.toString();
+        window.location.href = url.toString();
+    }
     </script>
 
 </body>

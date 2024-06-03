@@ -14,7 +14,7 @@ public interface ChefService {
 
     void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description ,boolean cash, boolean transfer, String cbu) throws IOException;
 
-    List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page);
+    List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page, int orderBy, int minRating);
 
     Optional<Chef> findChefById(int id);
 
@@ -22,7 +22,7 @@ public interface ChefService {
 
     List<Chef> getTopChefs(int cant);
 
-    boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user);
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user, int orderBy, int minRating);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image,boolean cash, boolean transfer, String cbu) throws IOException;
 

@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface ChefDao {
     Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description,boolean cash, boolean transfer, String cbu);
 
-    List<Chef>getChefs( User current, int page);
+//    List<Chef>getChefs( User current, int page, int orderBy, int minRating);
 
 //    List<Chef>getChefsByCategory(int[] categories, User current, int page);
 //
@@ -26,9 +26,9 @@ public interface ChefDao {
 
     List<Chef> searchChefsByName(String text);
 
-    List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page);
+    List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating);
 
-    boolean nextPage(int [] neighborhoods, int [] categories, User user, int page);
+    boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image,boolean cash, boolean transfer, String cbu);
 
