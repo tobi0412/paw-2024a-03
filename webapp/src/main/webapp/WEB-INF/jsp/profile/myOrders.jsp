@@ -101,12 +101,14 @@
                                 <a href="${go}" class="btn btn-outline-success" >Subir comprobante de pago</a>
                             </div>
                         </c:if>
-                        <div class="col-2" onclick="event.stopPropagation();">
-                            <c:if test="${order.rated == false}">
-                                <c:url value="/profile/myOrders/rateOrder/${order.idOrder}" var="rateOrder"/>
-                                <a href="${rateOrder}" class="btn btn-outline"> Calificar</a>
-                            </c:if>
-                        </div>
+                        <c:if test="${order.status.code eq 6}">
+                            <div class="col-2" onclick="event.stopPropagation();">
+                                <c:if test="${order.rated == false}">
+                                    <c:url value="/profile/myOrders/rateOrder/${order.idOrder}" var="rateOrder"/>
+                                    <a href="${rateOrder}" class="btn btn-outline"> Calificar</a>
+                                </c:if>
+                            </div>
+                        </c:if>
                         <c:if test="${order.status.code eq 2}">
                             <div class="btn-group">
                                 <c:url value="/profile/updateStatusPayment/${order.idOrder}/${2}" var="reg2"/>
