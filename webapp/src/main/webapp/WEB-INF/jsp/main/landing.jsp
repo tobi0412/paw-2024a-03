@@ -3,6 +3,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <html>
 <head>
@@ -126,7 +127,7 @@
                         <div class="rating-container">
                             <div class="rating row justify-content-center">
                                 <div class="col-auto">
-                                    <p class="mr-0">${chef.rating}</p>
+                                    <p class="mr-0"><fmt:formatNumber value="${chef.rating}" type="number" maxFractionDigits="2" /></p>
                                 </div>
                                 <div class="col-auto">
                                     <c:forEach var="i" begin="1" end="${chef.rating}">
@@ -181,7 +182,7 @@
                         <div class="rating-container">
                             <div class="rating row justify-content-center">
                                 <div class="col-auto">
-                                    <p class="mr-0">${dish.rating}</p>
+                                    <p class="mr-0">  <fmt:formatNumber value="${dish.rating}" type="number" maxFractionDigits="2" /></p>
                                 </div>
                                 <div class="col-auto">
                                     <c:forEach var="i" begin="1" end="${dish.rating}">

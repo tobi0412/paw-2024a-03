@@ -271,7 +271,7 @@
                             <div class="rating-container">
                                 <div class="rating row justify-content-center">
                                     <div class="col-auto">
-                                        <p class="mr-0">${dish.rating}</p>
+                                        <p class="mr-0"><fmt:formatNumber value="${dish.rating}" type="number" maxFractionDigits="2" /></p>
                                     </div>
                                     <div class="col-auto">
                                         <c:forEach var="i" begin="1" end="${dish.rating}">
