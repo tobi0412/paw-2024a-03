@@ -50,7 +50,7 @@
         <c:url var="goHome" value="/"/>
         <a href="${goHome}">
             <button type="button" class="w-100 button">
-                Volver a la página principal
+                <spring:message code="profile.myOrders.backToHome"/>
             </button>
         </a>
     </div>

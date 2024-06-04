@@ -46,7 +46,7 @@
         </div>
         <div class="row">
             <div class="col text-center">
-            <button class="button2 mx-auto mt-4" id="submitButton" style="display: none;">Siguiente</button>
+            <button class="button2 mx-auto mt-4" id="submitButton" style="display: none;"><spring:message code="profile.rateOrder.next"/></button>
             </div>
         </div>
     </form:form>

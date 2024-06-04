@@ -36,19 +36,19 @@
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 <div class="row" style="text-align: center">
-    <h2>Cada vez estás más cerca de realizar tu pedido!</h2>
+    <h2><spring:message code="chefMenu.confirmedOrder.closeToOrder"/></h2>
 </div>
 <div class="row">
     <div class="col-1"></div>
     <div class="col-7">
-        <h3>Seleccione un método de pago:</h3>
+        <h3><spring:message code="chefMenu.confirmedOrder.choosePaymentMethod"/></h3>
         <form id="paymentForm" action="" method="get">
             <div class="payment-methods">
                 <c:if test="${order.chef.cash}">
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="0" onchange="updateFormAction('${order.idOrder}')">
                         <label class="form-check-label" for="cash">
-                            <h5>Efectivo</h5>
+                            <h5><spring:message code="chef.mySales.cash"/></h5>
                         </label>
                     </div>
                 </c:if>
@@ -56,17 +56,17 @@
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="1" onchange="updateFormAction('${order.idOrder}')">
                         <label class="form-check-label" for="transfer">
-                            <h5>Transferencia a ${order.chef.cbu}</h5>
+                            <h5><spring:message arguments="${order.chef.cbu}" code="chefMenu.confirmedOrder.transferTo" htmlEscape="true"/></h5>
                         </label>
                     </div>
                 </c:if>
             </div>
-            <button type="button" class="btn btn-primary mt-3" onclick="submitPaymentForm()">Confirmar</button>
+            <button type="button" class="btn btn-primary mt-3" onclick="submitPaymentForm()"><spring:message code="chefMenu.confirmedOrder.confirm"/></button>
         </form>
         <hr/>
-        <h4>Retirar por <b>${order.chef.address}</b></h4>
+        <h4><spring:message arguments="order.chef.address" code="chefMenu.confirmedOrder.pickUpAt" htmlEscape="true"/></h4>
         <br/>
-        <h4>¡Recibirás la confirmación por mail cuando tu pedido esté listo!</h4>
+        <h4><spring:message code="chefMenu.confirmedOrder.confirmationByMail"/></h4>
     </div>
     <div class="col-3" style="margin-top:20px">
         <div class="product d-flex justify-content-center header" style="background-color: #5581cf; color: white">
@@ -125,7 +125,7 @@
         if (paymentForm.action) {
             paymentForm.submit();
         } else {
-            alert('Por favor, seleccione un método de pago.');
+            alert(<spring:message code='chefMenu.confirmedOrder.pleaseSelectPayment' />);
         }
     }
 </script>

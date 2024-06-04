@@ -54,7 +54,7 @@
         <div class="col-2">
             <form method="get">
                 <div class="row mt-3">
-                    <h6>Rating mínimo: <span id="ratingValue">0</span></h6>
+                    <h6><spring:message code="main.landingDish.minimumRating"/> <span id="ratingValue">0</span></h6>
                 </div>
                 <div class="row">
                     <input name="rating" type="range" class="form-range" min="0" max="5" id="rating">
@@ -200,19 +200,19 @@
                                              <button class="btn dropdown-toggle" id="ordenarPorDropdown" type="button"
                                                      data-bs-toggle="dropdown" aria-expanded="false">
                                                  <c:if test="${orderBy == 0}"><spring:message code="main.landing.select"/></c:if>
-                                                 <c:if test="${orderBy == 2}">Menor rating </c:if>
-                                                 <c:if test="${orderBy == -2}">Mayor rating </c:if>
+                                                 <c:if test="${orderBy == 2}"><spring:message code="main.landingDish.minRating"/></c:if>
+                                                 <c:if test="${orderBy == -2}"><spring:message code="main.landingDish.maxRating"/></c:if>
                                              </button>
                                              <ul class="dropdown-menu dropdown">
                                                  <li><a id="menorRating"
                                                         class="dropdown-item <c:if test="${orderBy == 2}"> active </c:if>"
                                                         onClick="updateURLParameter('orderBy', 2)"
-                                                 >Menor Rating
+                                                 ><spring:message code="main.landingDish.minRating"/>
                                                  </a></li>
                                                  <li><a id="mayorRating"
                                                         class="dropdown-item <c:if test="${orderBy == -2}"> active </c:if>"
                                                         onClick="updateURLParameter('orderBy', -2)"
-                                                 >Mayor Rating
+                                                 ><spring:message code="main.landingDish.maxRating"/>
                                                  </a></li>
                                              </ul>
                                          </div>

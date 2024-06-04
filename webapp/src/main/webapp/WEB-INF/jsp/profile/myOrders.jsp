@@ -98,14 +98,14 @@
                         <c:if test="${order.paid == false and order.paymentMethod.code eq 2 and order.status.code eq 4}">
                             <div class="btn-group">
                                 <c:url value="/order/orderDetail/${order.idOrder}" var="go"/>
-                                <a href="${go}" class="btn btn-outline-success" >Subir comprobante de pago</a>
+                                <a href="${go}" class="btn btn-outline-success" ><spring:message code="profile.myOrders.uploadProofOfPayment"/></a>
                             </div>
                         </c:if>
                         <c:if test="${order.status.code eq 6}">
                             <div class="col-2" onclick="event.stopPropagation();">
                                 <c:if test="${order.rated == false}">
                                     <c:url value="/profile/myOrders/rateOrder/${order.idOrder}" var="rateOrder"/>
-                                    <a href="${rateOrder}" class="btn btn-outline"> Calificar</a>
+                                    <a href="${rateOrder}" class="btn btn-outline"> <spring:message code="profile.myOrders.rate"/></a>
                                 </c:if>
                             </div>
                         </c:if>
@@ -182,8 +182,8 @@
 <%--            <p>This is a vertically centered modal.</p>--%>
 <%--        </div>--%>
 <%--        <div class="modal-footer">--%>
-<%--            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>--%>
-<%--            <button type="button" class="btn btn-primary">Save changes</button>--%>
+<%--            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><spring:message code="chefMenu.chefMenu.close"/></button>--%>
+<%--            <button type="button" class="btn btn-primary"><spring:message code="profile.myOrders.saveChanges"/></button>--%>
 <%--        </div>--%>
 <%--    </div>--%>
 <%--</div>--%>

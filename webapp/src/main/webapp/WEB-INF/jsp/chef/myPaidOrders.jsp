@@ -57,7 +57,7 @@
                             </div>
                             <div class="col-md-4 text-center">
                                 <c:url value="/getImage/${sale.fkImagePayment}" var="reg"/>
-                                <button type="button" class="btn btn-outline-primary mt-2" data-bs-toggle="modal" data-bs-target="#comprobanteModal" onclick="loadComprobante('${reg}')">Ver comprobante</button>
+                                <button type="button" class="btn btn-outline-primary mt-2" data-bs-toggle="modal" data-bs-target="#comprobanteModal" onclick="loadComprobante('${reg}')"><spring:message code='chef.myPaidOrders.seeProofOfPay'/></button>
                             </div>
                         </c:if>
                     </div>
@@ -70,14 +70,14 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="comprobanteModalLabel">Comprobante</h5>
+                <h5 class="modal-title" id="comprobanteModalLabel"><spring:message code='chef.myPaidOrders.proofOfPay'/></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
                 <img id="comprobanteImage" src="" alt="Comprobante" class="img-fluid">
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><spring:message code='chefMenu.chefMenu.close'/></button>
             </div>
         </div>
     </div>
