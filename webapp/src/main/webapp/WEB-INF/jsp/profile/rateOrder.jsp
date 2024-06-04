@@ -12,7 +12,7 @@
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
 
-    <title>Rate</title>
+    <title><spring:message code="profile.myOrders.rate"/></title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     <%@ include file="../components/favicon.jsp" %>
@@ -28,7 +28,7 @@
 
 <div class="container" style="background-color: white; color: black; width: 60%">
     <c:if test="${order.rated == true}">
-        <h2>Ya has calificado esta orden</h2>
+        <h2><spring:message code="profile.rateOrder.alreadyRated"/></h2>
         <hr>
         <c:url value="/profile/myOrders" var="goBack"/>
         <a href="${goBack}">
@@ -38,9 +38,9 @@
         </a>
     </c:if>
     <c:if test="${order.rated == false}">
-        <h2>Calificar orden</h2>
+        <h2><spring:message code="profile.rateOrder.rateOrder"/></h2>
         <hr>
-        <h4>¿Cómo calificarías a ${order.chef.name}?</h4>
+        <h4><spring:message arguments="${order.chef.name}" code="profile.rateOrder.howRate" htmlEscape="true"/></h4>
         <c:url value="/profile/myOrders/rateOrder/${order.idOrder}" var="rateLink"/>
         <form:form method="post" action="${rateLink}" modelAttribute="ratingForm">
             <div class="row">
