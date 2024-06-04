@@ -55,13 +55,13 @@
         </c:if>
         <div class="grid-container" style="margin: 15px;">
             <c:forEach var="dish" items="${dishes}">
-                <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
-                <c:if test="${dish.status == true and dish.stock > 0}">
-                    <div class="product no-hover">
+            <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${dish.id}" />
+            <c:if test="${dish.status == true and dish.stock > 0}">
+            <div class="product no-hover">
                 </c:if>
                 <c:if test="${dish.status == false or dish.stock == 0}">
-                    <div class="product no-hover" style="background-color: #cfcfcd">
-                </c:if>
+                <div class="product no-hover" style="background-color: #cfcfcd">
+                    </c:if>
                     <div class="overlap"  style="position: relative;">
                         <div class="dropdown" style="position: absolute; top: 0; right: 0;">
                             <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" style=" background-color: #fd0101; border-radius: 20px; align-content: flex-end">
@@ -99,7 +99,8 @@
                                         </a>
                                     </c:if>
                                 </li>
-                                <li class="dropdown-item" onclick="setID(${dish.id})" data-toggle="modal" data-target="#confirmacionModal" data-dishid="${dish.id}">
+                                <c:url value="/chef/deleteDish/${dish.id}" var="myVar"/>
+                                <li class="dropdown-item" onclick="setID('${myVar}', ${dish.id})" data-toggle="modal" data-target="#confirmacionModal" data-dishid="${dish.id}">
                                     <spring:message code="chef.myDishes.delete"/>
                                 </li>
                             </ul>
@@ -110,7 +111,7 @@
                                 <spring:message code="image" var="noImage"/>
                                 <img src="${imageUrl}" alt="${noImage}" style="width: auto; height: 100%; display: block; margin: 0 auto;">
                             </div>
-                    </div>
+                        </div>
 
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message code="chef.myDishes.price" arguments="${dish.price}" htmlEscape="true"/></p>
@@ -140,83 +141,79 @@
                         </c:if>
                     </div>
                 </div>
-            </c:forEach>
+                </c:forEach>
+            </div>
         </div>
-    </div>
 
-    <div class="modal fade" id="confirmacionModal" tabindex="-1" role="dialog" aria-labelledby="confirmacionModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="confirmacionModalLabel"><spring:message code="chef.myDishes.confirmation1"/> </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
+        <div class="modal fade" id="confirmacionModal" tabindex="-1" role="dialog" aria-labelledby="confirmacionModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmacionModalLabel"><spring:message code="chef.myDishes.confirmation1"/> </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
 
-                <div class="modal-body">
-                    <p><spring:message code="chef.myDishes.confirmation2"/> </p>
-                </div>
-                <div class="modal-footer">
-                    <!-- Botón para cancelar -->
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal"><spring:message code="chef.myDishes.cancel"/> </button>
-                    <!-- Botón para eliminar el plato -->
-                    <c:url value="/chef/deleteDish/${dish.id}" var="delDish"/>
-                    <a href="${delDish}">
-                        <button type="button" onclick="activarTostado()" class="btn btn-danger"><spring:message code="chef.myDishes.delete"/></button>
-                    </a>
+                    <div class="modal-body">
+                        <p><spring:message code="chef.myDishes.confirmation2"/> </p>
+                    </div>
+                    <div class="modal-footer">
+                        <!-- Botón para cancelar -->
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal"><spring:message code="chef.myDishes.cancel"/> </button>
+                        <!-- Botón para eliminar el plato -->
+                        <a id="link-delete" href="">
+                            <button type="button" onclick="activarTostado()" class="btn btn-danger"><spring:message code="chef.myDishes.delete"/></button>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-
-
-
-
-</div>
-<div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="7500" data-bs-autohide="true" style="background-color: #ff0101;">
-    <div class="d-flex">
-        <div class="toast-body">
-            <spring:message code="chef.myDishes.deleted"/>
+    <div class="toast align-items-center text-white fixed-bottom mx-auto mb-3" id="deletedDish" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="7500" data-bs-autohide="true" style="background-color: #ff0101;">
+        <div class="d-flex">
+            <div class="toast-body">
+                <spring:message code="chef.myDishes.deleted"/>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>
-</div>
-<script>
-    function activarTostado (){
-        var deletedDish = new bootstrap.Toast(document.getElementById('deletedDish'));
-        deletedDish.show();
-    }
 
-    function setID (id) {
-        var dishId = id; // Extraer el valor del atributo personalizado
-        var deleteUrl = '/chef/deleteDish/' + dishId;
-        $('#confirmacionModal .modal-footer a').attr('href', deleteUrl);
-    }
-</script>
-<script>
-    // Script para validar que el stock sea un número entero y positivo
-    <c:forEach var="dish" items="${dishes}">
-    document.getElementById('updateStockForm_${dish.id}').addEventListener('submit', function(event) {
-        var stockInput = document.getElementById('stock_${dish.id}');
-        var stockValue = parseInt(stockInput.value);
-
-        if (isNaN(stockValue) || stockValue <= 0 || stockValue % 1 !== 0) {
-            var copiedToast = new bootstrap.Toast(document.getElementById('wrongInputToast'));
-            copiedToast.show();
-            event.preventDefault(); // Evitar que el formulario se envíe si la validación falla
+    <script>
+        function activarTostado (){
+            var deletedDish = new bootstrap.Toast(document.getElementById('deletedDish'));
+            deletedDish.show();
         }
-    });
-    </c:forEach>
-</script>
 
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+        function setID(myVar, id) {
+            // Actualizar el href del enlace con el valor de myVar
+            document.getElementById('link-delete').setAttribute('href', myVar);
+        }
+    </script>
 
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        // Script para validar que el stock sea un número entero y positivo
+        <c:forEach var="dish" items="${dishes}">
+        document.getElementById('updateStockForm_${dish.id}').addEventListener('submit', function(event) {
+            var stockInput = document.getElementById('stock_${dish.id}');
+            var stockValue = parseInt(stockInput.value);
+
+            if (isNaN(stockValue) || stockValue <= 0 || stockValue % 1 !== 0) {
+                var copiedToast = new bootstrap.Toast(document.getElementById('wrongInputToast'));
+                copiedToast.show();
+                event.preventDefault(); // Evitar que el formulario se envíe si la validación falla
+            }
+        });
+        </c:forEach>
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
 </body>
 </html>
