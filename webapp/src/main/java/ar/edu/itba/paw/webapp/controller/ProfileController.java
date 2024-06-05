@@ -172,9 +172,26 @@ public class ProfileController extends AbstractController{
         chefService.rateChef(order.getChef(),form.getRating());
         orderService.setRated(order);
 
-        return new ModelAndView("redirect:/profile/myOrders");
-
+        return rateOrderDishes(idOrder);
     }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders/rateOrderDishes")
+    public ModelAndView rateOrderDishes(int idOrder){
+        ModelAndView mav = new ModelAndView("profile/rateOrderDishes");
+        Order order = orderService.getOrderById(idOrder).orElse(null);
+        List<OrderDetails> orderDetails = orderDetailsService.getOrderDetails(idOrder);
+        mav.addObject("order", order);
+        mav.addObject("orderDetails", orderDetails);
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/profile/myOrders/rateOrderDishes")
+    public ModelAndView rateOrderDishes(){
+
+
+        return new ModelAndView("redirect:/profile/myOrders");
+    }
+
 
 
 
