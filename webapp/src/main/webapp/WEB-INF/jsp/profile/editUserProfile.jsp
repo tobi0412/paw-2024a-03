@@ -23,7 +23,7 @@
         <div class="container-createDish">
             <h2><spring:message code="profile.registerChef.editChef"/></h2>
             <c:url value="/profile/editUserProfile" var="reg"/>
-            <form:form action="${reg}" method="post" modelAttribute="EditUserForm" enctype="multipart/form-data">
+            <form:form action="${reg}" method="post" modelAttribute="userForm" enctype="multipart/form-data">
                 <div class="row">
                     <label for="firstName" class="form-label">
                         <spring:message code="main.createUser.name"/>

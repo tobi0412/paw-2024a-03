@@ -199,7 +199,7 @@ public class ProfileController extends AbstractController{
     }
 
     @RequestMapping(method = RequestMethod.POST, path ="/profile/editUserProfile")
-    public ModelAndView editUserProfile(@Valid @ModelAttribute("EditUserForm") EditUserForm form,
+    public ModelAndView editUserProfile(@Valid @ModelAttribute("userForm") EditUserForm form,
                                         final BindingResult errors){
         User current = getCurrentUser();
         if(errors.hasErrors()) {
@@ -210,7 +210,7 @@ public class ProfileController extends AbstractController{
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/profile/editUserProfile")
-    public ModelAndView editUserProfile(@ModelAttribute("EditUserForm") EditUserForm form){
+    public ModelAndView editUserProfile(@ModelAttribute("userForm") EditUserForm form){
         User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("profile/editUserProfile");
         User user = userService.findById(current.getId()).orElseThrow(UserNotFoundException::new);
