@@ -114,6 +114,9 @@ public class ChefController extends AbstractController {
         else if(code == 4) {
             sales = orderService.getOrdersFromChefByStatus((Chef) current,3,currentPage);
             mav.addObject("nextPage",orderService.nextPage((Chef) current,3,currentPage));
+        }else if(code == 5) {
+            sales = orderService.getOrdersFromChefByStatus((Chef) current,6,currentPage);
+            mav.addObject("nextPage",orderService.nextPage((Chef) current,6,currentPage));
         }
         else{
             LOGGER.atError().setMessage("An error has ocurred, 404").log();
@@ -139,7 +142,11 @@ public class ChefController extends AbstractController {
             orderService.rejectPayment(idOrder);
             return new ModelAndView("redirect:/chef/mySales/2/1");
         }else {
-            orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale());
+            if(newStatus == 7){
+                orderService.updatePaymentStatus(idOrder, OrderStatus.READY_FOR_PICKUP.getCode() + 1, getBaseUrl(request), request.getLocale());
+            }else {
+                orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale());
+            }
             LOGGER.atDebug().setMessage("Update status payment").log();
             if (newStatus <= 3) {
                 return new ModelAndView("redirect:/chef/mySales/1/1");

@@ -80,6 +80,15 @@
                         <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
                     </c:if>
                 </a>
+                <c:url var="goTo5" value="/chef/mySales/5/1" />
+                <a href="${goTo5}">
+                    <c:if test="${code == 5}">
+                        <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.readyToPickUp"/></button>
+                    </c:if>
+                    <c:if test="${code != 5}">
+                        <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.readyToPickUp"/></button>
+                    </c:if>
+                </a>
                 <c:url var="goTo3" value="/chef/mySales/3/1" />
                 <a href="${goTo3}">
                     <c:if test="${code == 3}">
@@ -89,6 +98,7 @@
                         <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
                     </c:if>
                 </a>
+
             </div>
         </div>
         <div class="col-md-9">
@@ -128,6 +138,17 @@
                 <c:if test="${code != 2}">
                     <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
                         <%@ include file="myPaidOrders.jsp" %>
+                    </div>
+                </c:if>
+                <!-- Pedidos finalizados  -->
+                <c:if test="${code == 5}">
+                    <div class="tab-pane show active" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                        <%@ include file="myPendingPickup.jsp" %>
+                    </div>
+                </c:if>
+                <c:if test="${code != 5}">
+                    <div class="tab-pane fade" id="v-pills-disabled" role="tabpanel" aria-labelledby="v-pills-disabled-tab" tabindex="0">
+                        <%@ include file="myPendingPickup.jsp" %>
                     </div>
                 </c:if>
                 <!-- Pedidos finalizados  -->

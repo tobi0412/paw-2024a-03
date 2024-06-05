@@ -36,7 +36,7 @@
                     <div class="row justify-content-center">
                         <c:if test="${sale.paymentMethod.code != 2}">
                             <div class="col-md-6 text-center">
-                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
+                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/7" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
                                     <input type="submit" class="btn btn-outline-primary mt-2" value="<spring:message code='chef.myPaidOrders.readyForPickup'/>">
                                 </form:form>
@@ -50,7 +50,7 @@
                                 </form:form>
                             </div>
                             <div class="col-md-4 text-center">
-                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
+                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/7" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
                                     <input type="submit" class="btn btn-outline-primary mt-2" value="<spring:message code='chef.myPaidOrders.readyForPickup'/>">
                                 </form:form>
