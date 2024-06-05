@@ -68,7 +68,9 @@
     }
 
     function agregar(name, cant, id, price, stock) {
-
+        if (cant === '') {
+            cant = 1;
+        }
         // x el formato de los Double en java, todos los precios los pasa multiplicados x 10
         price = price / 10;
         var toastElement = document.getElementById('noStockToast');
