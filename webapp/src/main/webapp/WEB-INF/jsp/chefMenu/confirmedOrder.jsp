@@ -42,11 +42,12 @@
     <div class="col-1"></div>
     <div class="col-7">
         <h3><spring:message code="chefMenu.confirmedOrder.choosePaymentMethod"/></h3>
-        <form id="paymentForm" action="" method="get">
+        <c:url value="/chefMenu/confirmedOrder/${order.idOrder}" var="baseUrl"/>
+        <form id="paymentForm" method="get">
             <div class="payment-methods">
                 <c:if test="${order.chef.cash}">
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="0" onchange="updateFormAction('${order.idOrder}')">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="0" onchange="updateFormAction('${order.idOrder}','${baseUrl}')">
                         <label class="form-check-label" for="cash">
                             <h5><spring:message code="chef.mySales.cash"/></h5>
                         </label>
@@ -54,7 +55,7 @@
                 </c:if>
                 <c:if test="${order.chef.transfer}">
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="1" onchange="updateFormAction('${order.idOrder}')">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="1" onchange="updateFormAction('${order.idOrder}','${baseUrl}')">
                         <label class="form-check-label" for="transfer">
                             <h5><spring:message arguments="${order.chef.cbu}" code="chefMenu.confirmedOrder.transferTo" htmlEscape="true"/></h5>
                         </label>
@@ -110,11 +111,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 <script>
-    function updateFormAction(orderId) {
+    function updateFormAction(orderId, baseUr) {
         const paymentMethodInput = document.querySelector('input[name="paymentMethod"]:checked');
         if (paymentMethodInput) {
             const paymentMethod = paymentMethodInput.value;
-            const actionUrl = "/chefMenu/confirmedOrder/"+orderId+"/"+paymentMethod;
+            const actionUrl = baseUr+"/"+paymentMethod;
             console.log("Updated Action URL: ", actionUrl);
             document.getElementById('paymentForm').action = actionUrl;
         }
@@ -125,7 +126,7 @@
         if (paymentForm.action) {
             paymentForm.submit();
         } else {
-            alert(<spring:message code='chefMenu.confirmedOrder.pleaseSelectPayment' />);
+            alert("<spring:message code='chefMenu.confirmedOrder.pleaseSelectPayment' />");
         }
     }
 </script>
