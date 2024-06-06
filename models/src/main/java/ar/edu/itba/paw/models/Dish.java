@@ -48,18 +48,13 @@ public class Dish {
     @Column(name="deleted", nullable = false)
     private boolean deleted;
 
-    @Column(nullable = false)
-    private int ratingQty;
-
-    @Column(nullable = false)
-    private Double rating;
 
 
     public Dish(){
         // Just for hibernate
     }
 
-    public Dish( String name, String description, int stock, boolean status, Double price, Step step, Category category, int fkImage, Chef chef, boolean deleted, Double rating, int ratingQty) {
+    public Dish( String name, String description, int stock, boolean status, Double price, Step step, Category category, int fkImage, Chef chef, boolean deleted) {
         this.name = name;
         this.description = description;
         this.stock = stock;
@@ -70,8 +65,6 @@ public class Dish {
         this.fkImage = fkImage;
         this.chef=chef;
         this.deleted=deleted;
-        this.rating=rating;
-        this.ratingQty=ratingQty;
     }
 
     public int getId() {
@@ -165,15 +158,4 @@ public class Dish {
         return false;
     }
 
-    public Double getRating(){
-        return rating;
-    }
-
-    public int getRatingQty() {
-        return ratingQty;
-    }
-
-    public void rate(int rating){
-        this.rating = (this.rating * ratingQty + rating) / (++ratingQty);
-    }
 }
