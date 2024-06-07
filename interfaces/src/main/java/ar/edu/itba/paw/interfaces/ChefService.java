@@ -26,5 +26,5 @@ public interface ChefService {
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image,boolean cash, boolean transfer, String cbu) throws IOException;
 
-    void rateChef(Chef chef, int rating);
+    void rateChef(Chef chef, int rating, String comment, User user);
 }
