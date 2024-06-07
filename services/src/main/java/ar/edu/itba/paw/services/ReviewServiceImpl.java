@@ -1,0 +1,42 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.ReviewDao;
+import ar.edu.itba.paw.interfaces.ReviewService;
+import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Review;
+import ar.edu.itba.paw.models.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ReviewServiceImpl implements ReviewService {
+
+    private final ReviewDao reviewDao;
+
+    @Autowired
+    public ReviewServiceImpl(ReviewDao reviewDao) {
+        this.reviewDao = reviewDao;
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Review create(int rating, String comment, Chef chef, User user) {
+        Review review = reviewDao.create(rating, comment, chef, user);
+        return review;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Review> getReviewsByChef(Chef chef) {
+        return reviewDao.getReviewsByChef(chef);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Review> getReviewsByUser(User user) {
+        return reviewDao.getReviewsByUser(user);
+    }
+}
