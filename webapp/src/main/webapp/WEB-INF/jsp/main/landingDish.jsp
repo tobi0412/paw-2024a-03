@@ -170,7 +170,7 @@
                                 border: none;
                                 cursor: pointer;
                                 width: 85%;">
-                         <spring:message code="main.landing.cleanFilters"/>
+                         <spring:message code="main.landing.clearFilters"/>
                      </a>
                  </c:if>
                  <c:if test="${not empty dishes}">
@@ -304,7 +304,7 @@
 <%--                                    </div>--%>
 <%--                                </div>--%>
 <%--                            </div>--%>
-                            <p><spring:message arguments="${dish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/></p>
+                            <h5>$ ${dish.price}</h5>
                         </div>
                     </c:forEach>
                 </div>

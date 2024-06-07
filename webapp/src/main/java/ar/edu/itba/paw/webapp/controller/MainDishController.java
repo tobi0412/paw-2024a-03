@@ -50,8 +50,9 @@ public class MainDishController extends AbstractController{
             @RequestParam(value = "category", required = false) int[] category,
             @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
             @RequestParam(value="minPrice", required = false, defaultValue = "0") String minPrice,
-            @RequestParam(value="maxPrice", required = false, defaultValue = "0") String maxPrice,
-            @RequestParam(value="rating", required=false, defaultValue="0") int rating) {
+            @RequestParam(value="maxPrice", required = false, defaultValue = "0") String maxPrice
+            //@RequestParam(value="rating", required=false, defaultValue="0") int rating
+            ) {
 
 
         User current = getCurrentUser();
@@ -62,7 +63,7 @@ public class MainDishController extends AbstractController{
             minPriceValue = Integer.parseInt(minPrice);
             maxPriceValue = Integer.parseInt(maxPrice);
         } catch (NumberFormatException e) {
-            return showDishes(page,neighborhood,category,orderBy,"0","0", 0);
+            return showDishes(page,neighborhood,category,orderBy,"0","0");
         }
 
         currentPage = page;
@@ -72,7 +73,7 @@ public class MainDishController extends AbstractController{
         final ModelAndView mav = new ModelAndView("main/landingDish");
         List <Dish> list = dishService.queryBuilder(neighborhood,category,current,currentPage,minPriceValue,maxPriceValue,orderBy/*, rating*/);
         if(list.isEmpty() && currentPage != 1){
-            return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice, rating);
+            return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice/*, rating*/);
         }
         mav.addObject("categories", categoryService.getCategoriesAndCant(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
@@ -84,7 +85,7 @@ public class MainDishController extends AbstractController{
         mav.addObject("orderBy", orderBy);
         mav.addObject("minPrice", minPrice);
         mav.addObject("maxPrice", maxPrice);
-        mav.addObject("rating", rating);
+        //mav.addObject("rating", rating);
         mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current,minPriceValue,maxPriceValue,orderBy/*, rating*/));
         return mav;
     }
@@ -108,10 +109,11 @@ public class MainDishController extends AbstractController{
             @RequestParam(value = "category", required = false) int[] category,
             @RequestParam(value = "orderBy", required = false, defaultValue = "0") int orderBy,
             @RequestParam(value="minPrice", required = false, defaultValue = "0") String minPrice,
-            @RequestParam(value="maxPrice", required = false, defaultValue = "0") String maxPrice,
-            @RequestParam(value="rating", required=false, defaultValue="0") int rating) {
+            @RequestParam(value="maxPrice", required = false, defaultValue = "0") String maxPrice
+            //,@RequestParam(value="rating", required=false, defaultValue="0") int rating
+            ) {
 
-        return showDishes(0, neighborhood, category, orderBy, minPrice, maxPrice, rating);
+        return showDishes(0, neighborhood, category, orderBy, minPrice, maxPrice/*, rating*/);
     }
 
 
