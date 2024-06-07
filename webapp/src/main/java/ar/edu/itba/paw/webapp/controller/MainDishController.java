@@ -70,7 +70,7 @@ public class MainDishController extends AbstractController{
             currentPage = 1;
         }
         final ModelAndView mav = new ModelAndView("main/landingDish");
-        List <Dish> list = dishService.queryBuilder(neighborhood,category,current,currentPage,minPriceValue,maxPriceValue,orderBy, rating);
+        List <Dish> list = dishService.queryBuilder(neighborhood,category,current,currentPage,minPriceValue,maxPriceValue,orderBy/*, rating*/);
         if(list.isEmpty() && currentPage != 1){
             return showDishes(1,neighborhood,category,orderBy, minPrice, maxPrice, rating);
         }
@@ -85,7 +85,7 @@ public class MainDishController extends AbstractController{
         mav.addObject("minPrice", minPrice);
         mav.addObject("maxPrice", maxPrice);
         mav.addObject("rating", rating);
-        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current,minPriceValue,maxPriceValue,orderBy, rating));
+        mav.addObject("nextPage",dishService.nextPage(category,neighborhood,currentPage,current,minPriceValue,maxPriceValue,orderBy/*, rating*/));
         return mav;
     }
     @RequestMapping(method = RequestMethod.GET, path = "/searchDish")
