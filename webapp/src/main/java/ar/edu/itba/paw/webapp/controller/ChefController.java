@@ -133,7 +133,17 @@ public class ChefController extends AbstractController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
+    public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
+                                            @PathVariable(value = "newStatus", required = true) int newStatus) {
+        if (newStatus <= 3) {
+            return new ModelAndView("redirect:/chef/mySales/1/1");
+        } else {
+            return new ModelAndView("redirect:/chef/mySales/2/1");
+        }
+    }
+
+        @RequestMapping(method = RequestMethod.POST, path = "/chef/updateStatusPayment/{idOrder:\\d+}/{newStatus:\\d+}")
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){

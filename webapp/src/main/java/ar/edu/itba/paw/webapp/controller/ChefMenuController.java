@@ -144,6 +144,11 @@ public class ChefMenuController extends AbstractController{
         Order order =orderService.create(current, chef, time, dishIds,cantidades);
         return confirmedOrder(order.getIdOrder());
     }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/{chef:\\d+}/makeOrder")
+    public ModelAndView makeOrder(@PathVariable("chef")int chefId) {
+        return dishesByChef(chefId,null);
+    }
     private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +
                 req.getServerName() + ":" +

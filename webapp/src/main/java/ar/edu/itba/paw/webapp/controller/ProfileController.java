@@ -137,16 +137,7 @@ public class ProfileController extends AbstractController{
         return myOrders(1);
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/profile/editChefProfile")
-    public ModelAndView editChefProfile(@Valid @ModelAttribute("EditChefForm") EditChefForm form,
-                                       final BindingResult errors) throws IOException {
-        User current = getCurrentUser();
-        if(errors.hasErrors()) {
-            return editChefProfile(form);
-        }
-        chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage(),form.isCash(), form.isTransfer(),form.getCbu());
-        return new ModelAndView("redirect:/profile/myProfile");
-    }
+
 
     @RequestMapping(method = RequestMethod.GET, path = "/profile/myOrders/rateOrder/{idOrder:\\d+}")
     public ModelAndView rateOrder(@PathVariable(value = "idOrder", required = true) int idOrder,
@@ -173,6 +164,17 @@ public class ProfileController extends AbstractController{
         orderService.setRated(order);
 
         return new ModelAndView("redirect:/profile/myOrders");
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/profile/editChefProfile")
+    public ModelAndView editChefProfile(@Valid @ModelAttribute("EditChefForm") EditChefForm form,
+                                        final BindingResult errors) throws IOException {
+        User current = getCurrentUser();
+        if(errors.hasErrors()) {
+            return editChefProfile(form);
+        }
+        chefService.editChef(current.getId(),form.getFirstName(),form.getLastName(),form.getPhone(),form.getAddress(),form.getDescription(),form.getFkNeighborhood(),form.getImage(),form.isCash(), form.isTransfer(),form.getCbu());
+        return new ModelAndView("redirect:/profile/myProfile");
     }
 
     @RequestMapping(method = RequestMethod.GET, path="/profile/editChefProfile")
