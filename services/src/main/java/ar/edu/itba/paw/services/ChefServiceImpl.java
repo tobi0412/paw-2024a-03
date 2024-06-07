@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Neighborhood;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,14 +21,16 @@ public class ChefServiceImpl implements ChefService {
     private final ChefDao chefDao;
     private final ImageService imageService;
     private final NeighborhoodService neighborhoodService;
+    private final ReviewService reviewService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
-    public ChefServiceImpl(ChefDao chefDao, ImageService imageService,NeighborhoodService neighborhoodService) {
+    public ChefServiceImpl(ChefDao chefDao, ImageService imageService,NeighborhoodService neighborhoodService, ReviewService reviewService) {
         this.chefDao = chefDao;
         this.imageService=imageService;
         this.neighborhoodService=neighborhoodService;
+        this.reviewService=reviewService;
     }
 
     @Transactional(readOnly = false)
@@ -95,8 +94,13 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly=false)
     @Override
-    public void rateChef(Chef chef, int rating) {
+    public void rateChef(Chef chef, int rating, String comment, User user) {
         chefDao.rateChef(chef, rating);
+        if(comment.isEmpty()){
+            return;
+        }else {
+            reviewService.create(rating, comment, chef, user);
+        }
     }
 
 }

@@ -31,13 +31,20 @@ public class ChefMenuController extends AbstractController{
     private final DishService dishService;
     private final CategoryService categoryService;
     private final OrderService orderService;
+    private final ReviewService reviewService;
 
     @Autowired
-    public ChefMenuController( final DishService dishService, final CategoryService categoryService, final OrderService orderService, final ChefService chefService, final UserService userService) {
+    public ChefMenuController(final DishService dishService,
+                              final CategoryService categoryService,
+                              final OrderService orderService,
+                              final ChefService chefService,
+                              final UserService userService,
+                              final ReviewService reviewService) {
         super(userService, chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.orderService = orderService;
+        this.reviewService = reviewService;
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
@@ -63,7 +70,9 @@ public class ChefMenuController extends AbstractController{
 
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         Chef chef = chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
+        List<Review> reviews = reviewService.getReviewsByChef(chef);
         mav.addObject("user",chef);
+        mav.addObject("reviews",reviews);
 
         Category[] categories = null;
         if(category != null) {

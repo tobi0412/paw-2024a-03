@@ -35,6 +35,9 @@ public class MainController extends AbstractController {
     private final CategoryService categoryService;
     private final ImageService imageService;
 
+    private static final int TOP_DISHES_QTY = 8;
+    private static final int TOP_CHEFS_QTY = 4;
+
 
     @Autowired
     public MainController(
@@ -56,12 +59,12 @@ public class MainController extends AbstractController {
     @RequestMapping(method = RequestMethod.GET, path = "/")
     public ModelAndView showDishes() {
         final ModelAndView mav = new ModelAndView("main/landing");
-        List<Chef> chefs=chefService.getTopChefs(4);
+        List<Chef> chefs=chefService.getTopChefs(TOP_CHEFS_QTY);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
         mav.addObject("chefs", chefs);
-        mav.addObject("dishes", dishService.getTopDishes(8));
+        mav.addObject("dishes", dishService.getTopDishes(TOP_DISHES_QTY));
         return mav;
     }
     @GetMapping("/getImage/{imageId}")
