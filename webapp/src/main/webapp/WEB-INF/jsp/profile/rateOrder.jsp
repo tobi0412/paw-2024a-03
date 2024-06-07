@@ -57,6 +57,10 @@
             </div>
             <div class="row">
                 <div class="col text-center">
+                    <form:textarea path="comment" id="comment" name="comment" rows="4" cols="50" placeholder="Escriba un comentario..."/>
+                </div>
+            <div class="row">
+                <div class="col text-center">
                 <button class="button2 mx-auto mt-4" id="submitButton" style="display: none;"><spring:message code="profile.rateOrder.next"/></button>
                 </div>
             </div>

@@ -169,7 +169,7 @@ public class ProfileController extends AbstractController{
         }
         Order order = orderService.getOrderById(idOrder).orElse(null);
 
-        chefService.rateChef(order.getChef(),form.getRating());
+        chefService.rateChef(order.getChef(),form.getRating(), form.getComment(), getCurrentUser());
         orderService.setRated(order);
 
         return new ModelAndView("redirect:/profile/myOrders");
