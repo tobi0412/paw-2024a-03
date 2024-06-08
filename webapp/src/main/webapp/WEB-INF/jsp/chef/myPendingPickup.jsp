@@ -35,7 +35,7 @@
                     <br/>
                     <div class="row justify-content-center">
                         <div class="col-md-6 text-center">
-                            <c:url value="/chef/updateStatusPayment/${sale.idOrder}/5" var="reg"/>
+                            <c:url value="/chef/updateStatusPayment/${sale.idOrder}/8" var="reg"/>
                             <form:form action="${reg}" method="post" enctype="multipart/form-data">
                                 <input type="submit" class="btn btn-outline-primary mt-2" value="<spring:message code='chef.myPaidOrders.orderPickedUp'/>">
                             </form:form>

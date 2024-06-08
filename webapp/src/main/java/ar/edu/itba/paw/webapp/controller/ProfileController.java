@@ -69,10 +69,9 @@ public class ProfileController extends AbstractController{
         if(errors.hasErrors()) {
             return registerChef(form);
         }
-        userService.setIsChef(current.getId());
         Neighborhood neighborhood = neighborhoodService.getNeighborhood(form.getFkNeighborhood()).orElse(null);
-        chefService.registerChef(current, neighborhood,form.getAddress(),form.getImage(),form.getDescription(),form.isCash(), form.isTransfer(),form.getCbu());
-
+        chefService.registerChef(current, neighborhood, form.getAddress(), form.getImage(), form.getDescription(), form.isCash(), form.isTransfer(), form.getCbu());
+        userService.setIsChef(current.getId());
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(current.getEmail(), current.getPassword());
         Authentication authentication = authenticationManager.authenticate(token);

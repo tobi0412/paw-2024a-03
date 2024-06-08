@@ -31,7 +31,7 @@ public class ChefDaoJPA implements ChefDao {
         Double rating = 0.0;
         int ratingQty = 0;
 
-        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description,cash,transfer,cbu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Chef (id_chef, fk_neighborhood, address, fk_image, description,cash,transfer,cbu,rating,ratingQty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Query query = em.createNativeQuery(sql);
 
         query.setParameter(1, user.getId());

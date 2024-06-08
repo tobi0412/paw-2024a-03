@@ -53,19 +53,13 @@
                             </div>
                         </c:if>
                         <c:if test="${sale.paymentMethod.code != 2}">
-                            <div class="col-md-4 text-center">
+                            <div class="col-md-6 text-center">
                                 <c:url value="/chef/updateStatusPayment/${sale.idOrder}/2" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
                                     <input type="submit" class="btn btn-block btn-outline-danger mt-2" style="margin-top:10px;" value=<spring:message code="chef.myPending.declineOrder"/>>
                                 </form:form>
                             </div>
-                            <div class="col-md-4 text-center">
-                                <c:url value="/chef/updateStatusPayment/${sale.idOrder}/4" var="reg"/>
-                                <form:form action="${reg}" method="post" enctype="multipart/form-data">
-                                    <input type="submit" class="btn btn-block btn-outline-primary mt-2" style="margin-top:10px;" value=<spring:message code="chef.myPending.acceptAndReady"/>>
-                                </form:form>
-                            </div>
-                            <div class="col-md-4 text-center">
+                            <div class="col-md-6 text-center">
                                 <c:url value="/chef/updateStatusPayment/${sale.idOrder}/3" var="reg"/>
                                 <form:form action="${reg}" method="post" enctype="multipart/form-data">
                                     <input type="submit" class="btn btn-block btn-outline-primary mt-2" style="margin-top:10px;" value=<spring:message code="chef.myPending.acceptOrder"/>>

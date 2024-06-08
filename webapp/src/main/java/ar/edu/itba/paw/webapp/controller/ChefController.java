@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.DishNotFoundException;
+import ar.edu.itba.paw.webapp.exception.OrderNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.DishForm;
 import ar.edu.itba.paw.webapp.form.UpdateDishForm;
@@ -147,15 +148,21 @@ public class ChefController extends AbstractController {
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
-
+        Order myOrder = orderService.getOrderById(idOrder).orElseThrow(OrderNotFoundException::new);
         if(newStatus == 6){
             orderService.rejectPayment(idOrder);
             return new ModelAndView("redirect:/chef/mySales/2/1");
         }else {
             if(newStatus == 7){
                 orderService.updatePaymentStatus(idOrder, OrderStatus.READY_FOR_PICKUP.getCode() + 1, getBaseUrl(request), request.getLocale());
+            }else if(newStatus == 8){
+                orderService.updatePaymentStatus(idOrder, 6, getBaseUrl(request), request.getLocale());
             }else {
-                orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale());
+                if(myOrder.getPaymentMethod().getCode() == PaymentMethod.CASH.getCode()){
+                    orderService.updatePaymentStatus(idOrder, OrderStatus.PAYMENT_MADE.getCode(), getBaseUrl(request), request.getLocale());
+                }else {
+                    orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale());
+                }
             }
             LOGGER.atDebug().setMessage("Update status payment").log();
             if (newStatus <= 3) {
