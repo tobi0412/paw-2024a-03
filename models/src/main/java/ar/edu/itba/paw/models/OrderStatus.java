@@ -7,8 +7,8 @@ public enum OrderStatus {
     REJECTED(3, "rechazado"),
     PENDING_PAYMENT(4, "pendiente_pago"),
     PAYMENT_MADE(5, "pago_realizado"),
-    READY_FOR_PICKUP(6, "listo"),
-    DELIVERED(7,"entregado");
+    READY_FOR_PICKUP(6, "entrega"),
+    DELIVERED(7,"fin");
 
     private int code;
     private String status;

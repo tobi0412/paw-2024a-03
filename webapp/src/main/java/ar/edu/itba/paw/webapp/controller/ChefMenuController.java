@@ -47,20 +47,20 @@ public class ChefMenuController extends AbstractController{
         this.reviewService = reviewService;
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
-    public ModelAndView searchDish(@PathVariable("chefId")int chefId,
-                                   @Valid @ModelAttribute("search") SearchInChefForm form,
-                                   final BindingResult errors)  {
-
-        LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(chefId).log();
-        final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
-        Chef chef = chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
-        mav.addObject("user", chef);
-        mav.addObject("dishes", dishService.searchDishesByNameAndChef(form.getText(),chef));
-        mav.addObject("isSearch",true);
-        mav.addObject("searchResult",form.getText());
-        return mav;
-    }
+//    @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
+//    public ModelAndView searchDish(@PathVariable("chefId")int chefId,
+//                                   @Valid @ModelAttribute("search") SearchInChefForm form,
+//                                   final BindingResult errors)  {
+//
+//        LOGGER.atDebug().setMessage("Searching dishes which contain {} from chef {}").addArgument(form.getText()).addArgument(chefId).log();
+//        final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
+//        Chef chef = chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
+//        mav.addObject("user", chef);
+//        mav.addObject("dishes", dishService.searchDishesByNameAndChef(form.getText(),chef));
+//        mav.addObject("isSearch",true);
+//        mav.addObject("searchResult",form.getText());
+//        return mav;
+//    }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chefMenu/{userId:\\d+}")
     public ModelAndView dishesByChef(

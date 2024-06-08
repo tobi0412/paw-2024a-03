@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.ChefNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,16 @@ public class AccessValidator {
         }
         return false;
     }
+
+    public boolean orderBelongsAndFinished(int id){
+        Optional<Order> optional = orderService.getOrderById(id);
+        if(optional.isPresent()){
+            Order o = optional.get();
+            return o.getUser().getId() == getCurrentUser().getId() && o.getStatus().getCode() == OrderStatus.READY_FOR_PICKUP.getCode();
+        }
+        return false;
+    }
+
 
     public boolean saleBelongs(int id){
         Optional<Order> optional = orderService.getOrderById(id);
