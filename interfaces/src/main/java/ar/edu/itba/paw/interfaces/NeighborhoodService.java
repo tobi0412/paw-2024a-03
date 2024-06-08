@@ -13,4 +13,6 @@ public interface NeighborhoodService {
     Optional<Neighborhood> getNeighborhood(int id);
 
     List<Neighborhood> getNeighborhoodsAndCant(User user);
+
+    List<Neighborhood> getNeighborhoodsAndCantChef(User user);
 }

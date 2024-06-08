@@ -61,6 +61,46 @@ public class NeighborhoodDaoJPA implements NeighborhoodDao {
         return neighborhoods;
     }
 
+
+    @Override
+    public List<Neighborhood> getNeighborhoodsAndCantChef() {
+        String sql = "SELECT n.id_neighborhood, n.name, COUNT(DISTINCT ch.id_chef) AS cant FROM neighborhood n INNER JOIN chef ch ON n.id_neighborhood = ch.fk_neighborhood INNER JOIN dish d ON d.fk_user = ch.id_chef WHERE d.status = true AND d.deleted = false AND d.stock > 0 GROUP BY n.id_neighborhood, n.name ORDER BY n.name ASC";
+
+        List<Object[]> results = em.createNativeQuery(sql).getResultList();
+        List<Neighborhood> neighborhoods = new ArrayList<>();
+
+        for(Object[] result : results) {
+            int idNeigh = ((Number) result[0]).intValue();
+            String name = (String) result[1];
+            int cant = ((Number) result[2]).intValue();
+            Neighborhood nei = new Neighborhood(name, cant);
+            nei.setIdNeighborhood(idNeigh);
+            neighborhoods.add(nei);
+        }
+
+        return neighborhoods;
+    }
+    @Override
+    public List<Neighborhood> getNeighborhoodsAndCantChef(User user) {
+
+        String sql = "SELECT n.id_neighborhood, n.name, COUNT(DISTINCT ch.id_chef) AS cant FROM neighborhood n INNER JOIN chef ch ON n.id_neighborhood = ch.fk_neighborhood INNER JOIN dish d ON d.fk_user = ch.id_chef WHERE d.status = true AND d.deleted = false AND d.fk_user <> ?1 AND d.stock > 0 GROUP BY n.id_neighborhood, n.name ORDER BY n.name ASC";
+
+        List<Object[]> results = em.createNativeQuery(sql)
+                .setParameter(1,user.getId())
+                .getResultList();
+        List<Neighborhood> neighborhoods = new ArrayList<>();
+
+        for(Object[] result : results) {
+            int idNeigh = ((Number) result[0]).intValue();
+            String name = (String) result[1];
+            int cant = ((Number) result[2]).intValue();
+            Neighborhood nei = new Neighborhood(name, cant);
+            nei.setIdNeighborhood(idNeigh);
+            neighborhoods.add(nei);
+        }
+
+        return neighborhoods;
+    }
     @Override
     public List<Neighborhood> getNeighborhoods() {
         TypedQuery<Neighborhood> query = em.createQuery("from Neighborhood", Neighborhood.class);

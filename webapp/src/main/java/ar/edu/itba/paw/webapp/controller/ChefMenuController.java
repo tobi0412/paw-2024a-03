@@ -145,7 +145,7 @@ public class ChefMenuController extends AbstractController{
         return confirmedOrder(order.getIdOrder());
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/{chef:\\d+}/makeOrder")
+    @RequestMapping(method = RequestMethod.GET, path ="/chefMenu/{chef:\\d+}/makeOrder")
     public ModelAndView makeOrder(@PathVariable("chef")int chefId) {
         return dishesByChef(chefId,null);
     }

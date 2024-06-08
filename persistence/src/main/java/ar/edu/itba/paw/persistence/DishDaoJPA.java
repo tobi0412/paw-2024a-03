@@ -132,7 +132,7 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> getTopDishes(int cant){
-        Query query = em.createNativeQuery("SELECT DISTINCT d.id_dish, COUNT(*) as cant FROM dish d INNER JOIN order_detail od ON d.id_dish = od.id_dish GROUP BY d.id_dish ORDER BY cant DESC");
+        Query query = em.createNativeQuery("SELECT DISTINCT d.id_dish, COUNT(*) as cant FROM dish d INNER JOIN order_detail od ON d.id_dish = od.id_dish WHERE d.stock > 0 GROUP BY d.id_dish ORDER BY cant DESC");
         query.setMaxResults(cant);
 
         @SuppressWarnings("unchecked")
@@ -163,15 +163,15 @@ public class DishDaoJPA implements DishDao {
     @Override
     public Menu getMenuByChef(Chef chef){
 
-        TypedQuery<Dish> query1 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        TypedQuery<Dish> query1 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step", Dish.class);
         query1.setParameter("user",chef);
         query1.setParameter("step",Step.ENTRADA);
 
-        TypedQuery<Dish> query2 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        TypedQuery<Dish> query2 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step", Dish.class);
         query2.setParameter("user",chef);
         query2.setParameter("step",Step.PRINCIPAL);
 
-        TypedQuery<Dish> query3 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        TypedQuery<Dish> query3 = em.createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step", Dish.class);
         query3.setParameter("user",chef);
         query3.setParameter("step",Step.POSTRE);
 
@@ -187,17 +187,17 @@ public class DishDaoJPA implements DishDao {
 
         List<Category> l = Arrays.asList(categories);
 
-        TypedQuery<Dish> query1 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        TypedQuery<Dish> query1 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step", Dish.class);
         query1.setParameter("user",chef);
         query1.setParameter("cat", l);
         query1.setParameter("step",Step.ENTRADA);
 
-        TypedQuery<Dish> query2 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        TypedQuery<Dish> query2 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step", Dish.class);
         query2.setParameter("user",chef);
         query2.setParameter("cat", l);
         query2.setParameter("step",Step.PRINCIPAL);
 
-        TypedQuery<Dish> query3 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.chef=:user AND step = :step", Dish.class);
+        TypedQuery<Dish> query3 = em.createQuery("FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step", Dish.class);
         query3.setParameter("user",chef);
         query3.setParameter("cat", l);
         query3.setParameter("step",Step.POSTRE);

@@ -50,8 +50,8 @@ public class MainChefController extends AbstractController {
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }
         mav.addObject("chefs", chefs);
-        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
-        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
+        mav.addObject("categories", categoryService.getCategoriesAndCantChef(current));
+        mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCantChef(current));
         mav.addObject("selectedCats", category);
         mav.addObject("selectedNeighbs", neighborhood);
         mav.addObject("page", currentPage);
@@ -68,7 +68,7 @@ public class MainChefController extends AbstractController {
 
         final ModelAndView mav = new ModelAndView("main/landingChef");
         mav.addObject("chefs", chefService.searchChefsByName(form.getText()));
-        mav.addObject("categories", categoryService.getCategoriesAndCant(current));
+        mav.addObject("categories", categoryService.getCategoriesAndCantChef(current));
         mav.addObject("neighborhoods", neighborhoodService.getNeighborhoodsAndCant(current));
         mav.addObject("page", currentPage);
         mav.addObject("isSearch",true);

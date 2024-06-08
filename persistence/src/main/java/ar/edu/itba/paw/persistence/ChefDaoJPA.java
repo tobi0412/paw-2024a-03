@@ -108,7 +108,7 @@ public class ChefDaoJPA implements ChefDao {
         if (user != null) {
             stringQuery.append(" AND d.fk_user != ").append(user.getId());
         }
-        stringQuery.append(" GROUP BY id_chef "); // Group by id_chef para que funcione DISTINCT
+        stringQuery.append(" AND d.stock > 0 GROUP BY id_chef "); // Group by id_chef para que funcione DISTINCT
         if (orderBy == -2) {
             stringQuery.append(" ORDER BY c.rating DESC ");
         }

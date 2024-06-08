@@ -13,7 +13,11 @@ public interface CategoryDao {
 
     List<Category> getCategoriesAndCant();
 
+    List<Category> getCategoriesAndCantChef();
+
     List<Category> getCategoriesAndCant(User user);
+
+    List<Category> getCategoriesAndCantChef(User user);
 
     List<Category> getCategoriesAndCantFromChef(Chef chef);
 
