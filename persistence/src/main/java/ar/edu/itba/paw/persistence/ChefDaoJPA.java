@@ -78,11 +78,21 @@ public class ChefDaoJPA implements ChefDao {
             query = em.createQuery("FROM Chef c WHERE c.id in :list ORDER BY c.rating ASC", Chef.class);
         } else if (orderBy == -2) {
             query = em.createQuery("FROM Chef c WHERE c.id in :list ORDER BY c.rating DESC", Chef.class);
-        } else {
+        }else if(orderBy == 3){
+            List<Chef> chefs = em.createQuery("FROM Chef c WHERE c.id IN :list", Chef.class)
+                    .setParameter("list", ids)
+                    .getResultList();
+            Map<Integer, Integer> idOrderMap = new HashMap<>();
+            for (int i = 0; i < ids.size(); i++) {
+                idOrderMap.put(ids.get(i), i);
+            }
+            chefs.sort(Comparator.comparingInt(chef -> idOrderMap.get(chef.getId())));
+            return chefs;
+        }else {
             query = em.createQuery("FROM Chef c WHERE c.id in :list", Chef.class);
         }
-            query.setParameter("list", ids);
-            return query.getResultList();
+        query.setParameter("list", ids);
+        return query.getResultList();
 
     }
 
@@ -94,8 +104,14 @@ public class ChefDaoJPA implements ChefDao {
         //order = 0 -> sin orden
         // order = 2 -> asc rating
         // order = -2 -> desc rating
+        // order = 3 -> asc ventas
         //StringBuilder stringQuery = new StringBuilder("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
-        StringBuilder stringQuery = new StringBuilder("SELECT id_chef, MAX(c.rating) AS max_rating FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+        StringBuilder stringQuery;
+        if(orderBy == 3){
+            stringQuery = new StringBuilder("SELECT id_chef, MAX(c.rating) AS max_rating, sum(od.quantity) as cant FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef INNER JOIN orders o ON c.id_chef = o.fk_chef INNER JOIN order_detail od ON od.id_order = o.id_order WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+        }else {
+            stringQuery = new StringBuilder("SELECT id_chef, MAX(c.rating) AS max_rating FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+        }
         if (neighborhoods != null) {
             stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
         }
@@ -111,10 +127,12 @@ public class ChefDaoJPA implements ChefDao {
         stringQuery.append(" AND d.stock > 0 GROUP BY id_chef "); // Group by id_chef para que funcione DISTINCT
         if (orderBy == -2) {
             stringQuery.append(" ORDER BY c.rating DESC ");
-        }
-        if (orderBy == 2) {
+        } else if (orderBy == 2) {
             stringQuery.append(" ORDER BY c.rating ASC ");
+        }else if(orderBy == 3){
+            stringQuery.append(" ORDER BY cant DESC ");
         }
+        System.out.println("QUERYYYYYY:" + stringQuery);
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);

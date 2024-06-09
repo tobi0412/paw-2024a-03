@@ -297,7 +297,7 @@
                             <div class="row">
                                 <div class="col">
                                     <spring:message code="chefMenu.chefMenu.quantity" var="quantity"/>
-                                    <input type="number" id="cantidadInput${mainDish.id}" placeholder="${quantity}"/>
+                                    <input type="number" min="0" max="${mainDish.stock}" id="cantidadInput${mainDish.id}" placeholder="${quantity}"/>
                                 </div>
                                 <div class="col">
                                     <button class="button2 mt-2"
@@ -384,7 +384,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col">
-                                            <input type="number" id="cantidadInput${entry.id}" placeholder=
+                                            <input type="number" min="0" max="${entry.stock}" id="cantidadInput${entry.id}" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
                                         </div>
                                         <div class="col">
@@ -423,7 +423,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col">
-                                            <input type="number" id="cantidadInput${mainDish.id}" placeholder=
+                                            <input type="number" min="0" max="${mainDish.stock}" id="cantidadInput${mainDish.id}" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
                                         </div>
                                         <div class="col">
@@ -462,7 +462,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col">
-                                            <input type="number" id="cantidadInput${dessert.id}" placeholder=
+                                            <input type="number" min="0" max="${dessert.stock}" id="cantidadInput${dessert.id}" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
                                         </div>
                                         <div class="col">
