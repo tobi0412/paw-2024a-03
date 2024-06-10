@@ -4,12 +4,18 @@ import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.models.User;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 public interface ReviewService {
-    Review create(int rating, String comment, Chef chef, User user);
+    Review create(int rating, String comment, Chef chef, User user, Timestamp date);
 
     List<Review> getReviewsByChef(Chef chef);
 
     List<Review> getReviewsByUser(User user);
+
+    /*
+        * Returns the quantity of each rating for a chef, in the following order: 1,2,3,4,5
+     */
+    int[] getRatingQuantity(Chef chef);
 }

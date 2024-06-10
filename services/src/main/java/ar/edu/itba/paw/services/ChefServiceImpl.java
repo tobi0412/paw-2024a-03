@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -96,11 +98,13 @@ public class ChefServiceImpl implements ChefService {
     @Override
     public void rateChef(Chef chef, int rating, String comment, User user) {
         chefDao.rateChef(chef, rating);
-        if(comment.isEmpty()){
-            return;
-        }else {
-            reviewService.create(rating, comment, chef, user);
-        }
+//        if(comment.isEmpty()){
+//            return;
+//        }else {
+            Instant instant = Instant.now();
+            Timestamp time = Timestamp.from(instant);
+            reviewService.create(rating, comment, chef, user, time);
+//        }
     }
 
 }

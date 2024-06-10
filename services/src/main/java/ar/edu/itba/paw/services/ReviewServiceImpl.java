@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 @Service
@@ -23,8 +24,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = false)
     @Override
-    public Review create(int rating, String comment, Chef chef, User user) {
-        Review review = reviewDao.create(rating, comment, chef, user);
+    public Review create(int rating, String comment, Chef chef, User user, Timestamp date) {
+        Review review = reviewDao.create(rating, comment, chef, user, date);
         return review;
     }
 
@@ -38,5 +39,11 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public List<Review> getReviewsByUser(User user) {
         return reviewDao.getReviewsByUser(user);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public int[] getRatingQuantity(Chef chef){
+        return reviewDao.getRatingQuantity(chef);
     }
 }

@@ -4,13 +4,16 @@ import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.models.User;
 
+import java.sql.Timestamp;
 import java.util.List;
 
 public interface ReviewDao {
 
-    Review create(int rating, String comment, Chef chef, User user);
+    Review create(int rating, String comment, Chef chef, User user, Timestamp date);
 
     List<Review> getReviewsByChef(Chef chef);
 
     List<Review> getReviewsByUser(User user);
+
+    int[] getRatingQuantity(Chef chef);
 }

@@ -489,7 +489,7 @@
                 <div class="card-body text-center">
                     <h3 class="card-title">Chef: ${user.name}</h3>
 
-                    <div class="rating-container">
+                    <div class="rating-container mb-0">
                         <div class="rating row justify-content-center">
                             <div class="col-auto">
                                 <p style="color:black"><fmt:formatNumber value="${user.rating}" type="number" maxFractionDigits="2" /></p>
@@ -521,6 +521,12 @@
                             <div class="col-auto ml-2">
                                 <p class="ml-0" style="color:black">(${user.ratingQty})</p>
                             </div>
+                        </div>
+                        <div class="row mt-0">
+                            <c:url value="/chef/rating/${user.id}" var="rating" />
+                            <a href="${rating}">
+                                Ver reseñas
+                            </a>
                         </div>
                     </div>
 

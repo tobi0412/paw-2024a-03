@@ -32,18 +32,25 @@ public class ChefController extends AbstractController {
     private final CategoryService categoryService;
     private final NeighborhoodService neighborhoodService;
     private final OrderService orderService;
+    private final ReviewService reviewService;
 
     private int currentPage=1;
 
 
     @Autowired
-    public ChefController(UserService userService, ChefService chefService,final DishService dishService, final CategoryService categoryService, final NeighborhoodService neighborhoodService, final OrderService orderService) {
+    public ChefController(final UserService userService,
+                          final ChefService chefService,
+                          final DishService dishService,
+                          final CategoryService categoryService,
+                          final NeighborhoodService neighborhoodService,
+                          final OrderService orderService,
+                          final ReviewService reviewService) {
         super(userService,chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.neighborhoodService = neighborhoodService;
         this.orderService = orderService;
-
+        this.reviewService = reviewService;
     }
 
 
@@ -223,6 +230,19 @@ public class ChefController extends AbstractController {
         Category category = categoryService.getCategory(form.getCategory()).orElse(null);
         dishService.updateDish(dishId, form.getName(), category, form.getDescription(), form.getStock(), form.getPrice(), Step.fromCode(form.getStep()), form.getImage());
         return new ModelAndView("redirect:/chef/myDishes");
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "chef/rating/{chefId:\\d+}")
+    public ModelAndView chefRating(@PathVariable int chefId){
+        final ModelAndView mav = new ModelAndView("chef/rating");
+        Chef chef = chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
+        List<Review> reviews = reviewService.getReviewsByChef(chef);
+        int[] ratingQuantity = reviewService.getRatingQuantity(chef);
+        mav.addObject("chef", chef);
+        mav.addObject("reviews", reviews);
+        mav.addObject("ratingQuantity", ratingQuantity);
+        System.out.println("Rating quantity: "+ Arrays.toString(ratingQuantity));
+        return mav;
     }
 
     private String getBaseUrl(HttpServletRequest req) {

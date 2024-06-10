@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
+import java.sql.Timestamp;
 
 @Entity
 public class Review {
@@ -24,15 +25,19 @@ public class Review {
     @JoinColumn(name = "fk_user", nullable = false)
     private User user;
 
+    @Column(name="date", nullable = false)
+    private Timestamp date;
+
     public Review(){
         // Just for Hibernate
     }
 
-    public Review(int rating, String comment, Chef chef, User user){
+    public Review(int rating, String comment, Chef chef, User user, Timestamp date){
         this.rating = rating;
         this.comment = comment;
         this.chef = chef;
         this.user = user;
+        this.date = date;
     }
 
     public int getReviewId() {
@@ -53,5 +58,9 @@ public class Review {
 
     public User getUser() {
         return user;
+    }
+
+    public Timestamp getDate() {
+        return date;
     }
 }
