@@ -186,7 +186,7 @@
 <%@ include file="../components/AppBar.jsp" %>
 
 <c:if test="${user.isChef == false}">
-    <h2>Está página es inválida</h2>
+    <h2><spring:message code="errors.invalidPage"/></h2>
 </c:if>
 
 <c:if test="${user.isChef == true}">

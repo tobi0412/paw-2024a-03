@@ -4,7 +4,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
-    <title>Rating</title>
+    <title><spring:message code="chef.rating.rating"/></title>
     <c:url var="cssDishUrl" value="/css/showDish.css"/>
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -44,17 +44,18 @@
         <div class="col-3">
             <c:url value="/chefMenu/${chef.id}" var="goBack"/>
             <a href="${goBack}">
-                < Volver
+                <spring:message code="chef.rating.goBack"/>
             </a>
 
             <div class="row card mx-1 mt-2">
                 <div class="card-body text-center">
-                    <h3 class="card-title">Chef: ${chef.name}</h3>
+                    <h3 class="card-title"><spring:message arguments="${chef.name}" code="chef.rating.chef" htmlEscape="true"/></h3>
                     <h6>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">
                             <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
                         </svg> ${chef.neighborhood.name}
                     </h6>
+                    <spring:message code="image" var="noImage"/>
                     <c:url value="/getImage/${chef.fkImage}" var="chefImageUrl"/>
                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}"
                          style="height: 200px; width: auto;">
@@ -99,7 +100,7 @@
                             </c:if>
                         </div>
                         <div class="col-auto ml-2">
-                            <p class="ml-0" style="color:dimgray">${chef.ratingQty} calificaciones</p>
+                            <p class="ml-0" style="color:dimgray"><spring:message arguments="${chef.ratingQty}" code="chef.rating.ratings" htmlEscape="true"/></p>
                         </div>
                     </div>
                     <div class="row">
@@ -154,17 +155,17 @@
                             <li><a id="mayorPuntuacion"
                                    class="dropdown-item <c:if test="${orderBy == 1}"> active </c:if>"
                                    onClick="updateURLParameter('orderBy', 1)"
-                            >Mayor puntuación
+                            ><spring:message code="chef.rating.maxRating"/>
                             </a></li>
                             <li><a id="menorPuntuacion"
                                    class="dropdown-item <c:if test="${orderBy == -1}"> active </c:if>"
                                    onClick="updateURLParameter('orderBy', -1)"
-                            >Menor puntuación
+                            ><spring:message code="chef.rating.minRating"/>
                             </a></li>
                             <li><a id="fechaReciente"
                                    class="dropdown-item <c:if test="${orderBy == 1}"> active </c:if>"
                                    onClick="updateURLParameter('orderBy', 1)"
-                            >Más reciente
+                            ><spring:message code="chef.rating.mostRecent"/>
                             </a></li>
                         </ul>
                     </div>
