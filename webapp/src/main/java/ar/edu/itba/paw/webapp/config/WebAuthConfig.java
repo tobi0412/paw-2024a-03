@@ -70,7 +70,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                     .antMatchers("/profile/myOrders/rateOrder/{idOrder}"  ).access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongsAndFinished(#idOrder)"))
                     .antMatchers("/order/saleDetail/{saleId}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.saleBelongs(#saleId)"))
                     .antMatchers("/chef/myDishes","/dish/createDish","/chef/mySales","/chef/mySales/{code}").hasAnyRole("CHEF")
-                    .antMatchers("/chefMenu/makeOrder","/chefMenu/{chef}/makeOrder").hasAnyRole("USER")
+                    .antMatchers("/chefMenu/makeOrder","/chefMenu/{chef}/makeOrder","/chefMenu/{chef}/makeOrderRating").hasAnyRole("USER")
                     .antMatchers("/chef/updateStockDish/{dishId}","/chef/deleteDish/{dishId}","/chef/changeAvailability/{dishId}","/chef/editDish/{dishId}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.dishBelongs(#dishId)"))
                     .antMatchers("/chef/updateStatusPayment/{idOrder}/{newStatus}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.saleBelongs(#idOrder)"))
                     .antMatchers("/chefMenu/confirmedOrder/{idOrder}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))

@@ -153,9 +153,42 @@ public class ChefMenuController extends AbstractController{
         return confirmedOrder(order.getIdOrder());
     }
 
+
     @RequestMapping(method = RequestMethod.GET, path ="/chefMenu/{chef:\\d+}/makeOrder")
     public ModelAndView makeOrder(@PathVariable("chef")int chefId) {
         return dishesByChef(chefId,null);
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path ="/chefMenu/{chef:\\d+}/makeOrderRating")
+    public ModelAndView makeOrderRating(@PathVariable("chef")int chefId) {
+        return dishesByChef(chefId,null);
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/chefMenu/{chef:\\d+}/makeOrderRating")
+    public ModelAndView makeOrderRating(@ModelAttribute("json") String j,
+                                        @PathVariable("chef")int chefId,
+                                        HttpServletRequest request) {
+        Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
+        User current = getCurrentUser();
+        if(current == null || chef == null) {
+            throw new UserNotFoundException();
+        }
+        Gson gson = new Gson();
+        JsonArray jsonArray = gson.fromJson(j, JsonArray.class);
+        int[] dishIds = new int[jsonArray.size()];
+        int[] cantidades = new int[jsonArray.size()];
+        for (int i = 0; i < jsonArray.size(); i++) {
+            JsonObject jsonObject = jsonArray.get(i).getAsJsonObject();
+            dishIds[i] = jsonObject.get("id").getAsInt();
+            cantidades[i] = jsonObject.get("cant").getAsInt();
+            if(!dishService.isValid(chef,dishIds[i],cantidades[i])){
+                throw new InvalidOrderException();
+            }
+        }
+        Instant instant = Instant.now();
+        Timestamp time = Timestamp.from(instant);
+        Order order =orderService.create(current, chef, time, dishIds,cantidades);
+        return new ModelAndView("redirect:/chef/rating/"+chef.getId());
     }
     private String getBaseUrl(HttpServletRequest req) {
         return req.getScheme() + "://" +

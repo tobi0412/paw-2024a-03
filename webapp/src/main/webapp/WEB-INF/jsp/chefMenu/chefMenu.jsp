@@ -486,10 +486,11 @@
                             </div>
                         </div>
                         <div class="row mt-0">
-                            <c:url value="/chef/rating/${user.id}" var="rating" />
-                            <a href="${rating}">
-                                Ver reseñas
-                            </a>
+                            <c:url value="/chefMenu/${user.id}/makeOrderRating" var="makeOrder"/>
+                            <form:form action="${makeOrder}" method="post" modelAttribute="json">
+                                <input type="hidden" id="orderInput" name="json" value="">
+                                <input type="submit" class="btn btn-outline-info" value=<spring:message code="chefMenu.chefMenu.reviews"/> id="pedirBtn" disabled>
+                            </form:form>
                         </div>
                     </div>
 
