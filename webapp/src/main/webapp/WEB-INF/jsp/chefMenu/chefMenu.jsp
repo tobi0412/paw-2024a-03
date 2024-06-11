@@ -182,8 +182,24 @@
     }
 
 </script>
+
 <body>
 <%@ include file="../components/AppBar.jsp" %>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        <c:if test="${order != null}">
+            <c:forEach var="det" items="${order.details}">
+            agregar(
+                '<c:out value="${det.dishName}" />',
+                '<c:out value="${det.quantity}" />',
+                <c:out value="${det.dish.id}" />,
+                <c:out value="${det.dish.price}" />,
+                <c:out value="${det.dish.stock}" />
+            );
+            </c:forEach>
+        </c:if>
+    });
+</script>
 
 <c:if test="${user.isChef == false}">
     <h2><spring:message code="errors.invalidPage"/></h2>
@@ -210,7 +226,6 @@
     <%--            </div>--%>
 
 <div class="row" style="margin-left:5px;">
-    <c:if test="${!isSearch}">
     <div class="col-2">
         <form method="get">
             <div class="row">
@@ -267,58 +282,7 @@
         </form>
     </div>
     <div class="col-7">
-        </c:if>
-        <c:if test="${isSearch}">
-        <div class="col-9">
-            <h3>
-                <spring:message arguments="${searchResult}" code="chefMenu.chefMenu.searchResults" htmlEscape="true"/>
-            </h3>
 
-            <div data-bs-spy="scroll" data-bs-target="#navbar-example2" data-bs-root-margin="0px 0px -40%"
-                 data-bs-smooth-scroll="true" class="scrollspy-example bg-light p-3 rounded-2" tabindex="0">
-                <div class="grid-container">
-                    <c:forEach var="mainDish" items="${dishes}">
-                        <div class="product no-hover">
-                            <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl"/>
-                            <div data-bs-toggle="modal"
-                                 onclick="mostrarModal('${mainDish.name}', ${mainDish.price}, ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')"
-                                 style="cursor: pointer">
-                                <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                    <spring:message code="image" var="noImage"/>
-                                    <img src="${chefImageUrl}" alt="${noImage}"
-                                         style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                                </div>
-
-                                <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
-                                <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
-                                    <spring:message arguments="${mainDish.price}" code="chefMenu.chefMenu.price" htmlEscape="true"/>
-                                </p>
-                            </div>
-                            <div class="row">
-                                <div class="col">
-                                    <spring:message code="chefMenu.chefMenu.quantity" var="quantity"/>
-                                    <input type="number" min="0" max="${mainDish.stock}" id="cantidadInput${mainDish.id}" placeholder="${quantity}"/>
-                                </div>
-                                <div class="col">
-                                    <button class="button2 mt-2"
-                                            onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})"
-                                            style="padding: 10px 20px; font-size: 16px;font-weight: bold;color: #fff;background-color: #ff0101;border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                        <spring:message code="chefMenu.chefMenu.add"/>
-                                    </button>
-                                </div>
-                                <p>
-                                    <spring:message arguments="${mainDish.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/>
-                                </p>
-                            </div>
-                        </div>
-                    </c:forEach>
-                </div>
-            </div>
-
-
-            </c:if>
-
-            <c:if test="${!isSearch}">
                 <c:if test="${empty entries and empty mainDishes and empty desserts}">
                     <div class="text-center">
                         <h2><spring:message code="chefMenu.chefMenu.noResults"/></h2>
@@ -371,11 +335,11 @@
                                     <div data-bs-toggle="modal"
                                          onclick="mostrarModal('${entry.name}', '${entry.price}', ${entry.stock}, '${entry.description}','${chefImageUrl}')"
                                          style="cursor: pointer">
-                                        <div style="max-width: 100%; height: 120px; overflow: hidden;">
-                                            <spring:message code="image" var="noImage"/>
-                                            <img src="${chefImageUrl}" alt="${noImage}"
-                                                 style="width: auto; height: 100%; display: block; margin: 0 auto;">
-                                        </div>
+                                            <div style="max-width: 100%; height: 120px; overflow: hidden;">
+                                                <spring:message code="image" var="noImage"/>
+                                                <img src="${chefImageUrl}" alt="${noImage}"
+                                                     style="width: auto; height: 100%; display: block; margin: 0 auto;">
+                                            </div>
 
                                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${entry.name}</h3>
                                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
@@ -480,7 +444,6 @@
                         </div>
                     </c:if>
                 </div>
-            </c:if>
         </div>
 
 

@@ -19,6 +19,8 @@ public interface OrderService {
 
     List<Order> getOrders(User user, int page);
 
+    Order lastUnfinishedOrder(User user, Chef chef);
+
     List<Order> getOrdersPendingConfByUser(User user);
 
     List<Order> getPaidOrdersByUser(User user);

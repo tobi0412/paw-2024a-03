@@ -31,6 +31,7 @@ public class ChefMenuController extends AbstractController{
     private final DishService dishService;
     private final CategoryService categoryService;
     private final OrderService orderService;
+    private final OrderDetailsService orderDetailsService;
     private final ReviewService reviewService;
 
     @Autowired
@@ -39,12 +40,14 @@ public class ChefMenuController extends AbstractController{
                               final OrderService orderService,
                               final ChefService chefService,
                               final UserService userService,
-                              final ReviewService reviewService) {
+                              final ReviewService reviewService,
+                              final OrderDetailsService orderDetailsService) {
         super(userService, chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.orderService = orderService;
         this.reviewService = reviewService;
+        this.orderDetailsService = orderDetailsService;
     }
 
 //    @RequestMapping(method = RequestMethod.GET, path = "chefMenu/{chefId:\\d+}/searchDish")
@@ -82,7 +85,12 @@ public class ChefMenuController extends AbstractController{
             }
         }
 
-        Menu menu = dishService.getMenuByChef(chef, categories);;
+        Menu menu = dishService.getMenuByChef(chef, categories);
+        Order order = orderService.lastUnfinishedOrder(getCurrentUser(),chef);
+        if(order != null) {
+            order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+        }
+        mav.addObject("order",order);
         mav.addObject("entries", menu.getEntries());
         mav.addObject("mainDishes", menu.getMainDishes());
         mav.addObject("desserts", menu.getDesserts());

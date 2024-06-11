@@ -60,6 +60,12 @@ public class OrderServiceImpl implements OrderService {
         return order;
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public Order lastUnfinishedOrder(User user, Chef chef){
+        return orderDao.lastUnfinishedOrder(user, chef);
+    }
+
     private void sendMail( Order order,int status, String baseUrl,Locale locale){
 
         Map<String, Object> params = new HashMap<>();

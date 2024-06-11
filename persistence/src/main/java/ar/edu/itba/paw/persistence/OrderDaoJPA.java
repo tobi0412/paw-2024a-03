@@ -32,6 +32,18 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
+    public Order lastUnfinishedOrder(User user, Chef chef){
+        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.user = :user AND o.chef = :chef AND confirmed = false ORDER BY date DESC", Order.class);
+        query.setParameter("user", user);
+        query.setParameter("chef", chef);
+        List<Order> list = query.getResultList();
+        if( list != null) {
+            return query.getResultList().getFirst();
+        }else{
+            return null;
+        }
+    }
+    @Override
     public List<Order> getOrders(User user, int page) {
         StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
