@@ -101,14 +101,13 @@
                     var totalPrice = order[index].cant * price;
                     var item = document.getElementById("item_" + id);
                     var itemContent = item.querySelector(".ms-2");
-                    var badge = item.querySelector(".badge");
+
 
                     var subtotal = item.querySelector("p");
                     totalPrice = (totalPrice).toFixed(0);
                     totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                     subtotal.textContent = '<spring:message code="chefMenu.chefMenu.subtotal"/>' + totalPrice;
-                    itemContent.innerHTML = '<div class="fw-bold">' + name + '</div><p> <spring:message code="chefMenu.chefMenu.quantity"/> </p>' + order[index].cant;
-                    //badge.textContent = order[index].cant;
+                    itemContent.innerHTML = '<div class="fw-bold">' + name + '</div> <spring:message code="chefMenu.chefMenu.quantity"/>: '  + order[index].cant;
                     actualizarCampoOrder();
 
                 }
@@ -141,7 +140,6 @@
             document.getElementById("div-total").style.display = "block";
             actualizarPrecioTotal();
         }
-        console.log(JSON.stringify(order));
     }
     
 
@@ -164,9 +162,7 @@
         var total = 0;
         var items = document.querySelectorAll(".list-group-item");
         items.forEach(function (item) {
-            console.log(item.querySelector("p").textContent);
             var subtotalString = item.querySelector("p").textContent;
-            console.log(subtotalString);
             var subtotal = parseInt(subtotalString.replace("Subtotal: $", "").replace(/\./g, ''));
             total += subtotal;
         });
