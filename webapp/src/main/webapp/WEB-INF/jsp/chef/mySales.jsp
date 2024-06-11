@@ -52,50 +52,66 @@
                 <c:url var="goTo1" value="/chef/mySales/1/1" />
                 <a href="${goTo1}">
                     <c:if test="${code == 1}">
-                        <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
+                        <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                            <spring:message code="chef.mySales.pendingForConfirmation"/> (<c:out value="${cants[0]}"/>)
+                        </button>
                     </c:if>
                     <c:if test="${code != 1}">
-                        <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true"><spring:message code="chef.mySales.pendingForConfirmation"/></button>
+                        <button class="nav-link" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                            <spring:message code="chef.mySales.pendingForConfirmation"/> (<c:out value="${cants[0]}"/>)
+                        </button>
                     </c:if>
                 </a>
                 <c:url var="goTo4" value="/chef/mySales/4/1" />
                 <a href="${goTo4}">
                     <c:if test="${code == 4}">
                         <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
-                            <spring:message code="chef.mySales.pendingForPayment"/>
+                            <spring:message code="chef.mySales.pendingForPayment"/> (<c:out value="${cants[2]}"/>)
                         </button>
                     </c:if>
                     <c:if test="${code != 4}">
                         <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
-                            <spring:message code="chef.mySales.pendingForPayment"/>
+                            <spring:message code="chef.mySales.pendingForPayment"/> (<c:out value="${cants[2]}"/>)
                         </button>
                     </c:if>
                 </a>
                 <c:url var="goTo2" value="/chef/mySales/2/1" />
                 <a href="${goTo2}">
                     <c:if test="${code == 2}">
-                        <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
+                        <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                            <spring:message code="chef.mySales.paidOrders"/> (<c:out value="${cants[3]}"/>)
+                        </button>
                     </c:if>
                     <c:if test="${code != 2}">
-                        <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false"><spring:message code="chef.mySales.paidOrders"/></button>
+                        <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                            <spring:message code="chef.mySales.paidOrders"/> (<c:out value="${cants[3]}"/>)
+                        </button>
                     </c:if>
                 </a>
                 <c:url var="goTo5" value="/chef/mySales/5/1" />
                 <a href="${goTo5}">
                     <c:if test="${code == 5}">
-                        <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.readyToPickUp"/></button>
+                        <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">
+                            <spring:message code="chef.mySales.readyToPickUp"/> (<c:out value="${cants[5]}"/>)
+                        </button>
                     </c:if>
                     <c:if test="${code != 5}">
-                        <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.readyToPickUp"/></button>
+                        <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">
+                            <spring:message code="chef.mySales.readyToPickUp"/> (<c:out value="${cants[5]}"/>)
+                        </button>
                     </c:if>
                 </a>
                 <c:url var="goTo3" value="/chef/mySales/3/1" />
                 <a href="${goTo3}">
                     <c:if test="${code == 3}">
-                        <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
+                        <button class="nav-link active mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">
+                            <spring:message code="chef.mySales.finishedOrders"/> (<c:out value="${cants[4]}"/>)
+                        </button>
                     </c:if>
                     <c:if test="${code != 3}">
-                        <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false"><spring:message code="chef.mySales.finishedOrders"/></button>
+                        <button class="nav-link mb-2" id="v-pills-disabled-tab" data-bs-toggle="pill" data-bs-target="#v-pills-disabled" type="button" role="tab" aria-controls="v-pills-disabled" aria-selected="false">
+                            <spring:message code="chef.mySales.finishedOrders"/> (<c:out value="${cants[4]}"/>)
+                        </button>
                     </c:if>
                 </a>
 

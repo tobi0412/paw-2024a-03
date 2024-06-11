@@ -134,6 +134,7 @@ public class ChefController extends AbstractController {
             return mySales(code,1);
         }
         LOGGER.atDebug().setMessage("Getting {} from my sales").addArgument(code).log();
+        mav.addObject("cants",orderService.getCantSales((Chef) current));
         mav.addObject("user", current);
         mav.addObject("sales", sales);
         mav.addObject("code",code);

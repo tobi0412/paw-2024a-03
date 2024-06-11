@@ -35,4 +35,6 @@ public interface OrderDao {
     void setRated(Order order);
 
     Order lastUnfinishedOrder(User user, Chef chef);
+
+    int[] getCantSales(Chef chef);
 }

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 public interface OrderService {
@@ -20,6 +21,8 @@ public interface OrderService {
     List<Order> getOrders(User user, int page);
 
     Order lastUnfinishedOrder(User user, Chef chef);
+
+    int[] getCantSales(Chef chef);
 
     List<Order> getOrdersPendingConfByUser(User user);
 

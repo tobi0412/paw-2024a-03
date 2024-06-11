@@ -10,9 +10,7 @@ import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
 import java.sql.Timestamp;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Repository
@@ -42,6 +40,26 @@ public class OrderDaoJPA implements OrderDao {
         }else{
             return null;
         }
+    }
+
+    @Override
+    public int[] getCantSales(Chef chef){
+        String sql = "SELECT fk_code_payment, COUNT(*) AS order_count FROM orders WHERE fk_chef = ?1 AND confirmed = true GROUP BY fk_code_payment";
+
+        List<Object[]> results = em.createNativeQuery(sql)
+                .setParameter(1,chef.getId())
+                .getResultList();
+
+        int[] ret = new int[7];
+
+        for(Object[] result : results) {
+            int code = ((Number) result[0]).intValue();
+            int cant = ((Number) result[1]).intValue();
+            if (code > 0 && code <= ret.length) {
+                ret[code - 1] = cant;
+            }
+        }
+        return ret;
     }
     @Override
     public List<Order> getOrders(User user, int page) {
