@@ -37,8 +37,8 @@ public class OrderDaoJPA implements OrderDao {
         query.setParameter("user", user);
         query.setParameter("chef", chef);
         List<Order> list = query.getResultList();
-        if( list != null) {
-            return query.getResultList().getFirst();
+        if( list != null && !list.isEmpty()) {
+            return query.getResultList().get(0);
         }else{
             return null;
         }

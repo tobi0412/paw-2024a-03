@@ -86,11 +86,14 @@ public class ChefMenuController extends AbstractController{
         }
 
         Menu menu = dishService.getMenuByChef(chef, categories);
-        Order order = orderService.lastUnfinishedOrder(getCurrentUser(),chef);
-        if(order != null) {
-            order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+        User currentUser = getCurrentUser();
+        if(currentUser != null) {
+            Order order = orderService.lastUnfinishedOrder(currentUser, chef);
+            if (order != null) {
+                order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+            }
+            mav.addObject("order",order);
         }
-        mav.addObject("order",order);
         mav.addObject("entries", menu.getEntries());
         mav.addObject("mainDishes", menu.getMainDishes());
         mav.addObject("desserts", menu.getDesserts());
