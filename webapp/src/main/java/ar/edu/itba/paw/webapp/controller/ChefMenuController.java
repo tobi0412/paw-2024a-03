@@ -130,6 +130,7 @@ public class ChefMenuController extends AbstractController{
     public ModelAndView makeOrder(@ModelAttribute("json") String j,
                                   @PathVariable("chef")int chefId,
                                   HttpServletRequest request) {
+
         Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
         User current = getCurrentUser();
         if(current == null || chef == null) {

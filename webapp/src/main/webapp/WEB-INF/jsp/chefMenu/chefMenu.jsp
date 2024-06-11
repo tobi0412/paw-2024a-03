@@ -72,8 +72,10 @@
     function actualizarCampoOrder() {
         // Obtener el campo oculto
         var orderInput = document.getElementById("orderInput");
+        var orderInputRat = document.getElementById("orderInputRating");
         // Asignar el valor de la variable order al campo oculto
         orderInput.value = JSON.stringify(order);
+        orderInputRat.value = JSON.stringify(order);
     }
 
     function agregar(name, cant, id, price, stock) {
@@ -486,10 +488,10 @@
                             </div>
                         </div>
                         <div class="row mt-0">
-                            <c:url value="/chefMenu/${user.id}/makeOrderRating" var="makeOrder"/>
-                            <form:form action="${makeOrder}" method="post" modelAttribute="json">
-                                <input type="hidden" id="orderInput" name="json" value="">
-                                <input type="submit" class="btn btn-outline-info" value=<spring:message code="chefMenu.chefMenu.reviews"/> id="pedirBtn" disabled>
+                            <c:url value="/chefMenu/${user.id}/makeOrderRating" var="makeOrderRat"/>
+                            <form:form action="${makeOrderRat}" method="post" modelAttribute="json">
+                                <input type="hidden" id="orderInputRating" name="json" value="">
+                                <input type="submit" class="btn btn-outline-info" value=<spring:message code="chefMenu.chefMenu.reviews"/> id="ratingBtn">
                             </form:form>
                         </div>
                     </div>
@@ -525,7 +527,7 @@
                 <c:url value="/chefMenu/${user.id}/makeOrder" var="makeOrder"/>
                 <form:form action="${makeOrder}" method="post" modelAttribute="json">
                     <input type="hidden" id="orderInput" name="json" value="">
-                    <input type="submit" class="button" value=<spring:message code="chefMenu.chefMenu.Order"/> id="pedirBtn" disabled>
+                    <input type="submit" class="button" value=<spring:message code="chefMenu.chefMenu.Order"/> id="pedirBtn">
                 </form:form>
             </div>
 
