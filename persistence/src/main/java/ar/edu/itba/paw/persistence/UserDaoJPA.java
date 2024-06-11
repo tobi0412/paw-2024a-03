@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.UserDao;
+import ar.edu.itba.paw.models.SQLEscape;
 import ar.edu.itba.paw.models.User;
 import org.springframework.stereotype.Repository;
 
@@ -22,7 +23,7 @@ public class UserDaoJPA implements UserDao {
 
     @Override
     public User register(String firstName, String lastName, String email, String password, String phone) {
-        final User user = new User(firstName, lastName, email, phone, password, false);
+        final User user = new User(SQLEscape.escapeSql(firstName), SQLEscape.escapeSql(lastName), SQLEscape.escapeSql(email), SQLEscape.escapeSql(phone), password, false);
         em.persist(user);
         return user;
     }
@@ -30,7 +31,7 @@ public class UserDaoJPA implements UserDao {
     @Override
     public boolean mailAvailable(String email) {
         TypedQuery<Long> query = em.createQuery("select count(*) from User where email = :email", Long.class);
-        query.setParameter("email", email);
+        query.setParameter("email", SQLEscape.escapeSql(email));
         Long count = query.getSingleResult();
         return count == 0;
     }
@@ -38,20 +39,19 @@ public class UserDaoJPA implements UserDao {
     @Override
     public Optional<User> findByMail(String email) {
         TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
-        query.setParameter("email", email);
+        query.setParameter("email", SQLEscape.escapeSql(email));
         return query.getResultList().stream().findFirst();
     }
 
     @Override
     public void changePassword(String email, String password) {
         TypedQuery<User> query = em.createQuery("from User where email = :email", User.class);
-        query.setParameter("email", email);
+        query.setParameter("email", SQLEscape.escapeSql(email));
         Optional<User> userOptional = query.getResultList().stream().findFirst();
 
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setPassword(password);
-//            em.merge(user);
         }
     }
 
@@ -60,7 +60,6 @@ public class UserDaoJPA implements UserDao {
         User user = em.find(User.class, idUser);
         if (user != null) {
             user.setChef(true);
-//            em.merge(user);
         }
     }
 
@@ -68,9 +67,9 @@ public class UserDaoJPA implements UserDao {
     public User editUser(int id, String firstName, String lastName, String phone){
         User user = em.find(User.class, id);
         if (user != null) {
-            user.setFirstName(firstName);
-            user.setLastName(lastName);
-            user.setPhoneNumber(phone);
+            user.setFirstName(SQLEscape.escapeSql(firstName));
+            user.setLastName(SQLEscape.escapeSql(lastName));
+            user.setPhoneNumber(SQLEscape.escapeSql(phone));
         }
         return user;
     }

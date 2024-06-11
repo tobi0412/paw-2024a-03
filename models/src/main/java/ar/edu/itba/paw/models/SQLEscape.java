@@ -1,0 +1,47 @@
+package ar.edu.itba.paw.models;
+
+public class SQLEscape {
+    public static String escapeSql(String input) {
+        if (input == null) {
+            return null;
+        }
+
+        StringBuilder escapedString = new StringBuilder(input.length() * 2);
+
+        for (char c : input.toCharArray()) {
+            switch (c) {
+                case '\'':
+                    escapedString.append("''"); // Reemplaza una comilla simple por dos comillas simples
+                    break;
+                case '\"':
+                    escapedString.append("\\\""); // Reemplaza una comilla doble por una barra invertida seguida de una comilla doble
+                    break;
+                case '\\':
+                    escapedString.append("\\\\"); // Reemplaza una barra invertida por dos barras invertidas
+                    break;
+                case '\0':
+                    escapedString.append("\\0"); // Reemplaza un carácter nulo por una barra invertida seguida de un cero
+                    break;
+                case '\n':
+                    escapedString.append("\\n"); // Reemplaza una nueva línea por una barra invertida seguida de una 'n'
+                    break;
+                case '\r':
+                    escapedString.append("\\r"); // Reemplaza un retorno de carro por una barra invertida seguida de una 'r'
+                    break;
+                case '\b':
+                    escapedString.append("\\b"); // Reemplaza un retroceso por una barra invertida seguida de una 'b'
+                    break;
+                case '\t':
+                    escapedString.append("\\t"); // Reemplaza una tabulación por una barra invertida seguida de una 't'
+                    break;
+                case '\u001A':
+                    escapedString.append("\\Z"); // Reemplaza un carácter de sustitución (EOF) por una barra invertida seguida de una 'Z'
+                    break;
+                default:
+                    escapedString.append(c);
+            }
+        }
+
+        return escapedString.toString();
+    }
+}

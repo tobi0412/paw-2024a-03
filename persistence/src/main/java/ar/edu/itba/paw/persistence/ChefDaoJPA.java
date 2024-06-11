@@ -2,19 +2,13 @@ package ar.edu.itba.paw.persistence;//package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.ChefDao;
 import ar.edu.itba.paw.models.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import javax.sql.DataSource;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Repository
 public class ChefDaoJPA implements ChefDao {
@@ -24,10 +18,7 @@ public class ChefDaoJPA implements ChefDao {
     private final static int PAGE_QUANTITY = 16;
     @Override
     public Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description,boolean cash, boolean transfer, String cbu) {
-//        System.out.println("Voy a registrar como chef al user de id: "+user.getId());
-//        Chef chef = new Chef(user,neighborhood,address,fkImage,description);
-//        em.persist(chef);
-//        return chef;
+
         Double rating = 0.0;
         int ratingQty = 0;
 
@@ -36,17 +27,19 @@ public class ChefDaoJPA implements ChefDao {
 
         query.setParameter(1, user.getId());
         query.setParameter(2, neighborhood.getId());
-        query.setParameter(3, address);
+        query.setParameter(3, SQLEscape.escapeSql(address));
         query.setParameter(4, fkImage);
-        query.setParameter(5, description);
-        query.setParameter(6,cash);
-        query.setParameter(7,transfer);
-        query.setParameter(8,cbu);
+        query.setParameter(5, SQLEscape.escapeSql(description));
+        query.setParameter(6, cash);
+        query.setParameter(7, transfer);
+        query.setParameter(8, SQLEscape.escapeSql(cbu));
         query.setParameter(9, rating);
         query.setParameter(10, ratingQty);
         query.executeUpdate();
         return new Chef(user, neighborhood, address, fkImage, description,cash,  transfer, cbu, rating, ratingQty);
     }
+
+
 
 //    @Override
 //    public List<Chef> getChefs(User user, int page, int orderBy) {
@@ -82,6 +75,7 @@ public class ChefDaoJPA implements ChefDao {
             List<Chef> chefs = em.createQuery("FROM Chef c WHERE c.id IN :list", Chef.class)
                     .setParameter("list", ids)
                     .getResultList();
+            // ordenamos de esta forma xq no hay ninguna consulta q permita traerlo ordenado
             Map<Integer, Integer> idOrderMap = new HashMap<>();
             for (int i = 0; i < ids.size(); i++) {
                 idOrderMap.put(ids.get(i), i);
@@ -132,7 +126,6 @@ public class ChefDaoJPA implements ChefDao {
         }else if(orderBy == 3){
             stringQuery.append(" ORDER BY cant DESC ");
         }
-        System.out.println("QUERYYYYYY:" + stringQuery);
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * PAGE_QUANTITY);
         query.setMaxResults(PAGE_QUANTITY);
@@ -189,15 +182,15 @@ public class ChefDaoJPA implements ChefDao {
             if(image!=-1){
                 chef.setFkImage(image);
             }
-            chef.setFirstName(firstName);
-            chef.setLastName(lastName);
-            chef.setAddress(address);
+            chef.setFirstName(SQLEscape.escapeSql(firstName));
+            chef.setLastName(SQLEscape.escapeSql(lastName));
+            chef.setAddress(SQLEscape.escapeSql(address));
             chef.setNeighborhood(neighborhood);
-            chef.setDescription(description);
-            chef.setPhoneNumber(phone);
+            chef.setDescription(SQLEscape.escapeSql(description));
+            chef.setPhoneNumber(SQLEscape.escapeSql(phone));
             chef.setCash(cash);
             chef.setTransfer(transfer);
-            chef.setCbu(cbu);
+            chef.setCbu(SQLEscape.escapeSql(cbu));
         }
         return chef;
     }
@@ -226,74 +219,5 @@ public class ChefDaoJPA implements ChefDao {
         }
         em.merge(chef);
     }
-    //
-//    @Override
-//    public List<Chef> getChefsByCategory(int[] cat, User user, int page) {
-//        Query query;
-//        if(user == null){
-//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-//        }else {
-//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-//            query.setParameter("id", user.getId());
-//        }
-//        query.setFirstResult((page-1)*PAGE_QUANTITY);
-//        query.setMaxResults(PAGE_QUANTITY);
-//        @SuppressWarnings("unchecked")
-//        List<Object> idObjects = query.getResultList();
-//        List<Integer> idList = idObjects.stream()
-//                .map(id -> ((Number) id).intValue())
-//                .collect(Collectors.toList());
-//
-//        if (idList.isEmpty()) {
-//            return new ArrayList<>();
-//        }
-//        return getChefsById(idList);
-//    }
-//    @Override
-//    public List<Chef> getChefsByNeighborhood(int[] neigh, User user, int page) {
-//        Query query;
-//        if(user == null){
-//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-//        }else {
-//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c WHERE c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef != :id AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-//            query.setParameter("id", user.getId());
-//        }
-//        query.setFirstResult((page-1)*PAGE_QUANTITY);
-//        query.setMaxResults(PAGE_QUANTITY);
-//        @SuppressWarnings("unchecked")
-//        List<Object> idObjects = query.getResultList();
-//        List<Integer> idList = idObjects.stream()
-//                .map(id -> ((Number) id).intValue())
-//                .collect(Collectors.toList());
-//
-//        if (idList.isEmpty()) {
-//            return new ArrayList<>();
-//        }
-//        return getChefsById(idList);
-//    }
-//
-//    @Override
-//    public List<Chef> getChefsByCategoryAndNeighborhood(int[] cat, int[] neigh, User user, int page) {
-//        Query query;
-//        if(user == null){
-//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-//        }else {
-//            query = em.createNativeQuery("SELECT DISTINCT id_chef FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE d.fk_user != :id AND d.fk_category IN "+ arrayToFormatString(cat)+" AND c.fk_neighborhood IN"+arrayToFormatString(neigh)+" AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0)");
-//            query.setParameter("id", user.getId());
-//        }
-//        query.setFirstResult((page-1)*PAGE_QUANTITY);
-//        query.setMaxResults(PAGE_QUANTITY);
-//        @SuppressWarnings("unchecked")
-//        List<Object> idObjects = query.getResultList();
-//        List<Integer> idList = idObjects.stream()
-//                .map(id -> ((Number) id).intValue())
-//                .collect(Collectors.toList());
-//
-//        if (idList.isEmpty()) {
-//            return new ArrayList<>();
-//        }
-//        return getChefsById(idList);
-//    }
-
 
 }
