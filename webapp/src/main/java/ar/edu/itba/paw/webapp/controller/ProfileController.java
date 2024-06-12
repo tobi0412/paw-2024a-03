@@ -84,9 +84,9 @@ public class ProfileController extends AbstractController{
     public ModelAndView changePassword(@Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
                                        final BindingResult errors)  {
         User current = getCurrentUser();
-        if(!form.getPassword().equals(form.getRepeatPassword())){
-            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
-        }
+//        if(!form.getPassword().equals(form.getRepeatPassword())){
+//            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
+//        }
         if(errors.hasErrors()) {
             return changePassword(form);
         }

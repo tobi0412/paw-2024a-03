@@ -78,6 +78,7 @@
                 <form:input path="repeatPassword" placeholder="${rpassword}" type="password" class="form-control"/>
             </label>
             <form:errors path="repeatPassword" element="p" cssClass="error"/>
+            <form:errors  element="p" cssClass="error"/>
         </div>
 
         <br/>

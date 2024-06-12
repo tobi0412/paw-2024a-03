@@ -6,6 +6,7 @@ import ar.edu.itba.paw.webapp.auth.PawUserDetails;
 //import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -34,6 +35,7 @@ public class MainController extends AbstractController {
     private final DishService dishService;
     private final CategoryService categoryService;
     private final ImageService imageService;
+
 
     private static final int TOP_DISHES_QTY = 8;
     private static final int TOP_CHEFS_QTY = 4;
@@ -88,9 +90,9 @@ public class MainController extends AbstractController {
     @RequestMapping(method = RequestMethod.POST, path ="/register")
     public ModelAndView register(@Valid @ModelAttribute("userForm") UserForm form,
                                  final BindingResult errors)  {
-        if(!form.getPassword().equals(form.getRepeatPassword())){
-            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
-        }
+//        if(!form.getPassword().equals(form.getRepeatPassword())){
+//            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
+//        }
         if(errors.hasErrors()) {
             return register(form);
         }

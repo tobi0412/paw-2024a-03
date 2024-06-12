@@ -76,6 +76,7 @@
                             <form:input path="repeatPassword" placeholder="${pass}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="repeatPassword" element="p" cssClass="error"/>
+                        <form:errors  element="p" cssClass="error"/>
                     </div>
                     <div class="d-flex justify-content-center mt-4">
                         <input type="submit" class="button2" value="<spring:message code="dish.createDish.send"/>">
