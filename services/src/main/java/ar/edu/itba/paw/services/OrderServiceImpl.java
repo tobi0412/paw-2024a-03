@@ -74,31 +74,24 @@ public class OrderServiceImpl implements OrderService {
 
     private void sendMail( Order order,int status, String baseUrl,Locale locale){
 
-        Map<String, Object> params = new HashMap<>();
+
 
         List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
-        List<String> stringlist= new ArrayList<>();
+        List<String> detailsList= new ArrayList<>();
         for(OrderDetails od : list){
-            stringlist.add(od.toString());
+            detailsList.add(od.toString());
         }
         Chef chef = order.getChef();
         User current = order.getUser();
-        params.put("orderDetails", stringlist);
-        params.put("chefName", chef.getName());
-        params.put("userName", current.getName());
-        params.put("mail", current.getEmail());
-        params.put("phone", current.getPhoneNumber());
-        params.put("baseUrl", baseUrl);
-        params.put("orderId", order.getIdOrder());
         switch (status) {
-            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, params);
+            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder());
             case 2 -> {
-                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, params);
-                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale, params);
+                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder());
+                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
             }
-            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale, params);
-            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale, params);
-            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale, params);
+            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
+            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
+            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
             default -> {
             }
         }

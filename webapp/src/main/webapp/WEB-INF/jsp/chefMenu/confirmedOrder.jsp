@@ -65,7 +65,7 @@
             <button type="button" class="btn btn-primary mt-3" onclick="submitPaymentForm()"><spring:message code="chefMenu.confirmedOrder.confirm"/></button>
         </form>
         <hr/>
-        <h4><spring:message arguments="order.chef.address" code="chefMenu.confirmedOrder.pickUpAt" htmlEscape="true"/></h4>
+        <h4><spring:message arguments="${order.chef.address}" code="chefMenu.confirmedOrder.pickUpAt" htmlEscape="true"/></h4>
         <br/>
         <h4><spring:message code="chefMenu.confirmedOrder.confirmationByMail"/></h4>
     </div>
