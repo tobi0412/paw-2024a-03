@@ -84,14 +84,14 @@ public class OrderServiceImpl implements OrderService {
         Chef chef = order.getChef();
         User current = order.getUser();
         switch (status) {
-            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder());
+            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
             case 2 -> {
-                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder());
-                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
+                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
+                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
             }
-            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
-            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
-            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder());
+            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
+            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
+            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
             default -> {
             }
         }

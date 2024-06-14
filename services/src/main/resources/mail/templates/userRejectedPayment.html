@@ -29,6 +29,7 @@
   <tr>
     <td>
       <div style="font-family: 'Cabin', sans-serif; background-color: white; border-top-left-radius: 8px; border-top-right-radius: 8px; font-size: 16px; letter-spacing: 0; line-height: 150%; mso-line-height-alt: 24px; list-style-type: disc;">
+        <p><strong><span th:text="${method}"/></strong></p>
         <p><span th:text="${details}"/></p>
         <ul>
           <li th:each="detail : ${orderDetails}">
