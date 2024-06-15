@@ -136,6 +136,10 @@
         </div>
         <div class="col-9">
 
+            <c:if test="${empty reviews}">
+                <h4><spring:message code="chef.rating.noReviews" /></h4>
+            </c:if>
+
             <!-- TODO ORDER BY -->
             <div class="row 'align-items-center justify-content-end'">
                 <div class="col float-end text-end mt-2">
@@ -211,6 +215,47 @@
                     </div>
                 </div>
             </c:forEach>
+
+            <c:if test="${not empty reviews}">
+                <div class="row">
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination justify-content-center">
+
+                            <c:if test="${page > 1}">
+                                <li class="page-item">
+                                    <c:url var="prevPage" value="/chef/rating/${chef.id}/${page - 1}"/>
+                                    <c:choose>
+                                        <c:when test="${page > 1}">
+                                            <a class="page-link" href="${prevPage}" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="page-link" aria-hidden="true">&laquo;</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </li>
+                            </c:if>
+
+                            <c:if test="${nextPage || page > 1}">
+                                <li class="page-item">
+                                    <a class="page-link" href="#" aria-label="Current">${page}</a>
+                                </li>
+                            </c:if>
+
+                            <c:if test="${nextPage}">
+                                <li class="page-item">
+                                    <c:url var="goNextPage" value="/chef/rating/${chef.id}/${page + 1}"/>
+                                            <a class="page-link" href="${goNextPage}" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                </li>
+                            </c:if>
+                        </ul>
+                    </nav>
+
+                </div>
+            </c:if>
         </div>
 
 

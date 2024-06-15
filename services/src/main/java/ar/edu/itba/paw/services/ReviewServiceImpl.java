@@ -35,6 +35,19 @@ public class ReviewServiceImpl implements ReviewService {
         return reviewDao.getReviewsByChef(chef, orderBy);
     }
 
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean nextPage(Chef chef, int page){
+        return reviewDao.nextPage(chef, page);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Review> getReviewsByChef(Chef chef, int orderBy, int page) {
+        return reviewDao.getReviewsByChef(chef, orderBy,page);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public List<Review> getReviewsByUser(User user) {

@@ -36,6 +36,8 @@ public class ChefController extends AbstractController {
 
     private int currentPage=1;
 
+    private int currentReviewPage = 1;
+
 
     @Autowired
     public ChefController(final UserService userService,
@@ -233,17 +235,31 @@ public class ChefController extends AbstractController {
         return new ModelAndView("redirect:/chef/myDishes");
     }
 
-    @RequestMapping(method = RequestMethod.GET, path = "chef/rating/{chefId:\\d+}")
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/rating/{chefId:\\d+}")
     public ModelAndView chefRating(@PathVariable int chefId,
-                                   @RequestParam(value ="orderBy", required = false, defaultValue = "0") int orderBy){
+                                   @RequestParam(value ="orderBy", required = false, defaultValue = "0") int orderBy
+                                   ){
+        return chefRating(chefId,1,orderBy);
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/chef/rating/{chefId:\\d+}/{page:\\d+}")
+    public ModelAndView chefRating(@PathVariable int chefId,
+                                   @PathVariable int page,
+                                   @RequestParam(value ="orderBy", required = false, defaultValue = "0") int orderBy
+                                   ){
+        currentReviewPage = page;
+        if(currentReviewPage < 1){
+            currentReviewPage = 1;
+        }
         final ModelAndView mav = new ModelAndView("chef/rating");
         Chef chef = chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
-        List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy);
+        List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy,currentReviewPage);
         int[] ratingQuantity = reviewService.getRatingQuantity(chef);
         mav.addObject("chef", chef);
         mav.addObject("reviews", reviews);
         mav.addObject("ratingQuantity", ratingQuantity);
         mav.addObject("orderBy", orderBy);
+        mav.addObject("nextPage",reviewService.nextPage(chef,currentReviewPage));
         System.out.println("Rating quantity: "+ Arrays.toString(ratingQuantity));
         return mav;
     }

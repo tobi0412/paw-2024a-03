@@ -8,9 +8,11 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Repository
 public class ReviewDaoJPA implements ReviewDao {
@@ -18,12 +20,15 @@ public class ReviewDaoJPA implements ReviewDao {
     @PersistenceContext
     private EntityManager em;
 
+    private final static int PAGE_QUANTITY = 10;
+
     @Override
     public Review create(int rating, String comment, Chef chef, User user, Timestamp date) {
         final Review review = new Review(rating, comment, chef, user, date);
         em.persist(review);
         return review;
     }
+
 
     @Override
     public List<Review> getReviewsByChef(Chef chef, int orderBy) {
@@ -43,6 +48,49 @@ public class ReviewDaoJPA implements ReviewDao {
         return query.setParameter("chef", chef).getResultList();
     }
 
+    @Override
+    public List<Review> getReviewsByChef(Chef chef, int orderBy, int page){
+        return getReviewsByIds(idsQueryBuilder(orderBy, chef, page),orderBy);
+    }
+
+    @Override
+    public boolean nextPage(Chef chef, int page){
+        return !idsQueryBuilder(0,chef,page+1).isEmpty();
+    }
+    private List<Review> getReviewsByIds(List<Integer> ids, int orderBy) {
+        TypedQuery<Review> query;
+        if(orderBy == -1){
+            query = em.createQuery("from Review r where r.id IN :list order by r.rating asc", Review.class);
+        } else if(orderBy == 1){
+            query = em.createQuery("from Review r where r.id IN :list order by r.rating desc", Review.class);
+        } else if(orderBy == 2){
+            query = em.createQuery("from Review r where r.id IN :list order by r.date desc", Review.class);
+        } else {
+            query = em.createQuery("from Review r where r.id IN :list", Review.class);
+        }
+        return query.setParameter("list", ids).getResultList();
+    }
+
+    private List<Integer> idsQueryBuilder(int orderBy, Chef chef, int page){
+        StringBuilder stringQuery = new StringBuilder("SELECT reviewid FROM review WHERE fk_chef = ");
+        stringQuery.append(chef.getId());
+        if(orderBy == -1){
+            stringQuery.append(" order by rating asc");
+        } else if(orderBy == 1){
+            stringQuery.append(" order by rating desc");
+        } else if(orderBy == 2){
+            stringQuery.append(" order by date desc");
+        }
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * PAGE_QUANTITY);
+        query.setMaxResults(PAGE_QUANTITY);
+
+        List<Object> idObjects = query.getResultList();
+
+        return idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+    }
     @Override
     public List<Review> getReviewsByUser(User user) {
         return em.createQuery("from Review r where r.user = :user", Review.class)

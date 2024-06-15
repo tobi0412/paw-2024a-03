@@ -12,7 +12,11 @@ public interface ReviewService {
 
     List<Review> getReviewsByChef(Chef chef, int orderBy);
 
+    List<Review> getReviewsByChef(Chef chef, int orderBy, int page);
+
     List<Review> getReviewsByUser(User user);
+
+    boolean nextPage(Chef chef, int page);
 
     /*
         * Returns the quantity of each rating for a chef, in the following order: 1,2,3,4,5
