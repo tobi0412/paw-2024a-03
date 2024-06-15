@@ -138,18 +138,18 @@
 
             <!-- TODO ORDER BY -->
             <div class="row 'align-items-center justify-content-end'">
-                <div class="col float-end text-end">
+                <div class="col float-end text-end mt-2">
                     <h6><spring:message code="main.landing.orderBy"/></h6>
                 </div>
                 <div class="col">
                     <div class="dropdown mb-2">
                         <button class="btn dropdown-toggle" id="ordenarPorDropdown" type="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
-<%--                            <c:if test="${rating == 1}"><spring:message code="main.landing.minPrice"/></c:if>--%>
-<%--                            <c:if test="${rating == -1}"><spring:message code="main.landing.maxPrice"/></c:if>--%>
-<%--                            <c:if test="${orderBy == 0}"><spring:message code="main.landing.select"/></c:if>--%>
-<%--                            <c:if test="${orderBy == 2}"><spring:message code="main.landingDish.minRating"/></c:if>--%>
-<%--                            <spring:message code="main.landingDish.maxRating"/></c:if>--%>
+                            <c:if test="${orderBy == 1}"><spring:message code="main.landingDish.maxRating"/></c:if>
+                            <c:if test="${orderBy == -1}"><spring:message code="main.landingDish.minRating"/></c:if>
+                            <c:if test="${orderBy == 0}"><spring:message code="main.landing.select"/></c:if>
+                            <c:if test="${orderBy == 2}"><spring:message code="chef.rating.mostRecent"/></c:if>
+
                         </button>
                         <ul class="dropdown-menu dropdown">
                             <li><a id="mayorPuntuacion"
@@ -163,8 +163,8 @@
                             ><spring:message code="chef.rating.minRating"/>
                             </a></li>
                             <li><a id="fechaReciente"
-                                   class="dropdown-item <c:if test="${orderBy == 1}"> active </c:if>"
-                                   onClick="updateURLParameter('orderBy', 1)"
+                                   class="dropdown-item <c:if test="${orderBy == 2}"> active </c:if>"
+                                   onClick="updateURLParameter('orderBy', 2)"
                             ><spring:message code="chef.rating.mostRecent"/>
                             </a></li>
                         </ul>
@@ -222,5 +222,14 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"
             integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
             crossorigin="anonymous"></script>
+<script>
+    function updateURLParameter(paramName, paramValue) {
+        var url = new URL(window.location.href);
+        var searchParams = new URLSearchParams(url.search);
+        searchParams.set(paramName, paramValue);
+        url.search = searchParams.toString();
+        window.location.href = url.toString();
+    }
+</script>
 </body>
 </html>

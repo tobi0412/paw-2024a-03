@@ -10,7 +10,7 @@ import java.util.List;
 public interface ReviewService {
     Review create(int rating, String comment, Chef chef, User user, Timestamp date);
 
-    List<Review> getReviewsByChef(Chef chef);
+    List<Review> getReviewsByChef(Chef chef, int orderBy);
 
     List<Review> getReviewsByUser(User user);
 

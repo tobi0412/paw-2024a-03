@@ -31,8 +31,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Review> getReviewsByChef(Chef chef) {
-        return reviewDao.getReviewsByChef(chef);
+    public List<Review> getReviewsByChef(Chef chef, int orderBy) {
+        return reviewDao.getReviewsByChef(chef, orderBy);
     }
 
     @Transactional(readOnly = true)

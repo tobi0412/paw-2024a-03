@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -25,10 +26,21 @@ public class ReviewDaoJPA implements ReviewDao {
     }
 
     @Override
-    public List<Review> getReviewsByChef(Chef chef) {
-        return em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != ''", Review.class)
-                .setParameter("chef", chef)
-                .getResultList();
+    public List<Review> getReviewsByChef(Chef chef, int orderBy) {
+        //-1: min rating first
+        //1: max rating first
+        //2: newest first
+        TypedQuery<Review> query;
+        if(orderBy == -1){
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating asc", Review.class);
+        } else if(orderBy == 1){
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating desc", Review.class);
+        } else if(orderBy == 2){
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.date desc", Review.class);
+        } else {
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != ''", Review.class);
+        }
+        return query.setParameter("chef", chef).getResultList();
     }
 
     @Override

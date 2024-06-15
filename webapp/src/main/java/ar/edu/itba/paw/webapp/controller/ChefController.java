@@ -234,14 +234,16 @@ public class ChefController extends AbstractController {
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "chef/rating/{chefId:\\d+}")
-    public ModelAndView chefRating(@PathVariable int chefId){
+    public ModelAndView chefRating(@PathVariable int chefId,
+                                   @RequestParam(value ="orderBy", required = false, defaultValue = "0") int orderBy){
         final ModelAndView mav = new ModelAndView("chef/rating");
         Chef chef = chefService.findChefById(chefId).orElseThrow(UserNotFoundException::new);
-        List<Review> reviews = reviewService.getReviewsByChef(chef);
+        List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy);
         int[] ratingQuantity = reviewService.getRatingQuantity(chef);
         mav.addObject("chef", chef);
         mav.addObject("reviews", reviews);
         mav.addObject("ratingQuantity", ratingQuantity);
+        mav.addObject("orderBy", orderBy);
         System.out.println("Rating quantity: "+ Arrays.toString(ratingQuantity));
         return mav;
     }

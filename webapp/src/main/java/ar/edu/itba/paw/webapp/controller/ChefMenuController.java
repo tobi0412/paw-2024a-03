@@ -73,9 +73,9 @@ public class ChefMenuController extends AbstractController{
 
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         Chef chef = chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
-        List<Review> reviews = reviewService.getReviewsByChef(chef);
+//        List<Review> reviews = reviewService.getReviewsByChef(chef);
         mav.addObject("user",chef);
-        mav.addObject("reviews",reviews);
+//        mav.addObject("reviews",reviews);
 
         Category[] categories = null;
         if(category != null) {
