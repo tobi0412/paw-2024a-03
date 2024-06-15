@@ -13,132 +13,161 @@
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
     <style>
-        .row{
+        .row {
             --bs-gutter-x: none;
         }
 
         .header {
-            transition: none !important;
+            background-color: #5581cf;
+            color: white;
+            padding: 10px;
+            margin-bottom: 0;
+        }
+
+        .header h5 {
+            margin: 0;
+            color: white;
+            line-height: 1.5;
         }
 
         .header:hover {
             transform: none !important;
             box-shadow: none !important;
         }
+
+        .list-group-item {
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .col-3-padding {
+            padding-right: 20px;
+        }
+
+        .header h5 {
+            margin: 0;
+        }
+
+        .col-2 {
+            text-align: right;
+        }
+
+        .button-outline {
+            padding: 8px 16px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff0101;
+            background-color: #fff !important;
+            border-color: #ff0101;
+            border-radius: 5px !important;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-    <div class="row">
-        <div class="col-3">
-            <div class="card" style="margin:20px;">
-                <c:url var="goToChef" value="/chefMenu/${order.chef.id}" />
-                <div class="card-body text-center" onclick="window.location='${goToChef}'" style="cursor:pointer">
-                    <h2 class="card-title"><spring:message arguments="${order.chef.name}" code="order.orderDetail.chef"/></h2>
-                    <c:url value="/getImage/${order.chef.fkImage}" var="chefImageUrl" />
-                    <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
-                    <p>${order.chef.description}</p>
-                    <hr/>
-                    <h5><b>${order.chef.address}</b></h5>
-
+<div class="row">
+    <div class="col-3 col-3-padding">
+        <div class="card" style="margin:20px;">
+            <c:url var="goToChef" value="/chefMenu/${order.chef.id}" />
+            <div class="card-body text-center" onclick="window.location='${goToChef}'" style="cursor:pointer">
+                <h2 class="card-title"><spring:message arguments="${order.chef.name}" code="order.orderDetail.chef"/></h2>
+                <c:url value="/getImage/${order.chef.fkImage}" var="chefImageUrl" />
+                <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
+                <p>${order.chef.description}</p>
+                <hr/>
+                <h5><b>${order.chef.address}</b></h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-6" style="margin-top:20px">
+        <div class="product d-flex justify-content-center header">
+            <div class="d-flex w-100 justify-content-between">
+                <div class="col-7" style="text-align: left">
+                    <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
+                </div>
+                <div class="col-3" style="text-align: left">
+                    <b><h5><spring:message code="order.saleDetail.quantity"/></h5></b>
+                </div>
+                <div class="col-2">
+                    <b><h5><spring:message code="order.saleDetail.subtotal"/></h5></b>
                 </div>
             </div>
         </div>
-        <div class="col-6" style="margin-top:20px">
-            <div class="product d-flex justify-content-center header" style="background-color: #5581cf; color: white">
-                <div class="d-flex w-100 justify-content-between" >
-                    <div class="col-7" style="text-align: left">
-                        <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
-                    </div>
-                    <div class="col-3" style="text-align: left">
-                        <b><h5><spring:message code="order.saleDetail.quantity"/></h5></b>
-                    </div>
-                    <div class="col-2" style="text-align: left">
-                        <b><h5><spring:message code="order.saleDetail.total"/></h5></b>
+        <div class="list-group">
+            <c:set var="totalPrice" value="0"/>
+            <c:forEach var="order" items="${orderDetails}">
+                <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
+                <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                    <div class="d-flex w-100 justify-content-between">
+                        <div class="col-7" style="text-align: left;">
+                            <h5 class="mb-1">${order.dishName}</h5>
+                        </div>
+                        <div class="col-3">
+                            <h6>${order.quantity}</h6>
+                        </div>
+                        <div class="col-2">
+                            <h6>$${order.dish.price * order.quantity}</h6>
+                        </div>
+                        <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
                     </div>
                 </div>
-            </div>
-            <br/>
-            <div class="list-group">
-                <c:set var="totalPrice" value="0"/>
-                <c:forEach var="order" items="${orderDetails}">
-                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
-                    <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                        <div class="d-flex w-100 justify-content-evenly">
-                            <div class="col-7" style="text-align: left;">
-                                <h5 class="mb-1">${order.dishName}</h5>
-                            </div>
-                            <div class="col-3">
-                                <h6>${order.quantity}</h6>
-                            </div>
-                            <div class="col-2">
-                                <h6>$${order.dish.price * order.quantity}</h6>
-                            </div>
-                            <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
-                        </div>
+            </c:forEach>
+            <h3 style="text-align: right;"><spring:message code="order.orderDetail.total"/> $${totalPrice}</h3>
+            <c:url var="goBack" value="/profile/myOrders/"/>
+            <div class="row">
+                <div class="position-relative">
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <a href="${goBack}">
+                            <button class="button-outline text-center mt-4"><spring:message code="order.orderDetail.backToMyOrders"/></button>
+                        </a>
                     </div>
-                </c:forEach>
-                <h3>Total: $${totalPrice}</h3>
-                <c:url var="goBack" value="/profile/myOrders/"/>
-                    <div class="row">
-                        <div class="position-relative">
-                            <div class="position-absolute top-50 start-50 translate-middle">
-                                <a href="${goBack}">
-                                    <button class="button2 text-center mt-4" style="width:min-content"><spring:message  code="order.goBack"/></button>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-            </div>
-    </div>
-        <div class="col-3" style="margin-top: 20px">
-            <div class="card">
-                <h4>Metodo de pago</h4>
-                <div class="card-body text-center">
-                    <c:if test="${order.paymentMethod.code == 1}">
-                        <h6><spring:message code="order.orderDetail.cash"/></h6>
-                    </c:if>
-                    <c:if test="${order.paymentMethod.code == 2}">
-
-                        <h6><spring:message code="order.orderDetail.transfer"/></h6>
-                        <br/>
-                        <c:if test="${order.paid == true}">
-                            <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
-                        </c:if>
-                        <c:if test="${order.status.code eq 2}">
-                            <h6><spring:message code="order.orderDetail.cantPay"/></h6>
-                        </c:if>
-                        <c:if test="${order.status.code eq 4}">
-                            <h6>CBU: ${order.chef.cbu}</h6>
-
-                            <c:if test="${order.paid == false}">
-                                <p><spring:message code="order.orderDetail.isNotPaid"/></p>
-                                <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>
-                                <form:form action="${reg}" method="post" modelAttribute="UploadPaymentForm" enctype="multipart/form-data">
-                                    <div class="row">
-                                        <label for="image"><spring:message code="dish.createDish.photo"/></label>
-                                        <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png"/>
-                                        <form:errors path="image" element="p" cssClass="error" />
-                                    </div>
-
-
-                                    <div class="row">
-                                        <div class="col text-center">
-                                            <input type="submit" class="button2 mt-5" value=<spring:message code="order.orderDetail.upload"/>>
-                                        </div>
-                                    </div>
-                                </form:form>
-                            </c:if>
-                        </c:if>
-                    </c:if>
                 </div>
             </div>
         </div>
     </div>
-
-
-        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
-
+    <div class="col-3" style="margin-top: 20px; padding-left: 20px; padding-right: 20px;">
+        <div class="card">
+            <h4 style="text-align: center; margin-top: 10px" ><spring:message code="order.orderDetail.paymentMethod"/></h4>
+            <div class="card-body text-center">
+                <c:if test="${order.paymentMethod.code == 1}">
+                    <h6><spring:message code="order.orderDetail.cash"/></h6>
+                </c:if>
+                <c:if test="${order.paymentMethod.code == 2}">
+                    <h6><spring:message code="order.orderDetail.transfer"/></h6>
+                    <br/>
+                    <c:if test="${order.paid == true}">
+                        <p><b><spring:message code="order.orderDetail.isPaid"/></b></p>
+                    </c:if>
+                    <c:if test="${order.status.code eq 2}">
+                        <h6><spring:message code="order.orderDetail.cantPay"/></h6>
+                    </c:if>
+                    <c:if test="${order.status.code eq 4}">
+                        <h6>CBU: ${order.chef.cbu}</h6>
+                        <c:if test="${order.paid == false}">
+                            <p><spring:message code="order.orderDetail.isNotPaid"/></p>
+                            <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>
+                            <form:form action="${reg}" method="post" modelAttribute="UploadPaymentForm" enctype="multipart/form-data">
+                                <div class="row">
+                                    <label for="image"><spring:message code="dish.createDish.photo"/></label>
+                                    <form:input path="image" id="image" name="image" type="file" accept=".jpg, .jpeg, .png"/>
+                                    <form:errors path="image" element="p" cssClass="error" />
+                                </div>
+                                <div class="row">
+                                    <div class="col text-center">
+                                        <input type="submit" class="button2 mt-5" value=<spring:message code="order.orderDetail.upload"/>>
+                                    </div>
+                                </div>
+                            </form:form>
+                        </c:if>
+                    </c:if>
+                </c:if>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 </body>
 </html>

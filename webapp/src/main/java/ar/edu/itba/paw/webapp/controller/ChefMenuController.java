@@ -134,6 +134,10 @@ public class ChefMenuController extends AbstractController{
                                   @PathVariable("chef")int chefId,
                                   HttpServletRequest request) {
 
+        if(j.length() <2){
+            return new ModelAndView("redirect:/chefMenu/"+chefId);
+        }
+
         Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
         User current = getCurrentUser();
         if(current == null || chef == null) {
@@ -172,6 +176,9 @@ public class ChefMenuController extends AbstractController{
     public ModelAndView makeOrderRating(@ModelAttribute("json") String j,
                                         @PathVariable("chef")int chefId,
                                         HttpServletRequest request) {
+        if(j.length() <2){
+            return new ModelAndView("redirect:/chef/rating/"+chefId);
+        }
         Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
         User current = getCurrentUser();
         if(current == null || chef == null) {
