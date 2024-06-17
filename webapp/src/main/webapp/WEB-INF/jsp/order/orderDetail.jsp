@@ -11,6 +11,8 @@
     <link href="${cssDishUrl}" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Bitter&display=swap" rel="stylesheet">
+    <link  href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet"><!-- Bootstrap is required -->
+    <link  href="https://cdn.jsdelivr.net/npm/bootstrap-steps@%5E1.0/dist/bootstrap-steps.min.css" rel="stylesheet">
     <%@ include file="../components/favicon.jsp" %>
     <style>
         .row {
@@ -82,46 +84,71 @@
         </div>
     </div>
     <div class="col-6" style="margin-top:20px">
-        <div class="product d-flex justify-content-center header">
-            <div class="d-flex w-100 justify-content-between">
-                <div class="col-7" style="text-align: left">
-                    <b><h5><spring:message code="order.saleDetail.dishName"/></h5></b>
-                </div>
-                <div class="col-3" style="text-align: left">
-                    <b><h5><spring:message code="order.saleDetail.quantity"/></h5></b>
-                </div>
-                <div class="col-2">
-                    <b><h5><spring:message code="order.saleDetail.subtotal"/></h5></b>
-                </div>
-            </div>
+        <div class="row">
+            <ul class="steps">
+                <li class="step step-success">
+                    <div class="step-content">
+                        <span class="step-circle">1</span>
+                        <span class="step-text" style="width: 85px"><spring:message code="order.orderDetail.Confirmed"/></span>
+                    </div>
+                </li>
+                <li class="step step-active">
+                    <div class="step-content">
+                        <span class="step-circle">2</span>
+                        <span class="step-text" style="width: 75px; align-content: center"><spring:message code="order.orderDetail.Pickup"/></span>
+
+                    </div>
+                </li>
+                <li class="step">
+                    <div class="step-content">
+                        <span class="step-circle">3</span>
+                        <span class="step-text"><spring:message code="order.orderDetail.Finished"/></span>
+                    </div>
+                </li>
+            </ul>
         </div>
-        <div class="list-group">
-            <c:set var="totalPrice" value="0"/>
-            <c:forEach var="order" items="${orderDetails}">
-                <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
-                <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
-                    <div class="d-flex w-100 justify-content-between">
-                        <div class="col-7" style="text-align: left;">
-                            <h5 class="mb-1">${order.dishName}</h5>
-                        </div>
-                        <div class="col-3">
-                            <h6>${order.quantity}</h6>
-                        </div>
-                        <div class="col-2">
-                            <h6>$${order.dish.price * order.quantity}</h6>
-                        </div>
-                        <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
+        <div class="row">
+            <div class="product d-flex justify-content-center header">
+                <div class="d-flex w-100 justify-content-between">
+                    <div class="col-7" style="text-align: left">
+                        <h5><spring:message code="order.saleDetail.dishName"/></h5>
+                    </div>
+                    <div class="col-3" style="text-align: left">
+                        <h5><spring:message code="order.saleDetail.quantity"/></h5>
+                    </div>
+                    <div class="col-2">
+                        <h5><spring:message code="order.saleDetail.subtotal"/></h5>
                     </div>
                 </div>
-            </c:forEach>
-            <h3 style="text-align: right;"><spring:message code="order.orderDetail.total"/> $${totalPrice}</h3>
-            <c:url var="goBack" value="/profile/myOrders/"/>
-            <div class="row">
-                <div class="position-relative">
-                    <div class="position-absolute top-50 start-50 translate-middle">
-                        <a href="${goBack}">
-                            <button class="button-outline text-center mt-4"><spring:message code="order.orderDetail.backToMyOrders"/></button>
-                        </a>
+            </div>
+            <div class="list-group">
+                <c:set var="totalPrice" value="0"/>
+                <c:forEach var="order" items="${orderDetails}">
+                    <c:url var="goToSelectedDish" value="/dish/showSelectedDish/${order.dish.id}" />
+                    <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div class="col-7" style="text-align: left;">
+                                <h5 class="mb-1">${order.dishName}</h5>
+                            </div>
+                            <div class="col-3">
+                                <h6>${order.quantity}</h6>
+                            </div>
+                            <div class="col-2">
+                                <h6>$${order.dish.price * order.quantity}</h6>
+                            </div>
+                            <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
+                        </div>
+                    </div>
+                </c:forEach>
+                <h3 style="text-align: right;"><spring:message code="order.orderDetail.total"/> $${totalPrice}</h3>
+                <c:url var="goBack" value="/profile/myOrders/"/>
+                <div class="row">
+                    <div class="position-relative">
+                        <div class="position-absolute top-50 start-50 translate-middle">
+                            <a href="${goBack}">
+                                <button class="button-outline text-center mt-4"><spring:message code="order.orderDetail.backToMyOrders"/></button>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
