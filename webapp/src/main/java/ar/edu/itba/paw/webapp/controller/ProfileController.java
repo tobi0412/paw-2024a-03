@@ -56,15 +56,18 @@ public class ProfileController extends AbstractController{
         return mav;
     }
 
+    // TODO: poner eso msjs de error, cdo esten en el jsp descomentar xq si lo descomentamos ahora se rompe
     @RequestMapping(method = RequestMethod.POST, path ="/profile/registerChef")
     public ModelAndView registerChef(@Valid @ModelAttribute("ChefForm") ChefForm form,
                                      final BindingResult errors) throws IOException {
         User current = getCurrentUser();
         if(!form.isCash() && !form.isTransfer()){
-            errors.rejectValue("selectPaymentMethod", "no.method", "Debe elegir un metodo de pago");
+            //errors.rejectValue("selectPaymentMethod", "no.method", "Debe elegir un metodo de pago");
+            return registerChef(form);
         }
         if(form.isTransfer() && form.getCbu().isEmpty()){
-            errors.rejectValue("noCBU", "no.cbu", "Debe ingresar su CBU");
+//            errors.rejectValue("noCBU", "no.cbu", "Debe ingresar su CBU");
+            return registerChef(form);
         }
         if(errors.hasErrors()) {
             return registerChef(form);

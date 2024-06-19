@@ -53,7 +53,7 @@
 
                 <div class="row">
                     <div class="col text-center">
-                        <input type="submit" class="button2" value=<spring:message code="main.createUser.send"/>>
+                        <input type="submit" class="button2" value=<spring:message code="profile.editProfile.saveChanges"/>>
                     </div>
                 </div>
             </form:form>

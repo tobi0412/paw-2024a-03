@@ -88,7 +88,7 @@
         <div class="row">
             <div class="position-relative">
                 <div class="position-absolute top-50 start-50 translate-middle">
-                    <input type="submit" class="button" value=<spring:message code="main.createUser.send"/>>
+                    <input type="submit" class="button" value=<spring:message code="main.createUser.register"/>>
                 </div>
             </div>
         </div>

@@ -26,12 +26,23 @@
                             <spring:message code="chef.mySales.transfer"/>
                         </span>
                     </c:if>
-                    <h6><spring:message code='chef.myPaidOrders.dishesOrdered'/></h6>
-                    <ul class="list-group list-group-flush list-with-dots">
-                        <c:forEach var="subItem" items="${sale.details}">
-                            <li class="list-group-item"><span class="dot"></span> <b>${subItem.quantity}</b> ${subItem.dishName}</li>
-                        </c:forEach>
-                    </ul>
+                    <c:set var="itemCount" value="0"/>
+                    <c:set var="totalPrice" value="0"/>
+                    <c:forEach var="subItem" items="${sale.details}">
+                        <c:set var="itemCount" value="${itemCount + subItem.quantity}"/>
+                        <c:set var="totalPrice" value="${totalPrice + (subItem.dish.price * subItem.quantity)}"/>
+                    </c:forEach>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-list-ul"></i> <b>${itemCount}</b> <spring:message code="chef.myPaidOrders.dishes"/>
+                            </h5>
+                            <h5 class="mb-0">
+                                <i class="bi bi-currency-dollar"></i> ${totalPrice}
+                            </h5>
+                        </div>
+                    </div>
+                    <br/>
                 </div>
             </div>
         </div>

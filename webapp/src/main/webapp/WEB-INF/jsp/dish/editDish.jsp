@@ -134,7 +134,7 @@
 
             <div class="row">
                 <div class="col text-center">
-                    <input type="submit" class="button2" value="<spring:message code="dish.updateDish.send"/> ">
+                    <input type="submit" class="button2" value="<spring:message code="dish.updateDish.save"/> ">
                 </div>
             </div>
     </form:form>

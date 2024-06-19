@@ -79,7 +79,7 @@
                         <form:errors  element="p" cssClass="error"/>
                     </div>
                     <div class="d-flex justify-content-center mt-4">
-                        <input type="submit" class="button2" value="<spring:message code="dish.createDish.send"/>">
+                        <input type="submit" class="button2" value="<spring:message code="profile.changePass.save"/>">
                     </div>
                 </form:form>
                 <div class="row">

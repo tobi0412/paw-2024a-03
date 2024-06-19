@@ -32,7 +32,6 @@ public class ChefMenuController extends AbstractController{
     private final CategoryService categoryService;
     private final OrderService orderService;
     private final OrderDetailsService orderDetailsService;
-    private final ReviewService reviewService;
 
     @Autowired
     public ChefMenuController(final DishService dishService,
@@ -40,13 +39,11 @@ public class ChefMenuController extends AbstractController{
                               final OrderService orderService,
                               final ChefService chefService,
                               final UserService userService,
-                              final ReviewService reviewService,
                               final OrderDetailsService orderDetailsService) {
         super(userService, chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.orderService = orderService;
-        this.reviewService = reviewService;
         this.orderDetailsService = orderDetailsService;
     }
 

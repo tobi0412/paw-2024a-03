@@ -94,7 +94,7 @@
 
         <div class="row">
             <div class="col text-center">
-                <input type="submit" class="button2 mt-5" value=<spring:message code="main.createUser.send"/>>
+                <input type="submit" class="button2 mt-5" value=<spring:message code="main.registerChef.save"/>>
             </div>
         </div>
     </form:form>
