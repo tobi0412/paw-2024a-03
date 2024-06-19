@@ -206,7 +206,11 @@
                                     </c:if>
                                 </div>
                                 <div class="col-auto">
-                                    <small class="text-muted"><fmt:formatDate value="${review.date}" pattern="dd/MM/yyyy" /></small>
+                                    <small class="text-muted">
+                                        <fmt:parseDate value="${review.date}" pattern="yyyy-MM-dd" var="parsedDate"/>
+                                        <fmt:formatDate value="${parsedDate}" pattern="MM-dd-yyyy" var="formattedDate"/>
+                                        <c:out value="${formattedDate}"/>
+                                    </small>
                                 </div>
                             </div>
                             <h6 class="card-subtitle mb-2 text-muted">${review.user.name}</h6>
