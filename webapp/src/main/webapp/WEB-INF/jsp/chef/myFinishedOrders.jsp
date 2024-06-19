@@ -12,9 +12,14 @@
         <div class="col">
             <div class="card h-100" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'">
                 <div class="card-body">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h5 class="card-title mb-1">${sale.user.name}</h5>
-                        <small class="text-muted"><fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" /></small>
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <h6 class="card-title mb-1">${sale.user.name}</h6>
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i>
+                            <fmt:parseDate value="${sale.date}" pattern="yyyy-MM-dd" var="parsedDate"/>
+                            <fmt:formatDate value="${parsedDate}" pattern="MM-dd-yyyy" var="formattedDate"/>
+                            <c:out value="${formattedDate}"/>
+                        </small>
                     </div>
                     <c:if test="${sale.paymentMethod.code == 1}">
                         <span class="badge bg-success">

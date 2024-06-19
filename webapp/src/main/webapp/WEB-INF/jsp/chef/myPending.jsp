@@ -16,7 +16,9 @@
                         <h6 class="card-title mb-1">${sale.user.name}</h6>
                         <small class="text-muted">
                             <i class="bi bi-clock"></i>
-                            <fmt:formatDate value="${sale.date}" pattern="HH:mm dd/MM/yyyy" />
+                            <fmt:parseDate value="${sale.date}" pattern="yyyy-MM-dd" var="parsedDate"/>
+                            <fmt:formatDate value="${parsedDate}" pattern="MM-dd-yyyy" var="formattedDate"/>
+                            <c:out value="${formattedDate}"/>
                         </small>
                     </div>
                     <c:if test="${sale.paymentMethod.code == 1}">

@@ -9,7 +9,7 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,7 +23,7 @@ public class OrderDaoJPA implements OrderDao {
 
     private final static int ORDER_QUANTITY = 12;
     @Override
-    public Order create(User user, Chef chef, Timestamp date) {
+    public Order create(User user, Chef chef, LocalDateTime date) {
         final Order order = new Order(user, chef, date, OrderStatus.PENDING_CONFIRMATION ,null,PaymentMethod.UNDEFINED,false,false,null, false);
         em.persist(order);
         return order;

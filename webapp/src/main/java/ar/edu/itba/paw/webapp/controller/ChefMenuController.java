@@ -23,6 +23,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Controller
@@ -152,8 +153,7 @@ public class ChefMenuController extends AbstractController{
                 throw new InvalidOrderException();
             }
         }
-        Instant instant = Instant.now();
-        Timestamp time = Timestamp.from(instant);
+        LocalDateTime time = LocalDateTime.now();
         Order order =orderService.create(current, chef, time, dishIds,cantidades);
         return confirmedOrder(order.getIdOrder());
     }
@@ -193,8 +193,7 @@ public class ChefMenuController extends AbstractController{
                 throw new InvalidOrderException();
             }
         }
-        Instant instant = Instant.now();
-        Timestamp time = Timestamp.from(instant);
+        LocalDateTime time = LocalDateTime.now();
         Order order =orderService.create(current, chef, time, dishIds,cantidades);
         return new ModelAndView("redirect:/chef/rating/"+chef.getId());
     }

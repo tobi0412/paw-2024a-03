@@ -2,15 +2,14 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 public interface OrderDao {
-    Order create(User user, Chef chef, Timestamp date);
+    Order create(User user, Chef chef, LocalDateTime date);
 
     List<Order> getOrders(User user, int page);
 

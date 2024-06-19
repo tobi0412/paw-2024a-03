@@ -58,7 +58,7 @@
                     <spring:message code="image" var="noImage"/>
                     <c:url value="/getImage/${chef.fkImage}" var="chefImageUrl"/>
                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}"
-                         style="height: 200px; width: auto;">
+                         style="height: 150px; width: auto;">
                     <p>${chef.description}</p>
                     <div class="col">
                         <button id="compartirBtn" class="button-outline">

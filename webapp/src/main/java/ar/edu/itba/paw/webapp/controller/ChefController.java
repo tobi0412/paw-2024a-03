@@ -239,7 +239,7 @@ public class ChefController extends AbstractController {
     public ModelAndView chefRating(@PathVariable int chefId,
                                    @RequestParam(value ="orderBy", required = false, defaultValue = "0") int orderBy
                                    ){
-        return chefRating(chefId,1,orderBy);
+        return new ModelAndView("redirect:/chef/rating/"+chefId+"/1");
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/chef/rating/{chefId:\\d+}/{page:\\d+}")

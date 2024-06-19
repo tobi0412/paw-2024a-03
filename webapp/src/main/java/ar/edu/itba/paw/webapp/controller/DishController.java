@@ -26,6 +26,7 @@ import java.io.UnsupportedEncodingException;
 import java.security.Principal;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -100,8 +101,7 @@ public class DishController extends AbstractController{
         if(error.hasErrors()){
             return showSelectedDish(dishId,form);
         }
-        Instant instant = Instant.now();
-        Timestamp time = Timestamp.from(instant);
+        LocalDateTime time = LocalDateTime.now();
         Order order = orderService.create(current,d.getChef(), time,dishId,form.getCant());
         return new ModelAndView("redirect:/chefMenu/confirmedOrder/"+order.getIdOrder());
 

@@ -98,14 +98,8 @@ public class ChefServiceImpl implements ChefService {
     @Override
     public void rateChef(Chef chef, int rating, String comment, User user) {
         chefDao.rateChef(chef, rating);
-//        if(comment.isEmpty()){
-//            return;
-//        }else {
-//            Instant instant = Instant.now();
-//            Timestamp time = Timestamp.from(instant);
-            LocalDateTime time = LocalDateTime.now();
-            reviewService.create(rating, comment, chef, user, time);
-//        }
+        LocalDateTime time = LocalDateTime.now();
+        reviewService.create(rating, comment, chef, user, time);
     }
 
 }

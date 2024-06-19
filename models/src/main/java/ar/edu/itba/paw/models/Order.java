@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -24,7 +25,7 @@ public class Order {
     private Chef chef;
 
     @Column(nullable = false)
-    private Timestamp date;
+    private LocalDateTime date;
 
     @Column(name="fk_code_payment", nullable = false)
     @Enumerated(EnumType.ORDINAL)
@@ -53,7 +54,7 @@ public class Order {
         // Just for Hibernate
     }
 
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment, boolean rated) {
+    public Order(User user, Chef chef, LocalDateTime date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment, boolean rated) {
         this.user = user;
         this.chef = chef;
         this.date = date;
@@ -65,11 +66,11 @@ public class Order {
         this.fkImagePayment=fkImagePayment;
         this.rated = rated;
     }
-    public Order(User user, Chef chef, Timestamp date, OrderStatus status,PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment) {
+    public Order(User user, Chef chef, LocalDateTime date, OrderStatus status,PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment) {
         new Order(user,chef,date,status,null,paymentMethod,paid,confirmed,fkImagePayment, false);
     }
 
-    public Order(User user, Chef chef, Timestamp date,OrderStatus status){
+    public Order(User user, Chef chef, LocalDateTime date,OrderStatus status){
         new Order(user,chef,date,status,null,false,false,null);
     }
 
@@ -85,7 +86,7 @@ public class Order {
         return chef;
     }
 
-    public Timestamp getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 

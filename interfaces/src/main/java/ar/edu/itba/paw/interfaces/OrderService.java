@@ -7,16 +7,16 @@ import ar.edu.itba.paw.models.User;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 public interface OrderService {
-    Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants);
+    Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants);
 
-    Order create(User user, Chef chef, Timestamp date, int idDish, int cant);
+    Order create(User user, Chef chef, LocalDateTime date, int idDish, int cant);
 
     List<Order> getOrders(User user, int page);
 

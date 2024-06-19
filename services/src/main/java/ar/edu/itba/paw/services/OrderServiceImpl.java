@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -35,7 +35,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order create(User user, Chef chef, Timestamp date, int[] idDish, int[] cants) {
+    public Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(user.getId())
                 .addArgument(chef.getId())
@@ -48,7 +48,7 @@ public class OrderServiceImpl implements OrderService {
     }
     @Transactional (readOnly = false)
     @Override
-    public Order create( User user, Chef chef, Timestamp date, int idDish, int cants) {
+    public Order create( User user, Chef chef, LocalDateTime date, int idDish, int cants) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
                 .addArgument(user)
                 .addArgument(chef)
