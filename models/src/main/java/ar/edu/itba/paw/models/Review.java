@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 @Entity
 public class Review {
@@ -26,13 +26,13 @@ public class Review {
     private User user;
 
     @Column(name="date", nullable = false)
-    private Timestamp date;
+    private LocalDateTime date;
 
     public Review(){
         // Just for Hibernate
     }
 
-    public Review(int rating, String comment, Chef chef, User user, Timestamp date){
+    public Review(int rating, String comment, Chef chef, User user, LocalDateTime date){
         this.rating = rating;
         this.comment = comment;
         this.chef = chef;
@@ -60,7 +60,7 @@ public class Review {
         return user;
     }
 
-    public Timestamp getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 }

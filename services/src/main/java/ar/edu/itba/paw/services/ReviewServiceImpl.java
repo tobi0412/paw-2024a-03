@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -24,7 +24,7 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = false)
     @Override
-    public Review create(int rating, String comment, Chef chef, User user, Timestamp date) {
+    public Review create(int rating, String comment, Chef chef, User user, LocalDateTime date) {
         Review review = reviewDao.create(rating, comment, chef, user, date);
         return review;
     }

@@ -10,7 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,7 +23,7 @@ public class ReviewDaoJPA implements ReviewDao {
     private final static int PAGE_QUANTITY = 10;
 
     @Override
-    public Review create(int rating, String comment, Chef chef, User user, Timestamp date) {
+    public Review create(int rating, String comment, Chef chef, User user, LocalDateTime date) {
         final Review review = new Review(rating, comment, chef, user, date);
         em.persist(review);
         return review;

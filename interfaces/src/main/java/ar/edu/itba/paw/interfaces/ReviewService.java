@@ -4,11 +4,11 @@ import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.models.User;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ReviewService {
-    Review create(int rating, String comment, Chef chef, User user, Timestamp date);
+    Review create(int rating, String comment, Chef chef, User user, LocalDateTime date);
 
     List<Review> getReviewsByChef(Chef chef, int orderBy);
 
