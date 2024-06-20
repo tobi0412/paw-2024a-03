@@ -30,23 +30,6 @@ public class ReviewDaoJPA implements ReviewDao {
     }
 
 
-    @Override
-    public List<Review> getReviewsByChef(Chef chef, int orderBy) {
-        //-1: min rating first
-        //1: max rating first
-        //2: newest first
-        TypedQuery<Review> query;
-        if(orderBy == -1){
-            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating asc", Review.class);
-        } else if(orderBy == 1){
-            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating desc", Review.class);
-        } else if(orderBy == 2){
-            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.date desc", Review.class);
-        } else {
-            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != ''", Review.class);
-        }
-        return query.setParameter("chef", chef).getResultList();
-    }
 
     @Override
     public List<Review> getReviewsByChef(Chef chef, int orderBy, int page){
@@ -57,6 +40,7 @@ public class ReviewDaoJPA implements ReviewDao {
     public boolean nextPage(Chef chef, int page){
         return !idsQueryBuilder(0,chef,page+1).isEmpty();
     }
+
     private List<Review> getReviewsByIds(List<Integer> ids, int orderBy) {
         TypedQuery<Review> query;
         if(orderBy == -1){
@@ -72,7 +56,7 @@ public class ReviewDaoJPA implements ReviewDao {
     }
 
     private List<Integer> idsQueryBuilder(int orderBy, Chef chef, int page){
-        StringBuilder stringQuery = new StringBuilder("SELECT reviewid FROM review WHERE fk_chef = ");
+        StringBuilder stringQuery = new StringBuilder("SELECT reviewid FROM review WHERE comment IS NOT NULL AND comment != '' AND fk_chef = ");
         stringQuery.append(chef.getId());
         if(orderBy == -1){
             stringQuery.append(" order by rating asc");
@@ -109,4 +93,25 @@ public class ReviewDaoJPA implements ReviewDao {
         }
         return toReturn;
     }
+
+
+    // Creo q no se usa
+    @Override
+    public List<Review> getReviewsByChef(Chef chef, int orderBy) {
+        //-1: min rating first
+        //1: max rating first
+        //2: newest first
+        TypedQuery<Review> query;
+        if(orderBy == -1){
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating asc", Review.class);
+        } else if(orderBy == 1){
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating desc", Review.class);
+        } else if(orderBy == 2){
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.date desc", Review.class);
+        } else {
+            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != ''", Review.class);
+        }
+        return query.setParameter("chef", chef).getResultList();
+    }
+
 }
