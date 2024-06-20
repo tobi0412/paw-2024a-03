@@ -89,10 +89,32 @@
                         </c:if>
                     </div>
                     <div class="col-2">
-                        <span class="badge rounded-pill bg-dark align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        <c:if test="${order.status.code eq 2}">
+                            <span class="badge rounded-pill bg-warning align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        </c:if>
+                        <c:if test="${order.status.code eq 3}">
+                            <span class="badge rounded-pill bg-danger align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        </c:if>
+                        <c:if test="${order.status.code eq 4}">
+                            <span class="badge rounded-pill bg-info align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        </c:if>
+                        <c:if test="${order.status.code eq 5}">
+                            <span class="badge rounded-pill bg-dark align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        </c:if>
+                        <c:if test="${order.status.code eq 6}">
+                            <span class="badge rounded-pill bg-success align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        </c:if>
+                        <c:if test="${order.status.code eq 7}">
+                            <span class="badge rounded-pill bg-secondary align-middle"><spring:message code="orderStatus.${order.status.status}"/></span>
+                        </c:if>
+
                     </div>
                     <div class="col-2">
-                        <small><fmt:formatDate value="${order.date}" pattern="HH:mm dd/MM/yyyy" /></small>
+                        <small class="text-muted">
+                            <fmt:parseDate value="${order.date}" pattern="yyyy-MM-dd" var="parsedDate"/>
+                            <fmt:formatDate value="${parsedDate}" pattern="MM-dd-yyyy" var="formattedDate"/>
+                            <c:out value="${formattedDate}"/>
+                        </small>
                     </div>
                     <div class="col-2">
                         <c:if test="${order.paid == false and order.paymentMethod.code eq 2 and order.status.code eq 4}">

@@ -83,28 +83,104 @@
             </div>
         </div>
     </div>
+    <!--
+        Pendiente de confirmación: 1
+        Confirmado: 3
+        Pago realizado: 4
+        listo para retirar: 5
+        Finalizado: 6
+     -->
     <div class="col-6" style="margin-top:20px">
         <div class="row">
             <ul class="steps">
-                <li class="step step-success">
-                    <div class="step-content">
-                        <span class="step-circle">1</span>
-                        <span class="step-text" style="width: 85px"><spring:message code="order.orderDetail.Confirmed"/></span>
-                    </div>
-                </li>
-                <li class="step step-active">
-                    <div class="step-content">
-                        <span class="step-circle">2</span>
-                        <span class="step-text" style="width: 75px; align-content: center"><spring:message code="order.orderDetail.Pickup"/></span>
+                <!-- Pendiente de confirmacion -->
+                <c:if test="${order.status.code eq 2}">
+                    <li class="step step-active">
+                        <div class="step-content">
+                            <span class="step-circle">1</span>
+                            <span class="step-text" style="width: 85px"><spring:message code="order.orderDetail.Pending"/></span>
+                        </div>
+                    </li>
+                    <li class="step">
+                        <div class="step-content">
+                            <span class="step-circle">2</span>
+                            <span class="step-text" style="width: 75px; align-content: center"><spring:message code="order.orderDetail.Pickup"/></span>
 
+                        </div>
+                    </li>
+                    <li class="step">
+                        <div class="step-content">
+                            <span class="step-circle">3</span>
+                            <span class="step-text"><spring:message code="order.orderDetail.Finished"/></span>
+                        </div>
+                    </li>
+                </c:if>
+                <c:if test="${order.status.code eq 3}">
+                    <h5 class="step-text" style="color:red;"><spring:message code="order.orderDetail.Rejected"/></h5>
+                </c:if>
+                <!-- Confirmado -->
+                <c:if test="${order.status.code eq 4}">
+                    <li class="step step-success">
+                        <div class="step-content">
+                        <span class="step-circle">1</span>
+                        <span class="step-text" style="width: 90px; padding-right: 5px;"><spring:message code="order.orderDetail.Confirmed"/></span>
                     </div>
-                </li>
-                <li class="step">
-                    <div class="step-content">
-                        <span class="step-circle">3</span>
-                        <span class="step-text"><spring:message code="order.orderDetail.Finished"/></span>
-                    </div>
-                </li>
+                    </li>
+                    <li class="step step-active">
+                        <div class="step-content">
+                            <span class="step-circle">2</span>
+                            <span class="step-text" style="width: 110px; align-content: center"><spring:message code="order.orderDetail.Cooking"/></span>
+                        </div>
+                    </li>
+                    <li class="step">
+                        <div class="step-content">
+                            <span class="step-circle">3</span>
+                            <span class="step-text"><spring:message code="order.orderDetail.Finished"/></span>
+                        </div>
+                    </li>
+                </c:if>
+                <!-- Listo para retirar -->
+                <c:if test="${order.status.code eq 5}">
+                    <li class="step step-success">
+                        <div class="step-content">
+                            <span class="step-circle">1</span>
+                            <span class="step-text" style="width: 85px"><spring:message code="order.orderDetail.Confirmed"/></span>
+                        </div>
+                    </li>
+                    <li class="step step-success">
+                        <div class="step-content">
+                            <span class="step-circle">2</span>
+                            <span class="step-text" style="width: 75px; align-content: center"><spring:message code="order.orderDetail.Pickup"/></span>
+                        </div>
+                    </li>
+                    <li class="step step-active">
+                        <div class="step-content">
+                            <span class="step-circle">3</span>
+                            <span class="step-text"><spring:message code="order.orderDetail.Finished"/></span>
+                        </div>
+                    </li>
+                </c:if>
+                <!-- Finalizado -->
+                <c:if test="${order.status.code >= 6}">
+                    <li class="step step-success">
+                        <div class="step-content">
+                            <span class="step-circle">1</span>
+                            <span class="step-text" style="width: 85px"><spring:message code="order.orderDetail.Confirmed"/></span>
+                        </div>
+                    </li>
+                    <li class="step step-success">
+                        <div class="step-content">
+                            <span class="step-circle">2</span>
+                            <span class="step-text" style="width: 75px; align-content: center"><spring:message code="order.orderDetail.Pickup"/></span>
+                        </div>
+                    </li>
+                    <li class="step step-success">
+                        <div class="step-content">
+                            <span class="step-circle">3</span>
+                            <span class="step-text"><spring:message code="order.orderDetail.Finished"/></span>
+                        </div>
+                    </li>
+                </c:if>
             </ul>
         </div>
         <div class="row">
@@ -128,13 +204,13 @@
                     <div class="product d-flex justify-content-center list-group-item list-group-item-action" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
                             <div class="col-7" style="text-align: left;">
-                                <h5 class="mb-1">${order.dishName}</h5>
+                                <h5 class="mb-1"><c:out value="${order.dishName}"/></h5>
                             </div>
                             <div class="col-3">
-                                <h6>${order.quantity}</h6>
+                                <h6><c:out value="${order.quantity}"/></h6>
                             </div>
                             <div class="col-2">
-                                <h6>$${order.dish.price * order.quantity}</h6>
+                                <h6>$<c:out value="${order.dish.price * order.quantity}"/></h6>
                             </div>
                             <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
                         </div>
