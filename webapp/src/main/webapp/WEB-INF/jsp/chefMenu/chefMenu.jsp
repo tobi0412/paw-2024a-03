@@ -345,20 +345,18 @@
                                                             htmlEscape="true"/></p>
                                     </div>
                                     <div class="row">
-                                        <div class="col">
-                                            <input type="number" min="0" max="${entry.stock}" id="cantidadInput${entry.id}" placeholder=
+                                        <input type="number" min="0" max="${entry.stock}" id="cantidadInput${entry.id}" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
-                                        </div>
-                                        <div class="col">
-                                            <button class="button2 mt-2"
-                                                    onclick="agregar('${entry.name}', document.getElementById('cantidadInput${entry.id}').value, ${entry.id}, parseInt('${entry.price}'.replace(/\./g, '')), ${entry.stock})"
-                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                                <spring:message code="chefMenu.chefMenu.add"/>
-                                            </button>
-                                        </div>
-                                        <p><spring:message arguments="${entry.stock}" code="chefMenu.chefMenu.remaining"
-                                                           htmlEscape="true"/></p>
                                     </div>
+                                    <div class="row">
+                                        <button class="button2 mt-2"
+                                                onclick="agregar('${entry.name}', document.getElementById('cantidadInput${entry.id}').value, ${entry.id}, parseInt('${entry.price}'.replace(/\./g, '')), ${entry.stock})"
+                                                style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                            <spring:message code="chefMenu.chefMenu.add"/>
+                                        </button>
+                                    </div>
+                                    <p><spring:message arguments="${entry.stock}" code="chefMenu.chefMenu.remaining"
+                                                       htmlEscape="true"/></p>
                                 </div>
                             </c:forEach>
                         </div>
@@ -384,20 +382,18 @@
                                                             htmlEscape="true"/></p>
                                     </div>
                                     <div class="row">
-                                        <div class="col">
-                                            <input type="number" min="0" max="${mainDish.stock}" id="cantidadInput${mainDish.id}" placeholder=
+                                        <input type="number" min="0" max="${mainDish.stock}" id="cantidadInput${mainDish.id}" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
-                                        </div>
-                                        <div class="col">
-                                            <button class="button2 mt-2"
-                                                    onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})"
-                                                    style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                                <spring:message code="chefMenu.chefMenu.add"/>
-                                            </button>
-                                        </div>
-                                        <p><spring:message arguments="${mainDish.stock}"
-                                                           code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                     </div>
+                                    <div class="row">
+                                        <button class="button2 mt-2"
+                                                onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})"
+                                                style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                            <spring:message code="chefMenu.chefMenu.add"/>
+                                        </button>
+                                    </div>
+                                    <p><spring:message arguments="${mainDish.stock}"
+                                                       code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                 </div>
                             </c:forEach>
                         </div>
@@ -422,13 +418,17 @@
                                             <spring:message arguments="${dessert.price}" code="chefMenu.chefMenu.price"
                                                             htmlEscape="true"/></p>
                                     </div>
-                                    <input type="number" min="0" max="${dessert.stock}" id="cantidadInput${dessert.id}" placeholder=
+                                    <div class="row">
+                                        <input type="number" min="0" max="${dessert.stock}" id="cantidadInput${dessert.id}" placeholder=
                                             <spring:message code="chefMenu.chefMenu.quantity"/>/>
-                                    <button class="button2 mt-2"
+                                    </div>
+                                    <div class="row">
+                                        <button class="button2 mt-2"
                                             onclick="agregar('${dessert.name}', document.getElementById('cantidadInput${dessert.id}').value, ${dessert.id}, parseInt('${dessert.price}'.replace(/\./g, '')), ${dessert.stock})"
                                             style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #ff0000; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
-                                        <spring:message code="chefMenu.chefMenu.add"/>
-                                    </button>
+                                            <spring:message code="chefMenu.chefMenu.add"/>
+                                        </button>
+                                    </div>
                                     <p><spring:message arguments="${dessert.stock}" code="chefMenu.chefMenu.remaining" htmlEscape="true"/></p>
                                 </div>
                             </c:forEach>
