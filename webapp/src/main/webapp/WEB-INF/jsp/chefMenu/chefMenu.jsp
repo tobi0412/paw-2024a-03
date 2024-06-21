@@ -425,7 +425,7 @@
                                     <div class="row">
                                         <button class="button2 mt-2"
                                             onclick="agregar('${dessert.name}', document.getElementById('cantidadInput${dessert.id}').value, ${dessert.id}, parseInt('${dessert.price}'.replace(/\./g, '')), ${dessert.stock})"
-                                            style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #ff0000; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
+                                            style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5480cd; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                             <spring:message code="chefMenu.chefMenu.add"/>
                                         </button>
                                     </div>
