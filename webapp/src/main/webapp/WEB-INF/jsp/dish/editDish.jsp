@@ -51,10 +51,10 @@
                 <select id="category" name="category">
                     <c:forEach var="category" items="${categories}">
                         <c:if test="${updateDishForm.category == category.id}">
-                            <option value="${category.id}" selected><spring:message code="bd.${category.name}"/></option>
+                            <option value="<c:out value="${category.id}"/>" selected><spring:message code="bd.${category.name}"/></option>
                         </c:if>
                         <c:if test="${updateDishForm.category != category.id}">
-                            <option value="${category.id}" ><spring:message code="bd.${category.name}"/></option>
+                            <option value="<c:out value="${category.id}"/>" ><spring:message code="bd.${category.name}"/></option>
                         </c:if>
                     </c:forEach>
                 </select>

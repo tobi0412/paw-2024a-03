@@ -19,7 +19,7 @@
 <div class="container">
     <spring:message code="dish.dishUploaded.thankYou" var="thanks" />
     <h1 class="title"> <b>LunchBox</b></h1>
-    <h3 class="subtitle">${thanks}</h3>
+    <h3 class="subtitle"><c:out value="${thanks}"/></h3>
     <c:url var="backToHome" value="/" />
     <a href="${backToHome}">
         <button class="button"><spring:message code="dish.dishUploaded.gobacktohome"></button>

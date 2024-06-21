@@ -91,7 +91,7 @@
 
                 </c:if>
                 <c:if test="${not empty errorMessage}">
-                    <h2>${errorMessage}</h2>
+                    <h2><c:out value="${errorMessage}"/></h2>
                     <c:url var="goBack" value="/"/>
                     <a href="${goBack}">
                         <button><spring:message code="myDishes.showSelectedDish.goBack"/></button>

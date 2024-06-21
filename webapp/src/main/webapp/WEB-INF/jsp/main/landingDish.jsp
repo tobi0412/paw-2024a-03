@@ -39,7 +39,7 @@
                 <form:form action="${searchDish}" method="get" onsubmit="return validateSearch()" modelAttribute="search" enctype="multipart/form-data">
                     <div class="input-group mb-3">
                         <spring:message code="main.landing.filterByDishName" var="searchPlaceholder" />
-                        <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="${searchPlaceholder}" />
+                        <input type="text" class="form-control" id="search-input" path="text" name="text" placeholder="<c:out value="${searchPlaceholder}"/>" />
                         <div class="input-group-append">
                             <button class="button" type="submit"><spring:message code="main.landing.search"/></button>
                         </div>
@@ -59,13 +59,13 @@
             </div>
             <div class="row">
                 <div class="col-5">
-                    <input id="minPrice" name="minPrice" placeholder="Min" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${minPrice != 0}">value="${minPrice}"</c:if> >
+                    <input id="minPrice" name="minPrice" placeholder="Min" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${minPrice != 0}">value="<c:out value="${minPrice}"/>"</c:if> >
                 </div>
                 <div class="col-1">
                     <p>-</p>
                 </div>
                 <div class="col-5">
-                    <input id="maxPrice" name="maxPrice" placeholder="Max" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${maxPrice != 0}">value="${maxPrice}"</c:if> >
+                    <input id="maxPrice" name="maxPrice" placeholder="Max" style="max-width: 100%" pattern="^[0-9]+([,.][0-9]+)?$" class="form-control rounded-end" <c:if test="${maxPrice != 0}">value="<c:out value="${maxPrice}"/>"</c:if> >
                 </div>
                 <div class="col-1">
                 </div>
@@ -84,13 +84,13 @@
                 <div class="row">
                     <div class="form-check lista-scroll">
                         <c:forEach var="neighborhood" items="${neighborhoods}">
-                            <input class="form-check-input" type="checkbox" name="neighborhood" value="${neighborhood.id}" id="n${neighborhood.id}"
+                            <input class="form-check-input" type="checkbox" name="neighborhood" value="<c:out value="${neighborhood.id}"/>" id="n<c:out value="${neighborhood.id}"/>"
                                 <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
                                        <c:if test="${selectedNeighb == neighborhood.id}">checked</c:if>
                                 </c:forEach>
                             />
                             <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">
-                                    ${neighborhood.name} <span>(${neighborhood.cant})</span>
+                                    <c:out value="${neighborhood.name}"/> <span>(<c:out value="${neighborhood.cant}"/>)</span>
                             </label>
                             <br>
                         </c:forEach>
@@ -104,13 +104,13 @@
                     <div class="form-check lista-scroll">
                         <c:forEach var="category" items="${categories}">
 
-                            <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
+                            <input class="form-check-input" type="checkbox" name="category" value="<c:out value="${category.id}"/>" id="c<c:out value="${category.id}"/>"
                                 <c:forEach var="selectedCat" items="${selectedCats}">
                                        <c:if test="${selectedCat == category.id}">checked</c:if>
                                 </c:forEach>
                             >
 
-                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(${category.cant})</span></label><br>
+                            <label class="form-check-label" for="c<c:out value="${category.id}"/>" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(<c:out value="${category.cant}"/>)</span></label><br>
                         </c:forEach>
                     </div>
 
@@ -232,8 +232,8 @@
                         <c:forEach var="neighborhood" items="${neighborhoods}">
                             <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
                                 <c:if test="${selectedNeighb == neighborhood.id}">
-                                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
-                                                ${neighborhood.name}
+                                    <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '<c:out value="${neighborhood.id}"/>')">
+                                            <c:out value="${neighborhood.name}"/>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
                                             <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
                                         </svg>
@@ -244,7 +244,7 @@
                         <c:forEach var="category" items="${categories}">
                             <c:forEach var="selectedCat" items="${selectedCats}">
                                 <c:if test="${selectedCat == category.id}">
-                                        <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
+                                        <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '<c:out value="${category.id}"/>')">
                                             <spring:message code="bd.${category.name}"/>
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
                                                     <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
@@ -269,42 +269,8 @@
                                 <c:url value="/getImage/${dish.fkImage}" var="imageUrl" />
                                 <img src="${imageUrl}" alt="<spring:message code="image"/>" style="height: 100%; display: block; margin: 0 auto;">
                             </div>
-                            <h3>${dish.name}</h3>
-<%--                            <div class="rating-container">--%>
-<%--                                <div class="rating row justify-content-center">--%>
-<%--                                    <div class="col-auto">--%>
-<%--                                        <p class="mr-0">  <fmt:formatNumber value="${dish.rating}" type="number" maxFractionDigits="2" /></p>--%>
-<%--                                    </div>--%>
-<%--                                    <div class="col-auto">--%>
-<%--                                        <c:forEach var="i" begin="1" end="${dish.rating}">--%>
-<%--                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star-fill" viewBox="0 0 16 16">--%>
-<%--                                                <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>--%>
-<%--                                            </svg>--%>
-<%--                                        </c:forEach>--%>
-<%--                                        <c:if test="${dish.rating % 1 != 0}">--%>
-<%--                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star-half" viewBox="0 0 16 16">--%>
-<%--                                                <path d="M5.354 5.119 7.538.792A.52.52 0 0 1 8 .5c.183 0 .366.097.465.292l2.184 4.327 4.898.696A.54.54 0 0 1 16 6.32a.55.55 0 0 1-.17.445l-3.523 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256a.5.5 0 0 1-.146.05c-.342.06-.668-.254-.6-.642l.83-4.73L.173 6.765a.55.55 0 0 1-.172-.403.6.6 0 0 1 .085-.302.51.51 0 0 1 .37-.245zM8 12.027a.5.5 0 0 1 .232.056l3.686 1.894-.694-3.957a.56.56 0 0 1 .162-.505l2.907-2.77-4.052-.576a.53.53 0 0 1-.393-.288L8.001 2.223 8 2.226z"/>--%>
-<%--                                            </svg>--%>
-<%--                                            <c:forEach var="i" begin="${dish.rating}" end="3">--%>
-<%--                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star" viewBox="0 0 16 16">--%>
-<%--                                                    <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/>--%>
-<%--                                                </svg>--%>
-<%--                                            </c:forEach>--%>
-<%--                                        </c:if>--%>
-<%--                                        <c:if test="${dish.rating % 1 == 0}">--%>
-<%--                                            <c:forEach var="i" begin="${dish.rating}" end="4">--%>
-<%--                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star" viewBox="0 0 16 16">--%>
-<%--                                                    <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/>--%>
-<%--                                                </svg>--%>
-<%--                                            </c:forEach>--%>
-<%--                                        </c:if>--%>
-<%--                                    </div>--%>
-<%--                                    <div class="col-auto">--%>
-<%--                                        <p class="ml-0">(${dish.ratingQty})</p>--%>
-<%--                                    </div>--%>
-<%--                                </div>--%>
-<%--                            </div>--%>
-                            <h5>$ ${dish.price}</h5>
+                            <h3><c:out value="${dish.name}"/></h3>
+                            <h5>$ <c:out value="${dish.price}"/></h5>
                         </div>
                     </c:forEach>
                 </div>
@@ -342,7 +308,7 @@
 
                         <c:if test="${nextPage || page > 1}">
                             <li class="page-item">
-                                <a class="page-link" href="#" aria-label="Current">${page}</a>
+                                <a class="page-link" href="#" aria-label="Current"><c:out value="${page}"/></a>
                             </li>
                         </c:if>
 

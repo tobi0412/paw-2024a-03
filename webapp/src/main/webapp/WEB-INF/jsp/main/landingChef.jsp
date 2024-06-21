@@ -71,7 +71,7 @@
                             <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
                                    <c:if test="${selectedNeighb == neighborhood.id}">checked</c:if>
                             </c:forEach>>
-                            <label class="form-check-label" for="n${neighborhood.id}" style="cursor: pointer;">${neighborhood.name} <span>(${neighborhood.cant})</span></label><br>
+                            <label class="form-check-label" for="n<c:out value="${neighborhood.id}"/>" style="cursor: pointer;"><c:out value="${neighborhood.name}"/> <span>(<c:out value="${neighborhood.cant}"/>)</span></label><br>
                         </c:forEach>
                     </div>
                 </div>
@@ -82,12 +82,12 @@
                     <div class="form-check lista-scroll">
                         <c:forEach var="category" items="${categories}">
 
-                            <input class="form-check-input" type="checkbox" name="category" value="${category.id}" id="c${category.id}"
+                            <input class="form-check-input" type="checkbox" name="category" value="<c:out value="${category.id}"/>" id="c<c:out value="${category.id}"/>"
                             <c:forEach var="selectedCat" items="${selectedCats}">
                                    <c:if test="${selectedCat == category.id}">checked</c:if>
                             </c:forEach>>
 
-                            <label class="form-check-label" for="c${category.id}" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(${category.cant})</span></label><br>
+                            <label class="form-check-label" for="c<c:out value="${category.id}"/>" style="cursor: pointer;"><spring:message code="bd.${category.name}"/>  <span>(<c:out value="${category.cant}"/>)</span></label><br>
                         </c:forEach>
                     </div>
 
@@ -155,8 +155,8 @@
                                  <c:forEach var="neighborhood" items="${neighborhoods}">
                                      <c:forEach var="selectedNeighb" items="${selectedNeighbs}">
                                          <c:if test="${selectedNeighb == neighborhood.id}">
-                                             <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '${neighborhood.id}')">
-                                                     ${neighborhood.name}
+                                             <button type="button" class="chipbutton" onclick="removeFilterFromURL('neighborhood', '<c:out value="${neighborhood.id}"/>')">
+                                                    <c:out value="${neighborhood.name}"/>
                                                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
                                                      <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
                                                  </svg>
@@ -167,7 +167,7 @@
                                  <c:forEach var="category" items="${categories}">
                                      <c:forEach var="selectedCat" items="${selectedCats}">
                                          <c:if test="${selectedCat == category.id}">
-                                             <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '${category.id}')">
+                                             <button type="button" class="chipbutton" onclick="removeFilterFromURL('category', '<c:out value="${category.id}"/>')">
                                                  <spring:message code="bd.${category.name}"/>
                                                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
                                                      <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
@@ -244,7 +244,7 @@
                                     <c:url value="/getImage/${chef.fkImage}" var="imageUrl" />
                                     <img src="${imageUrl}" alt="Imagen" style="height: 100%; display: block; margin: 0 auto;">
                                 </div>
-                                <h3>${chef.name}</h3>
+                                <h3><c:out value="${chef.name}"/></h3>
                                 <div class="rating-container">
                                     <div class="rating row justify-content-center">
                                         <div class="col-auto">
@@ -275,13 +275,13 @@
                                             </c:if>
                                         </div>
                                         <div class="col-auto">
-                                            <p class="ml-0">(${chef.ratingQty})</p>
+                                            <p class="ml-0">(<c:out value="${chef.ratingQty}"/>)</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <c:forEach var="cat" items="${chef.categoryList}">
-                                    <span class="badge rounded-pill">${cat.name}</span>
+                                    <span class="badge rounded-pill"><c:out value="${cat.name}"/></span>
                                 </c:forEach>
                             </div>
                         </c:if>
@@ -322,7 +322,7 @@
 
                         <c:if test="${nextPage || page > 1}">
                             <li class="page-item">
-                                <a class="page-link" href="#" aria-label="Current">${page}</a>
+                                <a class="page-link" href="#" aria-label="Current"><c:out value="${page}"/></a>
                             </li>
                         </c:if>
 

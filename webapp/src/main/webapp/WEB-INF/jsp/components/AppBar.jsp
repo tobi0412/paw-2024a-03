@@ -31,7 +31,7 @@
                     <c:if test="${currentUser != null}">
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color:white">
-                                    ${currentUser.name}
+                                    <c:out value="${currentUser.name}"/>
                             </a>
                             <ul class="dropdown-menu">
                                 <c:url var="myProfile" value="/profile/myProfile" />
