@@ -13,7 +13,7 @@
             <div class="card h-100" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'">
                 <div class="card-body">
                     <div class="d-flex w-100 justify-content-between align-items-center">
-                        <h6 class="card-title mb-1">${sale.user.name}</h6>
+                        <h6 class="card-title mb-1"><c:out value="${sale.user.name}"/></h6>
                         <small class="text-muted">
                             <i class="bi bi-clock"></i>
                             <fmt:parseDate value="${sale.date}" pattern="yyyy-MM-dd" var="parsedDate"/>
@@ -40,10 +40,10 @@
                     <div class="mt-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">
-                                <i class="bi bi-list-ul"></i> <b>${itemCount}</b> <spring:message code="chef.myPaidOrders.dishes"/>
+                                <i class="bi bi-list-ul"></i> <b><c:out value="${itemCount}"/></b> <spring:message code="chef.myPaidOrders.dishes"/>
                             </h5>
                             <h5 class="mb-0">
-                                <i class="bi bi-currency-dollar"></i> ${totalPrice}
+                                <i class="bi bi-currency-dollar"></i><c:out value="${totalPrice}"/>
                             </h5>
                         </div>
                     </div>

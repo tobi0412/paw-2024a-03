@@ -113,7 +113,7 @@
                             </div>
                         </div>
 
-                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dish.name}</h3>
+                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value=" ${dish.name}"/></h3>
                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><spring:message code="chef.myDishes.price" arguments="${dish.price}" htmlEscape="true"/></p>
                     </div>
                     <div class>

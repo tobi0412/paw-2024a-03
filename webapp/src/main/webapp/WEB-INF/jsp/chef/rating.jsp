@@ -53,13 +53,13 @@
                     <h6>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">
                             <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
-                        </svg> ${chef.neighborhood.name}
+                        </svg><c:out value="${chef.neighborhood.name}"/>
                     </h6>
                     <spring:message code="image" var="noImage"/>
                     <c:url value="/getImage/${chef.fkImage}" var="chefImageUrl"/>
                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}"
                          style="height: 150px; width: auto;">
-                    <p>${chef.description}</p>
+                    <p><c:out value="${chef.description}"/></p>
                     <div class="col">
                         <button id="compartirBtn" class="button-outline">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-share-fill" viewBox="0 0 16 16">
@@ -117,7 +117,7 @@
                             </div>
                             <div class="col-4">
                                 <div class="row">
-                                    <span class="align-middle">${ratingNum}
+                                    <span class="align-middle"><c:out value="${ratingNum}"/>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star-fill" viewBox="0 0 16 16">
                                             <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
                                         </svg>
@@ -208,8 +208,8 @@
                                     </small>
                                 </div>
                             </div>
-                            <h6 class="card-subtitle mb-2 text-muted">${review.user.name}</h6>
-                            <p class="card-text">${review.comment}</p>
+                            <h6 class="card-subtitle mb-2 text-muted"><c:out value="${review.user.name}"/></h6>
+                            <p class="card-text"><c:out value="${review.comment}"/></p>
                         </div>
                     </div>
                 </div>
