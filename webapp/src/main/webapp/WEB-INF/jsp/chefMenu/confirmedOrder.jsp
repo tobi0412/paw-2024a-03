@@ -47,7 +47,7 @@
             <div class="payment-methods">
                 <c:if test="${order.chef.cash}">
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="0" onchange="updateFormAction('${order.idOrder}','${baseUrl}')">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="0" onchange="updateFormAction('<c:out value="${order.idOrder}"/>','<c:out value="${baseUrl}"/>')">
                         <label class="form-check-label" for="cash">
                             <h5><spring:message code="chef.mySales.cash"/></h5>
                         </label>
@@ -55,7 +55,7 @@
                 </c:if>
                 <c:if test="${order.chef.transfer}">
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="1" onchange="updateFormAction('${order.idOrder}','${baseUrl}')">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="transfer" value="1" onchange="updateFormAction('<c:out value="${order.idOrder}"/>','<c:out value="${baseUrl}"/>')">
                         <label class="form-check-label" for="transfer">
                             <h5><spring:message arguments="${order.chef.cbu}" code="chefMenu.confirmedOrder.transferTo" htmlEscape="true"/></h5>
                         </label>
@@ -90,19 +90,19 @@
                 <div class="product d-flex justify-content-center list-group-item list-group-item-action">
                     <div class="d-flex w-100 justify-content-evenly">
                         <div class="col-7" style="text-align: left;">
-                            <h5 class="mb-1">${detail.dishName}</h5>
+                            <h5 class="mb-1"><c:out value="${detail.dishName}"/></h5>
                         </div>
                         <div class="col-3">
-                            <h6>${detail.quantity}</h6>
+                            <h6><c:out value="${detail.quantity}"/></h6>
                         </div>
                         <div class="col-2">
-                            <h6>$${detail.dish.price * detail.quantity}</h6>
+                            <h6>$<c:out value="${detail.dish.price * detail.quantity}"/></h6>
                         </div>
                         <c:set var="totalPrice" value="${totalPrice + (detail.dish.price * detail.quantity)}" />
                     </div>
                 </div>
             </c:forEach>
-            <h3>Total: $${totalPrice}</h3>
+            <h3>$<c:out value="${totalPrice}"/></h3>
         </div>
     </div>
     <div class="col-1"></div>

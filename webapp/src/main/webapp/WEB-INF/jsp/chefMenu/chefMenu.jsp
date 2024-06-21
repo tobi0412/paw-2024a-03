@@ -233,7 +233,7 @@
                 <c:forEach var="selectedCat" items="${selectedCats}">
                     <c:if test="${selectedCat == category.id}">
                         <button type="button" class="chipbutton"
-                                onclick="removeFilterFromURL('category', '${category.id}')">
+                                onclick="removeFilterFromURL('category', '<c:out value="${category.id}"/>')">
                             <spring:message code="bd.${category.name}"/>
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
                                  class="bi bi-x-lg" viewBox="0 0 16 16">
@@ -246,13 +246,15 @@
             <div class="row ml-4" style="margin-left:10px;">
                 <div class="form-check lista-scroll">
                     <c:forEach var="category" items="${categories}">
-                        <input class="form-check-input" type="checkbox" name="category" value="${category.id}"
-                               id="c${category.id}"
+                        <input class="form-check-input" type="checkbox" name="category" value="<c:out value="${category.id}"/>"
+                               id="c<c:out value="${category.id}"/>"
                         <c:forEach var="selectedCat" items="${selectedCats}">
                                <c:if test="${selectedCat == category.id}">checked</c:if>
                         </c:forEach>>
-                        <label class="form-check-label" for="c${category.id}" style="cursor: pointer;"><spring:message
-                                code="bd.${category.name}"/> <span>(${category.cant})</span></label><br>
+                        <label class="form-check-label" for="c<c:out value="${category.id}"/>" style="cursor: pointer;">
+                            <spring:message code="bd.${category.name}"/> <span>(<c:out value="${category.cant}"/>)</span>
+                        </label>
+                        <br>
                     </c:forEach>
                 </div>
 
@@ -331,7 +333,7 @@
                                 <div class="product no-hover">
                                     <c:url value="/getImage/${entry.fkImage}" var="chefImageUrl"/>
                                     <div data-bs-toggle="modal"
-                                         onclick="mostrarModal('${entry.name}', '${entry.price}', ${entry.stock}, '${entry.description}','${chefImageUrl}')"
+                                         onclick="mostrarModal('<c:out value="${entry.name}"/>', '<c:out value="${entry.price}"/>', <c:out value="${entry.stock}"/>, '<c:out value="${entry.description}"/>','<c:out value="${chefImageUrl}"/>')"
                                          style="cursor: pointer">
                                             <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                                 <spring:message code="image" var="noImage"/>
@@ -339,18 +341,18 @@
                                                      style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                             </div>
 
-                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${entry.name}</h3>
+                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${entry.name}"/></h3>
                                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
                                             <spring:message arguments="${entry.price}" code="chefMenu.chefMenu.price"
                                                             htmlEscape="true"/></p>
                                     </div>
                                     <div class="row">
-                                        <input type="number" min="0" max="${entry.stock}" id="cantidadInput${entry.id}" placeholder=
+                                        <input type="number" min="0" max="<c:out value="${entry.stock}"/>" id="cantidadInput${entry.id}" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
                                     </div>
                                     <div class="row">
                                         <button class="button2 mt-2"
-                                                onclick="agregar('${entry.name}', document.getElementById('cantidadInput${entry.id}').value, ${entry.id}, parseInt('${entry.price}'.replace(/\./g, '')), ${entry.stock})"
+                                                onclick="agregar('<c:out value="${entry.name}"/>', document.getElementById('cantidadInput<c:out value="${entry.id}"/>').value,<c:out value="${entry.id}"/>, parseInt('<c:out value="${entry.price}"/>'.replace(/\./g, '')), <c:out value="${entry.stock}"/>)"
                                                 style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                             <spring:message code="chefMenu.chefMenu.add"/>
                                         </button>
@@ -368,7 +370,7 @@
                                 <div class="product no-hover">
                                     <c:url value="/getImage/${mainDish.fkImage}" var="chefImageUrl"/>
                                     <div data-bs-toggle="modal"
-                                         onclick="mostrarModal('${mainDish.name}', '${mainDish.price}', ${mainDish.stock}, '${mainDish.description}','${chefImageUrl}')"
+                                         onclick="mostrarModal('<c:out value="${mainDish.name}"/>', '<c:out value="${mainDish.price}"/>', <c:out value="${mainDish.stock}"/>, '<c:out value="${mainDish.description}"/>','<c:out value="${chefImageUrl}"/>')"
                                          style="cursor: pointer">
                                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                             <spring:message code="image" var="noImage"/>
@@ -376,18 +378,18 @@
                                                  style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                         </div>
 
-                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${mainDish.name}</h3>
+                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${mainDish.name}"/></h3>
                                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
                                             <spring:message arguments="${mainDish.price}" code="chefMenu.chefMenu.price"
                                                             htmlEscape="true"/></p>
                                     </div>
                                     <div class="row">
-                                        <input type="number" min="0" max="${mainDish.stock}" id="cantidadInput${mainDish.id}" placeholder=
+                                        <input type="number" min="0" max="<c:out value="${mainDish.stock}"/>" id="cantidadInput<c:out value="${mainDish.id}"/>" placeholder=
                                                 <spring:message code="chefMenu.chefMenu.quantity"/>/>
                                     </div>
                                     <div class="row">
                                         <button class="button2 mt-2"
-                                                onclick="agregar('${mainDish.name}', document.getElementById('cantidadInput${mainDish.id}').value, ${mainDish.id}, parseInt('${mainDish.price}'.replace(/\./g, '')), ${mainDish.stock})"
+                                                onclick="agregar('<c:out value="${mainDish.name}"/>', document.getElementById('cantidadInput<c:out value="${mainDish.id}"/>').value, <c:out value="${mainDish.id}"/>, parseInt('<c:out value="${mainDish.price}"/>'.replace(/\./g, '')), <c:out value="${mainDish.stock}"/>)"
                                                 style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5581cf; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                             <spring:message code="chefMenu.chefMenu.add"/>
                                         </button>
@@ -405,7 +407,7 @@
                                 <div class="product no-hover">
                                     <c:url value="/getImage/${dessert.fkImage}" var="chefImageUrl"/>
                                     <div data-bs-toggle="modal"
-                                         onclick="mostrarModal('${dessert.name}', '${dessert.price}', ${dessert.stock}, '${dessert.description}','${chefImageUrl}')"
+                                         onclick="mostrarModal('<c:out value="${dessert.name}"/>', '<c:out value="${dessert.price}"/>', <c:out value="${dessert.stock}"/>, '<c:out value="${dessert.description}"/>','<c:out value="${chefImageUrl}"/>')"
                                          style="cursor: pointer">
                                         <div style="max-width: 100%; height: 120px; overflow: hidden;">
                                             <spring:message code="image" var="noImage"/>
@@ -413,18 +415,19 @@
                                                  style="width: auto; height: 100%; display: block; margin: 0 auto;">
                                         </div>
 
-                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${dessert.name}</h3>
+                                        <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dessert.name}"/></h3>
                                         <p style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
                                             <spring:message arguments="${dessert.price}" code="chefMenu.chefMenu.price"
-                                                            htmlEscape="true"/></p>
+                                                            htmlEscape="true"/>
+                                        </p>
                                     </div>
                                     <div class="row">
-                                        <input type="number" min="0" max="${dessert.stock}" id="cantidadInput${dessert.id}" placeholder=
+                                        <input type="number" min="0" max="<c:out value="${dessert.stock}"/>" id="cantidadInput<c:out value="${dessert.id}"/>" placeholder=
                                             <spring:message code="chefMenu.chefMenu.quantity"/>/>
                                     </div>
                                     <div class="row">
                                         <button class="button2 mt-2"
-                                            onclick="agregar('${dessert.name}', document.getElementById('cantidadInput${dessert.id}').value, ${dessert.id}, parseInt('${dessert.price}'.replace(/\./g, '')), ${dessert.stock})"
+                                            onclick="agregar('<c:out value="${dessert.name}"/>', document.getElementById('cantidadInput<c:out value="${dessert.id}"/>').value, <c:out value="${dessert.id}"/>, parseInt('<c:out value="${dessert.price}"/>'.replace(/\./g, '')), <c:out value="${dessert.stock}"/>)"
                                             style="padding: 10px 20px; font-size: 16px;font-weight: bold;background-color: #5480cd; color:#fff; border: none;border-radius: 5px;cursor: pointer;transition: background-color 0.3s ease;">
                                             <spring:message code="chefMenu.chefMenu.add"/>
                                         </button>
@@ -441,7 +444,7 @@
         <div class="col-3">
             <div class="card mx-1">
                 <div class="card-body text-center">
-                    <h3 class="card-title">Chef: ${user.name}</h3>
+                    <h3 class="card-title">Chef: <c:out value="${user.name}"/></h3>
 
                     <div class="rating-container mb-0">
                         <div class="rating row justify-content-center">
@@ -473,7 +476,7 @@
                                 </c:if>
                             </div>
                             <div class="col-auto ml-2">
-                                <p class="ml-0" style="color:black">(${user.ratingQty})</p>
+                                <p class="ml-0" style="color:black">(<c:out value="${user.ratingQty}"/>)</p>
                             </div>
                         </div>
                         <div class="row mt-0">
@@ -494,7 +497,7 @@
                     <c:url value="/getImage/${user.fkImage}" var="chefImageUrl"/>
                     <img src="${chefImageUrl}" class="img-fluid mb-3" alt="${noImage}"
                          style="height: 200px; width: auto;">
-                    <p>${user.description}</p>
+                    <p><c:out value="${user.description}"/></p>
                     <div class="col">
                         <button id="compartirBtn" class="button-outline">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-share-fill" viewBox="0 0 16 16">
@@ -509,7 +512,7 @@
                 <h3><spring:message code="chefMenu.chefMenu.myCart"/></h3>
                 <ol class="list-group list-group-numbered" id="carrito"></ol>
                 <div class="d-flex justify-content-between">
-                    <h4>Total</h4>
+                    <h4><spring:message code="chefMenu.chefMenu.Total"/></h4>
                     <h4 class="me-1">$ <b id="precio-total"> 0 </b></h4>
                 </div>
 
