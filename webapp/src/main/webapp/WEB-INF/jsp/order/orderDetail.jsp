@@ -77,9 +77,9 @@
                 <h2 class="card-title"><spring:message arguments="${order.chef.name}" code="order.orderDetail.chef"/></h2>
                 <c:url value="/getImage/${order.chef.fkImage}" var="chefImageUrl" />
                 <img src="${chefImageUrl}" class="img-fluid mb-3" alt="Foto de Perfil" style="width: 150px; height: 150px;">
-                <p>${order.chef.description}</p>
+                <p><c:out value="${order.chef.description}"/></p>
                 <hr/>
-                <h5><b>${order.chef.address}</b></h5>
+                <h5><b><c:out value="${order.chef.address}"/></b></h5>
             </div>
         </div>
     </div>
@@ -247,7 +247,7 @@
                         <h6><spring:message code="order.orderDetail.cantPay"/></h6>
                     </c:if>
                     <c:if test="${order.status.code eq 4}">
-                        <h6>CBU: ${order.chef.cbu}</h6>
+                        <h6>${order.chef.cbu}</h6>
                         <c:if test="${order.paid == false}">
                             <p><spring:message code="order.orderDetail.isNotPaid"/></p>
                             <c:url value="/order/orderDetail/${order.idOrder}" var="reg"/>

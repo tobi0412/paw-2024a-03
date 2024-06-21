@@ -16,24 +16,24 @@
 </div>
     <div class="container">
         <h3 class="subtitle">¡Estás más cerca de recibir tu LunchBox! Podes contactarte con el cocinero mediante mail o teléfono.</h3>
-        <h3 class="subtitle">Teléfono: ${dish.phone}</h3>
-        <h3 class="subtitle">Mail: ${dish.mail}</h3>
+        <h3 class="subtitle">Teléfono: <c:out value="${dish.phone}"/></h3>
+        <h3 class="subtitle">Mail: <c:out value="${dish.mail}"/></h3>
         <div class="row">
             <div class="col"></div>
-            <div class="col">
-                <a id="pedirBtn"  href="#"><button class="button">Pedir por Whatsapp</button></a>
-            </div>
+<%--            <div class="col">--%>
+<%--                <a id="pedirBtn"  href="#"><button class="button">Pedir por Whatsapp</button></a>--%>
+<%--            </div>--%>
 
-            <div class="col">
-                <a  href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button class="button">Pedir por Mail</button></a>
-            </div>
+<%--            <div class="col">--%>
+<%--                <a  href="mailto:${dish.mail}?subject=Consulta sobre ${dish.name}&body=Buen día, me gustaría pedir el plato ${dish.name}."> <button class="button">Pedir por Mail</button></a>--%>
+<%--            </div>--%>
 
-            <div class="col">
-                <c:url var="goBack" value="/"/>
-                <a href="${goBack}">
-                    <button class=" button w-100">Volver al inicio</button>
-                </a>
-            </div>
+<%--            <div class="col">--%>
+<%--                <c:url var="goBack" value="/"/>--%>
+<%--                <a href="${goBack}">--%>
+<%--                    <button class=" button w-100">Volver al inicio</button>--%>
+<%--                </a>--%>
+<%--            </div>--%>
             <div class="col"></div>
         </div>
     </div>
@@ -47,10 +47,10 @@
 
     document.getElementById('pedirBtn').addEventListener('click', function() {
         // Número de teléfono de contacto de dish
-        var phoneNumber = "${dish.phone}";
+        var phoneNumber = "<c:out value="${dish.phone}"/>";
 
         // Nombre del plato
-        var dishName = "${dish.name}";
+        var dishName = "<c:out value="${dish.name}"/>";
 
         // Mensaje predeterminado con el nombre del plato
         var message = "Buen día, me gustaría pedir el plato '" + dishName + "'";

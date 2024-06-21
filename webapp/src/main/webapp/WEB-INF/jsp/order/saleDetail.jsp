@@ -46,13 +46,13 @@
                     <div class="product d-flex justify-content-center" onclick="window.location='${goToSelectedDish}'" style="cursor: pointer">
                         <div class="d-flex w-100 justify-content-between">
                             <div class="col-6" style="text-align: left">
-                                <h5 class="mb-1">${order.dishName}</h5>
+                                <h5 class="mb-1"><c:out value="${order.dishName}"/></h5>
                             </div>
                             <div class="col-3" style="text-align: left">
-                                <h6>${order.quantity}</h6>
+                                <h6><c:out value="${order.quantity}"/></h6>
                             </div>
                             <div class="col-3" style="text-align: left">
-                                <h6>$${order.dish.price * order.quantity}</h6>
+                                <h6>$<c:out value="${order.dish.price * order.quantity}"/></h6>
                             </div>
                         </div>
                     </div>
