@@ -32,7 +32,6 @@ public class EmailConfig {
     @Autowired
     private MessageSource messageSource;
 
-    // Retrieved from: https://howtodoinjava.com/spring-core/send-email-with-spring-javamailsenderimpl-example/
     @Bean
     public JavaMailSender getJavaMailSender() {
         final JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
@@ -52,25 +51,26 @@ public class EmailConfig {
         return mailSender;
     }
 
-    // Retrieved from: https://www.baeldung.com/spring-email-templates
     @Bean
     public ITemplateResolver thymeleafTemplateResolver() {
         final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
+
         templateResolver.setPrefix("/mail/templates/");
         templateResolver.setSuffix(".html");
         templateResolver.setTemplateMode(TemplateMode.HTML);
         templateResolver.setCharacterEncoding("UTF-8");
         templateResolver.setCacheable(false);
+
         return templateResolver;
     }
 
-    // Retrieved from: https://www.baeldung.com/spring-email-templates
     @Bean
-    public TemplateEngine thymeleafTemplateEngine(ITemplateResolver templateResolver) {
+    public SpringTemplateEngine springTemplateEngine(ITemplateResolver templateResolver) {
         final SpringTemplateEngine templateEngine = new SpringTemplateEngine();
-        templateEngine.setTemplateResolver(templateResolver);
 
+        templateEngine.setTemplateResolver(templateResolver);
         templateEngine.setTemplateEngineMessageSource(messageSource);
+
         return templateEngine;
     }
 }

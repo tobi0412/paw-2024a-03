@@ -65,15 +65,17 @@
                 <form:form action="${updatePass}" method="post" modelAttribute="changePasswordForm">
                     <div class="form-group">
                         <label for="password" class="form-label">
-                            <spring:message code="profile.changePassword.newPassword"/>
-                            <form:input path="password" placeholder="${pass}" type="password" class="form-control"/>
+                            <spring:message code="profile.changePassword.newPassword" htmlEscape="true"/>
+                            <spring:message code="main.createUser.password1" var="password" htmlEscape="true"/>
+                            <form:input path="password" placeholder="${password}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="password" element="p" cssClass="error"/>
                     </div>
                     <div class="form-group">
                         <label for="repeatPassword" class="form-label">
                             <spring:message code="profile.changePassword.repeatNewPassword"/>
-                            <form:input path="repeatPassword" placeholder="${pass}" type="password" class="form-control"/>
+                            <spring:message code="main.createUser.rpassword1" var="rpassword"/>
+                            <form:input path="repeatPassword" placeholder="${rpassword}" type="password" class="form-control"/>
                         </label>
                         <form:errors path="repeatPassword" element="p" cssClass="error"/>
                         <form:errors  element="p" cssClass="error"/>

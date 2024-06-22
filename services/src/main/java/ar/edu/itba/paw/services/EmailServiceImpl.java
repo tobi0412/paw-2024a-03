@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
@@ -19,6 +20,7 @@ import org.thymeleaf.context.Context;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -41,19 +43,6 @@ public class EmailServiceImpl implements EmailService {
 
     private static final String MAIL = "mail";
     private static final String DOT = ".";
-    public static final String THANKS = "thanks";
-    public static final String UTHANKS = "uthanks";
-    public static final String DETAILS = "details";
-    public static final String PAID = "paid";
-    public static final String GO = "go";
-    public static final String ORDER = "order";
-    public static final String CCANCEL = "ccancel";
-    public static final String UCANCEL = "ucancel";
-    public static final String ACCEPTED = "accepted";
-    public static final String REJECTED = "rejected";
-    public static final String ACCEPTEDP = "acceptedp";
-    public static final String ACCEPTEDPR = "acceptedpr";
-    public static final String READY = "ready";
     public static final String ORDERDETAILS = "orderDetails";
     public static final String BASEURL = "baseUrl";
     public static final String ORDERID = "orderId";
@@ -66,15 +55,20 @@ public class EmailServiceImpl implements EmailService {
     public static final String PAIDORDER = "paidOrder";
     public static final String APAIDORDER = "apaidOrder";
     public static final String CPAIDORDER = "cpaidOrder";
-
+    public static final String CHEFNAME = "chefName";
+    public static final String USERNAME = "userName";
+    public static final String ADDRESS= "address";
+    private static final int MULTIPART_MODE = MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED;
+    private static final String ENCODING = StandardCharsets.UTF_8.name();
+    private static final String FROM = "soporte.lunchbox@gmail.com";
     @Override
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
             final MimeMessage message = emailSender.createMimeMessage();
-            final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            final MimeMessageHelper helper = new MimeMessageHelper(message,MULTIPART_MODE, ENCODING);
 
             helper.setTo(to);
-            helper.setFrom(Objects.requireNonNull(environment.getProperty("mail.username")));
+            helper.setFrom(FROM);
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
             emailSender.send(message);
@@ -102,12 +96,9 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(THANKS, messageSource.getMessage(MAIL + DOT + THANKS, null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(ORDER, messageSource.getMessage(MAIL + DOT + ORDER,new Object[]{chef.getName(),current.getName()}, locale));
-
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
+        params.put(USERNAME, current.getName());
         sendMessageUsingThymeleafTemplate("orderToChef", to, messageSource.getMessage(MAIL + DOT + NEWORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -118,11 +109,8 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
-        params.put(UCANCEL, messageSource.getMessage(MAIL + DOT + UCANCEL, new Object[]{chef.getName()}, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
         sendMessageUsingThymeleafTemplate("userCancelOrder", to, messageSource.getMessage(MAIL + DOT + UCANCELORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -133,12 +121,8 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(THANKS, messageSource.getMessage(MAIL + DOT + THANKS, null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(CCANCEL, messageSource.getMessage(MAIL + DOT + CCANCEL, new Object[]{current.getName()}, locale));
-
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(USERNAME, current.getName());
         sendMessageUsingThymeleafTemplate("chefCancelOrder", to, messageSource.getMessage(MAIL + DOT + CCANCELORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -149,11 +133,8 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
-        params.put(ACCEPTED, messageSource.getMessage(MAIL + DOT + ACCEPTED, new Object[]{chef.getName()}, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
         sendMessageUsingThymeleafTemplate("userAcceptOrder", to, messageSource.getMessage(MAIL + DOT + ACCEPTORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -164,11 +145,9 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
-        params.put(READY, messageSource.getMessage(MAIL + DOT + READY, new Object[]{chef.getName(), chef.getAddress()}, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
+        params.put(ADDRESS, chef.getAddress());
         sendMessageUsingThymeleafTemplate("userReadyOrder", to, messageSource.getMessage(MAIL + DOT + PICKUPORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -179,11 +158,8 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(THANKS, messageSource.getMessage(MAIL + DOT + THANKS, null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(PAID, messageSource.getMessage(MAIL + DOT + PAID, new Object[]{current.getName()}, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(USERNAME, current.getName());
         sendMessageUsingThymeleafTemplate("chefBilledOrder", to, messageSource.getMessage(MAIL + DOT + PAIDORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -194,11 +170,8 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
-        params.put(REJECTED, messageSource.getMessage(MAIL + DOT + REJECTED, new Object[]{chef.getName()}, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
         sendMessageUsingThymeleafTemplate("userRejectedPayment", to, messageSource.getMessage(MAIL + DOT + CPAIDORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -209,11 +182,8 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
-        params.put(ACCEPTEDP, messageSource.getMessage(MAIL + DOT + ACCEPTEDP, new Object[]{chef.getName()}, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
         sendMessageUsingThymeleafTemplate("userAcceptedPayment", to, messageSource.getMessage(MAIL + DOT + APAIDORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
@@ -224,11 +194,9 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(MAIL + DOT + paymentMethod.getName(), null, locale));
-        params.put(DETAILS, messageSource.getMessage(MAIL + DOT + DETAILS, null, locale));
-        params.put(GO, messageSource.getMessage(MAIL + DOT + GO, null, locale));
-        params.put(UTHANKS, messageSource.getMessage(MAIL + DOT + UTHANKS, null, locale));
-        params.put(ACCEPTEDPR, messageSource.getMessage(MAIL + DOT + ACCEPTEDPR, new Object[]{chef.getName(),chef.getAddress()}, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
+        params.put(ADDRESS, chef.getAddress());
         sendMessageUsingThymeleafTemplate("userAcceptedPaymentReady", to, messageSource.getMessage(MAIL + DOT + PICKUPORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }

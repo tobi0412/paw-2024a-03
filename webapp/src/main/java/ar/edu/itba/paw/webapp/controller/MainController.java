@@ -90,9 +90,7 @@ public class MainController extends AbstractController {
     @RequestMapping(method = RequestMethod.POST, path ="/register")
     public ModelAndView register(@Valid @ModelAttribute("userForm") UserForm form,
                                  final BindingResult errors)  {
-//        if(!form.getPassword().equals(form.getRepeatPassword())){
-//            errors.rejectValue("repeatPassword", "password.mismatch", "Las contraseñas no coinciden");
-//        }
+
         if(errors.hasErrors()) {
             return register(form);
         }

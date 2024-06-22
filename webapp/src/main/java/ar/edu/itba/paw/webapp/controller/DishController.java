@@ -96,7 +96,7 @@ public class DishController extends AbstractController{
         int stock =d.getStock();
 
         if(form.getCant() > stock){
-            error.rejectValue("cant", "cant.exceeded", "La cantidad no puede superar el stock maximo ("+stock+")");
+            error.rejectValue("cant", "cant.exceeded", new Object[]{stock},"La cantidad no puede superar el stock maximo ("+stock+")");
         }
         if(error.hasErrors()){
             return showSelectedDish(dishId,form);

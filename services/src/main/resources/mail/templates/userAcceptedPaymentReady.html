@@ -20,7 +20,7 @@
       <br>
 
       <div style="color:black;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:20px;letter-spacing:2px;line-height:150%;text-align:center;mso-line-height-alt:30px;">
-        <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;"><span th:text="${acceptedpr}"> </span></span></span></p>
+        <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;"><span th:text="#{mail.acceptedpr (${chefName},${address})}"/> </span></span></span></p>
       </div>
     </td>
   </tr>
@@ -29,8 +29,8 @@
   <tr>
     <td>
       <div style="font-family: 'Cabin', sans-serif; background-color: white; border-top-left-radius: 8px; border-top-right-radius: 8px; font-size: 16px; letter-spacing: 0; line-height: 150%; mso-line-height-alt: 24px; list-style-type: disc;">
-        <p><strong><span th:text="${method}"/></strong></p>
-        <p><span th:text="${details}"/></p>
+        <p><strong><span th:text="#{mail.method (${method})}"/></strong></p>
+        <p><span th:text="#{mail.details}"/></p>
         <ul>
           <li th:each="detail : ${orderDetails}">
             <strong th:text="${detail}"></strong>
@@ -44,12 +44,12 @@
   <tr>
     <td>
       <div style="text-align: center; margin-top: 20px;">
-        <a th:href="@{${baseUrl+'/order/orderDetail/'+orderId}}" style="text-decoration:none;display:inline-block;color:#ffffff;background-color:#d60000;border-radius:9px;width:auto;border-top:1px solid #2B2D49;font-weight:700;border-right:1px solid #2B2D49;border-bottom:1px solid #2B2D49;border-left:1px solid #2B2D49;padding-top:5px;padding-bottom:5px;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-align:center;mso-border-alt:none;word-break:keep-all;" target="_blank"><span style="padding-left:20px;padding-right:20px;font-size:16px;display:inline-block;letter-spacing:2px;"><span style="word-break: break-word; line-height: 32px;"><span th:text="${go}"/></span></span></a>
+        <a th:href="@{${baseUrl+'/order/orderDetail/'+orderId}}" style="text-decoration:none;display:inline-block;color:#ffffff;background-color:#d60000;border-radius:9px;width:auto;border-top:1px solid #2B2D49;font-weight:700;border-right:1px solid #2B2D49;border-bottom:1px solid #2B2D49;border-left:1px solid #2B2D49;padding-top:5px;padding-bottom:5px;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-align:center;mso-border-alt:none;word-break:keep-all;" target="_blank"><span style="padding-left:20px;padding-right:20px;font-size:16px;display:inline-block;letter-spacing:2px;"><span style="word-break: break-word; line-height: 32px;"><span th:text="#{mail.go}"/></span></span></a>
       </div>
       <br>
       <br>
       <div style="color:#2b2d49;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:20px;letter-spacing:2px;line-height:150%;text-align:center;mso-line-height-alt:30px;">
-        <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;"><span th:text="${uthanks}"/></span></span></p>
+        <p style="margin: 0; word-break: break-word;"><span><span style="caret-color: #152a6d;"><span th:text="#{mail.uthanks}"/></span></span></p>
       </div>
       <br>
       <div style="color:#d60000;font-family:'Bitter', Georgia, Times, 'Times New Roman', serif;font-size:30px;letter-spacing:2px;line-height:150%;text-align:center;mso-line-height-alt:45px;">

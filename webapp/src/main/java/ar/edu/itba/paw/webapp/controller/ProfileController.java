@@ -156,7 +156,7 @@ public class ProfileController extends AbstractController{
                                   @Valid @ModelAttribute("ratingForm") RatingForm form, BindingResult errors
     ){
         if(form.getRating() <= 0 || form.getRating() > 5){
-            //errors.rejectValue("rating", "rating.invalid", "La calificación debe ser un número entre 1 y 5");
+
             return new ModelAndView("redirect:/profile/myOrders");
 
         }
