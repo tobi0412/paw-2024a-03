@@ -74,7 +74,7 @@
             <div class="product list-group-item list-group-item-action" onclick="window.location='${goToSelectedOrder}'" style="cursor: pointer; height:60px;">
                 <div class="d-flex w-100 justify-content-between mt-2">
                     <div class="col-4">
-                        <h5 class="mb-1">${order.chef.name}</h5>
+                        <h5 class="mb-1"><c:out value="${order.chef.name}"/></h5>
                     </div>
                     <div class="col-2">
                         <c:if test="${order.paymentMethod.code == 1}">
@@ -171,7 +171,7 @@
 
                     <c:if test="${nextPage || page > 1}">
                         <li class="page-item">
-                            <a class="page-link" href="#" aria-label="Current">${page}</a>
+                            <a class="page-link" href="#" aria-label="Current"><c:out value="${page}"/></a>
                         </li>
                     </c:if>
 
@@ -194,34 +194,6 @@
             </nav>
         </div>
 </c:if>
-<%--<div class="modal-dialog modal-dialog-centered" id="rateOrderModal">--%>
-<%--    <div class="modal-content">--%>
-<%--        <div class="modal-header">--%>
-<%--            <h1 class="modal-title fs-5" id="exampleModalCenterTitle">Modal title</h1>--%>
-<%--            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>--%>
-<%--        </div>--%>
-<%--        <div class="modal-body">--%>
-<%--            <p>This is a vertically centered modal.</p>--%>
-<%--        </div>--%>
-<%--        <div class="modal-footer">--%>
-<%--            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><spring:message code="chefMenu.chefMenu.close"/></button>--%>
-<%--            <button type="button" class="btn btn-primary"><spring:message code="profile.myOrders.saveChanges"/></button>--%>
-<%--        </div>--%>
-<%--    </div>--%>
-<%--</div>--%>
-
-<%--<div class="modal-dialog modal-dialog-centered" id="rateOrderModal">--%>
-<%--    <div class="text-align">--%>
-<%--        <h3>¿Cómo calificarías a ${order.user.name}?</h3>--%>
-<%--        <form:form action="/profile/rateOrder" method="post">--%>
-<%--            <input type="radio" name="rating" value="1" class="star">--%>
-<%--            <input type="radio" name="rating" value="2" class="star">--%>
-<%--            <input type="radio" name="rating" value="3" class="star">--%>
-<%--            <input type="radio" name="rating" value="4" class="star">--%>
-<%--            <input type="radio" name="rating" value="5" class="star">--%>
-<%--        </form:form>--%>
-<%--    </div>--%>
-<%--</div>--%>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js" integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V" crossorigin="anonymous"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

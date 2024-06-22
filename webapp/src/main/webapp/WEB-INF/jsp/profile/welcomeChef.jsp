@@ -31,7 +31,7 @@
     <spring:message code="main.welcomeChef.login" var="loginMsg"/>
 
     <div class="d-flex justify-content-center h-100">
-        <h1>exito</h1>
+<%--        <h1>exito</h1>--%>
 <%--        <div class="card">--%>
 <%--            <div class="card-header">--%>
 <%--                <h3>${welcome}</h3>--%>

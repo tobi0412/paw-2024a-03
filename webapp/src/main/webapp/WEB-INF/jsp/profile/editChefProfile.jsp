@@ -70,10 +70,10 @@
                         <form:select path="fkNeighborhood">
                             <c:forEach var="neighborhood" items="${neighborhoods}">
                                 <c:if test="${EditChefForm.fkNeighborhood == neighborhood.id}">
-                                    <option value="${neighborhood.id}" selected>${neighborhood.name}</option>
+                                    <option value="<c:out value="${neighborhood.id}"/>" selected><c:out value="${neighborhood.name}"/></option>
                                 </c:if>
                                 <c:if test="${EditChefForm.fkNeighborhood != neighborhood.id}">
-                                    <option value="${neighborhood.id}">${neighborhood.name}</option>
+                                    <option value="<c:out value="${neighborhood.id}"/>"><c:out value="${neighborhood.name}"/></option>
                                 </c:if>
                             </c:forEach>
                         </form:select>

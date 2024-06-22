@@ -38,7 +38,7 @@
                 <label><spring:message code="profile.registerChef.neighborhood"/></label>
                 <form:select path="fkNeighborhood">
                     <c:forEach var="neighborhood" items="${neighborhoods}">
-                        <option value="${neighborhood.id}">${neighborhood.name}</option>
+                        <option value="<c:out value="${neighborhood.id}"/>"><c:out value="${neighborhood.name}"/></option>
                     </c:forEach>
                 </form:select>
             </div>
