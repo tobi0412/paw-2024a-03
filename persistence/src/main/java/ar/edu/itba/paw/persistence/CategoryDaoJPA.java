@@ -72,7 +72,7 @@ public class CategoryDaoJPA implements CategoryDao {
 
     @Override
     public List<Category> getCategoriesAndCantChef(User user) {
-        String sql = "SELECT c.id_category, c.name, COUNT(DISTINCT ch.id_chef) AS cant FROM category c INNER JOIN dish d ON c.id_category = d.fk_category INNER JOIN chef ch ON d.fk_user = ch.id_chef WHERE d.status = true AND d.fk_user <> ?1 AND d.deleted = false GROUP BY c.id_category, c.name ORDER BY c.name ASC";
+        String sql = "SELECT c.id_category, c.name, COUNT(DISTINCT ch.id_chef) AS cant FROM category c INNER JOIN dish d ON c.id_category = d.fk_category INNER JOIN chef ch ON d.fk_user = ch.id_chef WHERE d.status = true AND d.fk_user <> ?1 AND d.deleted = false AND d.stock > 0 GROUP BY c.id_category, c.name ORDER BY c.name ASC";
 
         List<Object[]> results = em.createNativeQuery(sql).setParameter(1, user.getId()).getResultList();
         List<Category> categories = new ArrayList<>();
@@ -127,7 +127,7 @@ public class CategoryDaoJPA implements CategoryDao {
         String sql = "SELECT c.id_category, c.name, COUNT(*) as cant " +
                 "FROM category c " +
                 "INNER JOIN dish d ON c.id_category = d.fk_category " +
-                "WHERE d.status = true AND d.deleted = false AND d.fk_user = ?1 " +
+                "WHERE d.status = true AND d.deleted = false AND d.stock > 0 AND d.fk_user = ?1 " +
                 "GROUP BY c.id_category, c.name " +
                 "ORDER BY c.name ASC";
 

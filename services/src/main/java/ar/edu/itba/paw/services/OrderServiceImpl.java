@@ -200,22 +200,42 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional (readOnly = false)
     @Override
-    public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl,Locale locale) {
+    public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl,Locale locale, boolean isChef) {
         LOGGER.atDebug().setMessage("Updating payment status for order with ID: {}. New status: {}")
                 .addArgument(idOrder)
                 .addArgument(newStatus)
                 .log();
-        orderDao.updatePaymentStatus(idOrder, OrderStatus.getStatusByCode(newStatus));
+        OrderStatus newOrderStatus = OrderStatus.getStatusByCode(newStatus);
+        orderDao.updatePaymentStatus(idOrder, newOrderStatus);
         Order order = this.getOrderById(idOrder).orElse(null);
         if(newStatus == 3){
-            System.out.println("Pedido cancelado");
             List<OrderDetails> list= orderDetailsService.getOrderDetails(idOrder);
             for(OrderDetails od : list){
                 dishService.increaseStock(od.getDish().getId(),od.getQuantity());
             }
         }
         if(order != null) {
-            sendMail(order,newStatus-1,baseUrl,locale);
+//            sendMail(order,newStatus-1,baseUrl,locale);
+            if(isChef){
+                // Es chef y tengo q mandarle mail al usuario
+                if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
+                    // mail al usuario que la orden fue rechazada
+                }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode()){
+                    // mail al usuario que la orden fue aceptada
+                }else if(newOrderStatus.getCode() == OrderStatus.READY_FOR_PICKUP.getCode()){
+                    // mail al usuario que el pedido esta listo para retirar
+                }else if(newOrderStatus.getCode() == OrderStatus.DELIVERED.getCode()){
+                    // mail al usuario que el pago fue entregado
+                }
+            }else{
+                // Es usuario y tengo q mandarle mail al chef
+                if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
+                    // mail al chef que la orden fue cancelada
+                } else if(newOrderStatus.getCode() == OrderStatus.PAYMENT_MADE.getCode()){
+                    // mail al chef que el pago fue subido
+                }
+            }
+
         }
     }
 

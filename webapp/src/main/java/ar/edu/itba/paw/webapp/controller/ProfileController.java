@@ -111,7 +111,7 @@ public class ProfileController extends AbstractController{
     public ModelAndView updateStatusPayment(@PathVariable(value = "idOrder", required = true) int idOrder,
                                             @PathVariable(value = "newStatus", required = true) int newStatus,
                                             HttpServletRequest request){
-        orderService.updatePaymentStatus(idOrder, newStatus+1,getBaseUrl(request),request.getLocale());
+        orderService.updatePaymentStatus(idOrder, newStatus+1,getBaseUrl(request),request.getLocale(),false);
         return new ModelAndView("redirect:/profile/myOrders");
     }
 

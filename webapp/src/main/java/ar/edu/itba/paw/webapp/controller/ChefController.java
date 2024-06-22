@@ -164,14 +164,14 @@ public class ChefController extends AbstractController {
             return new ModelAndView("redirect:/chef/mySales/2/1");
         }else {
             if(newStatus == 7){
-                orderService.updatePaymentStatus(idOrder, OrderStatus.READY_FOR_PICKUP.getCode() + 1, getBaseUrl(request), request.getLocale());
+                orderService.updatePaymentStatus(idOrder, OrderStatus.READY_FOR_PICKUP.getCode() + 1, getBaseUrl(request), request.getLocale(),true);
             }else if(newStatus == 8){
-                orderService.updatePaymentStatus(idOrder, 6, getBaseUrl(request), request.getLocale());
+                orderService.updatePaymentStatus(idOrder, 6, getBaseUrl(request), request.getLocale(),true);
             }else {
                 if(myOrder.getPaymentMethod().getCode() == PaymentMethod.CASH.getCode()){
-                    orderService.updatePaymentStatus(idOrder, OrderStatus.PAYMENT_MADE.getCode(), getBaseUrl(request), request.getLocale());
+                    orderService.updatePaymentStatus(idOrder, OrderStatus.PAYMENT_MADE.getCode(), getBaseUrl(request), request.getLocale(),true);
                 }else {
-                    orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale());
+                    orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale(),true);
                 }
             }
             LOGGER.atDebug().setMessage("Update status payment").log();

@@ -1,3 +1,4 @@
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <div style="margin-top:20px">
     <c:if test="${empty sales}">
         <div class="text-center">
@@ -43,7 +44,7 @@
                                 <i class="bi bi-list-ul"></i> <b><c:out value="${itemCount}"/></b> <spring:message code="chef.myPaidOrders.dishes"/>
                             </h5>
                             <h5 class="mb-0">
-                                <i class="bi bi-currency-dollar"></i> <c:out value=" ${totalPrice}"/>
+                                <i class="bi bi-currency-dollar"></i><fmt:formatNumber value="${totalPrice}" type="number" />
                             </h5>
                         </div>
                     </div>

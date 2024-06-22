@@ -52,7 +52,7 @@
                                 <h6><c:out value="${order.quantity}"/></h6>
                             </div>
                             <div class="col-3" style="text-align: left">
-                                <h6>$<c:out value="${order.dish.price * order.quantity}"/></h6>
+                                <h6>$<fmt:formatNumber value="${order.dish.price * order.quantity}" type="number"/></h6>
                             </div>
                         </div>
                     </div>

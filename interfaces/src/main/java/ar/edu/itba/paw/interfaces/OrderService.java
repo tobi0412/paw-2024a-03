@@ -48,7 +48,7 @@ public interface OrderService {
 
     Optional<Order> getOrderById(int id);
 
-    void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale);
+    void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale, boolean isChef);
 
     void setRated(Order order);
 

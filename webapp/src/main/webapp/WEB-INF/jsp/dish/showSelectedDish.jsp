@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
     <head>
         <c:url var="cssDishUrl" value="/css/showDish.css" />
@@ -40,7 +41,7 @@
                     </div>
                     <div class="col-md-6">
                         <h3 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><c:out value="${dish.name}"/></h3>
-                        <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<c:out value="${dish.price}"/></h4>
+                        <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<fmt:formatNumber value="${dish.price}" type="number"/></h4>
                         <p style="max-width: 100%;"><c:out value="${dish.description}"/></p>
                         <hr/>
                         <c:if test="${chef.id != currentUser.id}">

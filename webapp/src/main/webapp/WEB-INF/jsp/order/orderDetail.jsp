@@ -2,6 +2,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
     <title><spring:message code="order.orderDetail.details"/></title>
@@ -210,13 +211,13 @@
                                 <h6><c:out value="${order.quantity}"/></h6>
                             </div>
                             <div class="col-2">
-                                <h6>$<c:out value="${order.dish.price * order.quantity}"/></h6>
+                                <h6>$<fmt:formatNumber value="${order.dish.price * order.quantity}" type="number"/> </h6>
                             </div>
                             <c:set var="totalPrice" value="${totalPrice + (order.dish.price * order.quantity)}" />
                         </div>
                     </div>
                 </c:forEach>
-                <h3 style="text-align: right;"><spring:message code="order.orderDetail.total"/> $${totalPrice}</h3>
+                <h3 style="text-align: right;"><spring:message code="order.orderDetail.total"/> $<fmt:formatNumber value="${totalPrice}" type="number"/></h3>
                 <c:url var="goBack" value="/profile/myOrders/"/>
                 <div class="row">
                     <div class="position-relative">
