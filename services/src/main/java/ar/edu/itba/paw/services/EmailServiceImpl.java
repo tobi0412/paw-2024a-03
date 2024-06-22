@@ -58,6 +58,9 @@ public class EmailServiceImpl implements EmailService {
     public static final String CHEFNAME = "chefName";
     public static final String USERNAME = "userName";
     public static final String ADDRESS= "address";
+    @Autowired
+    @Qualifier("basePath")
+    private String basePath;
     private static final int MULTIPART_MODE = MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED;
     private static final String ENCODING = StandardCharsets.UTF_8.name();
     private static final String FROM = "soporte.lunchbox@gmail.com";
@@ -81,9 +84,8 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params) {
         final Context thymeleafContext = new Context(locale);
-        final String baseUrl = environment.getProperty("email.base_url");
 
-        if (params.containsKey("link")) params.put("link", baseUrl + params.get("link"));
+        if (params.containsKey("link")) params.put("link", basePath + params.get("link"));
 
         thymeleafContext.setVariables(params);
         final String htmlBody = thymeleafTemplateEngine.process(template, thymeleafContext);

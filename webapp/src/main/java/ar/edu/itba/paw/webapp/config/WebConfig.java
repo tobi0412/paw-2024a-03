@@ -6,8 +6,11 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
@@ -44,6 +47,7 @@ import java.util.concurrent.TimeUnit;
 @EnableWebMvc
 @EnableTransactionManagement
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence" })
+@PropertySource("classpath:application.properties")
 public class WebConfig extends WebMvcConfigurerAdapter {
 
 //    @Value("classpath:sql/schema.sql")
@@ -51,7 +55,13 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 //
 //    @Value("classpath:sql/insert.sql")
 //    private Resource insertSql;
+    @Autowired
+    private Environment environment;
 
+    @Bean(name = "basePath")
+    public String basePath() {
+        return environment.getProperty("base_path");
+    }
     @Bean
     public ViewResolver viewResolver() {
         final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
@@ -158,5 +168,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
         return emf;
     }
+
+
 
 }
