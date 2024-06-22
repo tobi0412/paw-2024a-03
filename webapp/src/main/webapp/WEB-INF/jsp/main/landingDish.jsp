@@ -3,6 +3,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <html>
 <head>
@@ -270,7 +271,7 @@
                                 <img src="${imageUrl}" alt="<spring:message code="image"/>" style="height: 100%; display: block; margin: 0 auto;">
                             </div>
                             <h3><c:out value="${dish.name}"/></h3>
-                            <h5>$ <c:out value="${dish.price}"/></h5>
+                            <h5>$ <fmt:formatNumber value="${dish.price}" type="number" maxFractionDigits="0" /></h5>
                         </div>
                     </c:forEach>
                 </div>

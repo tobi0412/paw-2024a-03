@@ -180,7 +180,8 @@
                         </div>
                         <h3><c:out value="${dish.name}"/></h3>
                         <h5>
-                            $ <c:out value="${dish.price}"/>
+                            $ <fmt:formatNumber value="${dish.price}" type="number" maxFractionDigits="0" />
+<%--                             <c:out value="${dish.price}"/>--%>
                         </h5>
                         <p>
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">

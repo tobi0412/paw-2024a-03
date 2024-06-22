@@ -177,7 +177,9 @@ public class ChefController extends AbstractController {
             LOGGER.atDebug().setMessage("Update status payment").log();
             if (newStatus <= 3) {
                 return new ModelAndView("redirect:/chef/mySales/1/1");
-            } else {
+            } else if(newStatus == 8){
+                return new ModelAndView("redirect:/chef/mySales/5/1");
+            }else {
                 return new ModelAndView("redirect:/chef/mySales/2/1");
             }
         }
