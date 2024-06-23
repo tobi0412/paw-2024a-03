@@ -66,6 +66,7 @@ public class ProfileController extends AbstractController{
         }
         if(form.isTransfer() && form.getCbu().isEmpty()){
             errors.rejectValue("cbu", "no.cbu", "Debe ingresar su CBU");
+            form.setTransfer(false);
             return registerChef(form);
         }
         if(errors.hasErrors()) {
@@ -171,6 +172,15 @@ public class ProfileController extends AbstractController{
     public ModelAndView editChefProfile(@Valid @ModelAttribute("EditChefForm") EditChefForm form,
                                         final BindingResult errors) throws IOException {
         User current = getCurrentUser();
+        if(!form.isCash() && !form.isTransfer()){
+            errors.rejectValue("cbu", "no.method", "Debe elegir un metodo de pago");
+            return editChefProfile(form);
+        }
+        if(form.isTransfer() && form.getCbu().isEmpty()){
+            errors.rejectValue("cbu", "no.cbu", "Debe ingresar su CBU");
+            form.setTransfer(false);
+            return editChefProfile(form);
+        }
         if(errors.hasErrors()) {
             return editChefProfile(form);
         }

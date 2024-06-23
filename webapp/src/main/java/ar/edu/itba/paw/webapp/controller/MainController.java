@@ -101,7 +101,7 @@ public class MainController extends AbstractController {
                     order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
                 }
             }
-            mav.addObject("nextPage", orderService.currentOrderNextPage(current, currentPage));
+            mav.addObject("nextPage", !orderService.getCurrentOrders(current, currentPage+1).isEmpty());
         }
         mav.addObject("page", currentPage);
         mav.addObject("orders", currentOrders);
