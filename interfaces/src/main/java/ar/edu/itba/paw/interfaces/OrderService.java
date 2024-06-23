@@ -52,6 +52,10 @@ public interface OrderService {
 
     void setRated(Order order);
 
+    List <Order> getCurrentOrders(User user, int page);
+
+    boolean currentOrderNextPage(User user, int page);
+
 //    List<Order> getOrdersPendingConfByChef(Chef chef);
 //
 //    List<Order> getOrdersPendingPaymentByChef(Chef chef);

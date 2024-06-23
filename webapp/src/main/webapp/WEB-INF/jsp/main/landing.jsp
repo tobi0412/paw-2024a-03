@@ -83,12 +83,122 @@
     .rating i {
         font-size: 18px;
     }
+
+    .col-1 .d-flex {
+        height: 100%;
+    }
+    .col-1 .d-flex a {
+        width: 100%;
+    }
+    .col-1 .d-flex i {
+        font-size: 2rem;
+    }
 </style>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
 
 <div class="container">
+
+    <c:if test="${not empty orders}">
     <div class="row">
+        <h4 class="mb-4 text-center"><spring:message code="main.landing.currentOrders"/></h4>
+    </div>
+    <div class="row">
+        <%-- Ordenes en progreso --%>
+        <div class="col-1 d-flex align-items-center justify-content-center">
+            <%-- Flecha para la izquierda --%>
+            <c:if test="${page > 1}">
+                <c:url value="/${page - 1}" var="prev"/>
+                <a href="${prev}" style="background-color: #f8f9fa;" class="d-flex align-items-center btn btn-light justify-content-center w-50 h-100">
+                    &lt;
+                </a>
+            </c:if>
+        </div>
+        <div class="col-10">
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <c:forEach var="sale" items="${orders}" varStatus="loop">
+                    <c:url var="goToSelectedOrder" value="/order/orderDetail/${sale.idOrder}" />
+                    <div class="col">
+                        <div class="card h-100" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'">
+                            <div class="card-body">
+                                <div class="d-flex w-100 justify-content-between align-items-center">
+                                    <h6 class="card-title mb-1"><c:out value="${sale.chef.name}"/></h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i>
+                                        <fmt:parseDate value="${sale.date}" pattern="yyyy-MM-dd" var="parsedDate"/>
+                                        <fmt:formatDate value="${parsedDate}" pattern="MM-dd-yyyy" var="formattedDate"/>
+                                        <c:out value="${formattedDate}"/>
+                                    </small>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col" style="text-align: left">
+                                        <c:if test="${sale.paymentMethod.code == 1}">
+                                            <span class="badge bg-success">
+                                                <spring:message code="chef.mySales.cash"/>
+                                            </span>
+                                        </c:if>
+                                        <c:if test="${sale.paymentMethod.code == 2}">
+                                            <span class="badge bg-success">
+                                                <spring:message code="chef.mySales.transfer"/>
+                                            </span>
+                                        </c:if>
+                                    </div>
+                                    <div class="col" style="text-align: right">
+                                        <c:if test="${sale.status.code eq 2}">
+                                            <span class="badge rounded-pill bg-warning align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                        </c:if>
+                                        <c:if test="${sale.status.code eq 4}">
+                                            <span class="badge rounded-pill bg-info align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                        </c:if>
+                                        <c:if test="${sale.status.code eq 5}">
+                                            <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                        </c:if>
+                                        <c:if test="${sale.status.code eq 6}">
+                                            <span class="badge rounded-pill bg-success align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                        </c:if>
+                                        <c:if test="${sale.status.code eq 7}">
+                                            <span class="badge rounded-pill bg-secondary align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                        </c:if>
+                                    </div>
+                                </div>
+                                <c:set var="itemCount" value="0"/>
+                                <c:set var="totalPrice" value="0"/>
+                                <c:forEach var="subItem" items="${sale.details}">
+                                    <c:set var="itemCount" value="${itemCount + subItem.quantity}"/>
+                                    <c:set var="totalPrice" value="${totalPrice + (subItem.dish.price * subItem.quantity)}"/>
+                                </c:forEach>
+                                <div class="mt-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-list-ul"></i> <b><c:out value="${itemCount}"/></b> <spring:message code="chef.myPaidOrders.dishes"/>
+                                        </h5>
+                                        <h5 class="mb-0">
+                                            $ <fmt:formatNumber value="${totalPrice}" type="number" />
+                                        </h5>
+                                    </div>
+                                </div>
+                                <br/>
+                            </div>
+                        </div>
+                    </div>
+                </c:forEach>
+            </div>
+        </div>
+        <div class="col-1 d-flex align-items-center justify-content-center">
+            <%-- Flecha para la derecha --%>
+            <c:if test="${nextPage}">
+                <c:url value="/${page + 1}" var="next"/>
+                <a href="${next}" style="background-color: #f8f9fa;" class="d-flex align-items-center btn btn-light justify-content-center w-50 h-100">
+                    &gt;
+                </a>
+            </c:if>
+        </div>
+    </div>
+    </c:if>
+
+    <br/>
+    <div class="row" style="margin-top: 25px">
         <div class="col-12 text-center" style="margin-bottom: -75px">
             <h2><spring:message code="main.landing.catalog"/></h2>
             <p><spring:message code="main.landing.find"/></p>

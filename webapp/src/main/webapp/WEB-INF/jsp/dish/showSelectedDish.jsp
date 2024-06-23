@@ -44,7 +44,7 @@
                         <h4 style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">$<fmt:formatNumber value="${dish.price}" type="number"/></h4>
                         <p style="max-width: 100%;"><c:out value="${dish.description}"/></p>
                         <hr/>
-                        <c:if test="${chef.id != currentUser.id}">
+                        <c:if test="${chef.id != currentUser.id and dish.stock > 0 and dish.status == true}">
                             <h3><spring:message code="dish.showSelectedDish.orderDish"/> </h3>
                             <c:url value="/dish/showSelectedDish/${dish.id}" var="makeOrder"/>
                             <form:form action="${makeOrder}" method="post" modelAttribute="orderForm">
@@ -58,6 +58,9 @@
                                 <form:errors path="cant" element="p" cssStyle="color: #d60000"/>
                             </form:form>
                             <span><spring:message arguments="${dish.stock}" code="dish.showSelectedDish.remainingStock"/> </span>
+                        </c:if>
+                        <c:if test="${dish.stock <= 0 or dish.status == false}">
+                            <h4><spring:message code="dish.showSelectedDish.notAvailable"/></h4>
                         </c:if>
                     </div>
                 </div>

@@ -10,7 +10,7 @@
     <c:forEach var="sale" items="${sales}" varStatus="loop">
         <c:url var="goToSelectedOrder" value="/order/saleDetail/${sale.idOrder}" />
         <div class="col">
-            <div class="card h-100" style="cursor: pointer" >
+            <div class="card h-100" style="cursor: pointer" onclick="window.location='${goToSelectedOrder}'">
                 <div class="card-body">
                     <div class="d-flex w-100 justify-content-between align-items-center">
                         <h6 class="card-title mb-1"><c:out value="${sale.user.name}"/></h6>
