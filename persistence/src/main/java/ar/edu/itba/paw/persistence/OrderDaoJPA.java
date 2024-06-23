@@ -177,6 +177,5 @@ public class OrderDaoJPA implements OrderDao {
         if(order!=null){
             order.setRated(true);
         }
-        em.merge(order);
     }
 }

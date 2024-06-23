@@ -217,7 +217,6 @@ public class ChefDaoJPA implements ChefDao {
         if(chef!=null){
             chef.rate(rating);
         }
-        em.merge(chef);
     }
 
 }
