@@ -30,11 +30,11 @@ public class TestConfig {
     @Value("classpath:sql/pgsql.sql")
     private Resource pgsqlSyntax;
 
-//    @Value("classpath:sql/schema.sql")
-//    private Resource schemaSql;
-//
-//    @Value("classpath:sql/inserts.sql")
-//    private Resource insertsSql;
+    @Value("classpath:sql/schema.sql")
+    private Resource schemaSql;
+
+    @Value("classpath:sql/inserts.sql")
+    private Resource insertsSql;
 
     @Bean
     public DataSource dataSource() {
@@ -63,8 +63,8 @@ public class TestConfig {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
 
         populator.addScript(pgsqlSyntax);
-//        populator.addScript(schemaSql);
-//        populator.addScript(insertsSql);
+        populator.addScript(schemaSql);
+        populator.addScript(insertsSql);
 
         return populator;
     }
@@ -82,9 +82,9 @@ public class TestConfig {
         properties.setProperty("hibernate.hbm2ddl.auto", "update");
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.HSQLDialect");
 
-        //todo: solo en local, no poner esto en produccion (es para debug solamente):
-        properties.setProperty("hibernate.show_sql", "true");
-        properties.setProperty("format_sql", "true");
+//        //todo: solo en local, no poner esto en produccion (es para debug solamente):
+//        properties.setProperty("hibernate.show_sql", "true");
+//        properties.setProperty("format_sql", "true");
 
         emf.setJpaProperties(properties);
 

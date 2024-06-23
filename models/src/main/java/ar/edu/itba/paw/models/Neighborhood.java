@@ -51,4 +51,26 @@ public class Neighborhood {
     public void setName(String name) {
         this.name = name;
     }
+
+    public static class Builder {
+        private int idNeighborhood;
+        private String name;
+
+        public Builder(String name) {
+            this.name = name;
+        }
+
+        public Builder neighborhoodId(int idNeighborhood) {
+            this.idNeighborhood = idNeighborhood;
+            return this;
+        }
+
+
+        public Neighborhood build() {
+            Neighborhood neighborhood = new Neighborhood();
+            neighborhood.idNeighborhood = idNeighborhood;
+            neighborhood.name = name;
+            return neighborhood;
+        }
+    }
 }

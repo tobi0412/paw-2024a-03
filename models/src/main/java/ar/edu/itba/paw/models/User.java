@@ -109,4 +109,34 @@ public class User implements Serializable{
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
+    public static class Builder {
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String phoneNumber;
+        private String password;
+        private boolean isChef;
+        private int userId;
+
+        public Builder(String email, String firstName, String lastName, String password, String phoneNumber, boolean isChef) {
+            this.email = email;
+            this.firstName = firstName;
+            this.lastName = lastName;
+            this.password = password;
+            this.phoneNumber = phoneNumber;
+            this.isChef = isChef;
+        }
+
+        public Builder userId(int userId) {
+            this.userId = userId;
+            return this;
+        }
+
+        public User build() {
+            User user = new User(firstName, lastName, email, phoneNumber, password, isChef);
+            user.setId(userId);
+            return user;
+        }
+    }
 }

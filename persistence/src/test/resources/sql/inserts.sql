@@ -19,8 +19,14 @@ VALUES
     (1, 'Entrada'), (2, 'Plato Principal'), (3, 'Postre');
 
 INSERT INTO users(first_name, last_name, email, phone_number, id_user, password, is_chef) values
-    ('User', 'Test', 'u@test.com', 44444444, 1, '1234', false),
+    ('User', 'Test', 'u@test.com', 44444444, 4, '1234', false),
     ('User2', 'Test2', 'u2@test2.com', 55555555, 2,'1234', false);
 
 INSERT INTO image(id_image, bytes) values
     (1, 'bytes1');
+
+INSERT INTO chef(id_chef, address, fk_neighborhood, description, fk_image, cash, transfer, cbu, rating, ratingqty) values
+    (4, 'ADDRESS', 5, 'DESCRIPTION', 1, true, true, '1234567890123456789012', 0, 0);
+
+INSERT INTO review(reviewid, comment, rating, fk_chef, fk_user, date) values
+    (1, 'Excelente', 5, 4, 2, '2024-01-01 00:00:00');

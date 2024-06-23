@@ -45,6 +45,11 @@ CREATE TABLE IF NOT EXISTS chef (
     fk_neighborhood INTEGER,
     description     TEXT,
     fk_image        INTEGER,
+    cash            BOOLEAN,
+    transfer        BOOLEAN,
+    cbu             VARCHAR(255),
+    rating          FLOAT,
+    ratingqty       INTEGER,
 
     PRIMARY KEY (id_chef),
     FOREIGN KEY (id_chef) references users (id_user),
@@ -100,4 +105,15 @@ CREATE TABLE IF NOT EXISTS order_detail (
     PRIMARY KEY (id_order, id_dish),
     FOREIGN KEY(id_order) references orders(id_order),
     FOREIGN KEY(id_dish) references dish(id_dish)
+);
+
+CREATE TABLE reviews (
+    reviewid SERIAL PRIMARY KEY,
+    comment TEXT,
+    rating INTEGER NOT NULL,
+    fk_chef INTEGER NOT NULL,
+    fk_user INTEGER NOT NULL,
+    date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_chef FOREIGN KEY (fk_chef) REFERENCES chef(id_chef),
+    CONSTRAINT fk_user FOREIGN KEY (fk_user) REFERENCES users(id_user)
 );
