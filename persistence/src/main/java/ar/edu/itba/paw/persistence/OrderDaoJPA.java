@@ -22,6 +22,8 @@ public class OrderDaoJPA implements OrderDao {
     private final static int PAGE_QUANTITY = 16;
 
     private final static int ORDER_QUANTITY = 12;
+
+    private final static int CURRENT_ORDER_QUANTITY = 3;
     @Override
     public Order create(User user, Chef chef, LocalDateTime date) {
         final Order order = new Order(user, chef, date, OrderStatus.PENDING_CONFIRMATION ,null,PaymentMethod.UNDEFINED,false,false,null, false);
@@ -76,6 +78,34 @@ public class OrderDaoJPA implements OrderDao {
                 .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList()));
         return finalQuery.getResultList();
+    }
+
+    @Override
+    public List <Order> getCurrentOrders(User user, int page){
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true AND fk_code_payment <> 5 AND fk_code_payment <> 2 ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * CURRENT_ORDER_QUANTITY);
+        query.setMaxResults(CURRENT_ORDER_QUANTITY);
+
+        List<Object> idObjects = query.getResultList();
+
+
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
+        finalQuery.setParameter(1, idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList()));
+        return finalQuery.getResultList();
+    }
+
+    @Override
+    public boolean currentOrderNextPage(User user, int page){
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true AND fk_code_payment <> 5 ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page) * CURRENT_ORDER_QUANTITY);
+        query.setMaxResults(CURRENT_ORDER_QUANTITY);
+
+        List<Object> idObjects = query.getResultList();
+        return !idObjects.isEmpty();
     }
 
     @Override

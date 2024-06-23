@@ -35,10 +35,14 @@ public class MainController extends AbstractController {
     private final DishService dishService;
     private final CategoryService categoryService;
     private final ImageService imageService;
+    private final OrderService orderService;
+    private final OrderDetailsService orderDetailsService;
 
 
     private static final int TOP_DISHES_QTY = 8;
     private static final int TOP_CHEFS_QTY = 4;
+
+    private int currentPage=1;
 
 
     @Autowired
@@ -48,19 +52,59 @@ public class MainController extends AbstractController {
             final ImageService imageService,
             final CategoryService categoryService,
             final ChefService chefService,
-            final AuthenticationManager authenticationManager
+            final AuthenticationManager authenticationManager,
+            final OrderDetailsService orderDetailsService,
+            final OrderService orderService
+
     ) {
         super(userService,chefService);
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.imageService = imageService;
         this.authenticationManager = authenticationManager;
+        this.orderService=orderService;
+        this.orderDetailsService=orderDetailsService;
     }
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/")
     public ModelAndView showDishes() {
+        return new ModelAndView("redirect:/1");
+//        final ModelAndView mav = new ModelAndView("main/landing");
+//        List<Chef> chefs=chefService.getTopChefs(TOP_CHEFS_QTY);
+//        for(Chef c : chefs){
+//            c.setCategoryList(categoryService.getCategoriesFromChef(c));
+//        }
+//        mav.addObject("chefs", chefs);
+//        mav.addObject("dishes", dishService.getTopDishes(TOP_DISHES_QTY));
+//        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.GET, path = "/{page:\\d+}")
+    public ModelAndView showDishes(@PathVariable(value = "page", required = false) Integer page) {
+
+        currentPage = page;
+        if(currentPage < 1){
+            currentPage = 1;
+        }
         final ModelAndView mav = new ModelAndView("main/landing");
+        mav.addObject("page", currentPage);
+        User current = getCurrentUser();
+        List<Order> currentOrders = null;
+        if(current != null) {
+            currentOrders = orderService.getCurrentOrders(current, currentPage);
+            if ((currentOrders == null || currentOrders.isEmpty()) && currentPage > 1) {
+                return new ModelAndView("redirect:/1");
+            }
+            if (currentOrders != null) {
+                for (Order order : currentOrders) {
+                    order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+                }
+            }
+            mav.addObject("nextPage", orderService.currentOrderNextPage(current, currentPage));
+        }
+        mav.addObject("page", currentPage);
+        mav.addObject("orders", currentOrders);
         List<Chef> chefs=chefService.getTopChefs(TOP_CHEFS_QTY);
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));

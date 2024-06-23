@@ -19,6 +19,10 @@ public interface OrderDao {
 
     List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
 
+    List <Order> getCurrentOrders(User user, int page);
+
+    boolean currentOrderNextPage(User user, int page);
+
     boolean nextPage (Chef chef, int status, int page);
 
     boolean nextPage (User user, int page);

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.persistence.Query;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -32,6 +33,7 @@ public class OrderServiceImpl implements OrderService {
         this.dishService =dishService;
         this.imageService = imageService;
     }
+
 
     @Transactional(readOnly = false)
     @Override
@@ -108,6 +110,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void uploadPaymentReceipt(int orderId, MultipartFile image) throws IOException {
         int fk = imageService.uploadImage(image);
+        // enviar mail avisando que el pago fue subido
         orderDao.uploadPaymentReceipt(orderId,fk);
     }
 
@@ -123,6 +126,13 @@ public class OrderServiceImpl implements OrderService {
     public boolean nextPage (User user, int page) {
         return orderDao.nextPage(user, page);
     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean currentOrderNextPage(User user, int page){
+        return orderDao.currentOrderNextPage(user, page);
+    }
+
 
     @Transactional (readOnly = true)
     @Override
@@ -253,6 +263,11 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List <Order> getCurrentOrders(User user, int page){
+        return orderDao.getCurrentOrders(user, page);
+    }
 
     private List<Order> getDetails(List<Order> l){
         for (Order o : l){
