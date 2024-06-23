@@ -38,7 +38,7 @@
     <div>
         <c:if test="${empty dishes}">
             <div class="text-center">
-                <h2><spring:message code='chef.myPaidOrders.dishesOrdered'/></h2>
+                <h2><spring:message code='chef.myDishes.myDishes'/></h2>
                 <c:url var="goHome" value="/" />
                 <c:url var="create" value="/dish/createDish" />
                 <a href="${create}">

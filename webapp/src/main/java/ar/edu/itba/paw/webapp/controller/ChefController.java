@@ -158,7 +158,7 @@ public class ChefController extends AbstractController {
                                             HttpServletRequest request){
         Order myOrder = orderService.getOrderById(idOrder).orElseThrow(OrderNotFoundException::new);
         if(newStatus == 6){
-            orderService.rejectPayment(idOrder);
+            orderService.rejectPayment(idOrder, getBaseUrl(request), request.getLocale());
             return new ModelAndView("redirect:/chef/mySales/2/1");
         }else {
             if(newStatus == 7){

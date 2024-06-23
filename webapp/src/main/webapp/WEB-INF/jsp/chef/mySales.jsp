@@ -46,7 +46,7 @@
 <%@ include file="../components/AppBar.jsp" %>
 <div class="container-fluid">
     <div class="row mt-2 ml-10" style="padding-left: 10px; padding-right: 10px">
-        <div class="col-md-3 mx-auto panel" style="height: min-content">
+        <div class="col-md-3 mx-auto panel sticky-top" style="height: min-content">
             <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                 <h3 class="mt-2"><spring:message code="chef.mySales.controlPanel"/></h3>
                 <c:url var="goTo1" value="/chef/mySales/1/1" />

@@ -42,9 +42,9 @@ public interface OrderService {
 
     boolean nextPage (User user, int page);
 
-    void uploadPaymentReceipt(int orderId, MultipartFile image) throws IOException;
+    void uploadPaymentReceipt(int orderId, MultipartFile image,String baseUrl,Locale locale) throws IOException;
 
-    void rejectPayment(int orderId);
+    void rejectPayment(int orderId,String baseUrl,Locale locale);
 
     Optional<Order> getOrderById(int id);
 

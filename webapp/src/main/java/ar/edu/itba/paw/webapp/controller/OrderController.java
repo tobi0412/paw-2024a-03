@@ -18,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.OrderNotFoundException;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
@@ -56,12 +57,13 @@ public class OrderController extends AbstractController{
     @RequestMapping(method = RequestMethod.POST, path = "/order/orderDetail/{orderId:\\d+}")
     public ModelAndView myOrder(@PathVariable("orderId") int orderId,
                                 @Valid @ModelAttribute("UploadPaymentForm") UploadPaymentForm form,
-                                final BindingResult errors) throws IOException {
+                                final BindingResult errors,
+                                HttpServletRequest request) throws IOException {
 
         if(errors.hasErrors()){
             return myOrder(orderId,form);
         }
-        orderService.uploadPaymentReceipt(orderId,form.getImage());
+        orderService.uploadPaymentReceipt(orderId,form.getImage(),getBaseUrl(request),request.getLocale());
         return myOrder(orderId,form);
     }
 
@@ -71,5 +73,11 @@ public class OrderController extends AbstractController{
         final ModelAndView mav = new ModelAndView("order/saleDetail");
         mav.addObject("orderDetails", orderDetailsService.getOrderDetails(saleId));
         return mav;
+    }
+    private String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
     }
 }

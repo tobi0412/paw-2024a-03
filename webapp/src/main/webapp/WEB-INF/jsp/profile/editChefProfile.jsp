@@ -120,9 +120,8 @@
                         <spring:message  code="profile.registerChef.cbu" var="cbu"/>
                         <form:input path="cbu" placeholder="${cbu}" type="text" class="form-control" />
                     </label>
-                    <form:errors path="cbu" element="p" cssClass="error"/>
                 </div>
-
+                        <form:errors path="cbu" element="p" cssClass="error"/>
                 <br/>
                 <br/>
 

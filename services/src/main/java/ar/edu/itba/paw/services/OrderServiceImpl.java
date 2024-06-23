@@ -108,17 +108,32 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public void uploadPaymentReceipt(int orderId, MultipartFile image) throws IOException {
+    public void uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl,Locale locale) throws IOException {
         int fk = imageService.uploadImage(image);
         // enviar mail avisando que el pago fue subido
         orderDao.uploadPaymentReceipt(orderId,fk);
+        List<OrderDetails> list = orderDetailsService.getOrderDetails(orderId);
+        List<String> detailsList= new ArrayList<>();
+        for(OrderDetails od : list){
+            detailsList.add(od.toString());
+        }
+        Order order = this.getOrderById(orderId).orElse(null);
+        emailService.sendChefBilledOrderEmail(order.getChef().getEmail(),locale,order.getChef(),order.getUser(),baseUrl,detailsList,orderId,order.getPaymentMethod());
+
+
     }
 
     @Transactional(readOnly = false)
     @Override
-    public void rejectPayment(int idOrder){
-        // enviar mail avisando que el pago fue rechazado
+    public void rejectPayment(int idOrder, String baseUrl,Locale locale){
         orderDao.rejectPayment(idOrder);
+        List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
+        List<String> detailsList= new ArrayList<>();
+        for(OrderDetails od : list){
+            detailsList.add(od.toString());
+        }
+        Order order = this.getOrderById(idOrder).orElse(null);
+        emailService.sendUserRejectedPaymentEmail(order.getUser().getEmail(),locale,order.getChef(),order.getUser(),baseUrl,detailsList,idOrder,order.getPaymentMethod());
     }
 
     @Transactional(readOnly = true)
@@ -237,7 +252,7 @@ public class OrderServiceImpl implements OrderService {
             if(isChef){
                 // Es chef y tengo q mandarle mail al usuario
                 if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
-                    emailService.sendUserRejectedPaymentEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
+                    emailService.sendUserCancelOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
 
                 }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode()){
                     // mail al usuario que la orden fue aceptada
