@@ -99,15 +99,16 @@
                                 </c:forEach>
                             </c:if>
                         </div>
-                        <div class="col-auto ml-2">
-                            <p class="ml-0" style="color:dimgray"><spring:message arguments="${chef.ratingQty}" code="chef.rating.ratings" htmlEscape="true"/></p>
-                        </div>
+                        <p class="ml-0" style="color:dimgray; text-align: center">
+                            <c:if test="${chef.ratingQty == 1}"><spring:message arguments="${chef.ratingQty}" code="chef.rating.rating" htmlEscape="true"/></c:if>
+                            <c:if test="${chef.ratingQty != 1}"><spring:message arguments="${chef.ratingQty}" code="chef.rating.ratings" htmlEscape="true"/></c:if>
+                        </p>
                     </div>
-                    <div class="row">
+                    <div class="row d-flex align-items-center">
                         <c:set var="ratingNum" value="1"/>
                         <c:forEach var="ratingQty" items="${ratingQuantity}">
                             <div class="col-8">
-                                <div class="progress mb-3 mr-1" style="height: 7px;">
+                                <div class="progress" style="height: 7px;">
                                     <c:set var="percentage" value="${(ratingQty / chef.ratingQty) * 100}" />
                                     <div class="progress-bar" role="progressbar" aria-label="Rating"
                                          style="width: ${percentage}%" aria-valuenow="${percentage}"
@@ -115,15 +116,13 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-4">
-                                <div class="row">
+                            <div class="col-4 ml-3">
                                     <span class="align-middle"><c:out value="${ratingNum}"/>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-star-fill" viewBox="0 0 16 16">
                                             <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
                                         </svg>
                                     </span>
                                     <c:set var="ratingNum" value="${ratingNum + 1}"/>
-                                </div>
                             </div>
                         </c:forEach>
                     </div>
@@ -133,9 +132,9 @@
         <div class="col-9">
 
             <c:if test="${empty reviews}">
-                <h4><spring:message code="chef.rating.noReviews" /></h4>
+                <h4 class="mt-2" style="text-align: center"><spring:message code="chef.rating.noReviews" /></h4>
             </c:if>
-
+            <c:if test="${not empty reviews}">
             <div class="row 'align-items-center justify-content-end'">
                 <div class="col float-end text-end mt-2">
                     <h6><spring:message code="main.landing.orderBy"/></h6>
@@ -215,7 +214,7 @@
                 </div>
             </c:forEach>
 
-            <c:if test="${not empty reviews}">
+
                 <div class="row">
                     <nav aria-label="Page navigation example">
                         <ul class="pagination justify-content-center">
