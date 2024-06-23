@@ -214,26 +214,39 @@ public class OrderServiceImpl implements OrderService {
                 dishService.increaseStock(od.getDish().getId(),od.getQuantity());
             }
         }
+
         if(order != null) {
 //            sendMail(order,newStatus-1,baseUrl,locale);
+            List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
+            List<String> detailsList= new ArrayList<>();
+            for(OrderDetails od : list){
+                detailsList.add(od.toString());
+            }
+            Chef chef = order.getChef();
+            User current = order.getUser();
             if(isChef){
                 // Es chef y tengo q mandarle mail al usuario
                 if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
-                    //emailService.sendUserCancelOrderEmail(order.getUser().getEmail(),locale,order.getChef(),order.getUser() ,baseUrl,order.getDetails(),order.getIdOrder(),list)
-                    // mail al usuario que la orden fue rechazada
+                    emailService.sendUserRejectedPaymentEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
+
                 }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode()){
                     // mail al usuario que la orden fue aceptada
+                    emailService.sendUserAcceptOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }else if(newOrderStatus.getCode() == OrderStatus.READY_FOR_PICKUP.getCode()){
                     // mail al usuario que el pedido esta listo para retirar
+                    //TODO LISTO
                 }else if(newOrderStatus.getCode() == OrderStatus.DELIVERED.getCode()){
                     // mail al usuario que el pago fue entregado
+                    emailService.sendUserReadyOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }
             }else{
                 // Es usuario y tengo q mandarle mail al chef
                 if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
                     // mail al chef que la orden fue cancelada
+                    emailService.sendChefCancelOrderEmail(chef.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 } else if(newOrderStatus.getCode() == OrderStatus.PAYMENT_MADE.getCode()){
                     // mail al chef que el pago fue subido
+                    emailService.sendChefBilledOrderEmail(chef.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }
             }
 
