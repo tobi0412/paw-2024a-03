@@ -101,13 +101,11 @@ public class ChefController extends AbstractController {
                                 @PathVariable(value = "page", required = true) Integer page){
         User current = getCurrentUser();
         final ModelAndView mav = new ModelAndView("chef/mySales");
-        System.out.println("Page from url: "+page);
         if(page == null || page < 1){
             currentPage = 1;
         }else{
             currentPage = page;
         }
-        System.out.println("El current es: "+ currentPage);
         List<Order> sales;
         if(code == 1) {
             sales = orderService.getOrdersFromChefByStatus((Chef) current,1,currentPage);
@@ -262,7 +260,6 @@ public class ChefController extends AbstractController {
         mav.addObject("ratingQuantity", ratingQuantity);
         mav.addObject("orderBy", orderBy);
         mav.addObject("nextPage",reviewService.nextPage(chef,currentReviewPage));
-        System.out.println("Rating quantity: "+ Arrays.toString(ratingQuantity));
         return mav;
     }
 

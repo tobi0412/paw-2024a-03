@@ -219,6 +219,7 @@ public class OrderServiceImpl implements OrderService {
             if(isChef){
                 // Es chef y tengo q mandarle mail al usuario
                 if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
+                    //emailService.sendUserCancelOrderEmail(order.getUser().getEmail(),locale,order.getChef(),order.getUser() ,baseUrl,order.getDetails(),order.getIdOrder(),list)
                     // mail al usuario que la orden fue rechazada
                 }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode()){
                     // mail al usuario que la orden fue aceptada

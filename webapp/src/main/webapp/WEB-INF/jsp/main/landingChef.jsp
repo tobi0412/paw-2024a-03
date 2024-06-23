@@ -281,7 +281,7 @@
                                 </div>
 
                                 <c:forEach var="cat" items="${chef.categoryList}">
-                                    <span class="badge rounded-pill"><c:out value="${cat.name}"/></span>
+                                    <span class="badge rounded-pill"><spring:message code="bd.${cat.name}"/></span>
                                 </c:forEach>
                             </div>
                         </c:if>

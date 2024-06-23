@@ -29,10 +29,8 @@ public class OrderDetailsDaoJPA implements OrderDetailsDao {
 
     @Override
     public OrderDetails create(Order order, Dish dish, int quantity) {
-//        System.out.println("Creo el detalle de la orden: "+ order.getIdOrder()+" dish: "+dish.getName()+" cant: "+quantity);
 //        final OrderDetails orderDetails = new OrderDetails(order,dish,quantity);
 //        em.persist(orderDetails);
-//        System.out.println("Ya persisti");
 //        return orderDetails;
         String sql = "INSERT INTO order_detail (id_order, id_dish, quantity) VALUES (?, ?, ?)";
         Query query = em.createNativeQuery(sql);
