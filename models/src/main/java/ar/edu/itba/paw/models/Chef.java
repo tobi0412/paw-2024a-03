@@ -144,4 +144,67 @@ public class Chef extends User {
     public void rate(int rating){
         this.rating = (this.rating * ratingQty + rating) / (++ratingQty);
     }
+
+    public static class Builder{
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String phoneNumber;
+        private String password;
+        private boolean isChef;
+        private int userId;
+        private Neighborhood neighborhood;
+        private String address;
+        private int fkImage;
+        private String description;
+        private boolean cash;
+        private boolean transfer;
+        private String cbu;
+        private int ratingQty;
+        private Double rating;
+
+        public Builder(String email, String firstName, String lastName, String password, String phoneNumber, boolean isChef,Neighborhood neighborhood, String address, int fkImage,  String description, boolean cash, boolean transfer, String cbu, Double rating, int ratingQty) {
+            this.email = email;
+            this.firstName = firstName;
+            this.lastName = lastName;
+            this.password = password;
+            this.phoneNumber = phoneNumber;
+            this.isChef = isChef;
+            this.neighborhood = neighborhood;
+            this.address = address;
+            this.fkImage=fkImage;
+            this.description = description;
+            this.cash=cash;
+            this.transfer=transfer;
+            this.cbu=cbu;
+            this.ratingQty=ratingQty;
+            this.rating=rating;
+        }
+
+        public Builder chefId(int chefId){
+            this.userId=chefId;
+            return this;
+        }
+
+        public Chef build(){
+            Chef chef = new Chef();
+            chef.setId(userId);
+            chef.setEmail(email);
+            chef.setFirstName(firstName);
+            chef.setLastName(lastName);
+            chef.setPassword(password);
+            chef.setPhoneNumber(phoneNumber);
+            chef.setChef(true);
+            chef.neighborhood = neighborhood;
+            chef.address = address;
+            chef.fkImage=fkImage;
+            chef.description = description;
+            chef.cash=cash;
+            chef.transfer=transfer;
+            chef.cbu=cbu;
+            chef.ratingQty=ratingQty;
+            chef.rating=rating;
+            return chef;
+        }
+    }
 }

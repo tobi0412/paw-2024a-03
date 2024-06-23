@@ -162,4 +162,49 @@ public class Order {
         return false;
     }
 
+    public static class Builder{
+        private int idOrder;
+        private User user;
+        private Chef chef;
+        private LocalDateTime date;
+        private OrderStatus status;
+        private PaymentMethod paymentMethod;
+        private boolean paid;
+        private boolean confirmed;
+        private Integer fkImagePayment;
+        private boolean rated;
+
+        public Builder(User user, Chef chef, LocalDateTime date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment, boolean rated) {
+            this.user = user;
+            this.chef = chef;
+            this.date = date;
+            this.status = status;
+            this.paymentMethod=paymentMethod;
+            this.paid=paid;
+            this.confirmed=confirmed;
+            this.fkImagePayment=fkImagePayment;
+            this.rated = rated;
+        }
+
+        public Builder orderId(int idOrder){
+            this.idOrder=idOrder;
+            return this;
+        }
+
+        public Order build(){
+            Order order = new Order();
+            order.idOrder=idOrder;
+            order.user = user;
+            order.chef = chef;
+            order.date = date;
+            order.status = status;
+            order.paymentMethod=paymentMethod;
+            order.paid=paid;
+            order.confirmed=confirmed;
+            order.fkImagePayment=fkImagePayment;
+            order.rated = rated;
+            return order;
+        }
+    }
+
 }

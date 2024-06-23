@@ -63,4 +63,38 @@ public class Review {
     public LocalDateTime getDate() {
         return date;
     }
+
+    public static class Builder{
+        private int reviewId;
+        private int rating;
+        private String comment;
+        private Chef chef;
+        private User user;
+        private LocalDateTime date;
+
+        public Builder(int rating, String comment, Chef chef, User user, LocalDateTime date){
+            this.rating = rating;
+            this.comment = comment;
+            this.chef = chef;
+            this.user = user;
+            this.date = date;
+        }
+
+        public Builder reviewId(){
+            this.reviewId=reviewId;
+            return this;
+        }
+
+        public Review build(){
+            Review review = new Review();
+            review.reviewId=reviewId;
+            review.rating = rating;
+            review.comment = comment;
+            review.chef = chef;
+            review.user = user;
+            review.date = date;
+            return review;
+        }
+
+    }
 }
