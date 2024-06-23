@@ -47,6 +47,28 @@ public class Category {
     public void setIdCategory(int idCategory) {
         this.idCategory = idCategory;
     }
+
+    public static class Builder {
+        private int idCategory;
+        private String name;
+
+
+        public Builder(String name) {
+            this.name = name;
+        }
+
+       public Builder categoryId(int idCategory){
+            this.idCategory=idCategory;
+            return this;
+       }
+
+       public Category build(){
+            Category category = new Category();
+            category.idCategory=idCategory;
+            category.name=name;
+            return category;
+       }
+    }
 }
 
 

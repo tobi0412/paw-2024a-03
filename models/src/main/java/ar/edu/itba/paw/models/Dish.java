@@ -48,18 +48,13 @@ public class Dish {
     @Column(name="deleted", nullable = false)
     private boolean deleted;
 
-//    @Column(nullable = false)
-//    private int ratingQty;
-//
-//    @Column(nullable = false)
-//    private Double rating;
 
 
     public Dish(){
         // Just for hibernate
     }
 
-    public Dish( String name, String description, int stock, boolean status, Double price, Step step, Category category, int fkImage, Chef chef, boolean deleted/*, Double rating, int ratingQty*/) {
+    public Dish( String name, String description, int stock, boolean status, Double price, Step step, Category category, int fkImage, Chef chef, boolean deleted) {
         this.name = name;
         this.description = description;
         this.stock = stock;
@@ -70,8 +65,6 @@ public class Dish {
         this.fkImage = fkImage;
         this.chef=chef;
         this.deleted=deleted;
-//        this.rating=rating;
-//        this.ratingQty=ratingQty;
     }
 
     public int getId() {
@@ -165,15 +158,51 @@ public class Dish {
         return false;
     }
 
-//    public Double getRating(){
-//        return rating;
-//    }
-//
-//    public int getRatingQty() {
-//        return ratingQty;
-//    }
-//
-//    public void rate(int rating){
-//        this.rating = (this.rating * ratingQty + rating) / (++ratingQty);
-//    }
+
+    public static class Builder{
+        private int dishId;
+        private String name;
+        private String description;
+        private int stock;
+        private boolean status;
+        private Double price;
+        private Step step;
+        private Category category;
+        private int fkImage;
+        private Chef chef;
+        private boolean deleted;
+
+        public Builder(String name,String description,int stock, boolean status, Double price, Step step, Category category, int fkImage, Chef chef, boolean deleted){
+            this.name = name;
+            this.description = description;
+            this.stock = stock;
+            this.status = status;
+            this.price = price;
+            this.step = step;
+            this.category = category;
+            this.fkImage = fkImage;
+            this.chef=chef;
+            this.deleted=deleted;
+        }
+
+        public Builder dishId(int dishId){
+            this.dishId=dishId;
+            return this;
+        }
+
+        public Dish build(){
+            Dish dish = new Dish();
+            dish.dishId=dishId;
+            dish.description = description;
+            dish.stock = stock;
+            dish.status = status;
+            dish.price = price;
+            dish.step = step;
+            dish.category = category;
+            dish.fkImage = fkImage;
+            dish.chef=chef;
+            dish.deleted=deleted;
+            return dish;
+        }
+    }
 }

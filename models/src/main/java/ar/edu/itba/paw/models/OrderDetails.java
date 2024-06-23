@@ -65,4 +65,24 @@ public class OrderDetails {
     public String toString() {
         return quantity + " " + dish.getName();
     }
+
+    public static class Builder {
+        private Order order;
+        private Dish dish;
+        private int quantity;
+
+        public Builder(Order order, Dish dish, int quantity){
+            this.dish=dish;
+            this.quantity=quantity;
+            this.order=order;
+        }
+
+        public OrderDetails build(){
+            OrderDetails orderDetails = new OrderDetails();
+            orderDetails.order=order;
+            orderDetails.dish=dish;
+            orderDetails.quantity=quantity;
+            return orderDetails;
+        }
+    }
 }

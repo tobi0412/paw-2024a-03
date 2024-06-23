@@ -36,7 +36,8 @@
 </head>
 <body>
 <%@ include file="../components/AppBar.jsp" %>
-<div class="row" style="text-align: center">
+<div class="row" style="text-align: center; margin-top: 35px">
+
     <h2><spring:message code="chefMenu.confirmedOrder.closeToOrder"/></h2>
 </div>
 <div class="row">
