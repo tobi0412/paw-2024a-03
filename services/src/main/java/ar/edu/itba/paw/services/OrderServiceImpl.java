@@ -234,7 +234,7 @@ public class OrderServiceImpl implements OrderService {
                     emailService.sendUserAcceptOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }else if(newOrderStatus.getCode() == OrderStatus.READY_FOR_PICKUP.getCode()){
                     // mail al usuario que el pedido esta listo para retirar
-                    //TODO LISTO
+                    emailService.sendUserDeliveredOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }else if(newOrderStatus.getCode() == OrderStatus.DELIVERED.getCode()){
                     // mail al usuario que el pago fue entregado
                     emailService.sendUserReadyOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());

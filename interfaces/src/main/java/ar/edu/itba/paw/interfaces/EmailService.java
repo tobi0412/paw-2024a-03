@@ -51,5 +51,7 @@ public interface EmailService {
 
      CompletableFuture<Void> sendUserAcceptedPaymentEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod);
 
-    CompletableFuture<Void> sendUserAcceptedPaymentReadyEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod);
+     CompletableFuture<Void> sendUserAcceptedPaymentReadyEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod);
+
+    CompletableFuture<Void> sendUserDeliveredOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod);
 }

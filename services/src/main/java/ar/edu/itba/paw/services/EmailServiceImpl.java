@@ -55,6 +55,7 @@ public class EmailServiceImpl implements EmailService {
     public static final String PAIDORDER = "paidOrder";
     public static final String APAIDORDER = "apaidOrder";
     public static final String CPAIDORDER = "cpaidOrder";
+    public static final String DELIVEREDORDER = "deliveredOrder";
     public static final String CHEFNAME = "chefName";
     public static final String USERNAME = "userName";
     public static final String ADDRESS= "address";
@@ -200,6 +201,18 @@ public class EmailServiceImpl implements EmailService {
         params.put(CHEFNAME, chef.getName());
         params.put(ADDRESS, chef.getAddress());
         sendMessageUsingThymeleafTemplate("userAcceptedPaymentReady", to, messageSource.getMessage(MAIL + DOT + PICKUPORDER, null, locale), locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+    @Override
+    @Async
+    public CompletableFuture<Void> sendUserDeliveredOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Map<String, Object> params = new HashMap<>();
+        params.put(ORDERDETAILS, detailsList);
+        params.put(BASEURL, baseUrl);
+        params.put(ORDERID, idOrder);
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(CHEFNAME, chef.getName());
+        sendMessageUsingThymeleafTemplate("userDeliveredOrder", to, messageSource.getMessage(MAIL + DOT + DELIVEREDORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
 
