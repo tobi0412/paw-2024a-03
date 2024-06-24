@@ -180,6 +180,7 @@
                              <div class="col-8">
                                 <h4><spring:message code="main.landing.dishes"/></h4>
                              </div>
+                             <c:if test="${isSearch == false}">
                              <div class="col-4">
                                  <div class="row align-items-center justify-content-end">
                                      <div class="col float-end text-end">
@@ -221,6 +222,7 @@
                                      </div>
                                  </div>
                              </div>
+                             </c:if>
                          </div>
 
 
