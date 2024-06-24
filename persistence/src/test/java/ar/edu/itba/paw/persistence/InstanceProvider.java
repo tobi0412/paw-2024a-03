@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Neighborhood;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
+
+import java.time.LocalDateTime;
 
 public class InstanceProvider {
 
@@ -43,6 +43,12 @@ public class InstanceProvider {
     public static Chef getChef(){
         return new Chef.Builder(EXISTING_EMAIL, EXISTING_NAME, EXISTING_LAST_NAME, EXISTING_PASSWORD, EXISTING_PHONE, true, getNeighborhood(), EXISTING_ADDRESS, EXISTING_FK_IMAGE, EXISTING_DESCRIPTION, true, true, EXISTING_CBU, 0.0, 0)
                 .chefId(EXISTING_CHEF_ID)
+                .build();
+    }
+
+    public static Order getOrder(){
+        return new Order.Builder(getUser(), getChef(), LocalDateTime.of(2024, 1, 1, 0, 0, 0), OrderStatus.PENDING_PAYMENT, PaymentMethod.CASH, true, true, 1, false)
+                .orderId(1)
                 .build();
     }
 }

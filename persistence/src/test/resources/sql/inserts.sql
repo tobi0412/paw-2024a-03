@@ -36,5 +36,9 @@ INSERT INTO dish(id_dish, name, description, stock, status, price, fk_step,  fk_
     (2, 'Dish2', 'Description2', 10, true, 100, 1, 5, 1, 4, false);
 
 INSERT INTO orders(id_order, fk_user, date, fk_chef, fk_code_payment, fk_method_payment, paid, confirmed, fk_image_payment, rated) values
-    (1, 2, '2024-01-01 00:00:00', 4, 4, 4, true, true, 1, false),
-    (2, 2, '2024-01-01 00:00:00', 4, 4, 4, true, true, 1, false);
+    (1, 2, '2024-01-01 00:00:00', 4, 4, 1, true, true, 1, false),
+    (2, 2, '2024-01-01 00:00:00', 4, 4, 1, true, true, 1, false);
+
+INSERT INTO order_detail(id_order, id_dish, quantity) VALUES
+    (1, 1, 1),
+    (2, 2, 1);

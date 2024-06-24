@@ -174,7 +174,7 @@ public class Order {
         private Integer fkImagePayment;
         private boolean rated;
 
-        public Builder(User user, Chef chef, LocalDateTime date, OrderStatus status, List<OrderDetails> details, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment, boolean rated) {
+        public Builder(User user, Chef chef, LocalDateTime date, OrderStatus status, PaymentMethod paymentMethod,boolean paid,boolean confirmed, Integer fkImagePayment, boolean rated) {
             this.user = user;
             this.chef = chef;
             this.date = date;
