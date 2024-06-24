@@ -348,7 +348,7 @@
                                     </div>
                                     <div class="row">
                                         <input type="number" min="0" max="<c:out value="${entry.stock}"/>" id="cantidadInput${entry.id}" placeholder=
-                                                <spring:message code="chefMenu.chefMenu.quantity"/>/>
+                                                "<spring:message code="chefMenu.chefMenu.quantity"/>"/>
                                     </div>
                                     <div class="row">
                                         <button class="button2 mt-2"
@@ -385,7 +385,7 @@
                                     </div>
                                     <div class="row">
                                         <input type="number" min="0" max="<c:out value="${mainDish.stock}"/>" id="cantidadInput<c:out value="${mainDish.id}"/>" placeholder=
-                                                <spring:message code="chefMenu.chefMenu.quantity"/>/>
+                                                "<spring:message code="chefMenu.chefMenu.quantity"/>"/>
                                     </div>
                                     <div class="row">
                                         <button class="button2 mt-2"
@@ -423,7 +423,7 @@
                                     </div>
                                     <div class="row">
                                         <input type="number" min="0" max="<c:out value="${dessert.stock}"/>" id="cantidadInput<c:out value="${dessert.id}"/>" placeholder=
-                                            <spring:message code="chefMenu.chefMenu.quantity"/>/>
+                                            "<spring:message code="chefMenu.chefMenu.quantity"/>"/>
                                     </div>
                                     <div class="row">
                                         <button class="button2 mt-2"
