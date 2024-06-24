@@ -295,6 +295,7 @@
             <br/>
                  <c:if test="${not empty chefs}">
             <div class="row">
+                <br/>
                 <nav aria-label="Page navigation example">
                     <ul class="pagination justify-content-center">
 

@@ -120,14 +120,14 @@
                     order.push({id: id, cant: parseInt(cant)});
                     var totalPrice = cant * price; // Calcula el precio total
                     var newItem = document.createElement("li");
-                    newItem.className = "list-group-item d-flex justify-content-between align-items-start";
+                    newItem.className = "list-group-item d-flex align-items-start";
                     newItem.id = "item_" + id;
 
                     // Creamos el contenido interno del elemento
                     var itemContent = '<div class="ms-2"><div class="fw-bold" style="max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">' + name + '</div> Cantidad: ' + cant + '</div>';
                     totalPrice = totalPrice.toFixed(0);
                     totalPrice = totalPrice.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-                    itemContent += '<p> <spring:message code="chefMenu.chefMenu.subtotal"/>' + totalPrice + '</p>'; // Precio total en una línea separada
+                    itemContent += '<p  style="text-align: right; flex: 1;" class="ms-auto"> <spring:message code="chefMenu.chefMenu.subtotal"/>' + totalPrice + '</p>'; // Precio total en una línea separada
                     itemContent += '<button onclick="eliminarDelCarrito(' + id + ')" class="btn btn-link"><i class="fas fa-times text-muted"></i></button>';
                     newItem.innerHTML = itemContent;
 
@@ -510,7 +510,7 @@
 
             <div class="mx-1" id="div-total" style="display:none;">
                 <h3><spring:message code="chefMenu.chefMenu.myCart"/></h3>
-                <ol class="list-group list-group-numbered" id="carrito"></ol>
+                <ol class="list-group" id="carrito"></ol>
                 <div class="d-flex justify-content-between">
                     <h4><spring:message code="chefMenu.chefMenu.Total"/></h4>
                     <h4 class="me-1">$ <b id="precio-total"> 0 </b></h4>
