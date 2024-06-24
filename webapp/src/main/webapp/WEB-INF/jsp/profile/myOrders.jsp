@@ -103,7 +103,7 @@
                                 <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.ace"/></span>
                             </c:if>
                             <c:if test="${order.paymentMethod.code eq 2}">
-                                <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.${order.status.status}"/></span>
                             </c:if>
                         </c:if>
                         <c:if test="${order.status.code eq 6}">

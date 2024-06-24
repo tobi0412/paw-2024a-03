@@ -69,6 +69,10 @@ public class ChefMenuController extends AbstractController{
             @RequestParam(value = "category", required = false) int[] category){
         LOGGER.atDebug().setMessage("Dishes from chef {}").addArgument(userId).log();
 
+        if(getCurrentUser()!=null && userId == getCurrentUser().getId()){
+            return new ModelAndView("redirect:/profile/myProfile");
+        }
+
         final ModelAndView mav = new ModelAndView("chefMenu/chefMenu");
         Chef chef = chefService.findChefById(userId).orElseThrow(UserNotFoundException::new);
 //        List<Review> reviews = reviewService.getReviewsByChef(chef);
@@ -132,9 +136,14 @@ public class ChefMenuController extends AbstractController{
                                   @PathVariable("chef")int chefId,
                                   HttpServletRequest request) {
 
+        if(getCurrentUser()!=null && chefId == getCurrentUser().getId()){
+            return new ModelAndView("redirect:/profile/myProfile");
+        }
+
         if(j.length() <2){
             return new ModelAndView("redirect:/chefMenu/"+chefId);
         }
+
 
         Chef chef = chefService.findChefById(chefId).orElseThrow(ChefNotFoundException::new);
         User current = getCurrentUser();
