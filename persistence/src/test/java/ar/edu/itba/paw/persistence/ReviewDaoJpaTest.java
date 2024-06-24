@@ -20,6 +20,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Transactional
 @RunWith(SpringJUnit4ClassRunner.class)
@@ -52,9 +53,13 @@ public class ReviewDaoJpaTest {
     @Rollback
     @Test
     public void testGetReviewsByChef(){
+        Chef chef = InstanceProvider.getChef();
 
+        List<Review> reviews = reviewDao.getReviewsByChef(chef, 0, 1);
+
+        Assert.assertNotNull(reviews);
+        Assert.assertFalse(reviews.isEmpty());
+        Assert.assertEquals(reviews.size(), 1);
     }
-
-
 }
 

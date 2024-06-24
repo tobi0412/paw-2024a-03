@@ -39,4 +39,10 @@ public class InstanceProvider {
                 .neighborhoodId(EXISTING_NEIGHB_ID)
                 .build();
     }
+
+    public static Chef getChef(){
+        return new Chef.Builder(EXISTING_EMAIL, EXISTING_NAME, EXISTING_LAST_NAME, EXISTING_PASSWORD, EXISTING_PHONE, true, getNeighborhood(), EXISTING_ADDRESS, EXISTING_FK_IMAGE, EXISTING_DESCRIPTION, true, true, EXISTING_CBU, 0.0, 0)
+                .chefId(EXISTING_CHEF_ID)
+                .build();
+    }
 }

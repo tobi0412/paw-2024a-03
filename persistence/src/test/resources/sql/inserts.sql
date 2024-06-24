@@ -30,3 +30,7 @@ INSERT INTO chef(id_chef, address, fk_neighborhood, description, fk_image, cash,
 
 INSERT INTO review(reviewid, comment, rating, fk_chef, fk_user, date) values
     (1, 'Excelente', 5, 4, 2, '2024-01-01 00:00:00');
+
+INSERT INTO dish(id_dish, name, description, stock, status, price, fk_step,  fk_category, fk_image, fk_user, deleted) values
+    (1, 'Dish1', 'Description1', 10, true, 100, 1, 5, 1, 4, false),
+    (2, 'Dish2', 'Description2', 10, true, 100, 1, 5, 1, 4, false);
