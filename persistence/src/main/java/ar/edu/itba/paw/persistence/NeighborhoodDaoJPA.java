@@ -103,7 +103,7 @@ public class NeighborhoodDaoJPA implements NeighborhoodDao {
     }
     @Override
     public List<Neighborhood> getNeighborhoods() {
-        TypedQuery<Neighborhood> query = em.createQuery("from Neighborhood", Neighborhood.class);
+        TypedQuery<Neighborhood> query = em.createQuery("from Neighborhood ORDER BY name asc", Neighborhood.class);
         return query.getResultList();
     }
 
