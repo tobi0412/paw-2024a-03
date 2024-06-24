@@ -254,7 +254,7 @@ public class OrderServiceImpl implements OrderService {
                 if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
                     emailService.sendUserCancelOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
 
-                }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode()){
+                }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode() || newOrderStatus.getCode() == OrderStatus.PAYMENT_MADE.getCode()){
                     // mail al usuario que la orden fue aceptada
                     emailService.sendUserAcceptOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }else if(newOrderStatus.getCode() == OrderStatus.READY_FOR_PICKUP.getCode()){
