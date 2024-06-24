@@ -64,7 +64,7 @@
                     </div>
                 </c:if>
                 <c:if test="${!order.chef.cash && !order.chef.transfer}">
-                    <p>No payment methods available.</p>
+                    <p><spring:message code="confirmedOrder.qcy" htmlEscape="true"/></p>
                 </c:if>
             </div>
             <button type="button" class="btn btn-primary mt-3" onclick="submitPaymentForm()"><spring:message code="chefMenu.confirmedOrder.confirm"/></button>
@@ -107,7 +107,7 @@
                     </div>
                 </div>
             </c:forEach>
-            <h3>$<fmt:formatNumber value="${totalPrice}" type="number"/></h3>
+            <h3 style="text-align: right">$<fmt:formatNumber value="${totalPrice}" type="number"/></h3>
         </div>
     </div>
     <div class="col-1"></div>

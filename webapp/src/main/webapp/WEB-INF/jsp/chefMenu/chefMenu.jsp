@@ -224,64 +224,64 @@
     <%--            </div>--%>
 
 <div class="row" style="margin-left:5px;">
-    <div class="col-2">
-        <form method="get">
-            <div class="row">
-                <h6><spring:message code="chefMenu.chefMenu.filterByCategory"/></h6>
-            </div>
-            <c:forEach var="category" items="${categories}">
-                <c:forEach var="selectedCat" items="${selectedCats}">
-                    <c:if test="${selectedCat == category.id}">
-                        <button type="button" class="chipbutton"
-                                onclick="removeFilterFromURL('category', '<c:out value="${category.id}"/>')">
-                            <spring:message code="bd.${category.name}"/>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
-                                 class="bi bi-x-lg" viewBox="0 0 16 16">
-                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>
-                            </svg>
-                        </button>
-                    </c:if>
-                </c:forEach>
-            </c:forEach>
-            <div class="row ml-4" style="margin-left:10px;">
-                <div class="form-check lista-scroll">
-                    <c:forEach var="category" items="${categories}">
-                        <input class="form-check-input" type="checkbox" name="category" value="<c:out value="${category.id}"/>"
-                               id="c<c:out value="${category.id}"/>"
-                        <c:forEach var="selectedCat" items="${selectedCats}">
-                               <c:if test="${selectedCat == category.id}">checked</c:if>
-                        </c:forEach>>
-                        <label class="form-check-label" for="c<c:out value="${category.id}"/>" style="cursor: pointer;">
-                            <spring:message code="bd.${category.name}"/> <span>(<c:out value="${category.cant}"/>)</span>
-                        </label>
-                        <br>
-                    </c:forEach>
-                </div>
+<%--    <div class="col-2">--%>
+<%--        <form method="get">--%>
+<%--            <div class="row">--%>
+<%--                <h6><spring:message code="chefMenu.chefMenu.filterByCategory"/></h6>--%>
+<%--            </div>--%>
+<%--            <c:forEach var="category" items="${categories}">--%>
+<%--                <c:forEach var="selectedCat" items="${selectedCats}">--%>
+<%--                    <c:if test="${selectedCat == category.id}">--%>
+<%--                        <button type="button" class="chipbutton"--%>
+<%--                                onclick="removeFilterFromURL('category', '<c:out value="${category.id}"/>')">--%>
+<%--                            <spring:message code="bd.${category.name}"/>--%>
+<%--                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"--%>
+<%--                                 class="bi bi-x-lg" viewBox="0 0 16 16">--%>
+<%--                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path>--%>
+<%--                            </svg>--%>
+<%--                        </button>--%>
+<%--                    </c:if>--%>
+<%--                </c:forEach>--%>
+<%--            </c:forEach>--%>
+<%--            <div class="row ml-4" style="margin-left:10px;">--%>
+<%--                <div class="form-check lista-scroll">--%>
+<%--                    <c:forEach var="category" items="${categories}">--%>
+<%--                        <input class="form-check-input" type="checkbox" name="category" value="<c:out value="${category.id}"/>"--%>
+<%--                               id="c<c:out value="${category.id}"/>"--%>
+<%--                        <c:forEach var="selectedCat" items="${selectedCats}">--%>
+<%--                               <c:if test="${selectedCat == category.id}">checked</c:if>--%>
+<%--                        </c:forEach>>--%>
+<%--                        <label class="form-check-label" for="c<c:out value="${category.id}"/>" style="cursor: pointer;">--%>
+<%--                            <spring:message code="bd.${category.name}"/> <span>(<c:out value="${category.cant}"/>)</span>--%>
+<%--                        </label>--%>
+<%--                        <br>--%>
+<%--                    </c:forEach>--%>
+<%--                </div>--%>
 
-            </div>
+<%--            </div>--%>
 
 
-            <button class="apply-button mt-2" style="margin-left:5px;">
-                <spring:message code="chefMenu.chefMenu.applyFilters"/>
-            </button>
-            <c:if test="${not empty selectedCats}">
-                <button class="mt-2"
-                        style="margin-left:5px;
-                            padding: 10px 20px;
-                            font-size: 16px;
-                            font-weight: bold;
-                            color: #ff0101;
-                            background-color: transparent;
-                            border: none;
-                            cursor: pointer;
-                            width: 85%;"
-                        onClick="removeFilters('category', 'neighborhood')">
-                    <u><spring:message code="chefMenu.chefMenu.cleanFilters"/></u>
-                </button>
-            </c:if>
-        </form>
-    </div>
-    <div class="col-7">
+<%--            <button class="apply-button mt-2" style="margin-left:5px;">--%>
+<%--                <spring:message code="chefMenu.chefMenu.applyFilters"/>--%>
+<%--            </button>--%>
+<%--            <c:if test="${not empty selectedCats}">--%>
+<%--                <button class="mt-2"--%>
+<%--                        style="margin-left:5px;--%>
+<%--                            padding: 10px 20px;--%>
+<%--                            font-size: 16px;--%>
+<%--                            font-weight: bold;--%>
+<%--                            color: #ff0101;--%>
+<%--                            background-color: transparent;--%>
+<%--                            border: none;--%>
+<%--                            cursor: pointer;--%>
+<%--                            width: 85%;"--%>
+<%--                        onClick="removeFilters('category', 'neighborhood')">--%>
+<%--                    <u><spring:message code="chefMenu.chefMenu.cleanFilters"/></u>--%>
+<%--                </button>--%>
+<%--            </c:if>--%>
+<%--        </form>--%>
+<%--    </div>--%>
+    <div class="col-9">
 
                 <c:if test="${empty entries and empty mainDishes and empty desserts}">
                     <div class="text-center">
