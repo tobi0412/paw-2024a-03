@@ -127,7 +127,10 @@
                             <div class="col-2" onclick="event.stopPropagation();">
                                 <c:if test="${order.rated == false}">
                                     <c:url value="/profile/myOrders/rateOrder/${order.idOrder}" var="rateOrder"/>
-                                    <a href="${rateOrder}" class="btn btn-outline"> <spring:message code="profile.myOrders.rate"/></a>
+                                    <a href="${rateOrder}"> <spring:message code="profile.myOrders.rate"/></a>
+                                </c:if>
+                                <c:if test="${order.rated == true}">
+                                    <span style="color: gray"><spring:message code="profile.myOrders.rated"/></span>
                                 </c:if>
                             </div>
                         </c:if>
