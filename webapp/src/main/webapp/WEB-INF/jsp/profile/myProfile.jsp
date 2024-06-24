@@ -12,9 +12,6 @@
     <c:url var="cssUrl" value="/css/style.css" />
     <link href="${cssUrl}" rel="stylesheet"/>
     <style>
-        body {
-            background-color: #f9f9f9;
-        }
         .container-profile {
             background: #ffffff;
             border-radius: 15px;
@@ -55,12 +52,13 @@
         }
     </style>
 </head>
-<body>
+<c:url var="backgroundImgUrl" value="/media/landingPhoto.png" />
+<body style="background-image: url('${backgroundImgUrl}'); background-size: cover; background-repeat: no-repeat;">
 <%@ include file="../components/AppBar.jsp" %>
 
 <div class="container container-profile">
     <div class="profile-header">
-        <h2>${currentUser.name}</h2>
+        <h2><c:out value="${currentUser.name}"/></h2>
         <c:if test="${currentUser.isChef == true}">
             <span class="badge badge-chemist"><spring:message code="profile.myProfile.chef"/></span>
         </c:if>

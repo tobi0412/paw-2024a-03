@@ -152,7 +152,12 @@
                                             <span class="badge rounded-pill bg-info align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
                                         </c:if>
                                         <c:if test="${sale.status.code eq 5}">
-                                            <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                            <c:if test="${sale.paymentMethod.code eq 1}">
+                                                <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.ace"/></span>
+                                            </c:if>
+                                            <c:if test="${sale.paymentMethod.code eq 2}">
+                                                <span class="badge rounded-pill bg-dark align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>
+                                            </c:if>
                                         </c:if>
                                         <c:if test="${sale.status.code eq 6}">
                                             <span class="badge rounded-pill bg-success align-right"><spring:message code="orderStatus.${sale.status.status}"/></span>

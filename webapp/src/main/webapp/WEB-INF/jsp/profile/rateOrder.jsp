@@ -57,7 +57,8 @@
             </div>
             <div class="row">
                 <div class="col text-center">
-                    <form:textarea path="comment" id="comment" name="comment" rows="4" cols="50" placeholder="Escriba un comentario..."/>
+                    <spring:message code="profile.rateOrder.next" var="placeholder" htmlEscape="true"/>
+                    <form:textarea path="comment" id="comment" name="comment" rows="4" cols="50" placeholder="${placeholder}"/>
                 </div>
             <div class="row">
                 <div class="col text-center">

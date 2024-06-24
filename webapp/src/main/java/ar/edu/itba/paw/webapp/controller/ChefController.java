@@ -167,7 +167,11 @@ public class ChefController extends AbstractController {
                 orderService.updatePaymentStatus(idOrder, 6, getBaseUrl(request), request.getLocale(),true);
             }else {
                 if(myOrder.getPaymentMethod().getCode() == PaymentMethod.CASH.getCode()){
-                    orderService.updatePaymentStatus(idOrder, OrderStatus.PAYMENT_MADE.getCode(), getBaseUrl(request), request.getLocale(),true);
+                    if(newStatus == 2){
+                        orderService.updatePaymentStatus(idOrder,OrderStatus.REJECTED.getCode(), getBaseUrl(request),request.getLocale(),true);
+                    }else {
+                        orderService.updatePaymentStatus(idOrder, OrderStatus.PAYMENT_MADE.getCode(), getBaseUrl(request), request.getLocale(), true);
+                    }
                 }else {
                     orderService.updatePaymentStatus(idOrder, newStatus + 1, getBaseUrl(request), request.getLocale(),true);
                 }
