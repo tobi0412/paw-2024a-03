@@ -78,7 +78,6 @@ public class OrderDaoJpaTest {
         Assert.assertEquals(EXISTING_CHEF_ID1, order.getChef().getId());
         Assert.assertEquals(PAID1, order.isPaid());
         Assert.assertEquals(CONFIRMED1, order.isConfirmed());
-        Assert.assertEquals(EXISTING_IMAGE_PAYMENT_FK1, order.getDate());
         Assert.assertEquals(RATED1, order.isRated());
 
 
@@ -94,7 +93,6 @@ public class OrderDaoJpaTest {
         Assert.assertEquals(EXISTING_CHEF_ID2, order2.getChef().getId());
         Assert.assertEquals(PAID2, order2.isPaid());
         Assert.assertEquals(CONFIRMED2, order2.isConfirmed());
-        Assert.assertEquals(EXISTING_IMAGE_PAYMENT_FK2, order2.getDate());
         Assert.assertEquals(RATED2, order2.isRated());
     }
 
