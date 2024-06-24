@@ -46,6 +46,9 @@ public class MainChefController extends AbstractController {
 
 
         List<Chef> chefs=chefService.getChefs(category, neighborhood, current, currentPage, orderBy, rating);
+        if((chefs == null || chefs.isEmpty()) && currentPage > 1){
+            return showChefs(1,neighborhood,category,orderBy,rating);
+        }
         for(Chef c : chefs){
             c.setCategoryList(categoryService.getCategoriesFromChef(c));
         }

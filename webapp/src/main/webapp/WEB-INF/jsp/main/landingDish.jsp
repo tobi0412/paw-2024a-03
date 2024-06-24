@@ -22,6 +22,13 @@
         .rating i {
             font-size: 18px;
         }
+
+        .product p {
+            color: #666666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     </style>
 </head>
 <script>
@@ -274,6 +281,12 @@
                             </div>
                             <h3><c:out value="${dish.name}"/></h3>
                             <h5>$ <fmt:formatNumber value="${dish.price}" type="number" maxFractionDigits="0" /></h5>
+                            <p>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-geo-alt-fill" viewBox="0 0 16 16">
+                                    <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+                                </svg>
+                                <c:out value="${dish.chef.neighborhood.name}"/>
+                            </p>
                         </div>
                     </c:forEach>
                 </div>
