@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Assert;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
+import java.util.List;
 import java.util.Optional;
 
 @Transactional
@@ -68,8 +70,29 @@ public class DishDaoJpaTest {
 
     @Test
     @Rollback
-    public void testGetDishByChef(){
+    public void testGetDishByName(){
 
+        List<Dish> dish = dishDao.searchDishesByName(EXISTING_NAME);
+
+        Assert.assertNotNull(dish);
+        Assert.assertEquals(EXISTING_DISH_ID, dish.getFirst().getId());
+        Assert.assertEquals(EXISTING_CHEF_ID, dish.getFirst().getChef().getId());
+        Assert.assertEquals(EXISTING_NAME, dish.getFirst().getName());
+        Assert.assertEquals(EXISTING_DESCRIPTION, dish.getFirst().getDescription());
+        Assert.assertEquals(EXISTING_PRICE, dish.getFirst().getPrice(), 0.0);
+        Assert.assertEquals(EXISTING_FK_IMAGE, dish.getFirst().getFkImage());
+        Assert.assertEquals(EXISTING_AVAILABLE, dish.getFirst().isStatus());
+        Assert.assertEquals(EXISTING_STOCK, dish.getFirst().getStock());
+    }
+
+    @Test
+    @Rollback
+    public void testGetDishByNameNotFound(){
+
+        List<Dish> dish = dishDao.searchDishesByName("NotExisting");
+
+        Assert.assertNotNull(dish);
+        Assert.assertTrue(dish.isEmpty());
     }
 
 

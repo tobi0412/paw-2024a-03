@@ -90,6 +90,12 @@ CREATE TABLE IF NOT EXISTS orders (
     date TIMESTAMP,
     fk_chef INTEGER,
     fk_code_payment INTEGER,
+    fk_method_payment INTEGER,
+    paid BOOLEAN,
+    confirmed BOOLEAN,
+    fk_image_payment INTEGER,
+    rated BOOLEAN,
+
 
     PRIMARY KEY (id_order),
     FOREIGN KEY (fk_user) references users (id_user),
