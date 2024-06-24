@@ -82,10 +82,6 @@ public class TestConfig {
         properties.setProperty("hibernate.hbm2ddl.auto", "update");
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.HSQLDialect");
 
-//        //todo: solo en local, no poner esto en produccion (es para debug solamente):
-//        properties.setProperty("hibernate.show_sql", "true");
-//        properties.setProperty("format_sql", "true");
-
         emf.setJpaProperties(properties);
 
         return emf;
