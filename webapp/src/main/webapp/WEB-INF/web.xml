@@ -88,4 +88,19 @@
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
+  <!-- Jersey Servlet for REST API under /api/* -->
+  <servlet>
+    <servlet-name>jersey-servlet</servlet-name>
+    <servlet-class>org.glassfish.jersey.servlet.ServletContainer</servlet-class>
+    <init-param>
+      <param-name>javax.ws.rs.Application</param-name>
+      <param-value>ar.edu.itba.paw.webapp.config.JerseyConfig</param-value>
+    </init-param>
+    <load-on-startup>1</load-on-startup>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>jersey-servlet</servlet-name>
+    <url-pattern>/api/*</url-pattern>
+  </servlet-mapping>
+
 </web-app>

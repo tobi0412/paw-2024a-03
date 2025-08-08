@@ -60,6 +60,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                     .invalidSessionUrl("/login")
                 .and().authorizeHttpRequests()
+                    .antMatchers("/api/**").permitAll()
                     .antMatchers("/getImage/{imageId}","/","/{page}","/landingDish/{page}","/landingDish/","/landingDish","/landingChef","/landingChef/{page}","/dish/showSelectedDish/{dishId}","/chefMenu/{userId}","/searchDish","/landingChef/","/searchChef").permitAll()
                     .antMatchers("/register","/login").anonymous()
                     .antMatchers("/profile/changePassword","/profile/myProfile","/profile/myOrders").hasAnyRole("PROFILE")
@@ -93,6 +94,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and().exceptionHandling()
                     .accessDeniedPage("/errors/403")
                 .and().csrf().disable();
+
+        // Allow CORS preflight
+        http.cors();
     }
 
     @Override

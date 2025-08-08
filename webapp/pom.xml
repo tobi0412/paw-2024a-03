@@ -15,10 +15,47 @@
   <!-- FIXME change it to the project's website -->
   <url>http://www.example.com</url>
 
+  <properties>
+    <jersey.version>2.41</jersey.version>
+  </properties>
+
   <dependencies>
+	<!-- Jersey / JAX-RS for REST API -->
+	<dependency>
+	  <groupId>org.glassfish.jersey.core</groupId>
+	  <artifactId>jersey-server</artifactId>
+	  <version>${jersey.version}</version>
+	</dependency>
+	<dependency>
+	  <groupId>org.glassfish.jersey.containers</groupId>
+	  <artifactId>jersey-container-servlet</artifactId>
+	  <version>${jersey.version}</version>
+	</dependency>
+	<dependency>
+	  <groupId>org.glassfish.jersey.media</groupId>
+	  <artifactId>jersey-media-json-jackson</artifactId>
+	  <version>${jersey.version}</version>
+	</dependency>
+	<dependency>
+	  <groupId>org.glassfish.jersey.inject</groupId>
+	  <artifactId>jersey-hk2</artifactId>
+	  <version>${jersey.version}</version>
+	</dependency>
+	<dependency>
+	  <groupId>org.glassfish.jersey.ext</groupId>
+	  <artifactId>jersey-spring5</artifactId>
+	  <version>${jersey.version}</version>
+	</dependency>
 	<dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-webmvc</artifactId>
+    </dependency>
+
+    <!-- Jersey multipart for file uploads (if needed later) -->
+    <dependency>
+      <groupId>org.glassfish.jersey.media</groupId>
+      <artifactId>jersey-media-multipart</artifactId>
+      <version>${jersey.version}</version>
     </dependency>
 
     <dependency>

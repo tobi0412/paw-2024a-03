@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es" ng-app="pawApp">
+<head>
+  <meta charset="utf-8">
+  <title>LunchBox SPA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="icon" href="/media/favicon.ico"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="/app/main.js"></script>
+</head>
+<body ng-controller="MainCtrl as vm">
+  <h1>Platos destacados</h1>
+  <div ng-if="vm.loading">Cargando...</div>
+  <ul>
+    <li ng-repeat="d in vm.dishes">
+      {{d.name}} - $ {{d.price}} <span ng-if="!d.available">(no disponible)</span>
+    </li>
+  </ul>
+</body>
+</html>
+
+

@@ -112,13 +112,13 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         final SimpleDriverDataSource ds = new SimpleDriverDataSource();
 
         ds.setDriverClass(org.postgresql.Driver.class);
-        ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-03"); //esto vamos a cambiar por la BD que nos de la catedra
-        ds.setUsername("paw-2024a-03");
-        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
-
-//        ds.setUrl("jdbc:postgresql://localhost/paw"); //esto vamos a cambiar por la BD que nos de la catedra
-//        ds.setUsername("root");
+//        ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-03"); //esto vamos a cambiar por la BD que nos de la catedra
+//        ds.setUsername("paw-2024a-03");
 //        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
+
+        ds.setUrl("jdbc:postgresql://localhost/paw"); //esto vamos a cambiar por la BD que nos de la catedra
+        ds.setUsername("postgres");
+        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
         return ds;
     }
     @Override
@@ -127,6 +127,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
         registry.addResourceHandler("/css/**").addResourceLocations("/css/");
         registry.addResourceHandler("/media/**").addResourceLocations("/media/");
+        registry.addResourceHandler("/app/**").addResourceLocations("/app/");
+        registry.addResourceHandler("/js/**").addResourceLocations("/js/");
     }
 
     @Bean

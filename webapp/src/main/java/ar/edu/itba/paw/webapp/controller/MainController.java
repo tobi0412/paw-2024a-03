@@ -69,7 +69,8 @@ public class MainController extends AbstractController {
 
     @RequestMapping(method = RequestMethod.GET, path = "/")
     public ModelAndView showDishes() {
-        return new ModelAndView("redirect:/1");
+        // Servir SPA como landing
+        return new ModelAndView("redirect:/app/index.html");
 //        final ModelAndView mav = new ModelAndView("main/landing");
 //        List<Chef> chefs=chefService.getTopChefs(TOP_CHEFS_QTY);
 //        for(Chef c : chefs){
