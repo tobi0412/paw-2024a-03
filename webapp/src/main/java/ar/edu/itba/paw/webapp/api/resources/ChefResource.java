@@ -25,6 +25,7 @@ public class ChefResource {
     }
 
     @GET
+    @Path("/")
     public Response list(@QueryParam("categories") List<Integer> categories,
                          @QueryParam("neighborhoods") List<Integer> neighborhoods,
                          @QueryParam("page") @DefaultValue("1") int page,

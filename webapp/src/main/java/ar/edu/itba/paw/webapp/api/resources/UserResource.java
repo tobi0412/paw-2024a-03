@@ -13,7 +13,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 @Component
-@Path("/users")
+@Path("/profile")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class  UserResource {
@@ -28,7 +28,7 @@ public class  UserResource {
     }
 
     @GET
-    @Path("/me")
+    @Path("/")
     public Response me() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
@@ -38,7 +38,7 @@ public class  UserResource {
     }
 
     @PUT
-    @Path("/me")
+    @Path("/")
     public Response edit(EditUserRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();

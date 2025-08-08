@@ -24,6 +24,7 @@ public class NeighborhoodResource {
     }
 
     @GET
+    @Path("/")
     public Response list() {
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoods()
                 .stream().map(NeighborhoodDto::fromModel).collect(Collectors.toList());

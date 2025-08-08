@@ -14,6 +14,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
+// TODO: CHECK
 @Component
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
@@ -34,6 +35,8 @@ public class AuthResource {
         this.passwordEncoder = passwordEncoder;
     }
 
+
+    // TODO: CHECK
     @POST
     @Path("/login")
     public Response login(LoginRequest req) {
@@ -45,6 +48,7 @@ public class AuthResource {
         return Response.ok().build();
     }
 
+    // TODO: CHECK
     @POST
     @Path("/register")
     public Response register(RegisterRequest req) {
@@ -58,6 +62,7 @@ public class AuthResource {
         return Response.status(Response.Status.CREATED).build();
     }
 
+    // TODO: CHECK
     @POST
     @Path("/logout")
     public Response logout() {

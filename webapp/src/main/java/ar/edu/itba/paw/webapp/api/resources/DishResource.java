@@ -25,6 +25,7 @@ public class DishResource {
     }
 
     @GET
+    @Path("/")
     public Response listTopDishes(@QueryParam("limit") @DefaultValue("8") int limit) {
         List<Dish> dishes = dishService.getTopDishes(limit);
         List<DishDto> dto = dishes.stream().map(DishDto::fromModel).collect(Collectors.toList());

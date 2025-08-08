@@ -37,6 +37,7 @@ public class ChefActionsResource {
         this.userService = userService;
     }
 
+//    TODO: CHECK
     @POST
     @Path("/register")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -60,8 +61,9 @@ public class ChefActionsResource {
 
     public static class EditChefRequest { public String firstName; public String lastName; public String phone; public String address; public String description; public int neighborhoodId; public boolean cash; public boolean transfer; public String cbu; }
 
+    // TODO: CHECK
     @PUT
-    @Path("/me")
+    @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response editChef(@FormDataParam("image") MultipartFile image,

@@ -24,6 +24,7 @@ public class CategoryResource {
     }
 
     @GET
+    @Path("/")
     public Response list() {
         List<CategoryDto> categories = categoryService.getCategories()
                 .stream().map(CategoryDto::fromModel).collect(Collectors.toList());
