@@ -12,51 +12,40 @@
   <packaging>war</packaging>
 
   <name>webapp Maven Webapp</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.example.com</url>
+  <url>http://pawserver.it.itba.edu.ar/paw-2024a-03</url>
 
-  <properties>
-    <jersey.version>2.41</jersey.version>
-  </properties>
 
   <dependencies>
-	<!-- Jersey / JAX-RS for REST API -->
+    <dependency>
+      <groupId>org.glassfish.jersey.containers</groupId>
+      <artifactId>jersey-container-servlet-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.ext</groupId>
+      <artifactId>jersey-spring5</artifactId>
+    </dependency>
 	<dependency>
 	  <groupId>org.glassfish.jersey.core</groupId>
 	  <artifactId>jersey-server</artifactId>
-	  <version>${jersey.version}</version>
-	</dependency>
-	<dependency>
-	  <groupId>org.glassfish.jersey.containers</groupId>
-	  <artifactId>jersey-container-servlet</artifactId>
-	  <version>${jersey.version}</version>
 	</dependency>
 	<dependency>
 	  <groupId>org.glassfish.jersey.media</groupId>
-	  <artifactId>jersey-media-json-jackson</artifactId>
-	  <version>${jersey.version}</version>
+	  <artifactId>jersey-media-moxy</artifactId>
 	</dependency>
-	<dependency>
-	  <groupId>org.glassfish.jersey.inject</groupId>
-	  <artifactId>jersey-hk2</artifactId>
-	  <version>${jersey.version}</version>
-	</dependency>
-	<dependency>
-	  <groupId>org.glassfish.jersey.ext</groupId>
-	  <artifactId>jersey-spring5</artifactId>
-	  <version>${jersey.version}</version>
-	</dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.media</groupId>
+      <artifactId>jersey-media-jaxb</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.media</groupId>
+      <artifactId>jersey-media-multipart</artifactId>
+    </dependency>
+
 	<dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-webmvc</artifactId>
     </dependency>
 
-    <!-- Jersey multipart for file uploads (if needed later) -->
-    <dependency>
-      <groupId>org.glassfish.jersey.media</groupId>
-      <artifactId>jersey-media-multipart</artifactId>
-      <version>${jersey.version}</version>
-    </dependency>
 
     <dependency>
       <groupId>org.springframework</groupId>
@@ -71,16 +60,16 @@
       <artifactId>commons-fileupload</artifactId>
     </dependency>
     <dependency>
-      <groupId>javax.servlet</groupId>
-      <artifactId>jstl</artifactId>
-    </dependency>
-    <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-context</artifactId>
     </dependency>
     <dependency>
       <groupId>com.google.code.gson</groupId>
       <artifactId>gson</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
     </dependency>
     <dependency>
       <groupId>ar.edu.itba.paw</groupId>
@@ -180,6 +169,21 @@
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-orm</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-jackson</artifactId>
+      <scope>runtime</scope>
     </dependency>
   </dependencies>
 

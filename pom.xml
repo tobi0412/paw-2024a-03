@@ -12,10 +12,11 @@
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
       <maven.compiler.source>21</maven.compiler.source>
       <maven.compiler.target>21</maven.compiler.target>
+
       <spring.version>5.3.33</spring.version>
       <spring-security.version>5.8.11</spring-security.version>
       <servlet-api.version>2.5</servlet-api.version>
-      <jstl.version>1.2</jstl.version>
+<!--      <jstl.version>1.2</jstl.version>-->
       <postgresql.version>42.2.5</postgresql.version>
       <mockito.version>2.25.1</mockito.version>
       <junit.version>4.13.2</junit.version>
@@ -32,6 +33,11 @@
       <logback-ext-spring.version>0.1.1</logback-ext-spring.version>
       <org.hibernate.version>5.6.15.Final</org.hibernate.version>
       <jpa.version>2.2</jpa.version>
+<!--      Agregados para el final-->
+      <jaxb.version>2.3.0</jaxb.version>
+      <jersey.version>2.46</jersey.version>
+      <jjwt.version>0.11.5</jjwt.version>
+      <jackson.version>2.15.2</jackson.version>
   </properties>
 
 <dependencyManagement>
@@ -227,17 +233,81 @@
             <artifactId>javax.persistence-api</artifactId>
             <version>${jpa.version}</version>
         </dependency>
+<!--    Final-->
+        <!-- Jersey -->
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-server</artifactId>
+            <version>${jersey.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.validation</groupId>
+                    <artifactId>validation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet-core</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.ext</groupId>
+            <artifactId>jersey-spring5</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.ext</groupId>
+            <artifactId>jersey-bean-validation</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <!-- Jersey JSON -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-jaxb</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-moxy</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-multipart</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+
+        <!-- jjwt -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
     </dependencies>
 </dependencyManagement>
 
 
-<modules>  
+<modules>
+    <module>frontend</module>
 	<module>webapp</module>
     <module>services</module>
     <module>interfaces</module>
     <module>persistence</module>
     <module>models</module>
-  </modules>
+</modules>
 
     <build>
 

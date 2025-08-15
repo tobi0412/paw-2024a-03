@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
+import ar.edu.itba.paw.webapp.auth.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
@@ -9,19 +9,28 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.expression.DefaultHttpSecurityExpressionHandler;
 import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.util.FileCopyUtils;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -31,22 +40,21 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @Configuration
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
-    @Value("classpath:key.txt")
-    private Resource keyFile;
-
-
     @Autowired
     private PawUserDetailsService userDetailsService;
-    private final ApplicationContext applicationContext;
-    @Autowired
-    public WebAuthConfig(ApplicationContext applicationContext){
-        this.applicationContext = applicationContext;
-    }
 
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        super.configure(auth);
-        auth.userDetailsService(userDetailsService);
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Autowired
+    private JwtAuthorizationFilter jwtAuthorizationFilter;
+
+//    @Autowired
+//    private AccessControl accessControl;
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
@@ -54,59 +62,77 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     public AuthenticationManager authenticationManagerBean() throws Exception {
         return super.authenticationManagerBean();
     }
+//
+//    @Override
+//    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+//        auth.userDetailsService(userDetails).passwordEncoder(passwordEncoder());
+//    }
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http.sessionManagement()
-                    .invalidSessionUrl("/login")
-                .and().authorizeHttpRequests()
-                    .antMatchers("/api/**").permitAll()
-                    .antMatchers("/getImage/{imageId}","/","/{page}","/landingDish/{page}","/landingDish/","/landingDish","/landingChef","/landingChef/{page}","/dish/showSelectedDish/{dishId}","/chefMenu/{userId}","/searchDish","/landingChef/","/searchChef").permitAll()
-                    .antMatchers("/register","/login").anonymous()
-                    .antMatchers("/profile/changePassword","/profile/myProfile","/profile/myOrders").hasAnyRole("PROFILE")
-                    .antMatchers("/profile/editChefProfile").hasAnyRole("EDITCHEFPROFILE")
-                    .antMatchers("/profile/editUserProfile","/profile/registerChef").hasAnyRole("EDITUSERPROFILE")
-                    .antMatchers("/profile/updateStatusPayment/{idOrder}/{newStatus}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
-                    .antMatchers("/order/orderDetail/{idOrder}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
-                    .antMatchers("/profile/myOrders/rateOrder/{idOrder}"  ).access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongsAndFinished(#idOrder)"))
-                    .antMatchers("/order/saleDetail/{saleId}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.saleBelongs(#saleId)"))
-                    .antMatchers("/chef/myDishes","/dish/createDish","/chef/mySales","/chef/mySales/{code}").hasAnyRole("CHEF")
-                    .antMatchers("/chefMenu/makeOrder","/chefMenu/{chef}/makeOrder","/chefMenu/{chef}/makeOrderRating").hasAnyRole("USER")
-                    .antMatchers("/chef/updateStockDish/{dishId}","/chef/deleteDish/{dishId}","/chef/changeAvailability/{dishId}","/chef/editDish/{dishId}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.dishBelongs(#dishId)"))
-                    .antMatchers("/chef/updateStatusPayment/{idOrder}/{newStatus}").access(getAuthManager("hasAnyRole('CHEF') and @accessValidator.saleBelongs(#idOrder)"))
-                    .antMatchers("/chefMenu/confirmedOrder/{idOrder}").access(getAuthManager("hasAnyRole('PROFILE') and @accessValidator.orderBelongs(#idOrder)"))
-                    .anyRequest().authenticated()
-                .and().formLogin()
-                    .usernameParameter("mail")
-                    .passwordParameter("password")
-                    .loginPage("/login")
-                    .defaultSuccessUrl("/", true)
-                    .failureUrl("/login?error")
-                    .loginProcessingUrl("/login")
-                .and().rememberMe()
-                    .rememberMeParameter("rememberme")
-                    .userDetailsService(userDetailsService)
-                    .key(asString(keyFile))
-                    .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
-                .and().logout()
-                    .logoutUrl("/logout")
-                    .logoutSuccessUrl("/login?logout")
-                .and().exceptionHandling()
-                    .accessDeniedPage("/errors/403")
-                .and().csrf().disable();
-
-        // Allow CORS preflight
-        http.cors();
+        http
+                .cors()
+                .and()
+                .csrf().disable()
+                .sessionManagement()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .and()
+                .authorizeRequests()
+                .antMatchers("/**").permitAll()
+                .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
+                .accessDeniedHandler(accessDeniedHandler())
+                .and().headers().cacheControl().disable()
+                .and()
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(jwtAuthorizationFilter, JwtAuthenticationFilter.class);
     }
 
     @Override
-    public void configure(WebSecurity web) {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**", "favicon.ico", "/getImage/",  "/errors/403");
+    public void configure(WebSecurity web) throws Exception {
+        web.ignoring().antMatchers("/assets/**", "/favicon.ico", "/static/**");
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+        return new RestAuthenticationEntryPoint();
+    }
+
+    @Bean
+    public AccessDeniedHandler accessDeniedHandler(){
+        return new RestAccessDeniedHandler();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        // Basic CORS configuration
+        configuration.addAllowedOrigin("http://pawserver.it.itba.edu.ar");
+        configuration.addAllowedOrigin("http://localhost:5173");
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
+
+        // Allow all methods and headers
+        configuration.addAllowedMethod("*");
+        configuration.addAllowedHeader("*");
+
+        // Expose authentication headers
+        configuration.setExposedHeaders(Arrays.asList(
+                "authorization",
+                "access-token",
+                "refresh-token",
+                "link",
+                "Content-Disposition",
+                "Content-Language",
+                "Location",
+                "ETag",
+                "Last-Modified",
+                "WWW-Authenticate"
+        ));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 
     public static String asString(Resource resource) {
@@ -117,12 +143,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         }
     }
 
-    private WebExpressionAuthorizationManager getAuthManager(final String expression) {
-        final DefaultHttpSecurityExpressionHandler expressionHandler = new DefaultHttpSecurityExpressionHandler();
-        expressionHandler.setApplicationContext(applicationContext);
-        final WebExpressionAuthorizationManager authorizationManager = new WebExpressionAuthorizationManager(expression);
-        authorizationManager.setExpressionHandler(expressionHandler);
-        return authorizationManager;
-    }
+//    private WebExpressionAuthorizationManager getAuthManager(final String expression) {
+//        final DefaultHttpSecurityExpressionHandler expressionHandler = new DefaultHttpSecurityExpressionHandler();
+//        expressionHandler.setApplicationContext(applicationContext);
+//        final WebExpressionAuthorizationManager authorizationManager = new WebExpressionAuthorizationManager(expression);
+//        authorizationManager.setExpressionHandler(expressionHandler);
+//        return authorizationManager;
+//    }
 
 }
