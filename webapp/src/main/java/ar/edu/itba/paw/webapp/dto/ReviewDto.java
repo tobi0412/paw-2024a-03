@@ -13,7 +13,7 @@ public class ReviewDto {
     private LocalDateTime date;
     private String self;
 
-    public static ReviewDto fromModel(Review r) {
+    public static ReviewDto fromReview(Review r) {
         ReviewDto dto = new ReviewDto();
         dto.id = r.getReviewId();
         dto.rating = r.getRating();

@@ -84,7 +84,7 @@ public class ChefActionsResource {
         Chef chef = (Chef) u;
 
         Chef edited = chefService.editChef(chef.getId(), firstName, lastName, phone, address, description, neighborhoodId, image, cash, transfer, cbu);
-        return Response.ok(ChefDto.fromModel(edited)).build();
+        return Response.ok(ChefDto.fromChef(edited)).build();
     }
 }
 

@@ -8,7 +8,7 @@ public class CategoryDto {
     private Integer count; // opcional
     private String self;
 
-    public static CategoryDto fromModel(Category category) {
+    public static CategoryDto fromCategory(Category category) {
         CategoryDto dto = new CategoryDto();
         dto.id = category.getId();
         dto.name = category.getName();

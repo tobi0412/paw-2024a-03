@@ -41,7 +41,7 @@ public class ReviewResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         List<Review> reviews = reviewService.getReviewsByChef(chef.get(), orderBy, page);
-        List<ReviewDto> dto = reviews.stream().map(ReviewDto::fromModel).collect(Collectors.toList());
+        List<ReviewDto> dto = reviews.stream().map(ReviewDto::fromReview).collect(Collectors.toList());
         return Response.ok(dto).build();
     }
 }

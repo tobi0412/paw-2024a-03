@@ -2,6 +2,9 @@ package ar.edu.itba.paw.webapp.dto;
 
 import ar.edu.itba.paw.models.Dish;
 
+import javax.ws.rs.core.UriInfo;
+import java.net.URI;
+
 public class DishDto {
     private int id;
     private String name;
@@ -9,9 +12,9 @@ public class DishDto {
     private int stock;
     private Double price;
     private boolean available;
-    private String self;
+    private URI self;
 
-    public static DishDto fromModel(Dish dish) {
+    public static DishDto fromDish(UriInfo uriInfo, Dish dish) {
         DishDto dto = new DishDto();
         dto.id = dish.getId();
         dto.name = dish.getName();
@@ -19,7 +22,8 @@ public class DishDto {
         dto.stock = dish.getStock();
         dto.price = dish.getPrice();
         dto.available = dish.isStatus();
-        dto.self = "/api/dishes/" + dto.id;
+        dto.self = uriInfo.getBaseUriBuilder()
+                .path("dishes").path(String.valueOf(dto.id)).build();
         return dto;
     }
 
@@ -29,7 +33,7 @@ public class DishDto {
     public int getStock() { return stock; }
     public Double getPrice() { return price; }
     public boolean isAvailable() { return available; }
-    public String getSelf() { return self; }
+    public URI getSelf() { return self; }
 }
 
 

@@ -117,7 +117,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 //        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
 
         ds.setUrl("jdbc:postgresql://localhost/paw"); //esto vamos a cambiar por la BD que nos de la catedra
-        ds.setUsername("postgres");
+        ds.setUsername("root");
         ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
         return ds;
     }

@@ -11,11 +11,12 @@ public class UserDto {
     protected boolean chef;
     protected String self;
 
-    public static UserDto fromModel(User u) {
+    public static UserDto fromUser(User u) {
         UserDto dto = new UserDto();
         dto.mapFromModel(u);
         dto.self = "/api/users/" + dto.id;
         return dto;
+
     }
 
     protected void mapFromModel(User u) {

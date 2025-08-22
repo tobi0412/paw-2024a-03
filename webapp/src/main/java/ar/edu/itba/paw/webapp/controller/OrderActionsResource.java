@@ -59,7 +59,7 @@ public class OrderActionsResource {
         }
 
         Order order = orderService.create(user, chef, LocalDateTime.now(), req.dishIds, req.quantities);
-        return Response.status(Response.Status.CREATED).entity(OrderDto.fromModel(order)).build();
+        return Response.status(Response.Status.CREATED).entity(OrderDto.fromOrder(order)).build();
     }
 
     @POST

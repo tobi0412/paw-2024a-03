@@ -8,7 +8,7 @@ public class NeighborhoodDto {
     private Integer count;
     private String self;
 
-    public static NeighborhoodDto fromModel(Neighborhood n) {
+    public static NeighborhoodDto fromNeighborhood(Neighborhood n) {
         NeighborhoodDto dto = new NeighborhoodDto();
         dto.id = n.getId();
         dto.name = n.getName();

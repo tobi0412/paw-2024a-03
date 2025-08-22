@@ -6,7 +6,7 @@ public class ImageDto {
     private int id;
     private String contentUrl; // link al recurso binario
 
-    public static ImageDto fromModel(Image img) {
+    public static ImageDto fromImage(Image img) {
         ImageDto dto = new ImageDto();
         dto.id = img.getIdImage();
         dto.contentUrl = "/api/images/" + dto.id;

@@ -36,7 +36,7 @@ public class ChefResource {
         int[] neigh = neighborhoods != null ? neighborhoods.stream().mapToInt(Integer::intValue).toArray() : null;
 
         List<Chef> chefs = chefService.getChefs(cat, neigh, null, page, order, minRating);
-        List<ChefDto> dto = chefs.stream().map(ChefDto::fromModel).collect(Collectors.toList());
+        List<ChefDto> dto = chefs.stream().map(ChefDto::fromChef).collect(Collectors.toList());
         return Response.ok(dto).build();
     }
 
@@ -44,7 +44,7 @@ public class ChefResource {
     @Path("/{id}")
     public Response getById(@PathParam("id") int id) {
         return chefService.findChefById(id)
-                .map(c -> Response.ok(ChefDto.fromModel(c)).build())
+                .map(c -> Response.ok(ChefDto.fromChef(c)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

@@ -7,7 +7,7 @@ public class OrderDetailsDto {
     private String dishName;
     private int quantity;
 
-    public static OrderDetailsDto fromModel(OrderDetails od) {
+    public static OrderDetailsDto fromOrderDetails(OrderDetails od) {
         OrderDetailsDto dto = new OrderDetailsDto();
         dto.dishId = od.getDish().getId();
         dto.dishName = od.getDishName();

@@ -46,7 +46,7 @@ public class ReviewActionsResource {
         if (chef == null) return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
 
         Review review = reviewService.create(req.rating, req.comment, chef, user, LocalDateTime.now());
-        return Response.status(Response.Status.CREATED).entity(ReviewDto.fromModel(review)).build();
+        return Response.status(Response.Status.CREATED).entity(ReviewDto.fromReview(review)).build();
     }
 }
 

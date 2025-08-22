@@ -14,10 +14,10 @@ public class ChefDto extends UserDto {
     private Double rating;
     private int ratingQty;
 
-    public static ChefDto fromModel(Chef c) {
+    public static ChefDto fromChef(Chef c) {
         ChefDto dto = new ChefDto();
         // User data
-        ChefDto base = (ChefDto) UserDto.fromModel(c);
+        UserDto base = UserDto.fromUser(c);
         dto.id = base.getId();
         dto.firstName = base.getFirstName();
         dto.lastName = base.getLastName();
@@ -25,7 +25,7 @@ public class ChefDto extends UserDto {
         dto.phone = base.getPhone();
         dto.chef = true;
         dto.self = "/api/chefs/" + dto.id;
-
+        //todo: chequear si es asi o con llamada a API de neighborhood
         if (c.getNeighborhood() != null) {
             dto.neighborhoodId = c.getNeighborhood().getId();
             dto.neighborhoodName = c.getNeighborhood().getName();

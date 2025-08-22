@@ -33,7 +33,7 @@ public class  UserResource {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
         return userService.findByMail(auth.getName())
-                .map(u -> Response.ok(UserDto.fromModel(u)).build())
+                .map(u -> Response.ok(UserDto.fromUser(u)).build())
                 .orElse(Response.status(Response.Status.UNAUTHORIZED).build());
     }
 
@@ -45,7 +45,7 @@ public class  UserResource {
         User u = userService.findByMail(auth.getName()).orElse(null);
         if (u == null) return Response.status(Response.Status.UNAUTHORIZED).build();
         User edited = userService.editUser(u.getId(), req.firstName, req.lastName, req.phone);
-        return Response.ok(UserDto.fromModel(edited)).build();
+        return Response.ok(UserDto.fromUser(edited)).build();
     }
 }
 

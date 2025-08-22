@@ -14,12 +14,12 @@ import java.util.stream.Collectors;
 @Component
 @Path("/api/categories")
 @Produces(MediaType.APPLICATION_JSON)
-public class CategoryResource {
+public class CategoryController {
 
     private final CategoryService categoryService;
 
     @Autowired
-    public CategoryResource(CategoryService categoryService) {
+    public CategoryController(CategoryService categoryService) {
         this.categoryService = categoryService;
     }
 
@@ -27,7 +27,7 @@ public class CategoryResource {
     @Path("/")
     public Response list() {
         List<CategoryDto> categories = categoryService.getCategories()
-                .stream().map(CategoryDto::fromModel).collect(Collectors.toList());
+                .stream().map(CategoryDto::fromCategory).collect(Collectors.toList());
         return Response.ok(categories).build();
     }
 
@@ -35,7 +35,7 @@ public class CategoryResource {
     @Path("/{id}")
     public Response getById(@PathParam("id") int id) {
         return categoryService.getCategory(id)
-                .map(c -> Response.ok(CategoryDto.fromModel(c)).build())
+                .map(c -> Response.ok(CategoryDto.fromCategory(c)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

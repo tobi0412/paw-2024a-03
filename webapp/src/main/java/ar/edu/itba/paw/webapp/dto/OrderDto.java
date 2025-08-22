@@ -22,7 +22,7 @@ public class OrderDto {
     private List<OrderDetailsDto> items;
     private String self;
 
-    public static OrderDto fromModel(Order o) {
+    public static OrderDto fromOrder(Order o) {
         OrderDto dto = new OrderDto();
         dto.id = o.getIdOrder();
         dto.userId = o.getUser() != null ? o.getUser().getId() : 0;
@@ -35,7 +35,7 @@ public class OrderDto {
         dto.paymentImageId = o.getFkImagePayment();
         dto.rated = o.isRated();
         if (o.getDetails() != null) {
-            dto.items = o.getDetails().stream().map(OrderDetailsDto::fromModel).collect(Collectors.toList());
+            dto.items = o.getDetails().stream().map(OrderDetailsDto::fromOrderDetails).collect(Collectors.toList());
         }
         dto.self = "/api/orders/" + dto.id;
         return dto;

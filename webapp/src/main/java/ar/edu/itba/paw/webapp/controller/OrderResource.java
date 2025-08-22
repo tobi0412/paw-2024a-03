@@ -32,7 +32,7 @@ public class OrderResource {
         }
         // Por ahora devolvemos ordenes del usuario; la obtención de User real se hará en auth
         List<Order> orders = orderService.getOrders(null, page);
-        List<OrderDto> dto = orders.stream().map(OrderDto::fromModel).collect(Collectors.toList());
+        List<OrderDto> dto = orders.stream().map(OrderDto::fromOrder).collect(Collectors.toList());
         return Response.ok(dto).build();
     }
 
@@ -40,7 +40,7 @@ public class OrderResource {
     @Path("/{id}")
     public Response getById(@PathParam("id") int id) {
         return orderService.getOrderById(id)
-                .map(o -> Response.ok(OrderDto.fromModel(o)).build())
+                .map(o -> Response.ok(OrderDto.fromOrder(o)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }
