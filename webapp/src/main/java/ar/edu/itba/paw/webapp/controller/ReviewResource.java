@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/reviews")
+@Path("/api/reviews")
 @Produces(MediaType.APPLICATION_JSON)
 public class ReviewResource {
 

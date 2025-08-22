@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/dishes")
+@Path("/api/dishes")
 @Produces(MediaType.APPLICATION_JSON)
 public class DishResource {
 

@@ -18,7 +18,7 @@ import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
 
 @Component
-@Path("/reviews")
+@Path("/api/reviews")
 public class ReviewActionsResource {
 
     public static class CreateReviewRequest { public int chefId; public int rating; public String comment; }

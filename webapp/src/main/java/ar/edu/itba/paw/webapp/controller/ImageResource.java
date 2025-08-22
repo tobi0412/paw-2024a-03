@@ -8,7 +8,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.Response;
 
 @Component
-@Path("/images")
+@Path("/api/images")
 public class ImageResource {
 
     private final ImageService imageService;

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/orders")
+@Path("/api/orders")
 @Produces(MediaType.APPLICATION_JSON)
 public class OrderResource {
 

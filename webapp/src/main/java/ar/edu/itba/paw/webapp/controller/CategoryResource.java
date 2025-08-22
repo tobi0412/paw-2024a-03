@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/categories")
+@Path("/api/categories")
 @Produces(MediaType.APPLICATION_JSON)
 public class CategoryResource {
 

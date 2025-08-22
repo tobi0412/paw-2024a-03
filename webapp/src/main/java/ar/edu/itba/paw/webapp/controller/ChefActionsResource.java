@@ -19,7 +19,7 @@ import javax.ws.rs.core.Response;
 import java.io.IOException;
 
 @Component
-@Path("/chef")
+@Path("/api/chef")
 public class ChefActionsResource {
 
     public static class RegisterChefForm {
@@ -37,9 +37,9 @@ public class ChefActionsResource {
         this.userService = userService;
     }
 
-//    TODO: CHECK
+//    POST PARA CREAR EL CHEF
     @POST
-    @Path("/register")
+    @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response registerChef(@FormDataParam("image") MultipartFile image,
@@ -61,7 +61,7 @@ public class ChefActionsResource {
 
     public static class EditChefRequest { public String firstName; public String lastName; public String phone; public String address; public String description; public int neighborhoodId; public boolean cash; public boolean transfer; public String cbu; }
 
-    // TODO: CHECK
+    // PUT PARA EDITAR EL CHEF
     @PUT
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA)

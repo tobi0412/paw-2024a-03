@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/chefs")
+@Path("/api/chef")
 @Produces(MediaType.APPLICATION_JSON)
 public class ChefResource {
 

@@ -20,9 +20,10 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.logging.Logger;
 
 @Component
-@Path("/orders")
+@Path("/api/orders")
 public class OrderActionsResource {
 
     public static class CreateOrderRequest { public int chefId; public int[] dishIds; public int[] quantities; }
@@ -31,6 +32,8 @@ public class OrderActionsResource {
     private final OrderDetailsService orderDetailsService;
     private final UserService userService;
     private final ChefService chefService;
+
+    private Logger logger = Logger.getLogger(OrderActionsResource.class.getName());
 
     @Autowired
     public OrderActionsResource(OrderService orderService, OrderDetailsService orderDetailsService, UserService userService, ChefService chefService) {
@@ -64,7 +67,6 @@ public class OrderActionsResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Response uploadReceipt(@PathParam("orderId") int orderId,
                                   @FormDataParam("image") MultipartFile image) throws IOException {
-        // baseUrl/locale: por simplicidad no se pasan aquí; pueden resolverse en un helper
         orderService.uploadPaymentReceipt(orderId, image, null, null);
         return Response.noContent().build();
     }
