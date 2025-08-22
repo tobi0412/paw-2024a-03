@@ -32,7 +32,6 @@ public class NeighborhoodResource {
     public Response list() {
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoods()
                 .stream().map(NeighborhoodDto::fromModel).collect(Collectors.toList());
-        log.debug("barrios: "+neighborhoods.toString());
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(neighborhoods) {});
         return r.build();
     }
