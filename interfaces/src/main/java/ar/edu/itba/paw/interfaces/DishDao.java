@@ -11,6 +11,10 @@ public interface DishDao {
 
     List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/);
 
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/);
+
+    long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice/*, int minRating*/);
+
     List<Dish> getTopDishes(int cant);
 
     Optional<Dish> getDishById(int dishId);

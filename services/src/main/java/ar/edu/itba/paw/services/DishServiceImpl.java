@@ -62,6 +62,18 @@ public class DishServiceImpl implements DishService {
     public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/){
         return dishDao.queryBuilder(neighborhoods, categories, user, page, minPrice, maxPrice, order/*, minRating*/);
     }
+
+    @Transactional (readOnly = true)
+    @Override
+    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/){
+        return dishDao.queryBuilder(neighborhoods, categories, user, page, size, minPrice, maxPrice, order/*, minRating*/);
+    }
+
+    @Transactional (readOnly = true)
+    @Override
+    public long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice/*, int minRating*/) {
+        return dishDao.getTotalCount(neighborhoods, categories, user, minPrice, maxPrice/*, minRating*/);
+    }
     @Transactional (readOnly = false)
     @Override
     public void updateDish (int dishId,String name, Category category, String description, int stock, Double price, Step step, MultipartFile image) throws IOException {

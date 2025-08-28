@@ -32,6 +32,10 @@ public class DishDaoJPA implements DishDao {
     }
 
     private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/) {
+        return idsQueryBuilder(neighborhoods, categories, user, page, PAGE_QUANTITY, minPrice, maxPrice, order);
+    }
+
+    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int pageSize, int minPrice, int maxPrice, int order/*, int minRating*/) {
         // order = 0 -> sin orden
         // order = 1 -> asc price
         // order = -1 -> desc price
@@ -71,9 +75,10 @@ public class DishDaoJPA implements DishDao {
 //        }
 
         Query query = em.createNativeQuery(stringQuery.toString());
-        query.setFirstResult((page - 1) * PAGE_QUANTITY);
-        query.setMaxResults(PAGE_QUANTITY);
+        query.setFirstResult((page - 1) * pageSize);
+        query.setMaxResults(pageSize);
 
+        @SuppressWarnings("unchecked")
         List<Object> idObjects = query.getResultList();
 
         return idObjects.stream()
@@ -83,6 +88,38 @@ public class DishDaoJPA implements DishDao {
 
     public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/){
         return getDishesById(idsQueryBuilder(neighborhoods,categories,user,page,minPrice,maxPrice,order/*, minRating*/),order);
+    }
+
+    @Override
+    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/){
+        return getDishesById(idsQueryBuilder(neighborhoods,categories,user,page,size,minPrice,maxPrice,order/*, minRating*/),order);
+    }
+
+    @Override
+    public long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice/*, int minRating*/) {
+        StringBuilder stringQuery = new StringBuilder("SELECT COUNT(*) FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false ");
+        if (neighborhoods != null) {
+            stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
+        }
+        if (categories != null) {
+            stringQuery.append(" AND fk_category IN ").append(arrayToFormatString(categories));
+        }
+//        if(minRating > 0 && minRating <= 5){
+//            stringQuery.append(" AND d.rating >= ").append(minRating);
+//        }
+        if (minPrice >= 0 && maxPrice > 0 && maxPrice > minPrice) {
+            stringQuery.append(" AND price BETWEEN ").append(minPrice).append(" AND ").append(maxPrice);
+        } else if (minPrice > 0 && maxPrice <= 0) {
+            stringQuery.append(" AND price > ").append(minPrice);
+        } else if (minPrice <= 0 && maxPrice > 0) {
+            stringQuery.append(" AND price < ").append(maxPrice);
+        }
+        if (user != null) {
+            stringQuery.append(" AND fk_user != ").append(user.getId());
+        }
+
+        Query query = em.createNativeQuery(stringQuery.toString());
+        return ((Number) query.getSingleResult()).longValue();
     }
 
     private List<Dish> getDishesById(List<Integer> ids, int order){
