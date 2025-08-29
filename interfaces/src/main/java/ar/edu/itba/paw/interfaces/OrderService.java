@@ -18,7 +18,7 @@ public interface OrderService {
 
     Order create(User user, Chef chef, LocalDateTime date, int idDish, int cant);
 
-    List<Order> getOrders(User user, int page);
+    List<Order> getOrders(User user, int page, int size);
 
     Order lastUnfinishedOrder(User user, Chef chef);
 
@@ -55,6 +55,10 @@ public interface OrderService {
     List <Order> getCurrentOrders(User user, int page);
 
     boolean currentOrderNextPage(User user, int page);
+
+    long getTotalSalesCount(Chef chef);
+
+    long getTotalOrdersCount(User user);
 
 //    List<Order> getOrdersPendingConfByChef(Chef chef);
 //

@@ -16,6 +16,7 @@ public class DishDaoJPA implements DishDao {
 
     @PersistenceContext
     private EntityManager em;
+    //TODO ver este page_quantity si se puede sacar (viene del controller)
     private final static int PAGE_QUANTITY = 16;
 
     private String arrayToFormatString(int[] array) {

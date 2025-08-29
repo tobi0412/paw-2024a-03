@@ -101,9 +101,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Order> getOrders(User user, int page) {
+    public List<Order> getOrders(User user, int page, int size) {
         LOGGER.atDebug().setMessage("Getting orders for user: {}").addArgument(user).log();
-        return orderDao.getOrders(user,page);
+        return orderDao.getOrders(user,page, size);
     }
 
     @Transactional(readOnly = false)
@@ -295,6 +295,18 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void setRated(Order order){
         orderDao.setRated(order);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public long getTotalOrdersCount(User user){
+        return orderDao.getTotalOrdersCount(user);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public long getTotalSalesCount(Chef chef){
+        return orderDao.getTotalSalesCount(chef);
     }
 
     //    @Transactional (readOnly = true)

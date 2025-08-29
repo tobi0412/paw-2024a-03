@@ -64,11 +64,11 @@ public class OrderDaoJPA implements OrderDao {
         return ret;
     }
     @Override
-    public List<Order> getOrders(User user, int page) {
+    public List<Order> getOrders(User user, int page, int size) {
         StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
-        query.setFirstResult((page - 1) * ORDER_QUANTITY);
-        query.setMaxResults(ORDER_QUANTITY);
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
 
         List<Object> idObjects = query.getResultList();
 
@@ -207,5 +207,21 @@ public class OrderDaoJPA implements OrderDao {
         if(order!=null){
             order.setRated(true);
         }
+    }
+
+    @Override
+    public long getTotalSalesCount(Chef chef){
+        String countQ = "SELECT count(o.id) FROM Order o WHERE o.chef = :chef";
+        TypedQuery<Long> countQuery = em.createQuery(countQ, Long.class);
+        countQuery.setParameter("chef", chef);
+        return countQuery.getSingleResult();
+    }
+
+    @Override
+    public long getTotalOrdersCount(User user){
+        String countQ = "SELECT count(o.id) FROM Order o WHERE o.user = :user";
+        TypedQuery<Long> countQuery = em.createQuery(countQ, Long.class);
+        countQuery.setParameter("user", user);
+        return countQuery.getSingleResult();
     }
 }

@@ -53,7 +53,6 @@ public class DishResource {
             @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice
     ) {
         // Validate pagination parameters
-        log.debug("Hola");
         if (page < 1) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Page number must be greater than 0")

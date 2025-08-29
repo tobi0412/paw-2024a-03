@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface OrderDao {
     Order create(User user, Chef chef, LocalDateTime date);
 
-    List<Order> getOrders(User user, int page);
+    List<Order> getOrders(User user, int page, int size);
 
     List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus orderStatus);
 
@@ -40,4 +40,8 @@ public interface OrderDao {
     Order lastUnfinishedOrder(User user, Chef chef);
 
     int[] getCantSales(Chef chef);
+
+    long getTotalSalesCount(Chef chef);
+
+    long getTotalOrdersCount(User user);
 }

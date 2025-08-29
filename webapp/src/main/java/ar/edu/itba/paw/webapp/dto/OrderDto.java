@@ -4,6 +4,8 @@ import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.PaymentMethod;
 
+import javax.ws.rs.core.UriInfo;
+import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,9 +22,9 @@ public class OrderDto {
     private Integer paymentImageId;
     private boolean rated;
     private List<OrderDetailsDto> items;
-    private String self;
+    private URI self;
 
-    public static OrderDto fromOrder(Order o) {
+    public static OrderDto fromOrder(UriInfo uriInfo, Order o) {
         OrderDto dto = new OrderDto();
         dto.id = o.getIdOrder();
         dto.userId = o.getUser() != null ? o.getUser().getId() : 0;
@@ -37,7 +39,8 @@ public class OrderDto {
         if (o.getDetails() != null) {
             dto.items = o.getDetails().stream().map(OrderDetailsDto::fromOrderDetails).collect(Collectors.toList());
         }
-        dto.self = "/api/orders/" + dto.id;
+        dto.self = uriInfo.getBaseUriBuilder()
+                .path("orders").path(String.valueOf(dto.id)).build();
         return dto;
     }
 
@@ -52,7 +55,7 @@ public class OrderDto {
     public Integer getPaymentImageId() { return paymentImageId; }
     public boolean isRated() { return rated; }
     public List<OrderDetailsDto> getItems() { return items; }
-    public String getSelf() { return self; }
+    public URI getSelf() { return self; }
 }
 
 
