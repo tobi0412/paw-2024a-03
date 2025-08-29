@@ -190,7 +190,7 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = false)
     @Override
-    public void updateStock(int userId,int newStock,int dishId){
+    public void updateStock(int newStock,int dishId){
         LOGGER.atDebug().setMessage("Updating stock to {} for dish with id {}")
                 .addArgument(newStock)
                 .addArgument(dishId)

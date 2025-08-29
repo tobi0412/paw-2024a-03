@@ -5,14 +5,18 @@ import ar.edu.itba.paw.interfaces.CategoryService;
 import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Step;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.dto.DishUpdateForm;
+import ar.edu.itba.paw.webapp.dto.StockUpdateForm;
+import ar.edu.itba.paw.webapp.dto.AvailabilityUpdateForm;
 import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
@@ -133,7 +137,7 @@ public class DishResource {
 
     @PATCH
     @Path("/{id}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateDish(@PathParam("id") int dishId, @Valid DishUpdateForm updateForm) {
         try {
@@ -145,50 +149,37 @@ public class DishResource {
                         .build();
             }
 
-            // Validate and get category (use current if not provided)
-            Category category = dish.getCategory(); // Default to current category
-            if (updateForm.getCategoryId() != null) {
-                category = categoryService.getCategory(updateForm.getCategoryId()).orElse(null);
-                if (category == null) {
-                    return Response.status(Response.Status.BAD_REQUEST)
-                            .entity("Invalid category ID")
-                            .build();
-                }
+            // Validate and get category (required field)
+            Category category = categoryService.getCategory(updateForm.getCategoryId()).orElse(null);
+            if (category == null) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid category ID")
+                        .build();
             }
             
-            // Validate and get step (use current if not provided)
-            Step step = dish.getStep(); // Default to current step
-            if (updateForm.getStepId() != null) {
-                step = Step.fromCode(updateForm.getStepId());
-                if (step == null) {
-                    return Response.status(Response.Status.BAD_REQUEST)
-                            .entity("Invalid step ID. Valid values: 1=ENTRADA, 2=PRINCIPAL, 3=POSTRE")
-                            .build();
-                }
+            // Validate and get step (required field)
+            Step step = Step.fromCode(updateForm.getStepId());
+            if (step == null) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid step ID. Valid values: 1=ENTRADA, 2=PRINCIPAL, 3=POSTRE")
+                        .build();
             }
             
-            // Use current values as defaults, update only provided fields
-            String name = updateForm.getName() != null ? updateForm.getName() : dish.getName();
-            String description = updateForm.getDescription() != null ? updateForm.getDescription() : dish.getDescription();
-            Double price = updateForm.getPrice() != null ? updateForm.getPrice() : dish.getPrice();
-            Integer stock = updateForm.getStock() != null ? updateForm.getStock() : dish.getStock();
-            
-            // Update the dish with new or existing values
+            // All fields are required when using the custom media type
+            // Update the dish with all new values
             dishService.updateDish(
                 dishId, 
-                name, 
+                updateForm.getName(), 
                 category, 
-                description, 
-                stock, 
-                price, 
+                updateForm.getDescription(), 
+                updateForm.getStock(), 
+                updateForm.getPrice(), 
                 step, 
                 null // Image updates require separate multipart endpoint
             );
             
-            // Update availability only if provided
-            if (updateForm.getAvailable() != null) {
-                dishService.setAvailability(dishId, updateForm.getAvailable());
-            }
+            // Update availability (required field)
+            dishService.setAvailability(dishId, updateForm.getAvailable());
 
             // Return the updated dish
             Dish updatedDish = dishService.getDishById(dishId).orElse(null);
@@ -201,6 +192,73 @@ public class DishResource {
             }
         } catch (Exception e) {
             log.error("Error updating dish with ID: " + dishId, e);
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("Internal server error: " + e.getMessage())
+                    .build();
+        }
+    }
+
+    @PATCH
+    @Path("/{id}")
+    @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_STOCK)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateDishStock(@PathParam("id") int dishId, @Valid @NotNull StockUpdateForm stockForm) {
+        try {
+            // Verify the dish exists
+            if (!dishService.getDishById(dishId).isPresent()) {
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("Dish not found")
+                        .build();
+            }
+
+            // Update only the stock
+            //TODO: Change to userId=0 as placeholder
+            dishService.updateStock( stockForm.getStock(), dishId);
+
+            // Return the updated dish
+            Dish updatedDish = dishService.getDishById(dishId).orElse(null);
+            if (updatedDish != null) {
+                return Response.ok(DishDto.fromDish(uriInfo, updatedDish)).build();
+            } else {
+                return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                        .entity("Failed to retrieve updated dish")
+                        .build();
+            }
+        } catch (Exception e) {
+            log.error("Error updating stock for dish with ID: " + dishId, e);
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("Internal server error: " + e.getMessage())
+                    .build();
+        }
+    }
+
+    @PATCH
+    @Path("/{id}")
+    @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_AVAILABILITY)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateDishAvailability(@PathParam("id") int dishId, @Valid @NotNull AvailabilityUpdateForm availabilityForm) {
+        try {
+            // Verify the dish exists
+            if (!dishService.getDishById(dishId).isPresent()) {
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("Dish not found")
+                        .build();
+            }
+
+            // Update only the availability
+            dishService.setAvailability(dishId, availabilityForm.getAvailable());
+
+            // Return the updated dish
+            Dish updatedDish = dishService.getDishById(dishId).orElse(null);
+            if (updatedDish != null) {
+                return Response.ok(DishDto.fromDish(uriInfo, updatedDish)).build();
+            } else {
+                return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                        .entity("Failed to retrieve updated dish")
+                        .build();
+            }
+        } catch (Exception e) {
+            log.error("Error updating availability for dish with ID: " + dishId, e);
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("Internal server error: " + e.getMessage())
                     .build();

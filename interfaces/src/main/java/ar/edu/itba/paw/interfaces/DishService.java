@@ -32,7 +32,7 @@ public interface DishService {
 
     int decreaseStock(int dishId, int stock);
 
-    void updateStock(int userId,int newStock,int dishId);
+    void updateStock(int newStock,int dishId);
 
     boolean isValid(Chef chef, int idDish, int cant);
 

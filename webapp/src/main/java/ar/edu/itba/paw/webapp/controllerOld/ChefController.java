@@ -69,13 +69,12 @@ public class ChefController extends AbstractController {
     public ModelAndView updateStockDish(@Valid @ModelAttribute("updateStockForm") UpdateStockForm form,
                                         final BindingResult errors,
                                         @PathVariable(value = "dishId", required = true) int dishId){
-        User current = getCurrentUser();
-        if(errors.hasErrors() ){
+       if(errors.hasErrors() ){
             LOGGER.atInfo().setMessage("Update stock form empty or negative").log();
             return updateStockDish(form,dishId);
         }
 
-        dishService.updateStock(current.getId(), form.getStock(), dishId);
+        dishService.updateStock( form.getStock(), dishId);
         LOGGER.atDebug().setMessage("Update stock and recirect to myDishes").log();
         return new ModelAndView("redirect:/chef/myDishes");
     }
