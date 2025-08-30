@@ -82,7 +82,7 @@
         ar.edu.itba.paw.webapp.controller,
         ar.edu.itba.paw.webapp.mapper,
         ar.edu.itba.paw.webapp.config,
-        ar.edu.itba.paw.webapp.dto
+        ar.edu.itba.paw.webapp.dto,
         ar.edu.itba.paw.webapp.form.converter
       </param-value>
     </init-param>
