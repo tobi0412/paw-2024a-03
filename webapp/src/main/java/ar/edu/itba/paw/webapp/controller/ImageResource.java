@@ -1,31 +1,97 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.interfaces.ImageService;
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.ImageDto;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import org.apache.commons.io.IOUtils;
+import org.glassfish.jersey.media.multipart.FormDataParam;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.core.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
 
 @Component
 @Path("/api/images")
 public class ImageResource {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(ImageResource.class);
+    private static final int CACHE_MAX_AGE = 604800;
+
     private final ImageService imageService;
+    private final ImageDao imageDao;
+
+    @Context
+    private UriInfo uriInfo;
 
     @Autowired
-    public ImageResource(ImageService imageService) {
+    public ImageResource(ImageService imageService, ImageDao imageDao) {
         this.imageService = imageService;
+        this.imageDao = imageDao;
     }
 
     @GET
-    @Path("/{id}")
-    public Response getImage(@PathParam("id") int id) {
-        byte[] bytes = imageService.getImage(id);
-        if (bytes == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
+    @Path("/{imageId:\\d+}")
+    @Produces({"image/*"})
+    public Response getImageById(@PathParam("imageId") int imageId,  @Context final Request request) throws IOException {
+        LOGGER.info("getImageById called with imageId: {}", imageId);
+
+        Image img = new Image(imageService.getImage(imageId));
+        EntityTag etag = new EntityTag(CacheUtils.buildEtagForObject(img, "|images"));
+
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag).build();
         }
-        return Response.ok(bytes, "image/jpeg").build();
+
+        return Response.ok(img.getBytes())
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
+                .build();
+    }
+
+    @POST
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response postImage(@FormDataParam("image") final InputStream imageInputStream) throws IOException {
+        LOGGER.info("postImage called");
+        
+        byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+        
+        int imageId = imageDao.uploadImage(imageBytes);
+        
+        URI createdUri = uriInfo.getBaseUriBuilder().path("/api/images").path(String.valueOf(imageId)).build();
+        
+        ImageDto dto = createImageDto(imageId);
+        
+        return Response.created(createdUri).entity(dto).build();
+    }
+
+//    todo ver que onda esto
+    private ImageDto createImageDto(int imageId) {
+        // Use reflection to create DTO since Image constructor doesn't set ID
+        ImageDto dto = new ImageDto();
+        try {
+            java.lang.reflect.Field idField = dto.getClass().getDeclaredField("id");
+            idField.setAccessible(true);
+            idField.set(dto, imageId);
+            
+            java.lang.reflect.Field urlField = dto.getClass().getDeclaredField("contentUrl");
+            urlField.setAccessible(true);
+            urlField.set(dto, "/api/images/" + imageId);
+        } catch (Exception e) {
+            LOGGER.error("Error creating ImageDto", e);
+            throw new RuntimeException("Error creating ImageDto", e);
+        }
+        return dto;
     }
 }
 
