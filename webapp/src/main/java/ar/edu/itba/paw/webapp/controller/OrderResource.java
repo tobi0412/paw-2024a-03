@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.OrderDetailsService;
-import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.models.User;
@@ -12,6 +9,7 @@ import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.dto.OrderDetailsDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.RatingForm;
+import ar.edu.itba.paw.webapp.form.UploadPaymentForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,6 +19,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -66,6 +65,20 @@ public class OrderResource {
    @Produces(MediaType.APPLICATION_JSON)
    public Response getSaleById(@PathParam("saleId") int saleId) {
       return getOrderById(saleId);
+   }
+
+   @POST
+   @Path("/orders/{orderId}")
+   @Consumes(CustomMediaType.APPLICATION_ORDERS_UPLOAD_PAYMENT)
+   @Produces(MediaType.APPLICATION_JSON)
+   public Response updatePayment(@PathParam("orderId") int orderId,@Valid @NotNull UploadPaymentForm uploadPaymentForm) throws IOException {
+       Order o = orderService.getOrderById(orderId).orElse(null);
+       if (o == null) {
+           return Response.status(Response.Status.NOT_FOUND).build();
+       }
+       // todo check email
+       orderService.uploadPaymentReceipt(orderId, uploadPaymentForm.getImage(),null, null);
+       return Response.noContent().build();
    }
 
 

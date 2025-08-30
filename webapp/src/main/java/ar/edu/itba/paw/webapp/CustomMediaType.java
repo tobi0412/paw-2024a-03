@@ -9,6 +9,7 @@ public class CustomMediaType {
 
     //ORDERS
     public static final String APPLICATION_ORDERS_RATE = "application/vnd.lunchbox.orders.rate.v1+json";
+    public static final String APPLICATION_ORDERS_UPLOAD_PAYMENT = "application/vnd.lunchbox.orders.upload.payment.v1+json";
 
     private CustomMediaType() {
         throw new AssertionError();
