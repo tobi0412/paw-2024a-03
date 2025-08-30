@@ -121,41 +121,6 @@ public class  UserResource {
 
         return responseBuilder.build();
     }
-
-    @GET
-    @Path("/orders/{orderId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("orderId") int orderId) {
-        return orderService.getOrderById(orderId)
-                .map(o -> Response.ok(OrderDto.fromOrder(uriInfo, o)).build())
-                .orElse(Response.status(Response.Status.NOT_FOUND).build());
-    }
-
-    //reviews
-    @POST
-    @Path("/orders/{orderId}")
-    @Consumes(CustomMediaType.APPLICATION_ORDERS_RATE)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response rateOrder(@PathParam("orderId") int orderId, @Valid  @NotNull RatingForm ratingForm) {
-        if(ratingForm.getRating() < 1 || ratingForm.getRating() > 5) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Rate must be between 1 and 5").build();
-        }
-
-        //todo ver bien lo de auth
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        User user = userService.findByMail(auth.getName()).orElse(null);
-        if (user == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-
-
-        Order order = orderService.getOrderById(orderId).orElse(null);
-        if(order == null) return Response.status(Response.Status.NOT_FOUND).build();
-
-        chefService.rateChef(order.getChef(),ratingForm.getRating(), ratingForm.getComment(), user);
-        orderService.setRated(order);
-
-        return Response.noContent().build();
-    }
 }
 
 
