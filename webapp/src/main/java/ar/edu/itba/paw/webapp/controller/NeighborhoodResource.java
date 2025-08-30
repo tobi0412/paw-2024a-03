@@ -1,9 +1,10 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
+import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.webapp.dto.NeighborhoodDto;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -17,14 +18,15 @@ import java.util.stream.Collectors;
 @Component
 @Path("/api/neighborhoods")
 @Produces(MediaType.APPLICATION_JSON)
-public class NeighborhoodController {
+public class NeighborhoodResource {
 
-    private static final Logger log = LoggerFactory.getLogger(NeighborhoodController.class);
     private final NeighborhoodService neighborhoodService;
+    private final ChefService chefService;
 
     @Autowired
-    public NeighborhoodController(NeighborhoodService neighborhoodService) {
+    public NeighborhoodResource(NeighborhoodService neighborhoodService, ChefService chefService) {
         this.neighborhoodService = neighborhoodService;
+        this.chefService = chefService;
     }
 
     @GET
@@ -36,7 +38,30 @@ public class NeighborhoodController {
     }
 
     @GET
+    @Path("/quantity")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listQuantity() {
+        List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(null)
+                .stream().map(NeighborhoodDto::fromNeighborhood).collect(Collectors.toList());
+        return Response.ok(neighborhoods).build();
+    }
+
+    @GET
+    @Path("/quantity/{chefId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listQuantityChef(@PathParam("chefId") int chefId) {
+        Chef chef = chefService.findChefById(chefId).orElse(null);
+        if(chef == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
+        }
+        List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCantChef(chef)
+                .stream().map(NeighborhoodDto::fromNeighborhood).collect(Collectors.toList());
+        return Response.ok(neighborhoods).build();
+    }
+
+    @GET
     @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
         return neighborhoodService.getNeighborhood(id)
                 .map(n -> Response.ok(NeighborhoodDto.fromNeighborhood(n)).build())
