@@ -145,10 +145,20 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page){
-        TypedQuery<Order> query = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
-        query.setParameter(1, idsQueryBuilder(chef,status,page));
-        return query.getResultList();
+    public List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size){
+        StringBuilder stringQuery = new StringBuilder("SELECT Order o WHERE o.id IN " + Order.class + " AND confirmed = true ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
+
+        List<Object> idObjects = query.getResultList();
+
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
+
+        finalQuery.setParameter(1, idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList()));
+        return finalQuery.getResultList();
     }
 
     @Override

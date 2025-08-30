@@ -1,31 +1,49 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.ReviewService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.webapp.dto.ChefDto;
+import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.Review;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.core.*;
+import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
 @Path("/api/chef")
-@Produces(MediaType.APPLICATION_JSON)
 public class ChefResource {
 
     private final ChefService chefService;
+    private final OrderService orderService;
+    private final UserService userService;
+    private final ReviewService reviewService;
+
+    @Context
+    private UriInfo uriInfo;
+
 
     @Autowired
-    public ChefResource(ChefService chefService) {
+    public ChefResource(ChefService chefService, OrderService orderService, UserService userService, ReviewService reviewService) {
         this.chefService = chefService;
+        this.orderService = orderService;
+        this.userService = userService;
+        this.reviewService = reviewService;
     }
 
+    //todo revisar tobi
     @GET
     @Path("/")
+    @Produces(MediaType.APPLICATION_JSON)
     public Response list(@QueryParam("categories") List<Integer> categories,
                          @QueryParam("neighborhoods") List<Integer> neighborhoods,
                          @QueryParam("page") @DefaultValue("1") int page,
@@ -40,12 +58,147 @@ public class ChefResource {
         return Response.ok(dto).build();
     }
 
+    //todo revisar tobi
     @GET
     @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
         return chefService.findChefById(id)
                 .map(c -> Response.ok(ChefDto.fromChef(c)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
+    }
+
+
+    //Sales
+    @GET
+    @Path("/{userId}/sales")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listByUser(@PathParam("userId") int userId,
+                               @QueryParam("status") int status,
+                               @QueryParam("page") @DefaultValue("1") int page,
+                                 @QueryParam("size") @DefaultValue("16") final int size
+                               ){
+        //todo ver cómo obtenemos el userId
+        if (userId <= 0) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("userId is required").build();
+        }
+        User user = userService.findById(userId).orElse(null);
+        // Validate pagination parameters
+        if (page < 1) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Page number must be greater than 0")
+                    .build();
+        }
+        List<Order> listSales;
+        // todo Por ahora devolvemos ventas del usuario; la obtención de User real se hará en auth
+        if(status == 1)
+            listSales = orderService.getOrdersFromChefByStatus((Chef) user, 1, page, size);
+        else if(status == 2) {
+            listSales = orderService.getOrdersFromChefByStatus((Chef) user,4,page, size);
+        }
+        else if(status == 3) {
+            listSales = orderService.getOrdersFromChefByStatus((Chef) user,5,page, size);
+        }
+        else if(status == 4) {
+            listSales = orderService.getOrdersFromChefByStatus((Chef) user,3,page, size);
+        }else if(status == 5) {
+            listSales = orderService.getOrdersFromChefByStatus((Chef) user,6,page, size);
+        }
+        else{
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Status not valid")
+                    .build();
+        }
+
+        List<SalesDto> sales = listSales.stream().map(s -> SalesDto.fromSale(uriInfo, s)).collect(Collectors.toList());
+
+        //Get total count for pagination metadata
+        long totalElements = orderService.getTotalSalesCount((Chef) user);
+        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
+
+        // Build pagination links
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
+
+        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
+        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
+
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<SalesDto>>(sales) {})
+                .header("X-Total-Count", totalElements)
+                .header("X-Total-Pages", totalPages)
+                .header("X-Current-Page", page)
+                .header("X-Page-Size", size)
+                .link(firstPageUri, "first")
+                .link(lastPageUri, "last");
+
+        // Add previous page link if not on first page
+        if (page > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+            responseBuilder.link(prevPageUri, "prev");
+        }
+
+        // Add next page link if not on last page
+        if (page < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+            responseBuilder.link(nextPageUri, "next");
+        }
+
+        return responseBuilder.build();
+    }
+
+    //reviews
+    @GET
+    @Path("{chefId}/reviews")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response chefRating(@PathParam("chefId") int chefId,
+                               @QueryParam("orderBy") @DefaultValue("0") int orderBy,
+                               @QueryParam("page") @DefaultValue("1") int page,
+                                 @QueryParam("size") @DefaultValue("10") final int size
+    ){
+        if(page < 1){
+            page = 1;
+        }
+        Chef chef = chefService.findChefById(chefId).orElse(null);
+        if(chef == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        // Get reviews with pagination
+        List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy,page, size);
+        List<ReviewDto> dto = reviews.stream().map(r -> ReviewDto.fromReview(uriInfo, r)).collect(Collectors.toList());
+
+        // Get total count for pagination metadata
+        int[] ratingQuantity = reviewService.getRatingQuantity(chef);
+        int totalElements = Arrays.stream(ratingQuantity).sum();
+        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
+
+        // Build pagination links
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
+
+        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
+        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
+
+
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<ReviewDto>>(dto) {})
+                .header("X-Total-Count", totalElements)
+                .header("X-Total-Pages", totalPages)
+                .header("X-Current-Page", page)
+                .header("X-Page-Size", size)
+                .link(firstPageUri, "first")
+                .link(lastPageUri, "last");
+
+        // Add previous page link if not on first page
+        if (page > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+            responseBuilder.link(prevPageUri, "prev");
+        }
+
+        // Add next page link if not on last page
+        if (page < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+            responseBuilder.link(nextPageUri, "next");
+        }
+
+        return responseBuilder.build();
     }
 }
 

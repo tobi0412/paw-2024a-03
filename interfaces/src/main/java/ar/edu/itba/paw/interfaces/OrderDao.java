@@ -17,7 +17,7 @@ public interface OrderDao {
 
     Optional<Order> getOrderById(int id);
 
-    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
+    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size);
 
     List <Order> getCurrentOrders(User user, int page);
 

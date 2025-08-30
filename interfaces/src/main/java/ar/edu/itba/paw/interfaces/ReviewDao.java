@@ -13,11 +13,11 @@ public interface ReviewDao {
 
     List<Review> getReviewsByChef(Chef chef, int orderBy);
 
-    List<Review> getReviewsByChef(Chef chef, int orderBy, int page);
+    List<Review> getReviewsByChef(Chef chef, int orderBy, int page, int size);
 
     List<Review> getReviewsByUser(User user);
 
-    boolean nextPage(Chef chef, int page);
+    boolean nextPage(Chef chef, int page, int size);
 
     int[] getRatingQuantity(Chef chef);
 }

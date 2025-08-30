@@ -32,13 +32,13 @@ public class ReviewDaoJPA implements ReviewDao {
 
 
     @Override
-    public List<Review> getReviewsByChef(Chef chef, int orderBy, int page){
-        return getReviewsByIds(idsQueryBuilder(orderBy, chef, page),orderBy);
+    public List<Review> getReviewsByChef(Chef chef, int orderBy, int page, int size){
+        return getReviewsByIds(idsQueryBuilder(orderBy, chef, page, size),orderBy);
     }
 
     @Override
-    public boolean nextPage(Chef chef, int page){
-        return !idsQueryBuilder(0,chef,page+1).isEmpty();
+    public boolean nextPage(Chef chef, int page, int size){
+        return !idsQueryBuilder(0,chef,page+1, size).isEmpty();
     }
 
     private List<Review> getReviewsByIds(List<Integer> ids, int orderBy) {
@@ -55,7 +55,7 @@ public class ReviewDaoJPA implements ReviewDao {
         return query.setParameter("list", ids).getResultList();
     }
 
-    private List<Integer> idsQueryBuilder(int orderBy, Chef chef, int page){
+    private List<Integer> idsQueryBuilder(int orderBy, Chef chef, int page, int size){
         StringBuilder stringQuery = new StringBuilder("SELECT reviewid FROM review WHERE comment IS NOT NULL AND comment != '' AND LENGTH(comment) > 3 AND fk_chef = ");
         stringQuery.append(chef.getId());
         if(orderBy == -1){
@@ -66,8 +66,8 @@ public class ReviewDaoJPA implements ReviewDao {
             stringQuery.append(" order by date desc");
         }
         Query query = em.createNativeQuery(stringQuery.toString());
-        query.setFirstResult((page - 1) * PAGE_QUANTITY);
-        query.setMaxResults(PAGE_QUANTITY);
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
 
         List<Object> idObjects = query.getResultList();
 

@@ -30,13 +30,13 @@ public interface OrderService {
 
     List<Order> getFinishedOrdersByUser(User user);
 
-    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
+    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size);
 
     Order getOrderByIdWithDetail(int id);
 
     void finishOrder(int orderId, int code, User user,String baseUrl, Locale locale);
 
-    List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page);
+    List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page, int size);
 
     boolean nextPage (Chef chef, int status, int page);
 
