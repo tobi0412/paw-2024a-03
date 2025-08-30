@@ -45,28 +45,28 @@ public class OrderResource {
     @Context
     private UriInfo uriInfo;
 
-//todo hacer esto!
-//    @GET
-//    @Path("/orders/{orderId}")
-//    @Produces(MediaType.APPLICATION_JSON)
-//    public Response getOrderId(@PathParam("orderId") int orderId) {
-//        return orderDetailsService.getOrderDetails(orderId)
-//                .stream().map(o -> Response.ok(OrderDetailsDto.fromOrderDetails(o)).build())
-//                        .orElse(Response.status(Response.Status.NOT_FOUND).build());
-//    }
-//
-////todo hacer esto!
-//    @GET
-//    @Path("/sales/{saleId}")
-//    @Produces(MediaType.APPLICATION_JSON)
-//    public Response getSaleById(@PathParam("saleId") int saleId) {
-//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-//        User user = userService.findByMail(auth.getName()).orElse(null);
-//        if (user == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-//
-//        return orderDetailsService.getOrderDetails(saleId)
-//    }
+    @GET
+    @Path("/orders/{orderId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getOrderById(@PathParam("orderId") int orderId) {
+        Order o = orderService.getOrderById(orderId).orElse(null);
+        if(o == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        o.setDetails(orderDetailsService.getOrderDetails(orderId));
+
+        OrderDto orderDto = OrderDto.fromOrder(uriInfo, o);
+        
+        return Response.ok(orderDto).build();
+    }
+
+    //todo: check si esto esta bien
+   @GET
+   @Path("/sales/{saleId}")
+   @Produces(MediaType.APPLICATION_JSON)
+   public Response getSaleById(@PathParam("saleId") int saleId) {
+      return getOrderById(saleId);
+   }
 
 
     //reviews
@@ -94,6 +94,8 @@ public class OrderResource {
 
         return Response.noContent().build();
     }
+
+    // todo: falta el upload payment pero viene ligado al subir imagen
 }
 
 

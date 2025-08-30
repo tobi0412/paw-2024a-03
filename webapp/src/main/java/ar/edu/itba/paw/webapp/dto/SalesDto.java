@@ -39,7 +39,7 @@ public class SalesDto {
         dto.paymentImageId = s.getFkImagePayment();
         dto.rated = s.isRated();
         if (s.getDetails() != null) {
-            dto.items = s.getDetails().stream().map(OrderDetailsDto::fromOrderDetails).collect(Collectors.toList());
+            dto.items = s.getDetails().stream().map(od -> OrderDetailsDto.fromOrderDetails(uriInfo, od)).collect(Collectors.toList());
         }
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("sales").path(String.valueOf(dto.id)).build();
