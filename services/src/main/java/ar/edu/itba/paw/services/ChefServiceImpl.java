@@ -56,8 +56,8 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user, int orderBy, int minRating){
-        return chefDao.nextPage(neighborhood,category,user,currentPage,orderBy,minRating);
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user, int orderBy, int minRating){
+        return chefDao.nextPage(neighborhood,category,user,currentPage,size,orderBy,minRating);
     }
 
     @Transactional(readOnly = true)
@@ -75,19 +75,6 @@ public class ChefServiceImpl implements ChefService {
             int fkImage = imageService.uploadImage(image);
             return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),fkImage,cash,transfer,cbu);
         }
-    }
-    @Transactional(readOnly = true)
-    @Override
-    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int orderBy, int minRating) {
-        return chefDao.queryBuilder(ineighborhoods,icategories,current,page, orderBy, minRating);
-//        if(icategories == null && ineighborhoods == null) {
-//            return chefDao.getChefs(current,page);
-//        }else if(icategories!=null && ineighborhoods == null){
-//            return chefDao.getChefsByCategory(icategories,current,page);
-//        }else if(icategories == null){
-//            return chefDao.getChefsByNeighborhood(ineighborhoods,current,page);
-//        }
-//        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
     }
 
     @Transactional(readOnly = true)

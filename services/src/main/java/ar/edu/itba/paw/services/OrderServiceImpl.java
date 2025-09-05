@@ -182,8 +182,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(Chef chef, int status, int page){
-        return orderDao.nextPage(chef,status,page);
+    public boolean nextPage(Chef chef, int status, int page, int size){
+        return orderDao.nextPage(chef,status,page,size);
     }
 
 

@@ -57,11 +57,6 @@ public class DishServiceImpl implements DishService {
         return false;
     }
 
-    @Transactional (readOnly = true)
-    @Override
-    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/){
-        return dishDao.queryBuilder(neighborhoods, categories, user, page, minPrice, maxPrice, order/*, minRating*/);
-    }
 
     @Transactional (readOnly = true)
     @Override
@@ -103,7 +98,7 @@ public class DishServiceImpl implements DishService {
                 .addArgument(max)
                 .addArgument(order)
                 .log();
-        return dishDao.queryBuilder(neighborhoods,categories,user,page,min,max,order/*, minRating*/);
+        return dishDao.queryBuilder(neighborhoods,categories,user,page,16,min,max,order/*, minRating*/);
 //        Category[] categories = null;
 //        if(icategories != null) {
 //            categories= new Category[icategories.length];
@@ -251,8 +246,8 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user,int min,int max,int order/*, int minRating*/){
-        return dishDao.nextPage(neighborhood,category,user,currentPage,min,max,order/*, minRating*/);
+    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user,int min,int max,int order/*, int minRating*/){
+        return dishDao.nextPage(neighborhood,category,user,currentPage,size,min,max,order/*, minRating*/);
     }
 
     @Transactional (readOnly = true)
