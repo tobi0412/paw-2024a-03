@@ -38,7 +38,7 @@ public interface OrderService {
 
     List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page, int size);
 
-    boolean nextPage (Chef chef, int status, int page);
+    boolean nextPage (Chef chef, int status, int page, int size);
 
     boolean nextPage (User user, int page);
 

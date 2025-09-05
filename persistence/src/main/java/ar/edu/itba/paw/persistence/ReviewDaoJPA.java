@@ -20,7 +20,6 @@ public class ReviewDaoJPA implements ReviewDao {
     @PersistenceContext
     private EntityManager em;
 
-    private final static int PAGE_QUANTITY = 10;
 
     @Override
     public Review create(int rating, String comment, Chef chef, User user, LocalDateTime date) {

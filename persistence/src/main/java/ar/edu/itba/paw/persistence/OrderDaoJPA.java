@@ -19,7 +19,6 @@ public class OrderDaoJPA implements OrderDao {
     @PersistenceContext
     private EntityManager em;
 
-    private final static int PAGE_QUANTITY = 16;
 
     private final static int ORDER_QUANTITY = 12;
 
@@ -131,11 +130,11 @@ public class OrderDaoJPA implements OrderDao {
         return query.getResultList();
     }
 
-    private List<Integer> idsQueryBuilder(Chef chef, int status, int page){
+    private List<Integer> idsQueryBuilder(Chef chef, int status, int page, int size){
         StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND confirmed = true AND fk_code_payment = "+status+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
-        query.setFirstResult((page - 1) * PAGE_QUANTITY);
-        query.setMaxResults(PAGE_QUANTITY);
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
 
         List<Object> idObjects = query.getResultList();
 
@@ -162,8 +161,8 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public boolean nextPage(Chef chef, int status, int page) {
-        return !idsQueryBuilder(chef,status,page+1).isEmpty();
+    public boolean nextPage(Chef chef, int status, int page, int size) {
+        return !idsQueryBuilder(chef,status,page+1,size).isEmpty();
     }
 
     @Override

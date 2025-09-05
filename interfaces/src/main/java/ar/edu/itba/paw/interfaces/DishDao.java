@@ -9,8 +9,6 @@ public interface DishDao {
 
     Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, int image, Chef chef);
 
-    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/);
-
     List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/);
 
     long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice/*, int minRating*/);
@@ -45,7 +43,7 @@ public interface DishDao {
 
     void deleteDish(int dish);
 
-    boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/);
+    boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/);
 
 //    List<Dish> getDishByNeighborhood(Neighborhood[] neighborhood,int page);
 //

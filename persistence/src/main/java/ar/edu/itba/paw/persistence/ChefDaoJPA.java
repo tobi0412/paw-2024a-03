@@ -15,7 +15,6 @@ public class ChefDaoJPA implements ChefDao {
 
     @PersistenceContext
     private EntityManager em;
-    private final static int PAGE_QUANTITY = 16;
     @Override
     public Chef registerChef(User user, Neighborhood neighborhood, String address, int fkImage, String description,boolean cash, boolean transfer, String cbu) {
 
@@ -90,9 +89,6 @@ public class ChefDaoJPA implements ChefDao {
 
     }
 
-    public List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating){
-        return getChefsById(idsQueryBuilder(neighborhoods,categories,user,page,PAGE_QUANTITY,orderBy, minRating), orderBy);
-    }
 
     @Override
     public List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int size, int orderBy, int minRating){
@@ -223,8 +219,8 @@ public class ChefDaoJPA implements ChefDao {
     }
 
     @Override
-    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating){
-        return !idsQueryBuilder(neighborhoods,categories,user,page+1, PAGE_QUANTITY, orderBy, minRating).isEmpty();
+    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int size, int orderBy, int minRating){
+        return !idsQueryBuilder(neighborhoods,categories,user,page+1, size, orderBy, minRating).isEmpty();
     }
 
     private String arrayToFormatString(int[] array) {

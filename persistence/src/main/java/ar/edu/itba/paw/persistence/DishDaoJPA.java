@@ -16,8 +16,6 @@ public class DishDaoJPA implements DishDao {
 
     @PersistenceContext
     private EntityManager em;
-    //TODO ver este page_quantity si se puede sacar (viene del controller)
-    private final static int PAGE_QUANTITY = 16;
 
     private String arrayToFormatString(int[] array) {
         StringBuilder string = new StringBuilder("(");
@@ -32,9 +30,6 @@ public class DishDaoJPA implements DishDao {
         return string.toString();
     }
 
-    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/) {
-        return idsQueryBuilder(neighborhoods, categories, user, page, PAGE_QUANTITY, minPrice, maxPrice, order);
-    }
 
     private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int pageSize, int minPrice, int maxPrice, int order/*, int minRating*/) {
         // order = 0 -> sin orden
@@ -87,9 +82,6 @@ public class DishDaoJPA implements DishDao {
                 .collect(Collectors.toList());
     }
 
-    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/){
-        return getDishesById(idsQueryBuilder(neighborhoods,categories,user,page,minPrice,maxPrice,order/*, minRating*/),order);
-    }
 
     @Override
     public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/){
@@ -330,7 +322,7 @@ public class DishDaoJPA implements DishDao {
     }
 
     @Override
-    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/){
-       return !idsQueryBuilder(neighborhoods,categories,user,page+1,minPrice,maxPrice,order/*, minRating*/).isEmpty();
+    public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/){
+       return !idsQueryBuilder(neighborhoods,categories,user,page+1,size,minPrice,maxPrice,order/*, minRating*/).isEmpty();
     }
 }
