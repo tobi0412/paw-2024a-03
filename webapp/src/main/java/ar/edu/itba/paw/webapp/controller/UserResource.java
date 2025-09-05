@@ -5,17 +5,15 @@ import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
-import ar.edu.itba.paw.webapp.form.RatingForm;
+import ar.edu.itba.paw.webapp.form.UserCreateForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
@@ -42,7 +40,6 @@ public class  UserResource {
         this.chefService = chefService;
     }
 
-    //todo: revisar tobi
     @GET
     @Path("/")
     public Response me() {
@@ -53,7 +50,7 @@ public class  UserResource {
                 .orElse(Response.status(Response.Status.UNAUTHORIZED).build());
     }
 
-    //todo: revisar tobi
+    //todo: revisar
     @PUT
     @Path("/")
     public Response edit(EditUserRequest req) {
@@ -64,6 +61,52 @@ public class  UserResource {
         User edited = userService.editUser(u.getId(), req.firstName, req.lastName, req.phone);
         return Response.ok(UserDto.fromUser(edited)).build();
     }
+
+   @POST
+   @Path("/")
+   @Consumes(MediaType.APPLICATION_JSON)
+   @Produces(MediaType.APPLICATION_JSON)
+   public Response create(@Valid UserCreateForm form) {
+       if (form == null) {
+           return Response.status(Response.Status.BAD_REQUEST)
+                   .entity("Request body is required")
+                   .build();
+       }
+
+       // Check if email is available
+       if (!userService.mailAvailable(form.getEmail())) {
+           return Response.status(Response.Status.CONFLICT)
+                   .entity("Email is already taken")
+                   .build();
+       }
+
+       try {
+           // Create the user
+           User newUser = userService.register(
+               form.getFirstName(), 
+               form.getLastName(), 
+               form.getEmail(), 
+               form.getPassword(), 
+               form.getPhone()
+           );
+
+           // Create the URI for the created resource
+           URI location = uriInfo.getAbsolutePathBuilder()
+                   .path(String.valueOf(newUser.getId()))
+                   .build();
+
+           // Return the created user with location header
+           return Response.status(Response.Status.CREATED)
+                   .entity(UserDto.fromUser(newUser))
+                   .location(location)
+                   .build();
+
+       } catch (Exception e) {
+           return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                   .entity("Error creating user: " + e.getMessage())
+                   .build();
+       }
+   }
 
     //orders
     @GET
