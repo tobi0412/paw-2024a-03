@@ -2,6 +2,9 @@ package ar.edu.itba.paw.webapp.dto;
 
 import ar.edu.itba.paw.models.User;
 
+import javax.ws.rs.core.UriInfo;
+import java.net.URI;
+
 public class UserDto {
     protected int id;
     protected String firstName;
@@ -9,14 +12,19 @@ public class UserDto {
     protected String email;
     protected String phone;
     protected boolean chef;
-    protected String self;
+    protected URI self;
 
     public static UserDto fromUser(User u) {
         UserDto dto = new UserDto();
         dto.mapFromModel(u);
-        dto.self = "/api/users/" + dto.id;
         return dto;
+    }
 
+    public static UserDto fromUser(UriInfo uriInfo, User u) {
+        UserDto dto = fromUser(u);
+        dto.self = uriInfo.getBaseUriBuilder()
+                .path("user").path(String.valueOf(dto.id)).build();
+        return dto;
     }
 
     protected void mapFromModel(User u) {
@@ -34,7 +42,7 @@ public class UserDto {
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public boolean isChef() { return chef; }
-    public String getSelf() { return self; }
+    public URI getSelf() { return self; }
 }
 
 

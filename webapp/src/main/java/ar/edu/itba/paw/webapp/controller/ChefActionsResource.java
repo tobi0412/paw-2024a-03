@@ -14,8 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.core.*;
 import java.io.IOException;
 
 @Component
@@ -29,6 +28,9 @@ public class ChefActionsResource {
     private final ChefService chefService;
     private final NeighborhoodService neighborhoodService;
     private final UserService userService;
+
+    @Context
+    private UriInfo uriInfo;
 
     @Autowired
     public ChefActionsResource(ChefService chefService, NeighborhoodService neighborhoodService, UserService userService) {
@@ -84,7 +86,7 @@ public class ChefActionsResource {
         Chef chef = (Chef) u;
 
         Chef edited = chefService.editChef(chef.getId(), firstName, lastName, phone, address, description, neighborhoodId, image, cash, transfer, cbu);
-        return Response.ok(ChefDto.fromChef(edited)).build();
+        return Response.ok(ChefDto.fromChef(uriInfo, edited)).build();
     }
 }
 

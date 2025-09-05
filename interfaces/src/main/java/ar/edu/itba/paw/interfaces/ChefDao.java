@@ -28,7 +28,11 @@ public interface ChefDao {
 
     List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating);
 
+    List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int size, int orderBy, int minRating);
+
     boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating);
+
+    long getTotalCount(int [] neighborhoods, int [] categories, User user, int minRating);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, Neighborhood neighborhood, int image,boolean cash, boolean transfer, String cbu);
 

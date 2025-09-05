@@ -40,22 +40,74 @@ public class ChefResource {
         this.reviewService = reviewService;
     }
 
-    //todo revisar tobi
     @GET
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON)
     public Response list(@QueryParam("categories") List<Integer> categories,
                          @QueryParam("neighborhoods") List<Integer> neighborhoods,
                          @QueryParam("page") @DefaultValue("1") int page,
+                         @QueryParam("size") @DefaultValue("16") final int size,
                          @QueryParam("order") @DefaultValue("0") int order,
                          @QueryParam("minRating") @DefaultValue("0") int minRating) {
 
-        int[] cat = categories != null ? categories.stream().mapToInt(Integer::intValue).toArray() : null;
-        int[] neigh = neighborhoods != null ? neighborhoods.stream().mapToInt(Integer::intValue).toArray() : null;
+        // Validate pagination parameters
+        if (page < 1) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Page number must be greater than 0")
+                    .build();
+        }
+        
+        if (size < 1 || size > 100) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Page size must be between 1 and 100")
+                    .build();
+        }
 
-        List<Chef> chefs = chefService.getChefs(cat, neigh, null, page, order, minRating);
-        List<ChefDto> dto = chefs.stream().map(ChefDto::fromChef).collect(Collectors.toList());
-        return Response.ok(dto).build();
+        int[] cat = null;
+        int[] neigh = null;
+
+        if(categories != null && !categories.isEmpty()){
+            cat = categories.stream().mapToInt(Integer::intValue).toArray();
+        }
+        if(neighborhoods != null && !neighborhoods.isEmpty()){
+            neigh = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
+        }
+
+        // Get chefs with pagination
+        List<Chef> chefs = chefService.getChefs(cat, neigh, null, page, size, order, minRating);
+        List<ChefDto> dto = chefs.stream().map(c -> ChefDto.fromChef(uriInfo, c)).collect(Collectors.toList());
+
+        // Get total count for pagination metadata
+        long totalElements = chefService.getTotalCount(cat, neigh, null, minRating);
+        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
+
+        // Build pagination links
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
+        
+        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
+        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
+        
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<ChefDto>>(dto) {})
+                .header("X-Total-Count", totalElements)
+                .header("X-Total-Pages", totalPages)
+                .header("X-Current-Page", page)
+                .header("X-Page-Size", size)
+                .link(firstPageUri, "first")
+                .link(lastPageUri, "last");
+
+        // Add previous page link if not on first page
+        if (page > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+            responseBuilder.link(prevPageUri, "prev");
+        }
+
+        // Add next page link if not on last page
+        if (page < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+            responseBuilder.link(nextPageUri, "next");
+        }
+
+        return responseBuilder.build();
     }
 
     //todo revisar tobi
@@ -64,7 +116,7 @@ public class ChefResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
         return chefService.findChefById(id)
-                .map(c -> Response.ok(ChefDto.fromChef(c)).build())
+                .map(c -> Response.ok(ChefDto.fromChef(uriInfo, c)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 

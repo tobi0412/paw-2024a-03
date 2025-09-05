@@ -5,14 +5,11 @@ import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -82,7 +79,6 @@ public class ChefServiceImpl implements ChefService {
     @Transactional(readOnly = true)
     @Override
     public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int orderBy, int minRating) {
-        LOGGER.atDebug().setMessage("Getting chefs").log();
         return chefDao.queryBuilder(ineighborhoods,icategories,current,page, orderBy, minRating);
 //        if(icategories == null && ineighborhoods == null) {
 //            return chefDao.getChefs(current,page);
@@ -92,6 +88,18 @@ public class ChefServiceImpl implements ChefService {
 //            return chefDao.getChefsByNeighborhood(ineighborhoods,current,page);
 //        }
 //        return chefDao.getChefsByCategoryAndNeighborhood(icategories,ineighborhoods,current,page);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int size, int orderBy, int minRating) {
+        return chefDao.queryBuilder(ineighborhoods,icategories,current,page, size, orderBy, minRating);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public long getTotalCount(int[] categories, int[] neighborhoods, User current, int minRating) {
+        return chefDao.getTotalCount(neighborhoods, categories, current, minRating);
     }
 
     @Transactional(readOnly=false)

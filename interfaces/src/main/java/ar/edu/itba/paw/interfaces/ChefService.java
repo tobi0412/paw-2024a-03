@@ -16,6 +16,8 @@ public interface ChefService {
 
     List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page, int orderBy, int minRating);
 
+    List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page, int size, int orderBy, int minRating);
+
     Optional<Chef> findChefById(int id);
 
     List<Chef> searchChefsByName(String text);
@@ -23,6 +25,8 @@ public interface ChefService {
     List<Chef> getTopChefs(int cant);
 
     boolean nextPage(int[] category, int [] neighborhood, int currentPage,User user, int orderBy, int minRating);
+
+    long getTotalCount(int[] categories, int[] neighborhoods, User current, int minRating);
 
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image,boolean cash, boolean transfer, String cbu) throws IOException;
 

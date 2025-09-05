@@ -9,9 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
-import javax.ws.rs.core.GenericEntity;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,6 +21,9 @@ public class NeighborhoodResource {
     private final NeighborhoodService neighborhoodService;
     private final ChefService chefService;
 
+    @Context
+    private UriInfo uriInfo;
+
     @Autowired
     public NeighborhoodResource(NeighborhoodService neighborhoodService, ChefService chefService) {
         this.neighborhoodService = neighborhoodService;
@@ -32,7 +33,7 @@ public class NeighborhoodResource {
     @GET
     public Response list() {
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoods()
-                .stream().map(NeighborhoodDto::fromNeighborhood).collect(Collectors.toList());
+                .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(neighborhoods) {});
         return r.build();
     }
@@ -42,7 +43,7 @@ public class NeighborhoodResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response listQuantity() {
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(null)
-                .stream().map(NeighborhoodDto::fromNeighborhood).collect(Collectors.toList());
+                .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
         return Response.ok(neighborhoods).build();
     }
 
@@ -55,7 +56,7 @@ public class NeighborhoodResource {
             return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
         }
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCantChef(chef)
-                .stream().map(NeighborhoodDto::fromNeighborhood).collect(Collectors.toList());
+                .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
         return Response.ok(neighborhoods).build();
     }
 
@@ -64,7 +65,7 @@ public class NeighborhoodResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
         return neighborhoodService.getNeighborhood(id)
-                .map(n -> Response.ok(NeighborhoodDto.fromNeighborhood(n)).build())
+                .map(n -> Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

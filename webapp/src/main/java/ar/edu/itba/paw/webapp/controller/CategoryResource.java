@@ -8,8 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,6 +19,9 @@ public class CategoryResource {
 
     private final CategoryService categoryService;
     private final ChefService chefService;
+
+    @Context
+    private UriInfo uriInfo;
 
     @Autowired
     public CategoryResource(CategoryService categoryService, ChefService chefService) {
@@ -32,7 +34,7 @@ public class CategoryResource {
     public Response list() {
         System.out.println("Listing categories");
         List<CategoryDto> categories = categoryService.getCategories()
-                .stream().map(CategoryDto::fromCategory).collect(Collectors.toList());
+                .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
         return Response.ok(categories).build();
     }
 
@@ -41,7 +43,7 @@ public class CategoryResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response listQuantity() {
         List<CategoryDto> categories = categoryService.getCategoriesAndCant(null)
-                .stream().map(CategoryDto::fromCategory).collect(Collectors.toList());
+                .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
         return Response.ok(categories).build();
     }
 
@@ -54,7 +56,7 @@ public class CategoryResource {
             return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
         }
         List<CategoryDto> categories = categoryService.getCategoriesAndCantFromChef(chef)
-                .stream().map(CategoryDto::fromCategory).collect(Collectors.toList());
+                .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
         return Response.ok(categories).build();
     }
 
@@ -63,7 +65,7 @@ public class CategoryResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
         return categoryService.getCategory(id)
-                .map(c -> Response.ok(CategoryDto.fromCategory(c)).build())
+                .map(c -> Response.ok(CategoryDto.fromCategory(uriInfo, c)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

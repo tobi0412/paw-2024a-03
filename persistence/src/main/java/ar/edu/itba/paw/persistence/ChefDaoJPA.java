@@ -91,10 +91,15 @@ public class ChefDaoJPA implements ChefDao {
     }
 
     public List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating){
-        return getChefsById(idsQueryBuilder(neighborhoods,categories,user,page,orderBy, minRating), orderBy);
+        return getChefsById(idsQueryBuilder(neighborhoods,categories,user,page,PAGE_QUANTITY,orderBy, minRating), orderBy);
     }
 
-    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating) {
+    @Override
+    public List <Chef> queryBuilder(int [] neighborhoods, int [] categories, User user, int page, int size, int orderBy, int minRating){
+        return getChefsById(idsQueryBuilder(neighborhoods,categories,user,page,size,orderBy, minRating), orderBy);
+    }
+
+    private List<Integer> idsQueryBuilder(int [] neighborhoods, int [] categories, User user, int page, int size, int orderBy, int minRating) {
         //order = 0 -> sin orden
         // order = 2 -> asc rating
         // order = -2 -> desc rating
@@ -127,8 +132,8 @@ public class ChefDaoJPA implements ChefDao {
             stringQuery.append(" ORDER BY cant DESC ");
         }
         Query query = em.createNativeQuery(stringQuery.toString());
-        query.setFirstResult((page - 1) * PAGE_QUANTITY);
-        query.setMaxResults(PAGE_QUANTITY);
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
 
         List<Object[]> results = query.getResultList();
 
@@ -164,6 +169,28 @@ public class ChefDaoJPA implements ChefDao {
         return getChefsById(idList, -2);
     }
     @Override
+    public long getTotalCount(int [] neighborhoods, int [] categories, User user, int minRating) {
+        StringBuilder stringQuery = new StringBuilder("SELECT COUNT(DISTINCT id_chef) FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+        
+        if (neighborhoods != null) {
+            stringQuery.append(" AND c.fk_neighborhood IN ").append(arrayToFormatString(neighborhoods));
+        }
+        if (categories != null) {
+            stringQuery.append(" AND d.fk_category IN ").append(arrayToFormatString(categories));
+        }
+        if(minRating >= 0 && minRating <= 5){
+            stringQuery.append(" AND c.rating >= ").append(minRating);
+        }
+        if (user != null) {
+            stringQuery.append(" AND d.fk_user != ").append(user.getId());
+        }
+        stringQuery.append(" AND d.stock > 0 ");
+
+        Query query = em.createNativeQuery(stringQuery.toString());
+        return ((Number) query.getSingleResult()).longValue();
+    }
+
+    @Override
     public Optional<Chef> findChefById(int id) {
         return Optional.ofNullable(em.find(Chef.class, id));
     }
@@ -197,7 +224,7 @@ public class ChefDaoJPA implements ChefDao {
 
     @Override
     public boolean nextPage(int [] neighborhoods, int [] categories, User user, int page, int orderBy, int minRating){
-        return !idsQueryBuilder(neighborhoods,categories,user,page+1, orderBy, minRating).isEmpty();
+        return !idsQueryBuilder(neighborhoods,categories,user,page+1, PAGE_QUANTITY, orderBy, minRating).isEmpty();
     }
 
     private String arrayToFormatString(int[] array) {
