@@ -9,7 +9,7 @@ const App = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const [pageSize, setPageSize] = useState(16);
+  const [pageSize, setPageSize] = useState(12);
   const [links, setLinks] = useState({});
 
   const fetchDishes = async (page = 1) => {
@@ -20,10 +20,10 @@ const App = () => {
       setError(null);
       
       // Extract pagination info from headers
-      setTotalCount(parseInt(response.headers['x-total-count'] || '0'));
-      setTotalPages(parseInt(response.headers['x-total-pages'] || '1'));
-      setCurrentPage(parseInt(response.headers['x-current-page'] || '1'));
-      setPageSize(parseInt(response.headers['x-page-size'] || '16'));
+      setTotalCount(parseInt(response.headers['X-Total-Count'] || '0'));
+      setTotalPages(parseInt(response.headers['X-Total-Pages'] || '1'));
+      setCurrentPage(parseInt(response.headers['X-Current-Page'] || '1'));
+      setPageSize(parseInt(response.headers['X-Page-Size'] || pageSize));
       
       // Parse Link header for navigation
       const linkHeader = response.headers['link'];
