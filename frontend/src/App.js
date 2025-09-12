@@ -18,12 +18,6 @@ const App = () => {
       const response = await axios.get(`http://localhost:8081/api/dishes?page=${page}&size=${pageSize}`);
       setDishes(response.data);
       setError(null);
-      console.log(response.headers);
-      // Extract pagination info from headers
-      setTotalCount(parseInt(response.headers['X-Total-Count'] || totalCount));
-      setTotalPages(parseInt(response.headers['X-Total-Pages'] || totalPages));
-      setCurrentPage(parseInt(response.headers['X-Current-Page'] || currentPage));
-      setPageSize(parseInt(response.headers['X-Page-Size'] || pageSize));
       
       // Parse Link header for navigation
       const linkHeader = response.headers['link'];
@@ -37,6 +31,31 @@ const App = () => {
       }
       setLinks(parsedLinks);
       
+      // Extract pagination info from Link header
+      let calculatedTotalPages = 1;
+      let calculatedTotalCount = 0;
+      
+      if (parsedLinks.last) {
+        const lastUrl = new URL(parsedLinks.last);
+        const lastPage = parseInt(lastUrl.searchParams.get('page') || '1');
+        calculatedTotalPages = lastPage;
+      }
+      
+      // Calculate total count based on current page data and total pages
+      if (response.data && response.data.length > 0) {
+        // If we have data and we're on the last page, calculate total count
+        if (page === calculatedTotalPages) {
+          calculatedTotalCount = (calculatedTotalPages - 1) * pageSize + response.data.length;
+        } else {
+          // Estimate total count (this is approximate)
+          calculatedTotalCount = calculatedTotalPages * pageSize;
+        }
+      }
+      
+      setTotalCount(calculatedTotalCount);
+      setTotalPages(calculatedTotalPages);
+      setCurrentPage(page);
+      
     } catch (err) {
       setError('Error al cargar los platos: ' + err.message);
       console.error('Error fetching dishes:', err);
@@ -47,43 +66,51 @@ const App = () => {
 
   useEffect(() => {
     fetchDishes(currentPage);
-  }, []);
+  }, [currentPage]);
 
   const goToPage = (page) => {
-    setCurrentPage(page);
-    fetchDishes(page);
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
   };
 
   const goToFirst = () => {
-    if (links.first) {
-      const url = new URL(links.first);
-      const page = url.searchParams.get('page') || 1;
-      goToPage(parseInt(page));
-    }
+    goToPage(1);
   };
 
   const goToLast = () => {
-    if (links.last) {
-      const url = new URL(links.last);
-      const page = url.searchParams.get('page') || totalPages;
-      goToPage(parseInt(page));
-    }
+    goToPage(totalPages);
   };
 
   const goToPrev = () => {
-    if (links.prev) {
-      const url = new URL(links.prev);
-      const page = url.searchParams.get('page') || currentPage - 1;
-      goToPage(parseInt(page));
+    if (currentPage > 1) {
+      goToPage(currentPage - 1);
     }
   };
 
   const goToNext = () => {
-    if (links.next) {
-      const url = new URL(links.next);
-      const page = url.searchParams.get('page') || currentPage + 1;
-      goToPage(parseInt(page));
+    if (currentPage < totalPages) {
+      goToPage(currentPage + 1);
     }
+  };
+
+  // Función para generar números de página
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    // Ajustar startPage si estamos cerca del final
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    
+    return pages;
   };
 
   if (loading) {
@@ -143,40 +170,53 @@ const App = () => {
         {totalPages > 1 && (
           <div className="pagination">
             <button 
-              className={`pagination-btn ${!links.first ? 'disabled' : ''}`}
+              className={`pagination-btn ${currentPage === 1 ? 'disabled' : ''}`}
               onClick={goToFirst}
-              disabled={!links.first}
+              disabled={currentPage === 1}
             >
               ⏮️ Primera
             </button>
             
             <button 
-              className={`pagination-btn ${!links.prev ? 'disabled' : ''}`}
+              className={`pagination-btn ${currentPage === 1 ? 'disabled' : ''}`}
               onClick={goToPrev}
-              disabled={!links.prev}
+              disabled={currentPage === 1}
             >
               ⬅️ Anterior
             </button>
             
-            <span className="pagination-info">
-              Página {currentPage} de {totalPages}
-            </span>
+            {/* Números de página */}
+            <div className="pagination-numbers">
+              {getPageNumbers().map((pageNum) => (
+                <button
+                  key={pageNum}
+                  className={`pagination-btn page-number ${currentPage === pageNum ? 'active' : ''}`}
+                  onClick={() => goToPage(pageNum)}
+                >
+                  {pageNum}
+                </button>
+              ))}
+            </div>
             
             <button 
-              className={`pagination-btn ${!links.next ? 'disabled' : ''}`}
+              className={`pagination-btn ${currentPage === totalPages ? 'disabled' : ''}`}
               onClick={goToNext}
-              disabled={!links.next}
+              disabled={currentPage === totalPages}
             >
               Siguiente ➡️
             </button>
             
             <button 
-              className={`pagination-btn ${!links.last ? 'disabled' : ''}`}
+              className={`pagination-btn ${currentPage === totalPages ? 'disabled' : ''}`}
               onClick={goToLast}
-              disabled={!links.last}
+              disabled={currentPage === totalPages}
             >
               Última ⏭️
             </button>
+            
+            <span className="pagination-info">
+              Página {currentPage} de {totalPages}
+            </span>
           </div>
         )}
       </main>
