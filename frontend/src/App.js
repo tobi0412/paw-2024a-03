@@ -18,11 +18,11 @@ const App = () => {
       const response = await axios.get(`http://localhost:8081/api/dishes?page=${page}&size=${pageSize}`);
       setDishes(response.data);
       setError(null);
-      
+      console.log(response.headers);
       // Extract pagination info from headers
-      setTotalCount(parseInt(response.headers['X-Total-Count'] || '0'));
-      setTotalPages(parseInt(response.headers['X-Total-Pages'] || '1'));
-      setCurrentPage(parseInt(response.headers['X-Current-Page'] || '1'));
+      setTotalCount(parseInt(response.headers['X-Total-Count'] || totalCount));
+      setTotalPages(parseInt(response.headers['X-Total-Pages'] || totalPages));
+      setCurrentPage(parseInt(response.headers['X-Current-Page'] || currentPage));
       setPageSize(parseInt(response.headers['X-Page-Size'] || pageSize));
       
       // Parse Link header for navigation
