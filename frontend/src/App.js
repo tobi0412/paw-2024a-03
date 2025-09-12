@@ -6,24 +6,85 @@ const App = () => {
   const [dishes, setDishes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageSize, setPageSize] = useState(16);
+  const [links, setLinks] = useState({});
+
+  const fetchDishes = async (page = 1) => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`http://localhost:8081/api/dishes?page=${page}&size=${pageSize}`);
+      setDishes(response.data);
+      setError(null);
+      
+      // Extract pagination info from headers
+      setTotalCount(parseInt(response.headers['x-total-count'] || '0'));
+      setTotalPages(parseInt(response.headers['x-total-pages'] || '1'));
+      setCurrentPage(parseInt(response.headers['x-current-page'] || '1'));
+      setPageSize(parseInt(response.headers['x-page-size'] || '16'));
+      
+      // Parse Link header for navigation
+      const linkHeader = response.headers['link'];
+      const parsedLinks = {};
+      if (linkHeader) {
+        const linkRegex = /<([^>]+)>;\s*rel="([^"]+)"/g;
+        let match;
+        while ((match = linkRegex.exec(linkHeader)) !== null) {
+          parsedLinks[match[2]] = match[1];
+        }
+      }
+      setLinks(parsedLinks);
+      
+    } catch (err) {
+      setError('Error al cargar los platos: ' + err.message);
+      console.error('Error fetching dishes:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchDishes = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get('http://localhost:8081/api/dishes');
-        setDishes(response.data);
-        setError(null);
-      } catch (err) {
-        setError('Error al cargar los platos: ' + err.message);
-        console.error('Error fetching dishes:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDishes();
+    fetchDishes(currentPage);
   }, []);
+
+  const goToPage = (page) => {
+    setCurrentPage(page);
+    fetchDishes(page);
+  };
+
+  const goToFirst = () => {
+    if (links.first) {
+      const url = new URL(links.first);
+      const page = url.searchParams.get('page') || 1;
+      goToPage(parseInt(page));
+    }
+  };
+
+  const goToLast = () => {
+    if (links.last) {
+      const url = new URL(links.last);
+      const page = url.searchParams.get('page') || totalPages;
+      goToPage(parseInt(page));
+    }
+  };
+
+  const goToPrev = () => {
+    if (links.prev) {
+      const url = new URL(links.prev);
+      const page = url.searchParams.get('page') || currentPage - 1;
+      goToPage(parseInt(page));
+    }
+  };
+
+  const goToNext = () => {
+    if (links.next) {
+      const url = new URL(links.next);
+      const page = url.searchParams.get('page') || currentPage + 1;
+      goToPage(parseInt(page));
+    }
+  };
 
   if (loading) {
     return (
@@ -53,7 +114,8 @@ const App = () => {
     <div className="app">
       <header className="app-header">
         <h1>PAW - Lista de Platos</h1>
-        <p>Total de platos disponibles: {dishes.length}</p>
+        <p>Total de platos disponibles: {totalCount}</p>
+        <p>Página {currentPage} de {totalPages} (mostrando {dishes.length} platos)</p>
       </header>
       
       <main className="dishes-container">
@@ -74,6 +136,47 @@ const App = () => {
                 )}
               </div>
             ))}
+          </div>
+        )}
+        
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="pagination">
+            <button 
+              className={`pagination-btn ${!links.first ? 'disabled' : ''}`}
+              onClick={goToFirst}
+              disabled={!links.first}
+            >
+              ⏮️ Primera
+            </button>
+            
+            <button 
+              className={`pagination-btn ${!links.prev ? 'disabled' : ''}`}
+              onClick={goToPrev}
+              disabled={!links.prev}
+            >
+              ⬅️ Anterior
+            </button>
+            
+            <span className="pagination-info">
+              Página {currentPage} de {totalPages}
+            </span>
+            
+            <button 
+              className={`pagination-btn ${!links.next ? 'disabled' : ''}`}
+              onClick={goToNext}
+              disabled={!links.next}
+            >
+              Siguiente ➡️
+            </button>
+            
+            <button 
+              className={`pagination-btn ${!links.last ? 'disabled' : ''}`}
+              onClick={goToLast}
+              disabled={!links.last}
+            >
+              Última ⏭️
+            </button>
           </div>
         )}
       </main>
