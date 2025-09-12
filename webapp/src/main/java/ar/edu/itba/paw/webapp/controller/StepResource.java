@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.Step;
-import ar.edu.itba.paw.webapp.dto.EnumsDto;
+import ar.edu.itba.paw.webapp.dto.StepDto;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.GET;
@@ -21,9 +21,9 @@ public class StepResource {
 
     @GET
     public Response list() {
-        List<EnumsDto.StepDto> steps = Arrays.stream(Step.values())
+        List<StepDto> steps = Arrays.stream(Step.values())
                 .filter(s -> s != Step.NULL)
-                .map(EnumsDto.StepDto::from)
+                .map(StepDto::from)
                 .collect(Collectors.toList());
         return Response.ok(steps).build();
     }
@@ -35,7 +35,7 @@ public class StepResource {
 		if (step == null || step == Step.NULL) {
 			return Response.status(Response.Status.NOT_FOUND).build();
 		}
-		EnumsDto.StepDto dto = EnumsDto.StepDto.from(step);
+		StepDto dto = StepDto.from(step);
 		return Response.ok(dto).build();
 	}
 }

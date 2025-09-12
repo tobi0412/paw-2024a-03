@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.PaymentMethod;
-import ar.edu.itba.paw.webapp.dto.EnumsDto;
+import ar.edu.itba.paw.webapp.dto.PaymentMethodDto;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.GET;
@@ -21,9 +21,9 @@ public class PaymentMethodResource {
 
     @GET
     public Response list() {
-        List<EnumsDto.PaymentMethodDto> methods = Arrays.stream(PaymentMethod.values())
+        List<PaymentMethodDto> methods = Arrays.stream(PaymentMethod.values())
                 .filter(m -> m != PaymentMethod.UNDEFINED)
-                .map(EnumsDto.PaymentMethodDto::from)
+                .map(PaymentMethodDto::from)
                 .collect(Collectors.toList());
         return Response.ok(methods).build();
     }
@@ -39,7 +39,7 @@ public class PaymentMethodResource {
         if (method == null || method == PaymentMethod.UNDEFINED) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        EnumsDto.PaymentMethodDto dto = EnumsDto.PaymentMethodDto.from(method);
+        PaymentMethodDto dto = PaymentMethodDto.from(method);
         return Response.ok(dto).build();
     }
 }

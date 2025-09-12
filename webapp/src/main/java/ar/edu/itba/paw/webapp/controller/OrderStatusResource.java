@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.models.OrderStatus;
-import ar.edu.itba.paw.webapp.dto.EnumsDto;
+import ar.edu.itba.paw.webapp.dto.OrderStatusDto;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.GET;
@@ -21,11 +21,11 @@ public class OrderStatusResource {
 
     @GET
     public Response list() {
-        List<EnumsDto.OrderStatusDto> statuses = Arrays.stream(OrderStatus.values())
+        List<OrderStatusDto> status = Arrays.stream(OrderStatus.values())
                 .filter(s -> s != OrderStatus.NULL)
-                .map(EnumsDto.OrderStatusDto::from)
+                .map(OrderStatusDto::from)
                 .collect(Collectors.toList());
-        return Response.ok(statuses).build();
+        return Response.ok(status).build();
     }
 
     @GET
@@ -35,7 +35,7 @@ public class OrderStatusResource {
         if (status == null || status == OrderStatus.NULL) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        EnumsDto.OrderStatusDto dto = EnumsDto.OrderStatusDto.from(status);
+        OrderStatusDto dto = OrderStatusDto.from(status);
         return Response.ok(dto).build();
     }
 }
