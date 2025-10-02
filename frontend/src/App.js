@@ -11,6 +11,7 @@ const App = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(12);
   const [links, setLinks] = useState({});
+  
 
   const fetchDishes = async (page = 1) => {
     try {
@@ -139,13 +140,42 @@ const App = () => {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>PAW - Lista de Platos</h1>
-        <p>Total de platos disponibles: {totalCount}</p>
-        <p>Página {currentPage} de {totalPages} (mostrando {dishes.length} platos)</p>
-      </header>
+      <nav className="navbar" style={{ backgroundColor: '#ff0101' }}>
+        <div className="container-fluid">
+          <a
+            className="navbar-brand"
+            href="#/"
+            onClick={(e)=>{e.preventDefault(); window.location.hash = '#/';}}
+            style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
+          >
+            <strong>LUNCHBOX</strong>
+          </a>
+          <div className="navbar-right">
+            <ul className="navbar-nav">
+              <li className="nav-item">
+                <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                  Login
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                  Sign up
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
       
       <main className="dishes-container">
+        <div className="catalog-actions">
+          <a className="catalog-btn" href="#/chefs" onClick={(e) => { e.preventDefault(); window.location.hash = '#/chefs'; }}>
+            🍳 <span>Chefs</span>
+          </a>
+          <a className="catalog-btn" href="#/dishes" onClick={(e) => { e.preventDefault(); window.location.hash = '#/dishes'; }}>
+            🍽️ <span>Platos</span>
+          </a>
+        </div>
         {dishes.length === 0 ? (
           <div className="no-dishes">
             <h3>No hay platos disponibles</h3>
@@ -174,7 +204,7 @@ const App = () => {
               onClick={goToFirst}
               disabled={currentPage === 1}
             >
-              ⏮️ Primera
+              « Primera
             </button>
             
             <button 
@@ -182,7 +212,7 @@ const App = () => {
               onClick={goToPrev}
               disabled={currentPage === 1}
             >
-              ⬅️ Anterior
+              ‹ Anterior
             </button>
             
             {/* Números de página */}
@@ -203,7 +233,7 @@ const App = () => {
               onClick={goToNext}
               disabled={currentPage === totalPages}
             >
-              Siguiente ➡️
+              Siguiente ›
             </button>
             
             <button 
@@ -211,7 +241,7 @@ const App = () => {
               onClick={goToLast}
               disabled={currentPage === totalPages}
             >
-              Última ⏭️
+              Última »
             </button>
             
             <span className="pagination-info">
