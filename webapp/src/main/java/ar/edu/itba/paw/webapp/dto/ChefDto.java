@@ -16,7 +16,7 @@ public class ChefDto {
     private Integer neighborhoodId;
     private String neighborhoodName;
     private String address;
-    private int imageId;
+    private URI image;
     private String description;
     private boolean cash;
     private boolean transfer;
@@ -39,7 +39,6 @@ public class ChefDto {
             dto.neighborhoodName = c.getNeighborhood().getName();
         }
         dto.address = c.getAddress();
-        dto.imageId = c.getFkImage();
         dto.description = c.getDescription();
         dto.cash = c.isCash();
         dto.transfer = c.isTransfer();
@@ -53,6 +52,13 @@ public class ChefDto {
         ChefDto dto = fromChef(c);
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("chef").path(String.valueOf(dto.id)).build();
+        
+        // Add image URI if image exists
+        if (c.getFkImage() > 0) {
+            dto.image = uriInfo.getBaseUriBuilder()
+                    .path("api/images").path(String.valueOf(c.getFkImage())).build();
+        }
+        
         return dto;
     }
 
@@ -66,7 +72,7 @@ public class ChefDto {
     public Integer getNeighborhoodId() { return neighborhoodId; }
     public String getNeighborhoodName() { return neighborhoodName; }
     public String getAddress() { return address; }
-    public int getImageId() { return imageId; }
+    public URI getImage() { return image; }
     public String getDescription() { return description; }
     public boolean isCash() { return cash; }
     public boolean isTransfer() { return transfer; }

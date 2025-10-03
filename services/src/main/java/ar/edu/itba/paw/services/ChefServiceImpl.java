@@ -34,10 +34,14 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = false)
     @Override
-    public void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description,boolean cash, boolean transfer, String cbu) throws IOException {
+    public Chef registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description,boolean cash, boolean transfer, String cbu) throws IOException {
         LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(user.getId()).log();
-        int fkImg = imageService.uploadImage(image);
-        chefDao.registerChef(user,neighborhood,address,fkImg,description,cash,transfer,cbu);
+        int fkImg;
+        if(image != null)
+            fkImg= imageService.uploadImage(image);
+        else
+            fkImg = -1;
+        return chefDao.registerChef(user,neighborhood,address,fkImg,description,cash,transfer,cbu);
     }
 
     @Transactional (readOnly = true)

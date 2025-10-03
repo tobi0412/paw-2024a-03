@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public interface ChefService {
 
-    void registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description ,boolean cash, boolean transfer, String cbu) throws IOException;
+    Chef registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description ,boolean cash, boolean transfer, String cbu) throws IOException;
 
     List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page, int size, int orderBy, int minRating);
 

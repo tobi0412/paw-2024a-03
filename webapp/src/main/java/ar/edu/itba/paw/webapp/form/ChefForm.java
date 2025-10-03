@@ -17,7 +17,7 @@ public class ChefForm {
     @NotEmpty
     private String description;
 
-    @NotNull()
+//    @NotNull()
     @Image
     private MultipartFile image;
 

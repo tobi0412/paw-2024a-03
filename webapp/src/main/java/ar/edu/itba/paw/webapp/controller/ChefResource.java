@@ -1,22 +1,21 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.ReviewService;
-import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.Review;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.dto.*;
+import ar.edu.itba.paw.webapp.form.ChefForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
+import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -27,17 +26,21 @@ public class ChefResource {
     private final OrderService orderService;
     private final UserService userService;
     private final ReviewService reviewService;
+    private final NeighborhoodService neighborhoodService;
+    private final CategoryService categoryService;
 
     @Context
     private UriInfo uriInfo;
 
 
     @Autowired
-    public ChefResource(ChefService chefService, OrderService orderService, UserService userService, ReviewService reviewService) {
+    public ChefResource(ChefService chefService, OrderService orderService, UserService userService, ReviewService reviewService, NeighborhoodService neighborhoodService, CategoryService categoryService) {
         this.chefService = chefService;
         this.orderService = orderService;
         this.userService = userService;
         this.reviewService = reviewService;
+        this.neighborhoodService = neighborhoodService;
+        this.categoryService = categoryService;
     }
 
     @GET
@@ -108,6 +111,52 @@ public class ChefResource {
         }
 
         return responseBuilder.build();
+    }
+
+    @POST
+    @Path("/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createChef(@PathParam("userId") int userId,@Valid ChefForm chefForm) throws IOException {
+        if(chefForm == null){
+            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid chef data").build();
+        }
+        Optional<User> optionalUser = userService.findById(userId);
+        if(optionalUser.isEmpty()){
+            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid userId").build();
+        }
+        Optional<Neighborhood> optionalNeighborhood = neighborhoodService.getNeighborhood(chefForm.getFkNeighborhood());
+        if(optionalNeighborhood.isEmpty()){
+            System.out.println("Neighborhood not found: " + chefForm.getFkNeighborhood());
+            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid neighborhood").build();
+        }
+        User user = optionalUser.get();
+        Neighborhood neighborhood = optionalNeighborhood.get();
+        Chef chef = chefService.registerChef(
+                user,
+                neighborhood,
+                chefForm.getAddress(),
+                chefForm.getImage(),
+                chefForm.getDescription(),
+                chefForm.isCash(),
+                chefForm.isTransfer(),
+                chefForm.getCbu());
+        
+        if (chef != null) {
+            // URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(chef.getId())).build();
+            // return Response.created(location).build();
+            URI location = uriInfo.getAbsolutePathBuilder().build();
+            
+            // Create a simple response object with the chef ID and location
+            String responseBody = String.format("{\"id\": %d, \"location\": \"%s\"}", 
+                    chef.getId(), location.toString());
+            
+            return Response.created(location)
+                    .entity(responseBody)
+                    .build();
+        } else {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Failed to create chef").build();
+        }
     }
 
     //todo revisar tobi
