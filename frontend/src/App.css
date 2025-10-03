@@ -517,3 +517,357 @@ body {
     font-size: 1.25rem;
   }
 }
+
+/* Estilos para la página de detalle del chef */
+.chef-detail-container {
+  display: flex;
+  min-height: calc(100vh - 56px);
+  background-color: #f8f9fa;
+}
+
+.chef-sidebar {
+  width: 300px;
+  background: white;
+  padding: 2rem;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.chef-profile {
+  text-align: center;
+}
+
+.chef-avatar {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #ff0101;
+}
+
+.chef-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chef-profile h2 {
+  margin: 0 0 1rem 0;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+.chef-profile .chef-rating {
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reviews-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.reviews-btn:hover {
+  background: #0056b3;
+}
+
+.chef-profile .chef-location {
+  color: #666;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.chef-profile .chef-description {
+  color: #555;
+  margin: 1rem 0;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.share-btn {
+  background: #ff0101;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.share-btn:hover {
+  background: #cc0101;
+}
+
+.menu-content {
+  flex: 1;
+  margin-left: 300px;
+  padding: 2rem;
+}
+
+.menu-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.menu-tab {
+  background: none;
+  border: none;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.menu-tab:hover {
+  color: #ff0101;
+}
+
+.menu-tab.active {
+  color: #ff0101;
+  border-bottom-color: #ff0101;
+}
+
+.menu-section h3 {
+  margin: 0 0 1.5rem 0;
+  color: #333;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.menu-section .dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.menu-section .dish-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-section .dish-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.dish-image {
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dish-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dish-info {
+  padding: 1.5rem;
+}
+
+.dish-info h4 {
+  margin: 0 0 0.5rem 0;
+  color: #333;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.dish-price {
+  color: #ff0101;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin: 0 0 1rem 0;
+}
+
+.dish-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  align-items: center;
+}
+
+.quantity-input {
+  width: 80px;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.add-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  flex: 1;
+}
+
+.add-btn:hover {
+  background: #218838;
+}
+
+.stock-info {
+  color: #666;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.cart-sidebar {
+  position: sticky;
+  top: 56px;
+  width: 300px;
+  height: calc(100vh - 56px);
+  background: white;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.cart-sidebar h3 {
+  margin: 0 0 1.5rem 0;
+  color: #333;
+  font-size: 1.5rem;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 0.5rem;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.cart-item button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-item button:hover {
+  background: #c82333;
+}
+
+.cart-total {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.order-btn {
+  background: #ff0101;
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  width: 100%;
+}
+
+.order-btn:hover {
+  background: #cc0101;
+}
+
+/* Responsive design para la página de detalle del chef */
+@media (max-width: 1024px) {
+  .chef-sidebar {
+    width: 250px;
+  }
+  
+  .menu-content {
+    margin-left: 250px;
+  }
+  
+  .cart-sidebar {
+    width: 250px;
+  }
+}
+
+@media (max-width: 768px) {
+  .chef-detail-container {
+    flex-direction: column;
+  }
+  
+  .chef-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+  }
+  
+  .menu-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+  
+  .menu-tabs {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .menu-tab {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .menu-section .dishes-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .cart-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+    margin-top: 2rem;
+  }
+}

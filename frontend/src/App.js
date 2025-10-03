@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
+import Navigation from './components/Navigation';
+import DishList from './components/DishList';
+import ChefList from './components/ChefList';
+import ChefDetail from './components/ChefDetail';
+import Pagination from './components/Pagination';
 
 const App = () => {
   const [currentView, setCurrentView] = useState('dishes');
+  const [selectedChef, setSelectedChef] = useState(null);
+  const [chefMenu, setChefMenu] = useState({ starters: [], mainCourses: [], desserts: [] });
+  const [cart, setCart] = useState([]);
   const [dishes, setDishes] = useState([]);
   const [chefs, setChefs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -119,10 +127,41 @@ const App = () => {
     }
   };
 
+  const fetchChefDetail = async (chefId) => {
+    try {
+      setLoading(true);
+      // Obtener información del chef
+      const chefResponse = await axios.get(`http://localhost:8081/api/chef/${chefId}`);
+      setSelectedChef(chefResponse.data);
+      
+      // Obtener platos del chef (usando el endpoint de platos con filtro)
+      const dishesResponse = await axios.get(`http://localhost:8081/api/dishes?chefId=${chefId}`);
+      const dishes = dishesResponse.data;
+      
+      // Organizar platos por categorías
+      const menu = {
+        starters: dishes.filter(dish => dish.step === 'ENTRADA'),
+        mainCourses: dishes.filter(dish => dish.step === 'PRINCIPAL'),
+        desserts: dishes.filter(dish => dish.step === 'POSTRE')
+      };
+      setChefMenu(menu);
+      setError(null);
+    } catch (err) {
+      setError('Error al cargar la información del chef: ' + err.message);
+      console.error('Error fetching chef detail:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Función para manejar el routing basado en hash
   const handleHashChange = () => {
     const hash = window.location.hash;
-    if (hash === '#/chefs') {
+    if (hash.startsWith('#/chef/')) {
+      const chefId = parseInt(hash.split('/')[2]);
+      setCurrentView('chef-detail');
+      fetchChefDetail(chefId);
+    } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       fetchChefs(currentPage);
     } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
@@ -171,23 +210,52 @@ const App = () => {
     }
   };
 
-  // Función para generar números de página
-  const getPageNumbers = () => {
-    const pages = [];
-    const maxVisiblePages = 5;
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+  // Funciones para manejar el carrito
+  const addToCart = (dish, quantity) => {
+    if (quantity <= 0) return;
     
-    // Ajustar startPage si estamos cerca del final
-    if (endPage - startPage + 1 < maxVisiblePages) {
-      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    const existingItem = cart.find(item => item.dish.id === dish.id);
+    if (existingItem) {
+      setCart(cart.map(item => 
+        item.dish.id === dish.id 
+          ? { ...item, quantity: item.quantity + quantity }
+          : item
+      ));
+    } else {
+      setCart([...cart, { dish, quantity }]);
     }
-    
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
+  };
+
+  const removeFromCart = (dishId) => {
+    setCart(cart.filter(item => item.dish.id !== dishId));
+  };
+
+  const updateCartQuantity = (dishId, quantity) => {
+    if (quantity <= 0) {
+      removeFromCart(dishId);
+    } else {
+      setCart(cart.map(item => 
+        item.dish.id === dishId 
+          ? { ...item, quantity }
+          : item
+      ));
     }
-    
-    return pages;
+  };
+
+  const getCartTotal = () => {
+    return cart.reduce((total, item) => total + (item.dish.price * item.quantity), 0);
+  };
+
+  // Funciones de manejo de eventos
+  const handleChefClick = (chefId) => {
+    window.location.hash = `#/chef/${chefId}`;
+  };
+
+  const handleOrder = () => {
+    // TODO: Implementar lógica de pedido
+    console.log('Realizar pedido:', cart);
+    alert('Funcionalidad de pedido en desarrollo');
   };
 
   if (loading) {
@@ -244,140 +312,36 @@ const App = () => {
       </nav>
       
       <main className="dishes-container">
-        <div className="catalog-actions">
-          <a className={`catalog-btn ${currentView === 'chefs' ? 'active' : ''}`} href="#/chefs" onClick={(e) => { e.preventDefault(); window.location.hash = '#/chefs'; }}>
-            🍳 <span>Chefs</span>
-          </a>
-          <a className={`catalog-btn ${currentView === 'dishes' ? 'active' : ''}`} href="#/dishes" onClick={(e) => { e.preventDefault(); window.location.hash = '#/dishes'; }}>
-            🍽️ <span>Platos</span>
-          </a>
-        </div>
+        <Navigation currentView={currentView} />
         
-        {currentView === 'dishes' ? (
-          dishes.length === 0 ? (
-            <div className="no-dishes">
-              <h3>No hay platos disponibles</h3>
-            </div>
-          ) : (
-            <div className="dishes-grid">
-              {dishes.map((dish) => (
-                <div key={dish.id} className="dish-card">
-                  <h3>{dish.name}</h3>
-                  {dish.description && (
-                    <p className="dish-description">{dish.description}</p>
-                  )}
-                  {dish.price && (
-                    <p className="dish-price">${dish.price}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )
-        ) : (
-          chefs.length === 0 ? (
-            <div className="no-dishes">
-              <h3>No hay chefs disponibles</h3>
-            </div>
-          ) : (
-            <div className="chefs-grid">
-              {chefs.map((chef) => (
-                <div key={chef.id} className="chef-card">
-                
-                  <div className="chef-image">
-                    {/* TODO: Cuando esté disponible la funcionalidad de imágenes en el backend, 
-                         descomentar las siguientes líneas y eliminar la imagen temporal */}
-                    {/* {chef.imageId ? (
-                      <img src={`http://localhost:8081/api/image/${chef.imageId}`} alt={`${chef.firstName} ${chef.lastName}`} />
-                    ) : (
-                      <div className="chef-placeholder">👨‍🍳</div>
-                    )} */}
-                    
-                    {/* Imagen temporal hasta que esté disponible la funcionalidad del backend */}
-                    <img src="/ejemplo.jpg" alt={`${chef.firstName} ${chef.lastName}`} />
-                  </div>
-
-                  <div className="chef-info">
-                    <h3>{chef.firstName} {chef.lastName}</h3>
-                    {chef.description && (
-                      <p className="chef-description">{chef.description}</p>
-                    )}
-                    {chef.neighborhoodName && (
-                      <p className="chef-location">📍 {chef.neighborhoodName}</p>
-                    )}
-                    {chef.rating !== null && (
-                      <div className="chef-rating">
-                        <span className="rating-stars">
-                          {'★'.repeat(Math.floor(chef.rating))}
-                          {'☆'.repeat(5 - Math.floor(chef.rating))}
-                        </span>
-                        <span className="rating-value">({chef.rating.toFixed(1)})</span>
-                        <span className="rating-count">({chef.ratingQty} reseñas)</span>
-                      </div>
-                    )}
-                    <div className="chef-payment">
-                      {chef.cash && <span className="payment-method">💵 Efectivo</span>}
-                      {chef.transfer && <span className="payment-method">💳 Transferencia</span>}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )
+        {currentView === 'dishes' && (
+          <DishList dishes={dishes} />
         )}
         
-        {/* Pagination Controls */}
-        {totalPages > 1 && (
-          <div className="pagination">
-            <button 
-              className={`pagination-btn ${currentPage === 1 ? 'disabled' : ''}`}
-              onClick={goToFirst}
-              disabled={currentPage === 1}
-            >
-              « Primera
-            </button>
-            
-            <button 
-              className={`pagination-btn ${currentPage === 1 ? 'disabled' : ''}`}
-              onClick={goToPrev}
-              disabled={currentPage === 1}
-            >
-              ‹ Anterior
-            </button>
-            
-            {/* Números de página */}
-            <div className="pagination-numbers">
-              {getPageNumbers().map((pageNum) => (
-                <button
-                  key={pageNum}
-                  className={`pagination-btn page-number ${currentPage === pageNum ? 'active' : ''}`}
-                  onClick={() => goToPage(pageNum)}
-                >
-                  {pageNum}
-                </button>
-              ))}
-            </div>
-            
-            <button 
-              className={`pagination-btn ${currentPage === totalPages ? 'disabled' : ''}`}
-              onClick={goToNext}
-              disabled={currentPage === totalPages}
-            >
-              Siguiente ›
-            </button>
-            
-            <button 
-              className={`pagination-btn ${currentPage === totalPages ? 'disabled' : ''}`}
-              onClick={goToLast}
-              disabled={currentPage === totalPages}
-            >
-              Última »
-            </button>
-            
-            <span className="pagination-info">
-              Página {currentPage} de {totalPages}
-            </span>
-          </div>
+        {currentView === 'chefs' && (
+          <ChefList chefs={chefs} onChefClick={handleChefClick} />
         )}
+        
+        {currentView === 'chef-detail' && (
+          <ChefDetail 
+            selectedChef={selectedChef}
+            chefMenu={chefMenu}
+            cart={cart}
+            onAddToCart={addToCart}
+            onRemoveFromCart={removeFromCart}
+            onOrder={handleOrder}
+          />
+        )}
+        
+        <Pagination 
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onGoToPage={goToPage}
+          onGoToFirst={goToFirst}
+          onGoToPrev={goToPrev}
+          onGoToNext={goToNext}
+          onGoToLast={goToLast}
+        />
       </main>
     </div>
   );
