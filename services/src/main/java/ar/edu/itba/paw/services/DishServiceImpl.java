@@ -37,8 +37,7 @@ public class DishServiceImpl implements DishService {
         LOGGER.atDebug().setMessage("Creating dish {}.").addArgument(name).log();
         int newFk = imageService.uploadImage(image);
         if(newFk > 0) {
-            Dish dish = dishDao.create(name, category, description, stock, status, price, step, newFk, chef);
-            return dish;
+            return dishDao.create(name, category, description, stock, status, price, step, newFk, chef);
         }
         else{
             return null;

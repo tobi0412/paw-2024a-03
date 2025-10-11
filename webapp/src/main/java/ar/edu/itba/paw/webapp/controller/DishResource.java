@@ -2,25 +2,30 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.CategoryService;
-import ar.edu.itba.paw.models.Dish;
-import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Step;
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.DishDto;
-import ar.edu.itba.paw.webapp.form.DishUpdateForm;
-import ar.edu.itba.paw.webapp.form.StockUpdateForm;
-import ar.edu.itba.paw.webapp.form.AvailabilityUpdateForm;
-import javax.validation.Valid;
+import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
+
+import org.apache.commons.io.IOUtils;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -31,11 +36,13 @@ public class DishResource {
     private static final Logger log = LoggerFactory.getLogger(DishResource.class);
     private final DishService dishService;
     private final CategoryService categoryService;
+    private final UserService userService;
 
     @Autowired
-    public DishResource(DishService dishService, CategoryService categoryService) {
+    public DishResource(DishService dishService, CategoryService categoryService, UserService userService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
+        this.userService = userService;
     }
 
     @Context
@@ -123,6 +130,78 @@ public class DishResource {
         }
 
         return responseBuilder.build();
+    }
+
+    @POST
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createDish(@FormDataParam("name") String name,
+                              @FormDataParam("category") int categoryId,
+                              @FormDataParam("description") String description,
+                              @FormDataParam("step") int step,
+                              @FormDataParam("stock") int stock,
+                              @FormDataParam("price") double price,
+                              @FormDataParam("image") final InputStream imageInputStream) throws IOException {
+        
+        // Validate required fields
+        if (name == null || name.trim().isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Name is required\"}")
+                    .build();
+        }
+        
+        if (description == null || description.trim().isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Description is required\"}")
+                    .build();
+        }
+        
+        // Validate category
+        Optional<Category> opCat = categoryService.getCategory(categoryId);
+        if (opCat.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid category ID\"}")
+                    .build();
+        }
+        Category cat = opCat.get();
+        
+        // Get chef (hardcoded for now)
+        Optional<User> optionalUser = userService.findById(34);
+        if (optionalUser.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid userId\"}")
+                    .build();
+        }
+        
+        // Convert InputStream to MultipartFile if image provided
+        MultipartFile imageFile = null;
+        if (imageInputStream != null) {
+            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+            if (imageBytes.length > 0) {
+                imageFile = new SimpleMultipartFile("image", "dish-image.jpg", "image/jpeg", imageBytes);
+            }
+        }
+        
+        // Create dish
+        Dish dish = dishService.create(
+                name,
+                cat,
+                description,
+                stock,
+                true,
+                price,
+                Step.fromCode(step),
+                imageFile,
+                (Chef) optionalUser.get()
+        );
+        
+        if (dish != null) {
+            return getById(dish.getId());
+        } else {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Failed to create dish\"}")
+                    .build();
+        }
     }
 
     @GET
