@@ -12,8 +12,6 @@ import java.util.stream.Collectors;
 
 public class SalesDto {
     private int id;
-    private int userId;
-    private int chefId;
     private LocalDateTime date;
     private OrderStatus status;
     private PaymentMethod paymentMethod;
@@ -23,14 +21,15 @@ public class SalesDto {
     private List<OrderDetailsDto> items;
     private URI self;
     private URI paymentImage;
+    private URI chef;
+    private URI user;
+
 
 //todo hice salesDTO solo porque el URI es distinto que en OrderDTO, capaz se puede mejorar con herencia o algo asi
 
     public static SalesDto fromSale(UriInfo uriInfo, Order s) {
         SalesDto dto = new SalesDto();
         dto.id = s.getIdOrder();
-        dto.userId = s.getUser() != null ? s.getUser().getId() : 0;
-        dto.chefId = s.getChef() != null ? s.getChef().getId() : 0;
         dto.date = s.getDate();
         dto.status = s.getStatus();
         dto.paymentMethod = s.getPaymentMethod();
@@ -43,13 +42,15 @@ public class SalesDto {
             dto.items = s.getDetails().stream().map(od -> OrderDetailsDto.fromOrderDetails(uriInfo, od)).collect(Collectors.toList());
         }
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("sales").path(String.valueOf(dto.id)).build();
+                .path("api/sales").path(String.valueOf(dto.id)).build();
+        dto.chef = uriInfo.getBaseUriBuilder()
+                .path("api/chef").path(String.valueOf(s.getChef().getId())).build();
+        dto.user = uriInfo.getBaseUriBuilder()
+                .path("api/user").path(String.valueOf(s.getUser().getId())).build();
         return dto;
     }
 
     public int getId() { return id; }
-    public int getUserId() { return userId; }
-    public int getChefId() { return chefId; }
     public LocalDateTime getDate() { return date; }
     public OrderStatus getStatus() { return status; }
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
@@ -59,6 +60,8 @@ public class SalesDto {
     public List<OrderDetailsDto> getItems() { return items; }
     public URI getSelf() { return self; }
     public URI getPaymentImage() { return paymentImage; }
+    public URI getChef() { return chef; }
+    public URI getUser() { return user; }
 }
 
 

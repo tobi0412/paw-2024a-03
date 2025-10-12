@@ -51,7 +51,7 @@ public class ChefDto {
     public static ChefDto fromChef(UriInfo uriInfo, Chef c) {
         ChefDto dto = fromChef(c);
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("chef").path(String.valueOf(dto.id)).build();
+                .path("api/chef").path(String.valueOf(dto.id)).build();
         
         // Add image URI if image exists
         if (c.getFkImage() > 0) {

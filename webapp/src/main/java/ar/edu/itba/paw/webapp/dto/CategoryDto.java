@@ -22,7 +22,7 @@ public class CategoryDto {
     public static CategoryDto fromCategory(UriInfo uriInfo, Category category) {
         CategoryDto dto = fromCategory(category);
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("categories").path(String.valueOf(dto.id)).build();
+                .path("api/categories").path(String.valueOf(dto.id)).build();
         return dto;
     }
 

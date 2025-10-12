@@ -41,7 +41,7 @@ public class OrderDto {
             dto.items = o.getDetails().stream().map(od -> OrderDetailsDto.fromOrderDetails(uriInfo, od)).collect(Collectors.toList());
         }
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("orders").path(String.valueOf(dto.id)).build();
+                .path("api/orders").path(String.valueOf(dto.id)).build();
         return dto;
     }
 

@@ -22,7 +22,7 @@ public class NeighborhoodDto {
     public static NeighborhoodDto fromNeighborhood(UriInfo uriInfo, Neighborhood n) {
         NeighborhoodDto dto = fromNeighborhood(n);
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("neighborhoods").path(String.valueOf(dto.id)).build();
+                .path("api/neighborhoods").path(String.valueOf(dto.id)).build();
         return dto;
     }
 

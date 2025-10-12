@@ -18,7 +18,7 @@ public class ImageDto {
     public static ImageDto fromImage(UriInfo uriInfo, Image img) {
         ImageDto dto = fromImage(img);
         dto.contentUrl = uriInfo.getBaseUriBuilder()
-                .path("images").path(String.valueOf(dto.id)).build();
+                .path("api/images").path(String.valueOf(dto.id)).build();
         return dto;
     }
 

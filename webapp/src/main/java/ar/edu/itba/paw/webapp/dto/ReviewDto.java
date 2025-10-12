@@ -10,31 +10,33 @@ public class ReviewDto {
     private int id;
     private int rating;
     private String comment;
-    private int chefId;
-    private int userId;
     private LocalDateTime date;
     private URI self;
+    private URI chef;
+    private URI user;
 
     public static ReviewDto fromReview(UriInfo uriInfo, Review r) {
         ReviewDto dto = new ReviewDto();
         dto.id = r.getReviewId();
         dto.rating = r.getRating();
         dto.comment = r.getComment();
-        dto.chefId = r.getChef() != null ? r.getChef().getId() : 0;
-        dto.userId = r.getUser() != null ? r.getUser().getId() : 0;
         dto.date = r.getDate();
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("reviews").path(String.valueOf(dto.id)).build();
+                .path("api/reviews").path(String.valueOf(dto.id)).build();
+        dto.chef = uriInfo.getBaseUriBuilder()
+                .path("api/chef").path(String.valueOf(r.getChef().getId())).build();
+        dto.user = uriInfo.getBaseUriBuilder()
+                .path("api/user").path(String.valueOf(r.getUser().getId())).build();
         return dto;
     }
 
     public int getId() { return id; }
     public int getRating() { return rating; }
     public String getComment() { return comment; }
-    public int getChefId() { return chefId; }
-    public int getUserId() { return userId; }
     public LocalDateTime getDate() { return date; }
     public URI getSelf() { return self; }
+    public URI getChef() { return chef; }
+    public URI getUser() { return user; }
 }
 
 

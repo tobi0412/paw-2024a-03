@@ -23,7 +23,7 @@ public class UserDto {
     public static UserDto fromUser(UriInfo uriInfo, User u) {
         UserDto dto = fromUser(u);
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("user").path(String.valueOf(dto.id)).build();
+                .path("api/user").path(String.valueOf(dto.id)).build();
         return dto;
     }
 
