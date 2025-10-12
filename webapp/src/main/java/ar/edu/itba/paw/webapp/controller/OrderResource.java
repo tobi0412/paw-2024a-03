@@ -10,18 +10,24 @@ import ar.edu.itba.paw.webapp.dto.OrderDetailsDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.RatingForm;
 import ar.edu.itba.paw.webapp.form.UploadPaymentForm;
+import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
+import org.apache.commons.io.IOUtils;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.util.List;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 @Component
@@ -109,6 +115,29 @@ public class OrderResource {
     }
 
     // todo: falta el upload payment pero viene ligado al subir imagen
+
+    @POST
+    @Path("/orders/receipt/{orderId}")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response uploadPayment(@PathParam("orderId") int orderId,
+                                  @FormDataParam("image") final InputStream imageInputStream) throws IOException {
+        Logger.getLogger(OrderResource.class.getName()).info("uploadPayment called for orderId: " + orderId);
+        Order o = orderService.getOrderById(orderId).orElse(null);
+        if (o == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        MultipartFile imageFile = null;
+        if (imageInputStream != null) {
+            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+            if (imageBytes.length > 0) {
+                imageFile = new SimpleMultipartFile("image", "payment.jpg", "image/jpeg", imageBytes);
+            }
+        }
+        // todo check email
+        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile,null, null);
+        return getOrderById(orderId);
+    }
 }
 
 

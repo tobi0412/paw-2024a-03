@@ -108,7 +108,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public void uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl,Locale locale) throws IOException {
+    public Order uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl,Locale locale) throws IOException {
         int fk = imageService.uploadImage(image);
         // enviar mail avisando que el pago fue subido
         orderDao.uploadPaymentReceipt(orderId,fk);
@@ -120,7 +120,7 @@ public class OrderServiceImpl implements OrderService {
         Order order = this.getOrderById(orderId).orElse(null);
         emailService.sendChefBilledOrderEmail(order.getChef().getEmail(),locale,order.getChef(),order.getUser(),baseUrl,detailsList,orderId,order.getPaymentMethod());
 
-
+        return order;
     }
 
     @Transactional(readOnly = false)

@@ -31,7 +31,7 @@ public interface OrderDao {
 
     void finishOrder(int orderId, PaymentMethod paymentMethod ,String baseUrl, Locale locale);
 
-    void uploadPaymentReceipt(int orderId, int image);
+    Order uploadPaymentReceipt(int orderId, int image);
 
     void rejectPayment(int orderId);
 
