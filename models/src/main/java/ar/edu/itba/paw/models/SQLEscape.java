@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.models;
 
-public class SQLEscape {
+public final class SQLEscape {
     public static String escapeSql(String input) {
         if (input == null) {
             return null;

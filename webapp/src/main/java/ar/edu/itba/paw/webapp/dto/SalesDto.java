@@ -19,10 +19,10 @@ public class SalesDto {
     private PaymentMethod paymentMethod;
     private boolean paid;
     private boolean confirmed;
-    private Integer paymentImageId;
     private boolean rated;
     private List<OrderDetailsDto> items;
     private URI self;
+    private URI paymentImage;
 
 //todo hice salesDTO solo porque el URI es distinto que en OrderDTO, capaz se puede mejorar con herencia o algo asi
 
@@ -36,7 +36,8 @@ public class SalesDto {
         dto.paymentMethod = s.getPaymentMethod();
         dto.paid = s.isPaid();
         dto.confirmed = s.isConfirmed();
-        dto.paymentImageId = s.getFkImagePayment();
+        dto.paymentImage = uriInfo.getBaseUriBuilder()
+                .path("api/images").path(String.valueOf(s.getFkImagePayment())).build();
         dto.rated = s.isRated();
         if (s.getDetails() != null) {
             dto.items = s.getDetails().stream().map(od -> OrderDetailsDto.fromOrderDetails(uriInfo, od)).collect(Collectors.toList());
@@ -54,10 +55,10 @@ public class SalesDto {
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
     public boolean isPaid() { return paid; }
     public boolean isConfirmed() { return confirmed; }
-    public Integer getPaymentImageId() { return paymentImageId; }
     public boolean isRated() { return rated; }
     public List<OrderDetailsDto> getItems() { return items; }
     public URI getSelf() { return self; }
+    public URI getPaymentImage() { return paymentImage; }
 }
 
 
