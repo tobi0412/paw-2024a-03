@@ -1,0 +1,27 @@
+/* ===== ESTILOS BASE Y GLOBALES ===== */
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+#root {
+  display: block;
+  max-width: 100vw;  /* asegura que llegue al borde del viewport */
+  min-width: 100vw;  /* fuerza el ancho completo */
+}
+
+.app {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  margin: 0;
+  padding: 0;
+}
+
+/* Utilidades generales */
+.me-auto { margin-left: auto; }
+.mb-2 { margin-bottom: .5rem; }
+.mb-lg-0 { margin-bottom: 0; }

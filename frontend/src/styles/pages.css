@@ -1,70 +1,6 @@
-body {
-  margin: 0;
-  padding: 0;
-}
+/* ===== ESTILOS DE PÁGINAS ESPECÍFICAS ===== */
 
-.app {
-  min-height: 100vh;
-  background-color: #f5f5f5;
-  margin: 0;
-  padding: 0;
-}
-
-/* Bootstrap-like Navbar replica */
-.navbar {
-  position: static;
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  display: flex;
-  align-items: center;
-  height: 56px;
-  margin-top: 0;
-  margin-bottom: 0;
-}
-
-.container-fluid {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 1rem;
-}
-
-.navbar-brand {
-  font-size: 1.25rem;
-  text-decoration: none;
-}
-
-/* toggler eliminado */
-
-/* collapse eliminado */
-
-.navbar-right {
-  margin-left: auto;
-}
-
-.navbar-nav {
-  list-style: none;
-  display: flex;
-  flex-direction: row;
-  margin: 0;
-  padding: 0;
-}
-
-@media (min-width: 992px) {
-  /* no-op, ya que no hay collapse */
-}
-
-.nav-link {
-  text-decoration: none;
-  display: block;
-  padding: 0.5rem 0.75rem;
-}
-
-.me-auto { margin-left: auto; }
-.mb-2 { margin-bottom: .5rem; }
-.mb-lg-0 { margin-bottom: 0; }
-
+/* ===== PÁGINA PRINCIPAL ===== */
 .app-header {
   background: #ff0101;
   color: white;
@@ -92,302 +28,7 @@ body {
   padding: 0 1rem;
 }
 
-.dishes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-  padding: 1rem 0;
-}
-
-.dish-card {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border: 1px solid #e0e0e0;
-}
-
-.dish-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-.clickable-dish-card {
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.clickable-dish-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-}
-
-.dish-card h3 {
-  margin: 0 0 1rem 0;
-  color: #333;
-  font-size: 1.4rem;
-  font-weight: 600;
-  border-bottom: 2px solid #ff0101;
-  padding-bottom: 0.5rem;
-}
-
-.dish-description {
-  color: #666;
-  margin: 0 0 1rem 0;
-  line-height: 1.5;
-}
-
-.dish-price {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #28a745;
-}
-
-.loading, .error, .no-dishes {
-  text-align: center;
-  padding: 3rem;
-  background: white;
-  border-radius: 12px;
-  margin: 2rem auto;
-  max-width: 500px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-
-.loading h2 {
-  color: #ff0101;
-  margin: 0;
-}
-
-.error {
-  border-left: 4px solid #dc3545;
-}
-
-.error h2 {
-  color: #dc3545;
-  margin: 0 0 1rem 0;
-}
-
-.error button {
-  background: #ff0101;
-  color: white;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 1rem;
-  margin-top: 1rem;
-  transition: background-color 0.2s ease;
-}
-
-.error button:hover {
-  background: #cc0101;
-}
-
-.no-dishes {
-  border-left: 4px solid #ffc107;
-}
-
-.no-dishes h3 {
-  color: #856404;
-  margin: 0;
-}
-
-/* Pagination Styles */
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 2rem 0;
-  padding: 0.5rem 0;
-  background: transparent;
-}
-
-.pagination-numbers {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0 auto;
-  flex: 1;
-  justify-content: center;
-}
-
-.pagination-btn {
-  background: transparent;
-  color: #6c757d;
-  border: none;
-  padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: 500;
-  transition: color 0.15s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  color: #ff0101;
-}
-
-.pagination-btn.disabled,
-.pagination-btn:disabled {
-  color: #adb5bd;
-  cursor: not-allowed;
-}
-
-.pagination-info {
-  font-weight: 600;
-  color: #333;
-  padding: 0 1rem;
-  white-space: nowrap;
-}
-
-.pagination-btn.page-number {
-  min-width: 32px;
-  padding: 0.3rem 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pagination-btn.page-number.active {
-  background: transparent;
-  color: #ff0101;
-  border: 1px solid #ff0101;
-  font-weight: 700;
-  border-radius: 6px;
-}
-
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .app-header {
-    padding: 1.5rem 1rem;
-  }
-  
-  .app-header h1 {
-    font-size: 2rem;
-  }
-  
-  .dishes-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  
-  .dish-card {
-    padding: 1rem;
-  }
-  
-  .pagination {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-  
-  .pagination-numbers {
-    margin: 0 auto;
-    order: 0;
-    flex: 1;
-    justify-content: center;
-  }
-  
-  .pagination-btn {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
-  }
-  
-  .pagination-btn.page-number {
-    min-width: 35px;
-    padding: 0.5rem 0.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .pagination-info {
-    width: 100%;
-    text-align: center;
-    padding: 0.5rem 0;
-    order: -1;
-  }
-}
-
-/* Landing catalog buttons */
-.catalog-actions {
-  max-width: 1200px;
-  margin: 2rem auto 1rem auto;
-  padding: 0 1rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(200px, 1fr));
-  gap: 1.5rem;
-}
-
-.catalog-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem 2rem;
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-  border: 3px solid #ff0101;
-  color: #333;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.4rem;
-  border-radius: 20px;
-  box-shadow: 0 8px 25px rgba(255, 1, 1, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  min-height: 160px;
-  max-height: 180px;
-  position: relative;
-  overflow: hidden;
-}
-
-.catalog-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  transition: left 0.5s ease;
-}
-
-.catalog-btn:hover::before {
-  left: 100%;
-}
-
-.catalog-btn:hover {
-  transform: translateY(-8px) scale(1.02);
-  background: linear-gradient(135deg, #ff0101 0%, #cc0101 100%);
-  color: #ffffff;
-  border-color: #cc0101;
-  box-shadow: 0 15px 35px rgba(255, 1, 1, 0.4), 0 8px 20px rgba(0, 0, 0, 0.2);
-}
-
-.catalog-btn span {
-  margin-top: 0.75rem;
-  font-size: 1.1rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-@media (max-width: 640px) {
-  .catalog-actions {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Estilos para la página de chefs */
-.catalog-btn.active {
-  background: linear-gradient(135deg, #ff0101 0%, #cc0101 100%);
-  color: white;
-  transform: translateY(-4px) scale(1.05);
-  box-shadow: 0 12px 30px rgba(255, 1, 1, 0.3), 0 6px 15px rgba(0, 0, 0, 0.2);
-}
-
+/* ===== PÁGINA DE CHEFS ===== */
 .chefs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
@@ -514,27 +155,7 @@ body {
   gap: 0.25rem;
 }
 
-/* Responsive design para chefs */
-@media (max-width: 768px) {
-  .chefs-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  
-  .chef-card {
-    margin: 0 0.5rem;
-  }
-  
-  .chef-info {
-    padding: 1.25rem;
-  }
-  
-  .chef-info h3 {
-    font-size: 1.25rem;
-  }
-}
-
-/* Estilos para la página de detalle del chef */
+/* ===== PÁGINA DE DETALLE DEL CHEF ===== */
 .chef-detail-container {
   display: flex;
   min-height: calc(100vh - 56px);
@@ -833,7 +454,7 @@ body {
   background: #cc0101;
 }
 
-/* Estilos para la página de detalle del plato */
+/* ===== PÁGINA DE DETALLE DEL PLATO ===== */
 .dish-detail-container {
   min-height: calc(100vh - 56px);
   background-color: #f5f5f5;
@@ -986,108 +607,7 @@ body {
   background: #f8f9fa;
 }
 
-/* Responsive design para la página de detalle del plato */
-@media (max-width: 768px) {
-  .dish-detail-container {
-    padding: 1rem;
-  }
-  
-  .dish-detail-content {
-    grid-template-columns: 1fr;
-  }
-  
-  .dish-detail-image {
-    min-height: 250px;
-  }
-  
-  .dish-detail-image img {
-    min-height: 250px;
-  }
-  
-  .dish-detail-info {
-    padding: 1.5rem;
-  }
-  
-  .dish-detail-title {
-    font-size: 1.5rem;
-  }
-  
-  .dish-detail-price {
-    font-size: 1.25rem;
-  }
-  
-  .dish-action-buttons {
-    flex-direction: column;
-  }
-  
-  .dish-action-btn {
-    border-right: none;
-    border-bottom: 1px solid #e9ecef;
-  }
-  
-  .dish-action-btn:last-child {
-    border-bottom: none;
-  }
-}
-
-/* Responsive design para la página de detalle del chef */
-@media (max-width: 1024px) {
-  .chef-sidebar {
-    width: 250px;
-  }
-  
-  .menu-content {
-    margin-left: 250px;
-  }
-  
-  .cart-sidebar {
-    width: 250px;
-  }
-}
-
-@media (max-width: 768px) {
-  .chef-detail-container {
-    flex-direction: column;
-  }
-  
-  .chef-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding: 1rem;
-  }
-  
-  .menu-content {
-    margin-left: 0;
-    padding: 1rem;
-  }
-  
-  .menu-tabs {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  
-  .menu-tab {
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
-  }
-  
-  .menu-section .dishes-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .cart-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding: 1rem;
-    margin-top: 2rem;
-  }
-}
-
-/* ===== ESTILOS PARA PRODUCT DETAIL CARD REFACTORIZADO ===== */
-
-/* Container principal */
+/* ===== PRODUCT DETAIL CARD REFACTORIZADO ===== */
 .product-detail-container {
   min-height: calc(100vh - 56px);
   background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
@@ -1114,7 +634,6 @@ body {
   min-height: 500px;
 }
 
-/* Sección de imagen */
 .product-detail-image {
   background: #f8f9fa;
   display: flex;
@@ -1136,7 +655,6 @@ body {
   transform: scale(1.05);
 }
 
-/* Sección de información */
 .product-detail-info {
   padding: 2.5rem;
   display: flex;
@@ -1145,7 +663,6 @@ body {
   gap: 1.5rem;
 }
 
-/* Información del producto */
 .product-info {
   margin-bottom: 1rem;
 }
@@ -1175,7 +692,6 @@ body {
   text-shadow: 0 2px 4px rgba(255, 1, 1, 0.1);
 }
 
-/* Información del chef */
 .product-chef-section {
   background: #f8f9fa;
   padding: 1.5rem;
@@ -1236,7 +752,6 @@ body {
   font-size: 0.9rem;
 }
 
-/* Tag de ubicación */
 .location-tag {
   display: inline-flex;
   align-items: center;
@@ -1254,7 +769,6 @@ body {
   font-size: 1rem;
 }
 
-/* Indicador de stock */
 .stock-indicator {
   display: flex;
   align-items: center;
@@ -1287,7 +801,6 @@ body {
   font-size: 1.2rem;
 }
 
-/* Sección de pedido */
 .product-order-section {
   background: #f8f9fa;
   padding: 1.5rem;
@@ -1309,7 +822,6 @@ body {
   flex-wrap: wrap;
 }
 
-/* Selector de cantidad */
 .quantity-selector {
   display: flex;
   align-items: center;
@@ -1359,7 +871,6 @@ body {
   border-right: 1px solid #e9ecef;
 }
 
-/* Botón de añadir al carrito */
 .add-to-cart-btn {
   background: linear-gradient(135deg, #ff0101 0%, #cc0101 100%);
   color: white;
@@ -1405,12 +916,6 @@ body {
   animation: spin 1s linear infinite;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* Botones de acción */
 .product-action-buttons {
   display: flex;
   gap: 0;
@@ -1442,90 +947,4 @@ body {
 .product-action-btn:hover {
   background: rgba(255, 1, 1, 0.05);
   color: #cc0101;
-}
-
-/* Responsive design para ProductDetailCard */
-@media (max-width: 768px) {
-  .product-detail-container {
-    padding: 1rem;
-  }
-  
-  .product-detail-content {
-    grid-template-columns: 1fr;
-  }
-  
-  .product-detail-image {
-    min-height: 300px;
-  }
-  
-  .product-image {
-    min-height: 300px;
-  }
-  
-  .product-detail-info {
-    padding: 1.5rem;
-  }
-  
-  .product-title {
-    font-size: 1.8rem;
-  }
-  
-  .product-price {
-    font-size: 1.5rem;
-  }
-  
-  .product-order-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  .quantity-selector {
-    align-self: center;
-  }
-  
-  .add-to-cart-btn {
-    min-width: auto;
-  }
-  
-  .product-action-buttons {
-    flex-direction: column;
-  }
-  
-  .product-action-btn {
-    border-right: none;
-    border-bottom: 1px solid #e9ecef;
-  }
-  
-  .product-action-btn:last-child {
-    border-bottom: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .product-detail-info {
-    padding: 1rem;
-  }
-  
-  .product-title {
-    font-size: 1.5rem;
-  }
-  
-  .product-description {
-    font-size: 1rem;
-  }
-  
-  .product-price {
-    font-size: 1.3rem;
-  }
-  
-  .chef-info-link {
-    flex-direction: column;
-    text-align: center;
-    gap: 0.75rem;
-  }
-  
-  .chef-avatar-small {
-    width: 60px;
-    height: 60px;
-  }
 }

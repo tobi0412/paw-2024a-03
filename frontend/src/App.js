@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import './App.css';
+import './styles/base.css';
+import './styles/navbar.css';
+import './styles/components.css';
+import './styles/pages.css';
+import './styles/responsive.css';
 import Navigation from './components/Navigation/Navigation';
 import DishList from './components/Product/DishList';
 import ChefList from './components/Chef/ChefList';
 import ChefDetail from './components/Chef/ChefDetail';
 import ProductDetailCard from './components/Product/Dish';
 import Pagination from './components/UI/Pagination';
+import Login from './components/Auth/Login';
+import Signup from './components/Auth/Signup';
 
 const App = () => {
   const [currentView, setCurrentView] = useState('dishes');
@@ -23,6 +29,7 @@ const App = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [pageSize, setPageSize] = useState(12);
   const [links, setLinks] = useState({});
+  const [user, setUser] = useState(null);
   
 
   const fetchDishes = async (page = 1) => {
@@ -187,10 +194,20 @@ const App = () => {
     } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
       setCurrentView('dishes');
       fetchDishes(currentPage);
+    } else if (hash === '#/login') {
+      setCurrentView('login');
+    } else if (hash === '#/signup') {
+      setCurrentView('signup');
     }
   };
 
   useEffect(() => {
+    // Cargar usuario desde localStorage al iniciar
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+    
     handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -303,11 +320,100 @@ const App = () => {
     window.location.hash = `#/chef/${chefId}`;
   };
 
+  // Funciones de autenticación
+  const handleLogin = (userData) => {
+    setUser(userData);
+    // Guardar en localStorage para persistir la sesión
+    localStorage.setItem('user', JSON.stringify(userData));
+    // Redirigir a la página principal
+    window.location.hash = '#/';
+  };
+
+  const handleSignup = (userData) => {
+    setUser(userData);
+    // Guardar en localStorage para persistir la sesión
+    localStorage.setItem('user', JSON.stringify(userData));
+    // Redirigir a la página principal
+    window.location.hash = '#/';
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('user');
+    window.location.hash = '#/';
+  };
+
+  const handleSwitchToSignup = () => {
+    window.location.hash = '#/signup';
+  };
+
+  const handleSwitchToLogin = () => {
+    window.location.hash = '#/login';
+  };
+
   if (loading) {
     return (
-      <div className="app">
-        <div className="loading">
-          <h2>Cargando platos...</h2>
+      <div className="loading-page">
+        <nav className="navbar" style={{ backgroundColor: '#ff0101' }}>
+          <div className="container-fluid">
+            <a
+              className="navbar-brand"
+              href="#/"
+              onClick={(e)=>{e.preventDefault(); window.location.hash = '#/';}}
+              style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
+            >
+              <strong>LUNCHBOX</strong>
+            </a>
+            <div className="navbar-right">
+              <ul className="navbar-nav">
+                {user ? (
+                  <>
+                    <li className="nav-item">
+                      <span className="nav-link" style={{ color: 'white', marginRight: 15 }}>
+                        ¡Hola, {user.name}!
+                      </span>
+                    </li>
+                    <li className="nav-item">
+                      <button 
+                        className="nav-link" 
+                        onClick={handleLogout}
+                        style={{ 
+                          color: 'white', 
+                          background: 'none', 
+                          border: 'none', 
+                          cursor: 'pointer',
+                          fontSize: 'inherit',
+                          fontFamily: 'inherit'
+                        }}
+                      >
+                        Cerrar Sesión
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li className="nav-item">
+                      <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                        Login
+                      </a>
+                    </li>
+                    <li className="nav-item">
+                      <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                        Sign up
+                      </a>
+                    </li>
+                  </>
+                )}
+              </ul>
+            </div>
+          </div>
+        </nav>
+        <div className="loading-content">
+          <div className="loading-full">
+            <div className="loading-spinner-large"></div>
+            <h2>Cargando...</h2>
+            <p>Por favor espera mientras cargamos el contenido</p>
+          </div>
         </div>
       </div>
     );
@@ -315,13 +421,84 @@ const App = () => {
 
   if (error) {
     return (
-      <div className="app">
-        <div className="error">
-          <h2>Error</h2>
-          <p>{error}</p>
-          <button onClick={() => window.location.reload()}>
-            Reintentar
-          </button>
+      <div className="loading-page">
+        <nav className="navbar" style={{ backgroundColor: '#ff0101' }}>
+          <div className="container-fluid">
+            <a
+              className="navbar-brand"
+              href="#/"
+              onClick={(e)=>{e.preventDefault(); window.location.hash = '#/';}}
+              style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
+            >
+              <strong>LUNCHBOX</strong>
+            </a>
+            <div className="navbar-right">
+              <ul className="navbar-nav">
+                {user ? (
+                  <>
+                    <li className="nav-item">
+                      <span className="nav-link" style={{ color: 'white', marginRight: 15 }}>
+                        ¡Hola, {user.name}!
+                      </span>
+                    </li>
+                    <li className="nav-item">
+                      <button 
+                        className="nav-link" 
+                        onClick={handleLogout}
+                        style={{ 
+                          color: 'white', 
+                          background: 'none', 
+                          border: 'none', 
+                          cursor: 'pointer',
+                          fontSize: 'inherit',
+                          fontFamily: 'inherit'
+                        }}
+                      >
+                        Cerrar Sesión
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li className="nav-item">
+                      <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                        Login
+                      </a>
+                    </li>
+                    <li className="nav-item">
+                      <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                        Sign up
+                      </a>
+                    </li>
+                  </>
+                )}
+              </ul>
+            </div>
+          </div>
+        </nav>
+        <div className="loading-content">
+          <div className="loading-full">
+            <h2 style={{ color: '#dc3545' }}>Error</h2>
+            <p>{error}</p>
+            <button 
+              onClick={() => window.location.reload()}
+              style={{
+                background: '#ff0101',
+                color: 'white',
+                border: 'none',
+                padding: '0.75rem 1.5rem',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                marginTop: '1rem',
+                transition: 'background-color 0.2s ease'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#cc0101'}
+              onMouseOut={(e) => e.target.style.background = '#ff0101'}
+            >
+              Reintentar
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -341,16 +518,44 @@ const App = () => {
           </a>
           <div className="navbar-right">
             <ul className="navbar-nav">
-              <li className="nav-item">
-                <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
-                  Login
-                </a>
-              </li>
-              <li className="nav-item">
-                <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
-                  Sign up
-                </a>
-              </li>
+              {user ? (
+                <>
+                  <li className="nav-item">
+                    <span className="nav-link" style={{ color: 'white', marginRight: 15 }}>
+                      ¡Hola, {user.name}!
+                    </span>
+                  </li>
+                  <li className="nav-item">
+                    <button 
+                      className="nav-link" 
+                      onClick={handleLogout}
+                      style={{ 
+                        color: 'white', 
+                        background: 'none', 
+                        border: 'none', 
+                        cursor: 'pointer',
+                        fontSize: 'inherit',
+                        fontFamily: 'inherit'
+                      }}
+                    >
+                      Cerrar Sesión
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="nav-item">
+                    <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                      Login
+                    </a>
+                  </li>
+                  <li className="nav-item">
+                    <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                      Sign up
+                    </a>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>
@@ -387,8 +592,22 @@ const App = () => {
             onSeeMoreDishes={handleSeeMoreDishes}
           />
         )}
+
+        {currentView === 'login' && (
+          <Login 
+            onLogin={handleLogin}
+            onSwitchToSignup={handleSwitchToSignup}
+          />
+        )}
+
+        {currentView === 'signup' && (
+          <Signup 
+            onSignup={handleSignup}
+            onSwitchToLogin={handleSwitchToLogin}
+          />
+        )}
         
-        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && (
+        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'login' && currentView !== 'signup' && (
           <Pagination 
             currentPage={currentPage}
             totalPages={totalPages}
