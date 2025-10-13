@@ -113,6 +113,16 @@ body {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
+.clickable-dish-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.clickable-dish-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
 .dish-card h3 {
   margin: 0 0 1rem 0;
   color: #333;
@@ -420,6 +430,12 @@ body {
 .chef-placeholder {
   font-size: 4rem;
   color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: #f8f9fa;
 }
 
 .chef-info {
@@ -817,6 +833,203 @@ body {
   background: #cc0101;
 }
 
+/* Estilos para la página de detalle del plato */
+.dish-detail-container {
+  min-height: calc(100vh - 56px);
+  background-color: #f5f5f5;
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.dish-detail-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  max-width: 1000px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.dish-detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 400px;
+}
+
+.dish-detail-image {
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.dish-detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 400px;
+}
+
+.dish-detail-info {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.dish-detail-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 1rem 0;
+  line-height: 1.2;
+}
+
+.dish-detail-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 1rem 0;
+}
+
+.dish-detail-description {
+  color: #666;
+  font-size: 1rem;
+  margin: 0 0 2rem 0;
+  line-height: 1.4;
+}
+
+.dish-order-section h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 1rem 0;
+}
+
+.dish-order-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.dish-quantity-input {
+  width: 120px;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.dish-quantity-input:focus {
+  outline: none;
+  border-color: #ff0101;
+  box-shadow: 0 0 0 2px rgba(255, 1, 1, 0.2);
+}
+
+.dish-order-btn {
+  background: #ff0101;
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dish-order-btn:hover:not(:disabled) {
+  background: #cc0101;
+}
+
+.dish-order-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.dish-stock-info {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.dish-action-buttons {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid #e9ecef;
+}
+
+.dish-action-btn {
+  flex: 1;
+  background: transparent;
+  color: #ff0101;
+  border: none;
+  border-right: 1px solid #e9ecef;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dish-action-btn:last-child {
+  border-right: none;
+}
+
+.dish-action-btn:hover {
+  background: #f8f9fa;
+}
+
+/* Responsive design para la página de detalle del plato */
+@media (max-width: 768px) {
+  .dish-detail-container {
+    padding: 1rem;
+  }
+  
+  .dish-detail-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .dish-detail-image {
+    min-height: 250px;
+  }
+  
+  .dish-detail-image img {
+    min-height: 250px;
+  }
+  
+  .dish-detail-info {
+    padding: 1.5rem;
+  }
+  
+  .dish-detail-title {
+    font-size: 1.5rem;
+  }
+  
+  .dish-detail-price {
+    font-size: 1.25rem;
+  }
+  
+  .dish-action-buttons {
+    flex-direction: column;
+  }
+  
+  .dish-action-btn {
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+  
+  .dish-action-btn:last-child {
+    border-bottom: none;
+  }
+}
+
 /* Responsive design para la página de detalle del chef */
 @media (max-width: 1024px) {
   .chef-sidebar {
@@ -869,5 +1082,450 @@ body {
     height: auto;
     padding: 1rem;
     margin-top: 2rem;
+  }
+}
+
+/* ===== ESTILOS PARA PRODUCT DETAIL CARD REFACTORIZADO ===== */
+
+/* Container principal */
+.product-detail-container {
+  min-height: calc(100vh - 56px);
+  background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.product-detail-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  max-width: 1200px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 1, 1, 0.1);
+}
+
+.product-detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 500px;
+}
+
+/* Sección de imagen */
+.product-detail-image {
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 500px;
+  transition: transform 0.3s ease;
+}
+
+.product-image--zoom:hover {
+  transform: scale(1.05);
+}
+
+/* Sección de información */
+.product-detail-info {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* Información del producto */
+.product-info {
+  margin-bottom: 1rem;
+}
+
+.product-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 1rem 0;
+  line-height: 1.2;
+  border-bottom: 3px solid #ff0101;
+  padding-bottom: 0.5rem;
+}
+
+.product-description {
+  color: #666;
+  font-size: 1.1rem;
+  margin: 0 0 1.5rem 0;
+  line-height: 1.6;
+}
+
+.product-price {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #ff0101;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(255, 1, 1, 0.1);
+}
+
+/* Información del chef */
+.product-chef-section {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border-left: 4px solid #ff0101;
+}
+
+.product-chef-section h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 1rem 0;
+}
+
+.chef-info-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  padding: 0.75rem;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.chef-info-link:hover {
+  background: rgba(255, 1, 1, 0.05);
+}
+
+.chef-avatar-small {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #ff0101;
+  flex-shrink: 0;
+}
+
+.chef-avatar-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chef-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.chef-name {
+  font-weight: 600;
+  color: #333;
+  font-size: 1rem;
+}
+
+.chef-location {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Tag de ubicación */
+.location-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 1, 1, 0.1);
+  color: #ff0101;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: 1px solid rgba(255, 1, 1, 0.2);
+}
+
+.location-icon {
+  font-size: 1rem;
+}
+
+/* Indicador de stock */
+.stock-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.stock-indicator--available {
+  background: rgba(40, 167, 69, 0.1);
+  color: #28a745;
+  border: 1px solid rgba(40, 167, 69, 0.2);
+}
+
+.stock-indicator--low {
+  background: rgba(255, 193, 7, 0.1);
+  color: #ffc107;
+  border: 1px solid rgba(255, 193, 7, 0.2);
+}
+
+.stock-indicator--out {
+  background: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+  border: 1px solid rgba(220, 53, 69, 0.2);
+}
+
+.stock-icon {
+  font-size: 1.2rem;
+}
+
+/* Sección de pedido */
+.product-order-section {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+}
+
+.product-order-section h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 1rem 0;
+}
+
+.product-order-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Selector de cantidad */
+.quantity-selector {
+  display: flex;
+  align-items: center;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+  background: white;
+}
+
+.quantity-btn {
+  background: #f8f9fa;
+  border: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background: #ff0101;
+  color: white;
+}
+
+.quantity-btn:disabled {
+  background: #e9ecef;
+  color: #adb5bd;
+  cursor: not-allowed;
+}
+
+.quantity-display {
+  width: 60px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  background: white;
+  border-left: 1px solid #e9ecef;
+  border-right: 1px solid #e9ecef;
+}
+
+/* Botón de añadir al carrito */
+.add-to-cart-btn {
+  background: linear-gradient(135deg, #ff0101 0%, #cc0101 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 12px rgba(255, 1, 1, 0.3);
+  flex: 1;
+  min-width: 160px;
+  justify-content: center;
+}
+
+.add-to-cart-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 1, 1, 0.4);
+}
+
+.add-to-cart-btn--disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.add-to-cart-btn--loading {
+  background: #6c757d;
+  cursor: not-allowed;
+}
+
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Botones de acción */
+.product-action-buttons {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid #e9ecef;
+  background: #f8f9fa;
+}
+
+.product-action-btn {
+  flex: 1;
+  background: transparent;
+  color: #ff0101;
+  border: none;
+  border-right: 1px solid #e9ecef;
+  padding: 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.product-action-btn:last-child {
+  border-right: none;
+}
+
+.product-action-btn:hover {
+  background: rgba(255, 1, 1, 0.05);
+  color: #cc0101;
+}
+
+/* Responsive design para ProductDetailCard */
+@media (max-width: 768px) {
+  .product-detail-container {
+    padding: 1rem;
+  }
+  
+  .product-detail-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .product-detail-image {
+    min-height: 300px;
+  }
+  
+  .product-image {
+    min-height: 300px;
+  }
+  
+  .product-detail-info {
+    padding: 1.5rem;
+  }
+  
+  .product-title {
+    font-size: 1.8rem;
+  }
+  
+  .product-price {
+    font-size: 1.5rem;
+  }
+  
+  .product-order-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .quantity-selector {
+    align-self: center;
+  }
+  
+  .add-to-cart-btn {
+    min-width: auto;
+  }
+  
+  .product-action-buttons {
+    flex-direction: column;
+  }
+  
+  .product-action-btn {
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+  
+  .product-action-btn:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-detail-info {
+    padding: 1rem;
+  }
+  
+  .product-title {
+    font-size: 1.5rem;
+  }
+  
+  .product-description {
+    font-size: 1rem;
+  }
+  
+  .product-price {
+    font-size: 1.3rem;
+  }
+  
+  .chef-info-link {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
+  }
+  
+  .chef-avatar-small {
+    width: 60px;
+    height: 60px;
   }
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import DishCard from './DishCard';
-import Cart from './Cart';
+import DishCard from '../Product/DishCard';
+import Cart from '../Cart/Cart';
+import ChefImage from './ChefImage';
 
 const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCart, onOrder }) => {
   const [activeCategory, setActiveCategory] = useState('starters');
@@ -22,7 +23,10 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
           <div className="chef-sidebar">
             <div className="chef-profile">
               <div className="chef-avatar">
-                <img src="/ejemplo.jpg" alt={`${selectedChef.firstName} ${selectedChef.lastName}`} />
+                <ChefImage 
+                  chef={selectedChef} 
+                  style={{ fontSize: '3rem' }}
+                />
               </div>
               <h2>Chef: {selectedChef.firstName} {selectedChef.lastName}</h2>
               <div className="chef-rating">

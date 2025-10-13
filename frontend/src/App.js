@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
-import Navigation from './components/Navigation';
-import DishList from './components/DishList';
-import ChefList from './components/ChefList';
-import ChefDetail from './components/ChefDetail';
-import Pagination from './components/Pagination';
+import Navigation from './components/Navigation/Navigation';
+import DishList from './components/Product/DishList';
+import ChefList from './components/Chef/ChefList';
+import ChefDetail from './components/Chef/ChefDetail';
+import ProductDetailCard from './components/Product/Dish';
+import Pagination from './components/UI/Pagination';
 
 const App = () => {
   const [currentView, setCurrentView] = useState('dishes');
   const [selectedChef, setSelectedChef] = useState(null);
+  const [selectedDish, setSelectedDish] = useState(null);
   const [chefMenu, setChefMenu] = useState({ starters: [], mainCourses: [], desserts: [] });
   const [cart, setCart] = useState([]);
   const [dishes, setDishes] = useState([]);
@@ -154,6 +156,20 @@ const App = () => {
     }
   };
 
+  const fetchDishDetail = async (dishId) => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`http://localhost:8081/api/dishes/${dishId}`);
+      setSelectedDish(response.data);
+      setError(null);
+    } catch (err) {
+      setError('Error al cargar la información del plato: ' + err.message);
+      console.error('Error fetching dish detail:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Función para manejar el routing basado en hash
   const handleHashChange = () => {
     const hash = window.location.hash;
@@ -161,6 +177,10 @@ const App = () => {
       const chefId = parseInt(hash.split('/')[2]);
       setCurrentView('chef-detail');
       fetchChefDetail(chefId);
+    } else if (hash.startsWith('#/dish/')) {
+      const dishId = parseInt(hash.split('/')[2]);
+      setCurrentView('dish-detail');
+      fetchDishDetail(dishId);
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       fetchChefs(currentPage);
@@ -252,10 +272,35 @@ const App = () => {
     window.location.hash = `#/chef/${chefId}`;
   };
 
+  const handleDishClick = (dishId) => {
+    window.location.hash = `#/dish/${dishId}`;
+  };
+
   const handleOrder = () => {
     // TODO: Implementar lógica de pedido
     console.log('Realizar pedido:', cart);
     alert('Funcionalidad de pedido en desarrollo');
+  };
+
+  const handleGoHome = () => {
+    window.location.hash = '#/';
+  };
+
+  const handleShare = (dish) => {
+    if (navigator.share) {
+      navigator.share({
+        title: dish.name,
+        text: `Mira este delicioso plato: ${dish.name}`,
+        url: window.location.href
+      });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Enlace copiado al portapapeles');
+    }
+  };
+
+  const handleSeeMoreDishes = (chefId) => {
+    window.location.hash = `#/chef/${chefId}`;
   };
 
   if (loading) {
@@ -315,7 +360,7 @@ const App = () => {
         <Navigation currentView={currentView} />
         
         {currentView === 'dishes' && (
-          <DishList dishes={dishes} />
+          <DishList dishes={dishes} onDishClick={handleDishClick} />
         )}
         
         {currentView === 'chefs' && (
@@ -332,16 +377,28 @@ const App = () => {
             onOrder={handleOrder}
           />
         )}
+
+        {currentView === 'dish-detail' && selectedDish && (
+          <ProductDetailCard 
+            dish={selectedDish}
+            onAddToCart={addToCart}
+            onGoHome={handleGoHome}
+            onShare={handleShare}
+            onSeeMoreDishes={handleSeeMoreDishes}
+          />
+        )}
         
-        <Pagination 
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onGoToPage={goToPage}
-          onGoToFirst={goToFirst}
-          onGoToPrev={goToPrev}
-          onGoToNext={goToNext}
-          onGoToLast={goToLast}
-        />
+        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && (
+          <Pagination 
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onGoToPage={goToPage}
+            onGoToFirst={goToFirst}
+            onGoToPrev={goToPrev}
+            onGoToNext={goToNext}
+            onGoToLast={goToLast}
+          />
+        )}
       </main>
     </div>
   );

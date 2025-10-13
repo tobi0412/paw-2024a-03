@@ -1,7 +1,7 @@
 import React from 'react';
 
 const Navigation = ({ currentView }) => {
-  if (currentView === 'chef-detail') {
+  if (currentView === 'chef-detail' || currentView === 'dish-detail') {
     return null;
   }
 

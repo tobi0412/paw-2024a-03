@@ -2,9 +2,9 @@ import React from 'react';
 import ChefCard from './ChefCard';
 
 const ChefList = ({ chefs, onChefClick }) => {
-  if (chefs.length === 0) {
+  if (!chefs || chefs.length === 0) {
     return (
-      <div className="no-dishes">
+      <div className="no-chefs">
         <h3>No hay chefs disponibles</h3>
       </div>
     );
@@ -16,7 +16,7 @@ const ChefList = ({ chefs, onChefClick }) => {
         <ChefCard 
           key={chef.id} 
           chef={chef} 
-          onClick={() => onChefClick(chef.id)}
+          onChefClick={onChefClick}
         />
       ))}
     </div>
