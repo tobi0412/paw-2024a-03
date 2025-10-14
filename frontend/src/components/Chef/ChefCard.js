@@ -1,5 +1,6 @@
 import React from 'react';
 import ChefImage from './ChefImage';
+import { fixEncoding } from '../../utils/encodingUtils';
 
 const ChefCard = ({ chef, onChefClick }) => {
   const handleClick = () => {
@@ -34,7 +35,7 @@ const ChefCard = ({ chef, onChefClick }) => {
           <p className="chef-description">{chef.description}</p>
         )}
         {chef?.neighborhoodName && (
-          <p className="chef-location">📍 {chef.neighborhoodName}</p>
+          <p className="chef-location">📍 {fixEncoding(chef.neighborhoodName)}</p>
         )}
         <div className="chef-rating">
           <span className="rating-stars">

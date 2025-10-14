@@ -9,6 +9,7 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -104,16 +105,28 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
 
           <div className="form-group">
             <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              className={errors.password ? 'error' : ''}
-              placeholder="Tu contraseña"
-              disabled={isLoading}
-            />
+            <div className="password-input-container">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className={`password-input ${formData.password ? 'with-toggle' : ''} ${errors.password ? 'error' : ''}`}
+                placeholder="Tu contraseña"
+                disabled={isLoading}
+              />
+              {formData.password && (
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  disabled={isLoading}
+                >
+                  {showPassword ? 'Ocultar' : 'Mostrar'}
+                </button>
+              )}
+            </div>
             {errors.password && <span className="field-error">{errors.password}</span>}
           </div>
 

@@ -16,6 +16,7 @@ import ProductDetailCard from './components/Product/Dish';
 import Pagination from './components/UI/Pagination';
 import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
+import MyProfile from './components/Profile/MyProfile';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
 
@@ -222,6 +223,16 @@ const App = () => {
         setCurrentView('become-chef');
       } else {
         console.log('Usuario no autenticado, redirigiendo a login');
+        // Redirigir a login si no está autenticado
+        window.location.hash = '#/login';
+      }
+    } else if (hash === '#/profile') {
+      // Solo usuarios autenticados pueden acceder al perfil
+      const currentUser = authService.getCurrentUser();
+      
+      if (user || currentUser) {
+        setCurrentView('profile');
+      } else {
         // Redirigir a login si no está autenticado
         window.location.hash = '#/login';
       }
@@ -578,8 +589,12 @@ const App = () => {
         {currentView === 'become-chef' && (user || authService.getCurrentUser()) && (
           <BecomeChef user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
         )}
+
+        {currentView === 'profile' && (user || authService.getCurrentUser()) && (
+          <MyProfile user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
+        )}
         
-        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && (
+        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && (
           <Pagination 
             currentPage={currentPage}
             totalPages={totalPages}

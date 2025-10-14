@@ -20,8 +20,7 @@ const UserDropdown = ({ user, onLogout }) => {
 
   const handleProfileClick = () => {
     setIsOpen(false);
-    // TODO: Navegar al perfil del usuario
-    console.log('Ir al perfil del usuario');
+    window.location.hash = '#/profile';
   };
 
   const handleOrdersClick = () => {

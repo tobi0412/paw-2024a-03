@@ -98,6 +98,130 @@
   opacity: 0.7;
 }
 
+/* Estilos para el selector de código de país */
+.phone-input-container {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.country-code-select {
+  padding: 0.875rem 0.75rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 80px;
+  max-width: 100px;
+  text-align: center;
+}
+
+.country-code-select:focus {
+  outline: none;
+  border-color: #ff0101;
+  box-shadow: 0 0 0 3px rgba(255, 1, 1, 0.1);
+}
+
+.country-code-select:disabled {
+  background: #f8f9fa;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.phone-input {
+  flex: 1;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+.phone-input:focus {
+  outline: none;
+  border-color: #ff0101;
+  box-shadow: 0 0 0 3px rgba(255, 1, 1, 0.1);
+}
+
+.phone-input.error {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.phone-input:disabled {
+  background: #f8f9fa;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Estilos para los campos de contraseña con botón de mostrar/ocultar */
+.password-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  flex: 1;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+.password-input.with-toggle {
+  padding-right: 5rem;
+}
+
+.password-input:focus {
+  outline: none;
+  border-color: #ff0101;
+  box-shadow: 0 0 0 3px rgba(255, 1, 1, 0.1);
+}
+
+.password-input.error {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.password-input:disabled {
+  background: #f8f9fa;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #666;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4rem;
+  height: 2rem;
+}
+
+.password-toggle:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.password-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .field-error {
   color: #dc3545;
   font-size: 0.85rem;
@@ -270,6 +394,16 @@
     flex-direction: column;
     gap: 1rem;
     align-items: flex-start;
+  }
+  
+  .phone-input-container {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .country-code-select {
+    min-width: 100%;
+    max-width: 100%;
   }
 }
 

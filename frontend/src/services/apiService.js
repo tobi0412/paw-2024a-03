@@ -128,6 +128,79 @@ export const apiService = {
     return response.data;
   },
 
+  // Método para obtener datos completos del chef actual
+  async getCurrentChef() {
+    const response = await apiClient.get('/chef/');
+    return response.data;
+  },
+
+  // Método para editar perfil de usuario
+  async editUser(userData) {
+    const response = await apiClient.put('/user/', userData);
+    return response.data;
+  },
+
+  // Método para editar perfil de chef
+  async editChef(chefData) {
+    const formData = new FormData();
+    
+    // Agregar campos del chef
+    formData.append('firstName', chefData.firstName);
+    formData.append('lastName', chefData.lastName);
+    formData.append('phone', chefData.phone);
+    formData.append('address', chefData.address);
+    formData.append('description', chefData.description);
+    formData.append('neighborhoodId', chefData.neighborhoodId);
+    formData.append('cash', chefData.cash);
+    formData.append('transfer', chefData.transfer);
+    
+    // Solo agregar CBU si transfer es true y hay CBU
+    if (chefData.transfer && chefData.cbu && chefData.cbu.trim()) {
+      formData.append('cbu', chefData.cbu.trim());
+    }
+    
+    // Solo agregar imagen si existe
+    if (chefData.image) {
+      formData.append('image', chefData.image);
+    }
+
+    const response = await apiClient.put('/chef/', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+
+  // Método para registrar chef
+  async registerChef(userId, chefData) {
+    const formData = new FormData();
+    
+    // Agregar campos exactamente como los espera el backend
+    formData.append('neighborhoodId', chefData.neighborhoodId);
+    formData.append('address', chefData.address);
+    formData.append('description', chefData.description);
+    formData.append('cash', chefData.cash);
+    formData.append('transfer', chefData.transfer);
+    
+    // Solo agregar CBU si transfer es true y hay CBU
+    if (chefData.transfer && chefData.cbu && chefData.cbu.trim()) {
+      formData.append('cbu', chefData.cbu.trim());
+    }
+    
+    // Solo agregar imagen si existe
+    if (chefData.image) {
+      formData.append('image', chefData.image);
+    }
+
+    const response = await apiClient.post(`/chef/${userId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+
   // Método genérico para peticiones personalizadas
   async request(config) {
     return await apiClient(config);

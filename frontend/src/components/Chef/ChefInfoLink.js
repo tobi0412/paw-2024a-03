@@ -1,5 +1,6 @@
 import React from 'react';
 import ChefImage from './ChefImage';
+import { fixEncoding } from '../../utils/encodingUtils';
 
 const ChefInfoLink = ({ chef, onChefClick }) => {
   const handleClick = () => {
@@ -20,7 +21,7 @@ const ChefInfoLink = ({ chef, onChefClick }) => {
       </div>
       <div className="chef-details">
         <span className="chef-name">{chef.firstName} {chef.lastName}</span>
-        <span className="chef-location">📍 {chef.neighborhoodName}</span>
+        <span className="chef-location">📍 {fixEncoding(chef.neighborhoodName)}</span>
       </div>
     </div>
   );

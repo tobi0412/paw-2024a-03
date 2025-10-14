@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './BecomeChef.css';
+import { apiService } from '../../services/apiService';
+import { fixEncodingArray } from '../../utils/encodingUtils';
 
 const BecomeChef = ({ user, onBack }) => {
   const [formData, setFormData] = useState({
@@ -8,31 +10,127 @@ const BecomeChef = ({ user, onBack }) => {
     description: '',
     cash: false,
     transfer: false,
-    cbu: ''
+    cbu: '',
+    image: null
   });
+  const [neighborhoods, setNeighborhoods] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingNeighborhoods, setIsLoadingNeighborhoods] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({});
+
+  // Cargar barrios al montar el componente
+  useEffect(() => {
+    const loadNeighborhoods = async () => {
+      try {
+        const data = await apiService.getNeighborhoods();
+        // Corregir la codificación de los nombres de barrios
+        const correctedData = fixEncodingArray(data, 'name');
+        setNeighborhoods(correctedData);
+      } catch (error) {
+        console.error('Error loading neighborhoods:', error);
+        setError('Error al cargar los barrios. Intenta recargar la página.');
+      } finally {
+        setIsLoadingNeighborhoods(false);
+      }
+    };
+
+    loadNeighborhoods();
+  }, []);
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
+    const { name, value, type, checked, files } = e.target;
+    
+    if (type === 'file') {
+      setFormData(prev => ({
+        ...prev,
+        [name]: files[0] || null
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value
+      }));
+    }
+
+    // Limpiar errores de validación cuando el usuario modifica el campo
+    if (validationErrors[name]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    if (!formData.neighborhoodId) {
+      errors.neighborhoodId = 'Debes seleccionar un barrio';
+    }
+
+    if (!formData.address.trim()) {
+      errors.address = 'La dirección es requerida';
+    } else if (formData.address.trim().length < 10) {
+      errors.address = 'La dirección debe tener al menos 10 caracteres';
+    }
+
+    if (!formData.description.trim()) {
+      errors.description = 'La descripción es requerida';
+    } else if (formData.description.trim().length < 20) {
+      errors.description = 'La descripción debe tener al menos 20 caracteres';
+    }
+
+    if (!formData.cash && !formData.transfer) {
+      errors.payment = 'Debes seleccionar al menos un método de pago';
+    }
+
+    if (formData.transfer && !formData.cbu.trim()) {
+      errors.cbu = 'El CBU es requerido para transferencias bancarias';
+    } else if (formData.transfer && formData.cbu.trim() && !/^\d{22}$/.test(formData.cbu.trim())) {
+      errors.cbu = 'El CBU debe tener exactamente 22 dígitos';
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
     try {
-      // TODO: Implementar llamada a la API para registrar chef
-      await new Promise(resolve => setTimeout(resolve, 2000)); // Simular llamada
-      setSuccess(true);
+      const result = await apiService.registerChef(user.id, formData);
+      
+      if (result) {
+        // Mostrar mensaje de éxito
+        setSuccess(true);
+        
+        // Actualizar el estado del usuario para reflejar que ahora es chef
+        if (window.updateUserState) {
+          window.updateUserState({ ...user, isChef: true });
+        }
+        
+        // Redirigir al inicio después de 2 segundos
+        setTimeout(() => {
+          window.location.hash = '#/';
+        }, 2000);
+      } else {
+        setError('Error al registrarse como chef. Intenta nuevamente.');
+      }
     } catch (err) {
-      setError('Error al registrarse como chef. Intenta nuevamente.');
+      if (err.response?.data?.error) {
+        setError(err.response.data.error);
+      } else {
+        setError('Error al registrarse como chef. Intenta nuevamente.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -44,24 +142,12 @@ const BecomeChef = ({ user, onBack }) => {
         <div className="success-content">
           <div className="success-icon">🎉</div>
           <h2>¡Felicidades!</h2>
-          <p>Tu solicitud para ser chef ha sido enviada correctamente.</p>
-          <p>Te contactaremos pronto para completar el proceso.</p>
-          <button 
-            className="back-button"
-            onClick={onBack}
-            style={{
-              background: '#ff0101',
-              color: 'white',
-              border: 'none',
-              padding: '12px 24px',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontSize: '16px',
-              marginTop: '20px'
-            }}
-          >
-            Volver al inicio
-          </button>
+          <p>Te has convertido en chef exitosamente.</p>
+          <p>Ahora puedes comenzar a vender tus deliciosos platos.</p>
+          <div className="success-loading">
+            <div className="loading-spinner"></div>
+            <p>Redirigiendo al inicio...</p>
+          </div>
         </div>
       </div>
     );
@@ -71,8 +157,8 @@ const BecomeChef = ({ user, onBack }) => {
     <div className="become-chef-container">
       <div className="become-chef-content">
         <div className="become-chef-header">
-          <h1>👨‍🍳 Quiero ser Chef</h1>
-          <p>Únete a nuestra comunidad de chefs y comparte tus deliciosos platos</p>
+          <h1>👨‍🍳 Convertirse en Chef</h1>
+          <p>Completa el formulario para convertirte en chef y comenzar a vender tus platos</p>
         </div>
 
         <form onSubmit={handleSubmit} className="become-chef-form">
@@ -83,6 +169,29 @@ const BecomeChef = ({ user, onBack }) => {
           )}
 
           <div className="form-group">
+            <label htmlFor="neighborhoodId">Barrio</label>
+            <select
+              id="neighborhoodId"
+              name="neighborhoodId"
+              value={formData.neighborhoodId}
+              onChange={handleChange}
+              className={validationErrors.neighborhoodId ? 'error' : ''}
+              disabled={isLoading || isLoadingNeighborhoods}
+              required
+            >
+              <option value="">Selecciona un barrio</option>
+              {neighborhoods.map((neighborhood) => (
+                <option key={neighborhood.id} value={neighborhood.id}>
+                  {neighborhood.name}
+                </option>
+              ))}
+            </select>
+            {validationErrors.neighborhoodId && (
+              <span className="field-error">{validationErrors.neighborhoodId}</span>
+            )}
+          </div>
+
+          <div className="form-group">
             <label htmlFor="address">Dirección de cocina</label>
             <input
               type="text"
@@ -90,9 +199,29 @@ const BecomeChef = ({ user, onBack }) => {
               name="address"
               value={formData.address}
               onChange={handleChange}
+              className={validationErrors.address ? 'error' : ''}
               placeholder="Ingresa tu dirección completa"
+              disabled={isLoading}
               required
             />
+            {validationErrors.address && (
+              <span className="field-error">{validationErrors.address}</span>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="image">Foto de perfil (opcional)</label>
+            <input
+              type="file"
+              id="image"
+              name="image"
+              onChange={handleChange}
+              accept="image/*"
+              disabled={isLoading}
+            />
+            <small style={{ color: '#666', fontSize: '0.85rem' }}>
+              Formatos aceptados: JPG, PNG. Tamaño máximo: 5MB
+            </small>
           </div>
 
           <div className="form-group">
@@ -102,10 +231,15 @@ const BecomeChef = ({ user, onBack }) => {
               name="description"
               value={formData.description}
               onChange={handleChange}
+              className={validationErrors.description ? 'error' : ''}
               placeholder="Cuéntanos sobre tu estilo culinario, especialidades, etc."
               rows="4"
+              disabled={isLoading}
               required
             />
+            {validationErrors.description && (
+              <span className="field-error">{validationErrors.description}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -117,6 +251,7 @@ const BecomeChef = ({ user, onBack }) => {
                   name="cash"
                   checked={formData.cash}
                   onChange={handleChange}
+                  disabled={isLoading}
                 />
                 <span>Efectivo</span>
               </label>
@@ -126,10 +261,14 @@ const BecomeChef = ({ user, onBack }) => {
                   name="transfer"
                   checked={formData.transfer}
                   onChange={handleChange}
+                  disabled={isLoading}
                 />
                 <span>Transferencia bancaria</span>
               </label>
             </div>
+            {validationErrors.payment && (
+              <span className="field-error">{validationErrors.payment}</span>
+            )}
           </div>
 
           {formData.transfer && (
@@ -141,10 +280,14 @@ const BecomeChef = ({ user, onBack }) => {
                 name="cbu"
                 value={formData.cbu}
                 onChange={handleChange}
-                placeholder="Ingresa tu CBU"
-                pattern="[0-9]{22}"
-                title="El CBU debe tener 22 dígitos"
+                className={validationErrors.cbu ? 'error' : ''}
+                placeholder="Ingresa tu CBU (22 dígitos)"
+                disabled={isLoading}
+                maxLength="22"
               />
+              {validationErrors.cbu && (
+                <span className="field-error">{validationErrors.cbu}</span>
+              )}
             </div>
           )}
 
@@ -181,7 +324,7 @@ const BecomeChef = ({ user, onBack }) => {
                 opacity: isLoading ? 0.7 : 1
               }}
             >
-              {isLoading ? 'Enviando...' : 'Enviar solicitud'}
+              {isLoading ? 'Convirtiendo en chef...' : 'Convertirse en Chef'}
             </button>
           </div>
         </form>

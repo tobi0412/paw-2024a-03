@@ -1,7 +1,8 @@
 import React from 'react';
 
 const Navigation = ({ currentView }) => {
-  if (currentView === 'chef-detail' || currentView === 'dish-detail' || currentView === 'login' || currentView === 'signup' || currentView === 'become-chef') {
+  // Solo mostrar las pestañas en la página principal (dishes y chefs)
+  if (currentView !== 'dishes' && currentView !== 'chefs') {
     return null;
   }
 

@@ -51,20 +51,51 @@
 }
 
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select {
   padding: 12px 16px;
   border: 2px solid #e0e0e0;
   border-radius: 8px;
   font-size: 16px;
   transition: border-color 0.3s ease;
   font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-group input[type="file"] {
+  padding: 8px 12px;
+  border: 2px dashed #e0e0e0;
+  background: #f9f9f9;
+  cursor: pointer;
+}
+
+.form-group input[type="file"]:hover {
+  border-color: #ff0101;
+  background: #fff5f5;
 }
 
 .form-group input:focus,
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus {
   outline: none;
   border-color: #ff0101;
   box-shadow: 0 0 0 3px rgba(255, 1, 1, 0.1);
+}
+
+.form-group input.error,
+.form-group textarea.error,
+.form-group select.error {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.field-error {
+  color: #dc3545;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 4px;
+  display: block;
 }
 
 .form-group textarea {
@@ -193,6 +224,35 @@
 .back-button:hover {
   background: #e00000;
   transform: translateY(-1px);
+}
+
+/* Estilos para la pantalla de éxito mejorada */
+.success-loading {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e9ecef;
+  border-top: 3px solid #ff0101;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.success-loading p {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* Responsive design */
