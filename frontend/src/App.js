@@ -1,18 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import './styles/base.css';
 import './styles/navbar.css';
 import './styles/components.css';
 import './styles/pages.css';
 import './styles/responsive.css';
+import './components/Navigation/Navigation.css';
 import Navigation from './components/Navigation/Navigation';
+import UserDropdown from './components/Navigation/UserDropdown';
+import CookButton from './components/Navigation/CookButton';
 import DishList from './components/Product/DishList';
 import ChefList from './components/Chef/ChefList';
 import ChefDetail from './components/Chef/ChefDetail';
+import BecomeChef from './components/Chef/BecomeChef';
 import ProductDetailCard from './components/Product/Dish';
 import Pagination from './components/UI/Pagination';
 import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
+import authService from './services/authService';
+import { apiService } from './services/apiService';
 
 const App = () => {
   const [currentView, setCurrentView] = useState('dishes');
@@ -35,7 +40,11 @@ const App = () => {
   const fetchDishes = async (page = 1) => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://localhost:8081/api/dishes?page=${page}&size=${pageSize}`);
+      const response = await apiService.request({
+        method: 'GET',
+        url: `/dishes?page=${page}&size=${pageSize}`
+      });
+      
       setDishes(response.data);
       setError(null);
       
@@ -87,7 +96,11 @@ const App = () => {
   const fetchChefs = async (page = 1) => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://localhost:8081/api/chef/?page=${page}&size=${pageSize}`);
+      const response = await apiService.request({
+        method: 'GET',
+        url: `/chef/?page=${page}&size=${pageSize}`
+      });
+      
       setChefs(response.data);
       setError(null);
       
@@ -140,12 +153,11 @@ const App = () => {
     try {
       setLoading(true);
       // Obtener información del chef
-      const chefResponse = await axios.get(`http://localhost:8081/api/chef/${chefId}`);
-      setSelectedChef(chefResponse.data);
+      const chefData = await apiService.getChefById(chefId);
+      setSelectedChef(chefData);
       
       // Obtener platos del chef (usando el endpoint de platos con filtro)
-      const dishesResponse = await axios.get(`http://localhost:8081/api/dishes?chefId=${chefId}`);
-      const dishes = dishesResponse.data;
+      const dishes = await apiService.getDishesByChef(chefId);
       
       // Organizar platos por categorías
       const menu = {
@@ -166,8 +178,8 @@ const App = () => {
   const fetchDishDetail = async (dishId) => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://localhost:8081/api/dishes/${dishId}`);
-      setSelectedDish(response.data);
+      const dishData = await apiService.getDishById(dishId);
+      setSelectedDish(dishData);
       setError(null);
     } catch (err) {
       setError('Error al cargar la información del plato: ' + err.message);
@@ -198,14 +210,29 @@ const App = () => {
       setCurrentView('login');
     } else if (hash === '#/signup') {
       setCurrentView('signup');
+    } else if (hash === '#/become-chef') {
+      // Solo usuarios autenticados pueden acceder a become-chef
+      console.log('Intentando acceder a become-chef, usuario:', user);
+      // Verificar también desde el servicio de autenticación
+      const currentUser = authService.getCurrentUser();
+      console.log('Usuario desde authService:', currentUser);
+      
+      if (user || currentUser) {
+        console.log('Usuario autenticado, navegando a become-chef');
+        setCurrentView('become-chef');
+      } else {
+        console.log('Usuario no autenticado, redirigiendo a login');
+        // Redirigir a login si no está autenticado
+        window.location.hash = '#/login';
+      }
     }
   };
 
   useEffect(() => {
-    // Cargar usuario desde localStorage al iniciar
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+    // Cargar usuario desde el servicio de autenticación
+    const currentUser = authService.getCurrentUser();
+    if (currentUser) {
+      setUser(currentUser);
     }
     
     handleHashChange();
@@ -323,23 +350,21 @@ const App = () => {
   // Funciones de autenticación
   const handleLogin = (userData) => {
     setUser(userData);
-    // Guardar en localStorage para persistir la sesión
-    localStorage.setItem('user', JSON.stringify(userData));
+    // El servicio de autenticación ya maneja el almacenamiento
     // Redirigir a la página principal
     window.location.hash = '#/';
   };
 
   const handleSignup = (userData) => {
     setUser(userData);
-    // Guardar en localStorage para persistir la sesión
-    localStorage.setItem('user', JSON.stringify(userData));
+    // El servicio de autenticación ya maneja el almacenamiento
     // Redirigir a la página principal
     window.location.hash = '#/';
   };
 
   const handleLogout = () => {
+    authService.logout();
     setUser(null);
-    localStorage.removeItem('user');
     window.location.hash = '#/';
   };
 
@@ -364,32 +389,13 @@ const App = () => {
             >
               <strong>LUNCHBOX</strong>
             </a>
-            <div className="navbar-right">
-              <ul className="navbar-nav">
+            <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
+              {user && <CookButton user={user} />}
+              <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
                 {user ? (
-                  <>
-                    <li className="nav-item">
-                      <span className="nav-link" style={{ color: 'white', marginRight: 15 }}>
-                        ¡Hola, {user.name}!
-                      </span>
-                    </li>
-                    <li className="nav-item">
-                      <button 
-                        className="nav-link" 
-                        onClick={handleLogout}
-                        style={{ 
-                          color: 'white', 
-                          background: 'none', 
-                          border: 'none', 
-                          cursor: 'pointer',
-                          fontSize: 'inherit',
-                          fontFamily: 'inherit'
-                        }}
-                      >
-                        Cerrar Sesión
-                      </button>
-                    </li>
-                  </>
+                  <li className="nav-item" style={{ position: 'relative' }}>
+                    <UserDropdown user={user} onLogout={handleLogout} />
+                  </li>
                 ) : (
                   <>
                     <li className="nav-item">
@@ -432,32 +438,13 @@ const App = () => {
             >
               <strong>LUNCHBOX</strong>
             </a>
-            <div className="navbar-right">
-              <ul className="navbar-nav">
+            <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
+              {user && <CookButton user={user} />}
+              <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
                 {user ? (
-                  <>
-                    <li className="nav-item">
-                      <span className="nav-link" style={{ color: 'white', marginRight: 15 }}>
-                        ¡Hola, {user.name}!
-                      </span>
-                    </li>
-                    <li className="nav-item">
-                      <button 
-                        className="nav-link" 
-                        onClick={handleLogout}
-                        style={{ 
-                          color: 'white', 
-                          background: 'none', 
-                          border: 'none', 
-                          cursor: 'pointer',
-                          fontSize: 'inherit',
-                          fontFamily: 'inherit'
-                        }}
-                      >
-                        Cerrar Sesión
-                      </button>
-                    </li>
-                  </>
+                  <li className="nav-item" style={{ position: 'relative' }}>
+                    <UserDropdown user={user} onLogout={handleLogout} />
+                  </li>
                 ) : (
                   <>
                     <li className="nav-item">
@@ -516,32 +503,13 @@ const App = () => {
           >
             <strong>LUNCHBOX</strong>
           </a>
-          <div className="navbar-right">
-            <ul className="navbar-nav">
+          <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
+            {user && <CookButton user={user} />}
+            <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
               {user ? (
-                <>
-                  <li className="nav-item">
-                    <span className="nav-link" style={{ color: 'white', marginRight: 15 }}>
-                      ¡Hola, {user.name}!
-                    </span>
-                  </li>
-                  <li className="nav-item">
-                    <button 
-                      className="nav-link" 
-                      onClick={handleLogout}
-                      style={{ 
-                        color: 'white', 
-                        background: 'none', 
-                        border: 'none', 
-                        cursor: 'pointer',
-                        fontSize: 'inherit',
-                        fontFamily: 'inherit'
-                      }}
-                    >
-                      Cerrar Sesión
-                    </button>
-                  </li>
-                </>
+                <li className="nav-item" style={{ position: 'relative' }}>
+                  <UserDropdown user={user} onLogout={handleLogout} />
+                </li>
               ) : (
                 <>
                   <li className="nav-item">
@@ -607,7 +575,11 @@ const App = () => {
           />
         )}
         
-        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'login' && currentView !== 'signup' && (
+        {currentView === 'become-chef' && (user || authService.getCurrentUser()) && (
+          <BecomeChef user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
+        )}
+        
+        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && (
           <Pagination 
             currentPage={currentPage}
             totalPages={totalPages}

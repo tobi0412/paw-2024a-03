@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import './Login.css'; // Reutilizamos los mismos estilos
+import authService from '../../services/authService';
 
 const Signup = ({ onSignup, onSwitchToLogin }) => {
   const [formData, setFormData] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
+    phone: '',
     password: '',
-    confirmPassword: ''
+    repeatPassword: ''
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -29,10 +32,20 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = 'El nombre es requerido';
-    } else if (formData.name.trim().length < 2) {
-      newErrors.name = 'El nombre debe tener al menos 2 caracteres';
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = 'El nombre es requerido';
+    } else if (formData.firstName.trim().length < 3) {
+      newErrors.firstName = 'El nombre debe tener al menos 3 caracteres';
+    } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚÑ ]+$/.test(formData.firstName)) {
+      newErrors.firstName = 'El nombre solo puede contener letras y espacios';
+    }
+
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = 'El apellido es requerido';
+    } else if (formData.lastName.trim().length < 3) {
+      newErrors.lastName = 'El apellido debe tener al menos 3 caracteres';
+    } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚÑ ]+$/.test(formData.lastName)) {
+      newErrors.lastName = 'El apellido solo puede contener letras y espacios';
     }
 
     if (!formData.email) {
@@ -41,16 +54,22 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
       newErrors.email = 'El email no es válido';
     }
 
-    if (!formData.password) {
-      newErrors.password = 'La contraseña es requerida';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'La contraseña debe tener al menos 6 caracteres';
+    if (!formData.phone) {
+      newErrors.phone = 'El teléfono es requerido';
+    } else if (!/^(\+\d{1,3})?\d{8,12}$/.test(formData.phone)) {
+      newErrors.phone = 'El teléfono debe tener entre 8 y 12 dígitos (puede incluir código de país)';
     }
 
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Confirma tu contraseña';
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Las contraseñas no coinciden';
+    if (!formData.password) {
+      newErrors.password = 'La contraseña es requerida';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'La contraseña debe tener al menos 8 caracteres';
+    }
+
+    if (!formData.repeatPassword) {
+      newErrors.repeatPassword = 'Confirma tu contraseña';
+    } else if (formData.password !== formData.repeatPassword) {
+      newErrors.repeatPassword = 'Las contraseñas no coinciden';
     }
 
     setErrors(newErrors);
@@ -67,20 +86,30 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
     setIsLoading(true);
     
     try {
-      // Simular llamada a API
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Aquí iría la llamada real a la API
-      // const response = await axios.post('/api/auth/signup', formData);
-      
-      // Por ahora, simular registro exitoso
-      onSignup({
-        name: formData.name,
-        email: formData.email
+      // Usar el servicio de autenticación para hacer signup
+      const result = await authService.signup({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+        repeatPassword: formData.repeatPassword
       });
+
+      if (result.success) {
+        // Notificar al componente padre sobre el signup exitoso
+        onSignup({
+          id: result.user.id,
+          name: result.user.firstName,
+          email: result.user.email
+        });
+      } else {
+        setErrors({ general: result.error || 'Error al crear la cuenta. Intenta nuevamente.' });
+      }
       
     } catch (error) {
-      setErrors({ general: 'Error al crear la cuenta. Intenta nuevamente.' });
+      setErrors({ general: 'Error de conexión. Verifica que el servidor esté funcionando.' });
+      console.error('Signup error:', error);
     } finally {
       setIsLoading(false);
     }
@@ -102,18 +131,33 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           )}
 
           <div className="form-group">
-            <label htmlFor="name">Nombre completo</label>
+            <label htmlFor="firstName">Nombre</label>
             <input
               type="text"
-              id="name"
-              name="name"
-              value={formData.name}
+              id="firstName"
+              name="firstName"
+              value={formData.firstName}
               onChange={handleChange}
-              className={errors.name ? 'error' : ''}
-              placeholder="Tu nombre completo"
+              className={errors.firstName ? 'error' : ''}
+              placeholder="Tu nombre"
               disabled={isLoading}
             />
-            {errors.name && <span className="field-error">{errors.name}</span>}
+            {errors.firstName && <span className="field-error">{errors.firstName}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="lastName">Apellido</label>
+            <input
+              type="text"
+              id="lastName"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+              className={errors.lastName ? 'error' : ''}
+              placeholder="Tu apellido"
+              disabled={isLoading}
+            />
+            {errors.lastName && <span className="field-error">{errors.lastName}</span>}
           </div>
 
           <div className="form-group">
@@ -132,6 +176,21 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           </div>
 
           <div className="form-group">
+            <label htmlFor="phone">Teléfono</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              className={errors.phone ? 'error' : ''}
+              placeholder="+54 11 1234-5678"
+              disabled={isLoading}
+            />
+            {errors.phone && <span className="field-error">{errors.phone}</span>}
+          </div>
+
+          <div className="form-group">
             <label htmlFor="password">Contraseña</label>
             <input
               type="password"
@@ -140,25 +199,25 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
               value={formData.password}
               onChange={handleChange}
               className={errors.password ? 'error' : ''}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               disabled={isLoading}
             />
             {errors.password && <span className="field-error">{errors.password}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="confirmPassword">Confirmar contraseña</label>
+            <label htmlFor="repeatPassword">Confirmar contraseña</label>
             <input
               type="password"
-              id="confirmPassword"
-              name="confirmPassword"
-              value={formData.confirmPassword}
+              id="repeatPassword"
+              name="repeatPassword"
+              value={formData.repeatPassword}
               onChange={handleChange}
-              className={errors.confirmPassword ? 'error' : ''}
+              className={errors.repeatPassword ? 'error' : ''}
               placeholder="Repite tu contraseña"
               disabled={isLoading}
             />
-            {errors.confirmPassword && <span className="field-error">{errors.confirmPassword}</span>}
+            {errors.repeatPassword && <span className="field-error">{errors.repeatPassword}</span>}
           </div>
 
 

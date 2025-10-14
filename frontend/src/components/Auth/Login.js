@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './Login.css';
+import authService from '../../services/authService';
 
 const Login = ({ onLogin, onSwitchToSignup }) => {
   const [formData, setFormData] = useState({
@@ -53,20 +54,19 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
     setIsLoading(true);
     
     try {
-      // Simular llamada a API
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Usar el servicio de autenticación para hacer login
+      const result = await authService.login(formData.email, formData.password);
       
-      // Aquí iría la llamada real a la API
-      // const response = await axios.post('/api/auth/login', formData);
-      
-      // Por ahora, simular login exitoso
-      onLogin({
-        email: formData.email,
-        name: formData.email.split('@')[0]
-      });
+      if (result.success) {
+        // Notificar al componente padre sobre el login exitoso
+        onLogin(result.user);
+      } else {
+        setErrors({ general: result.error || 'Error al iniciar sesión. Verifica tus credenciales.' });
+      }
       
     } catch (error) {
       setErrors({ general: 'Error al iniciar sesión. Verifica tus credenciales.' });
+      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
     }

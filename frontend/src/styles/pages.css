@@ -160,6 +160,10 @@
   display: flex;
   min-height: calc(100vh - 56px);
   background-color: #f8f9fa;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  max-width: 100vw;
 }
 
 .chef-sidebar {
@@ -462,6 +466,10 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  max-width: 100vw;
 }
 
 .dish-detail-card {
@@ -615,6 +623,10 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  max-width: 100vw;
 }
 
 .product-detail-card {
