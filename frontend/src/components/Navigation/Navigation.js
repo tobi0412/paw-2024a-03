@@ -7,26 +7,26 @@ const Navigation = ({ currentView }) => {
 
   return (
     <div className="catalog-actions">
-      <a 
-        className={`catalog-btn ${currentView === 'chefs' ? 'active' : ''}`} 
-        href="#/chefs" 
-        onClick={(e) => { 
-          e.preventDefault(); 
-          window.location.hash = '#/chefs'; 
-        }}
-      >
-        🍳 <span>Chefs</span>
-      </a>
-      <a 
-        className={`catalog-btn ${currentView === 'dishes' ? 'active' : ''}`} 
-        href="#/dishes" 
-        onClick={(e) => { 
-          e.preventDefault(); 
-          window.location.hash = '#/dishes'; 
-        }}
-      >
-        🍽️ <span>Platos</span>
-      </a>
+      <div className="tabs-container">
+        <button 
+          className={`tab-btn ${currentView === 'chefs' ? 'active' : ''}`} 
+          onClick={() => { 
+            window.location.hash = '#/chefs'; 
+          }}
+        >
+          <span className="tab-icon">🍳</span>
+          <span className="tab-text">Chefs</span>
+        </button>
+        <button 
+          className={`tab-btn ${currentView === 'dishes' ? 'active' : ''}`} 
+          onClick={() => { 
+            window.location.hash = '#/dishes'; 
+          }}
+        >
+          <span className="tab-icon">🍽️</span>
+          <span className="tab-text">Platos</span>
+        </button>
+      </div>
     </div>
   );
 };

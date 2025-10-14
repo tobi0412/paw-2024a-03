@@ -10,6 +10,7 @@ import LocationTag from './LocationTag';
 const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDishes }) => {
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [showShareNotification, setShowShareNotification] = useState(false);
 
   const handleAddToCart = async (productId, qty) => {
     setIsAddingToCart(true);
@@ -36,22 +37,27 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
     }
   };
 
-  const handleShare = () => {
-    if (onShare) {
-      onShare(dish);
-    } else {
-      // Default share functionality
-      if (navigator.share) {
-        navigator.share({
-          title: dish.name,
-          text: `Mira este delicioso plato: ${dish.name}`,
-          url: window.location.href
-        });
-      } else {
-        // Fallback: copy to clipboard
-        navigator.clipboard.writeText(window.location.href);
-        alert('Enlace copiado al portapapeles');
-      }
+  const handleShare = async () => {
+    try {
+      const currentUrl = window.location.href;
+      await navigator.clipboard.writeText(currentUrl);
+      setShowShareNotification(true);
+      setTimeout(() => {
+        setShowShareNotification(false);
+      }, 3000);
+    } catch (err) {
+      console.error('Error al copiar URL:', err);
+      // Fallback para navegadores que no soportan clipboard API
+      const textArea = document.createElement('textarea');
+      textArea.value = window.location.href;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setShowShareNotification(true);
+      setTimeout(() => {
+        setShowShareNotification(false);
+      }, 3000);
     }
   };
 
@@ -146,6 +152,16 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
           </button>
         </div>
       </div>
+      
+      {/* Notificación de compartir */}
+      {showShareNotification && (
+        <div className="share-notification">
+          <div className="share-notification-content">
+            <span className="share-notification-icon">✅</span>
+            <span className="share-notification-text">¡URL copiada al portapapeles!</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

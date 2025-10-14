@@ -9,12 +9,27 @@ const DishList = ({ dishes, onDishClick }) => {
     );
   }
 
+  const getStockStatus = (stock) => {
+    if (stock === 0) return 'out-of-stock';
+    if (stock <= 5) return 'low-stock';
+    return '';
+  };
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price);
+  };
+
   return (
     <div className="dishes-grid">
       {dishes.map((dish) => (
         <div 
           key={dish.id} 
-          className="dish-card clickable-dish-card"
+          className={`dish-card clickable-dish-card ${getStockStatus(dish.stock)}`}
           onClick={() => onDishClick && onDishClick(dish.id)}
         >
           <div className="dish-image">
@@ -27,14 +42,18 @@ const DishList = ({ dishes, onDishClick }) => {
             />
           </div>
           <div className="dish-info">
-            <h3>{dish.name}</h3>
+            <h3 className="dish-title">{dish.name}</h3>
             {dish.description && (
               <p className="dish-description">{dish.description}</p>
             )}
-            {dish.price && (
-              <p className="dish-price">${dish.price.toLocaleString()}</p>
-            )}
-            <p className="stock-info">Stock: {dish.stock}</p>
+            <div className="dish-footer">
+              {dish.price && (
+                <p className="dish-price">{formatPrice(dish.price)}</p>
+              )}
+              <p className="stock-info">
+                {dish.stock === 0 ? 'Sin stock' : `${dish.stock} disponibles`}
+              </p>
+            </div>
           </div>
         </div>
       ))}

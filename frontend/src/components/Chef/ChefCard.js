@@ -8,17 +8,28 @@ const ChefCard = ({ chef, onChefClick }) => {
     }
   };
 
+  const formatRating = (rating) => {
+    return rating ? rating.toFixed(1) : '0.0';
+  };
+
+  const getRatingStars = (rating) => {
+    const fullStars = Math.floor(rating || 0);
+    const emptyStars = 5 - fullStars;
+    return '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+  };
+
   return (
     <div 
       className="chef-card"
       onClick={handleClick}
-      style={{ cursor: 'pointer' }}
     >
       <div className="chef-image">
         <ChefImage chef={chef} />
       </div>
       <div className="chef-info">
-        <h3>{chef?.firstName || 'Chef'} {chef?.lastName || 'Anónimo'}</h3>
+        <h3 className="chef-title">
+          {chef?.firstName || 'Chef'} {chef?.lastName || 'Anónimo'}
+        </h3>
         {chef?.description && (
           <p className="chef-description">{chef.description}</p>
         )}
@@ -27,10 +38,9 @@ const ChefCard = ({ chef, onChefClick }) => {
         )}
         <div className="chef-rating">
           <span className="rating-stars">
-            {'★'.repeat(Math.floor(chef?.rating || 0))}
-            {'☆'.repeat(5 - Math.floor(chef?.rating || 0))}
+            {getRatingStars(chef?.rating)}
           </span>
-          <span className="rating-value">({chef?.rating?.toFixed(1) || '0.0'})</span>
+          <span className="rating-value">({formatRating(chef?.rating)})</span>
           <span className="rating-count">({chef?.ratingQty || 0})</span>
         </div>
         <div className="chef-payment">

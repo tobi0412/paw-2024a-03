@@ -97,7 +97,7 @@
 
 /* Estilos para el botón "Quiero cocinar" */
 .cook-button {
-  background: linear-gradient(135deg, #ff6b35, #f7931e) !important;
+  background: var(--color-primary) !important;
   color: white !important;
   border: none !important;
   border-radius: 25px;
@@ -109,14 +109,15 @@
   align-items: center;
   gap: 8px;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+  box-shadow: 0 2px 8px rgba(255, 1, 1, 0.3);
   margin-left: 15px;
   font-family: inherit;
 }
 
 .cook-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 4px 12px rgba(255, 1, 1, 0.4);
+  background: var(--color-primary-hover) !important;
 }
 
 .cook-button:active {

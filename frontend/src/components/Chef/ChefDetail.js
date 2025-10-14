@@ -5,6 +5,7 @@ import ChefImage from './ChefImage';
 
 const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCart, onOrder }) => {
   const [activeCategory, setActiveCategory] = useState('starters');
+  const [showShareNotification, setShowShareNotification] = useState(false);
 
   const getCategoryTitle = () => {
     switch (activeCategory) {
@@ -12,6 +13,40 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
       case 'mainCourses': return 'Platos principales';
       case 'desserts': return 'Postres';
       default: return 'Entradas';
+    }
+  };
+
+  const getRatingStars = (rating) => {
+    const fullStars = Math.floor(rating || 0);
+    const emptyStars = 5 - fullStars;
+    return '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+  };
+
+  const formatRating = (rating) => {
+    return rating ? rating.toFixed(1) : '0.0';
+  };
+
+  const handleShareChef = async () => {
+    try {
+      const currentUrl = window.location.href;
+      await navigator.clipboard.writeText(currentUrl);
+      setShowShareNotification(true);
+      setTimeout(() => {
+        setShowShareNotification(false);
+      }, 3000);
+    } catch (err) {
+      console.error('Error al copiar URL:', err);
+      // Fallback para navegadores que no soportan clipboard API
+      const textArea = document.createElement('textarea');
+      textArea.value = window.location.href;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setShowShareNotification(true);
+      setTimeout(() => {
+        setShowShareNotification(false);
+      }, 3000);
     }
   };
 
@@ -28,19 +63,21 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
                   style={{ fontSize: '3rem' }}
                 />
               </div>
-              <h2>Chef: {selectedChef.firstName} {selectedChef.lastName}</h2>
+              <h2>{selectedChef.firstName} {selectedChef.lastName}</h2>
               <div className="chef-rating">
                 <span className="rating-stars">
-                  {'★'.repeat(Math.floor(selectedChef.rating || 0))}
-                  {'☆'.repeat(5 - Math.floor(selectedChef.rating || 0))}
+                  {getRatingStars(selectedChef.rating)}
                 </span>
-                <span className="rating-value">({selectedChef.rating?.toFixed(1) || 0})</span>
-                <span className="rating-count">({selectedChef.ratingQty || 0})</span>
+                <span className="rating-value">({formatRating(selectedChef.rating)})</span>
+                <span className="rating-count">({selectedChef.ratingQty || 0} reseñas)</span>
               </div>
-              <button className="reviews-btn">Reseñas</button>
+              <button className="reviews-btn">Ver reseñas</button>
               <p className="chef-location">📍 {selectedChef.neighborhoodName}</p>
               <p className="chef-description">{selectedChef.description}</p>
-              <button className="share-btn">Compartir chef</button>
+              <button className="share-btn" onClick={handleShareChef}>
+                <span>📤</span>
+                Compartir chef
+              </button>
             </div>
           </div>
 
@@ -51,19 +88,19 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
                 className={`menu-tab ${activeCategory === 'starters' ? 'active' : ''}`}
                 onClick={() => setActiveCategory('starters')}
               >
-                Entradas
+                🥗 Entradas
               </button>
               <button 
                 className={`menu-tab ${activeCategory === 'mainCourses' ? 'active' : ''}`}
                 onClick={() => setActiveCategory('mainCourses')}
               >
-                Platos principales
+                🍽️ Platos principales
               </button>
               <button 
                 className={`menu-tab ${activeCategory === 'desserts' ? 'active' : ''}`}
                 onClick={() => setActiveCategory('desserts')}
               >
-                Postres
+                🍰 Postres
               </button>
             </div>
 
@@ -88,6 +125,16 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
             onOrder={onOrder}
           />
         </>
+      )}
+      
+      {/* Notificación de compartir */}
+      {showShareNotification && (
+        <div className="share-notification">
+          <div className="share-notification-content">
+            <span className="share-notification-icon">✅</span>
+            <span className="share-notification-text">¡URL copiada al portapapeles!</span>
+          </div>
+        </div>
       )}
     </div>
   );
