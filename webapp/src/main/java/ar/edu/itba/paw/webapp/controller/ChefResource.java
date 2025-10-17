@@ -3,19 +3,14 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.dto.*;
-import ar.edu.itba.paw.webapp.form.ChefForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
-import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -192,24 +187,23 @@ public class ChefResource {
         }
         List<Order> listSales;
         // todo Por ahora devolvemos ventas del usuario; la obtención de User real se hará en auth
-        if(status == 1)
-            listSales = orderService.getOrdersFromChefByStatus((Chef) user, 1, page, size);
-        else if(status == 2) {
-            listSales = orderService.getOrdersFromChefByStatus((Chef) user,4,page, size);
-        }
-        else if(status == 3) {
-            listSales = orderService.getOrdersFromChefByStatus((Chef) user,5,page, size);
-        }
-        else if(status == 4) {
-            listSales = orderService.getOrdersFromChefByStatus((Chef) user,3,page, size);
-        }else if(status == 5) {
-            listSales = orderService.getOrdersFromChefByStatus((Chef) user,6,page, size);
-        }
-        else{
+        OrderStatus orderStatus;
+        if(status == 1) {
+            orderStatus = OrderStatus.PENDING_CONFIRMATION;
+        } else if(status == 2) {
+            orderStatus = OrderStatus.PENDING_PAYMENT;
+        } else if(status == 3) {
+            orderStatus = OrderStatus.PAYMENT_MADE;
+        } else if(status == 4) {
+            orderStatus = OrderStatus.REJECTED;
+        } else if(status == 5) {
+            orderStatus = OrderStatus.READY_FOR_PICKUP;
+        } else {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Status not valid")
                     .build();
         }
+        listSales = orderService.getOrdersFromChefByStatus((Chef) user, orderStatus, page, size);
 
         List<SalesDto> sales = listSales.stream().map(s -> SalesDto.fromSale(uriInfo, s)).collect(Collectors.toList());
 

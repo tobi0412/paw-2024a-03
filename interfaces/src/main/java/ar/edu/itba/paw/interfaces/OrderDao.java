@@ -1,11 +1,9 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
-import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 public interface OrderDao {
@@ -17,13 +15,13 @@ public interface OrderDao {
 
     Optional<Order> getOrderById(int id);
 
-    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size);
+    List <Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
 
     List <Order> getCurrentOrders(User user, int page);
 
     boolean currentOrderNextPage(User user, int page);
 
-    boolean nextPage (Chef chef, int status, int page, int size);
+    boolean nextPage (Chef chef, OrderStatus status, int page, int size);
 
     boolean nextPage (User user, int page);
 

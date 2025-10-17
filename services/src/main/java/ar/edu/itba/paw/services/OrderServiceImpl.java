@@ -5,12 +5,10 @@ import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.persistence.Query;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -74,10 +72,7 @@ public class OrderServiceImpl implements OrderService {
         return orderDao.getCantSales(chef);
     }
 
-    private void sendMail( Order order,int status, String baseUrl,Locale locale){
-
-
-
+    private void sendOrderCreatedMail(Order order, String baseUrl, Locale locale){
         List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
         List<String> detailsList= new ArrayList<>();
         for(OrderDetails od : list){
@@ -85,18 +80,7 @@ public class OrderServiceImpl implements OrderService {
         }
         Chef chef = order.getChef();
         User current = order.getUser();
-        switch (status) {
-            case 1 -> emailService.sendOrderEmail(chef.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-            case 2 -> {
-                emailService.sendUserCancelOrderEmail(current.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-                emailService.sendChefCancelOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-            }
-            case 3 -> emailService.sendUserAcceptOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-            case 4 -> emailService.sendChefBilledOrderEmail(chef.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-            case 5 -> emailService.sendUserReadyOrderEmail(current.getEmail(), locale,  chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-            default -> {
-            }
-        }
+        emailService.sendOrderEmail(chef.getEmail(), locale, chef, current, baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
     }
 
     @Transactional (readOnly = true)
@@ -110,7 +94,6 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl,Locale locale) throws IOException {
         int fk = imageService.uploadImage(image);
-        // enviar mail avisando que el pago fue subido
         orderDao.uploadPaymentReceipt(orderId,fk);
         List<OrderDetails> list = orderDetailsService.getOrderDetails(orderId);
         List<String> detailsList= new ArrayList<>();
@@ -170,19 +153,19 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size){
+    public List<Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size){
         return getDetails(orderDao.getOrdersFromChefByStatus(chef,status,page, size));
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page, int size){
+    public List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, OrderStatus status, int page, int size){
         return orderDao.getOrdersFromChefByStatus(chef,status,page, size);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(Chef chef, int status, int page, int size){
+    public boolean nextPage(Chef chef, OrderStatus status, int page, int size){
         return orderDao.nextPage(chef,status,page,size);
     }
 
@@ -209,31 +192,27 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public void finishOrder(int orderId, int code, User user, String baseUrl, Locale locale) {
+    public void finishOrder(int orderId, PaymentMethod paymentMethod, User user, String baseUrl, Locale locale) {
         Order order = getOrderById(orderId).orElse(null);
         if(order != null) {
-            PaymentMethod paymentMethod;
-            if(code == 0){
-                orderDao.finishOrder(orderId,PaymentMethod.CASH,baseUrl,locale);
-            }else{
-                orderDao.finishOrder(orderId,PaymentMethod.TRANSFER,baseUrl,locale);
-            }
+            orderDao.finishOrder(orderId, paymentMethod, baseUrl, locale);
             orderDetailsService.updateStockWhenOrderIsFinished(orderId);
-            sendMail(order, 1, baseUrl, locale);
+            sendOrderCreatedMail(order, baseUrl, locale);
         }
     }
 
     @Transactional (readOnly = false)
     @Override
-    public void updatePaymentStatus(int idOrder, int newStatus, String baseUrl,Locale locale, boolean isChef) {
+    public void updatePaymentStatus(int idOrder, OrderStatus newStatus, String baseUrl,Locale locale, boolean isChef) {
         LOGGER.atDebug().setMessage("Updating payment status for order with ID: {}. New status: {}")
                 .addArgument(idOrder)
                 .addArgument(newStatus)
                 .log();
-        OrderStatus newOrderStatus = OrderStatus.getStatusByCode(newStatus);
-        orderDao.updatePaymentStatus(idOrder, newOrderStatus);
+        orderDao.updatePaymentStatus(idOrder, newStatus);
         Order order = this.getOrderById(idOrder).orElse(null);
-        if(newStatus == 3){
+        
+        // Si se rechaza, devolver el stock
+        if(newStatus == OrderStatus.REJECTED){
             List<OrderDetails> list= orderDetailsService.getOrderDetails(idOrder);
             for(OrderDetails od : list){
                 dishService.increaseStock(od.getDish().getId(),od.getQuantity());
@@ -241,7 +220,6 @@ public class OrderServiceImpl implements OrderService {
         }
 
         if(order != null) {
-//            sendMail(order,newStatus-1,baseUrl,locale);
             List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
             List<String> detailsList= new ArrayList<>();
             for(OrderDetails od : list){
@@ -249,27 +227,28 @@ public class OrderServiceImpl implements OrderService {
             }
             Chef chef = order.getChef();
             User current = order.getUser();
+            
             if(isChef){
                 // Es chef y tengo q mandarle mail al usuario
-                if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
+                if(newStatus == OrderStatus.REJECTED){
                     emailService.sendUserCancelOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
 
-                }else if(newOrderStatus.getCode() == OrderStatus.PENDING_PAYMENT.getCode() || newOrderStatus.getCode() == OrderStatus.PAYMENT_MADE.getCode()){
+                }else if(newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.PAYMENT_MADE){
                     // mail al usuario que la orden fue aceptada
                     emailService.sendUserAcceptOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-                }else if(newOrderStatus.getCode() == OrderStatus.READY_FOR_PICKUP.getCode()){
+                }else if(newStatus == OrderStatus.READY_FOR_PICKUP){
                     // mail al usuario que el pedido esta listo para retirar
                     emailService.sendUserDeliveredOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-                }else if(newOrderStatus.getCode() == OrderStatus.DELIVERED.getCode()){
+                }else if(newStatus == OrderStatus.DELIVERED){
                     // mail al usuario que el pago fue entregado
                     emailService.sendUserReadyOrderEmail(current.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }
             }else{
                 // Es usuario y tengo q mandarle mail al chef
-                if(newOrderStatus.getCode() == OrderStatus.REJECTED.getCode()){
+                if(newStatus == OrderStatus.REJECTED){
                     // mail al chef que la orden fue cancelada
                     emailService.sendChefCancelOrderEmail(chef.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
-                } else if(newOrderStatus.getCode() == OrderStatus.PAYMENT_MADE.getCode()){
+                } else if(newStatus == OrderStatus.PAYMENT_MADE){
                     // mail al chef que el pago fue subido
                     emailService.sendChefBilledOrderEmail(chef.getEmail(),locale,chef,current,baseUrl,detailsList,order.getIdOrder(),order.getPaymentMethod());
                 }

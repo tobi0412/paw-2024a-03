@@ -8,7 +8,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -130,8 +129,8 @@ public class OrderDaoJPA implements OrderDao {
         return query.getResultList();
     }
 
-    private List<Integer> idsQueryBuilder(Chef chef, int status, int page, int size){
-        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND confirmed = true AND fk_code_payment = "+status+" ORDER BY date DESC");
+    private List<Integer> idsQueryBuilder(Chef chef, OrderStatus status, int page, int size){
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND confirmed = true AND fk_code_payment = "+status.getCode()+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * size);
         query.setMaxResults(size);
@@ -144,24 +143,18 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size){
-        StringBuilder stringQuery = new StringBuilder("SELECT Order o WHERE o.id IN " + Order.class + " AND confirmed = true ORDER BY date DESC");
-        Query query = em.createNativeQuery(stringQuery.toString());
-        query.setFirstResult((page - 1) * size);
-        query.setMaxResults(size);
-
-        List<Object> idObjects = query.getResultList();
-
+    public List <Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size){
+        List<Integer> ids = idsQueryBuilder(chef, status, page, size);
+        if(ids.isEmpty()){
+            return new ArrayList<>();
+        }
         TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
-
-        finalQuery.setParameter(1, idObjects.stream()
-                .map(id -> ((Number) id).intValue())
-                .collect(Collectors.toList()));
+        finalQuery.setParameter(1, ids);
         return finalQuery.getResultList();
     }
 
     @Override
-    public boolean nextPage(Chef chef, int status, int page, int size) {
+    public boolean nextPage(Chef chef, OrderStatus status, int page, int size) {
         return !idsQueryBuilder(chef,status,page+1,size).isEmpty();
     }
 

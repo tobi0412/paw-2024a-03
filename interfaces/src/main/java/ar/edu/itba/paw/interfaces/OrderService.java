@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
+import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -10,7 +11,6 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 public interface OrderService {
@@ -30,15 +30,15 @@ public interface OrderService {
 
     List<Order> getFinishedOrdersByUser(User user);
 
-    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page, int size);
+    List <Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
 
     Order getOrderByIdWithDetail(int id);
 
-    void finishOrder(int orderId, int code, User user,String baseUrl, Locale locale);
+    void finishOrder(int orderId, PaymentMethod paymentMethod, User user,String baseUrl, Locale locale);
 
-    List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page, int size);
+    List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, OrderStatus status, int page, int size);
 
-    boolean nextPage (Chef chef, int status, int page, int size);
+    boolean nextPage (Chef chef, OrderStatus status, int page, int size);
 
     boolean nextPage (User user, int page);
 
@@ -48,7 +48,7 @@ public interface OrderService {
 
     Optional<Order> getOrderById(int id);
 
-    void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale, boolean isChef);
+    void updatePaymentStatus (int idOrder, OrderStatus newStatus, String baseUrl,Locale locale, boolean isChef);
 
     void setRated(Order order);
 
