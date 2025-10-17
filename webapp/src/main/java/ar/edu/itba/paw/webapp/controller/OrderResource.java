@@ -66,16 +66,9 @@ public class OrderResource {
         return Response.ok(orderDto).build();
     }
 
-    //todo: check si esto esta bien
-   @GET
-   @Path("/sales/{saleId}")
-   @Produces(MediaType.APPLICATION_JSON)
-   public Response getSaleById(@PathParam("saleId") int saleId) {
-      return getOrderById(saleId);
-   }
 
    @POST
-   @Path("/orders/{orderId}")
+   @Path("/orders/payment/{orderId}")
    @Consumes(CustomMediaType.APPLICATION_ORDERS_UPLOAD_PAYMENT)
    @Produces(MediaType.APPLICATION_JSON)
    public Response updatePayment(@PathParam("orderId") int orderId,@Valid @NotNull UploadPaymentForm uploadPaymentForm) throws IOException {
@@ -91,7 +84,7 @@ public class OrderResource {
 
     //reviews
     @POST
-    @Path("/orders/{orderId}")
+    @Path("/orders/review/{orderId}")
     @Consumes(CustomMediaType.APPLICATION_ORDERS_RATE)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rateOrder(@PathParam("orderId") int orderId, @Valid @NotNull RatingForm ratingForm) {
@@ -111,19 +104,6 @@ public class OrderResource {
         chefService.rateChef(order.getChef(),ratingForm.getRating(), ratingForm.getComment(), user);
         orderService.setRated(order);
 
-        return Response.noContent().build();
-    }
-
-    @POST
-    @Path("/{orderId}/payment-receipt")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public Response uploadReceipt(@PathParam("orderId") int orderId,
-                                  @FormDataParam("image") MultipartFile image) throws IOException {
-        // todo check email
-        Order o = orderService.uploadPaymentReceipt(orderId, image, null, null);
-        if(o == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
         return Response.noContent().build();
     }
 
@@ -149,6 +129,16 @@ public class OrderResource {
         Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile,null, null);
         return getOrderById(orderId);
     }
+
+
+    //todo: check si esto esta bien
+    @GET
+    @Path("/sales/{saleId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getSaleById(@PathParam("saleId") int saleId) {
+        return getOrderById(saleId);
+    }
+
 }
 
 

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/api/user")
+@Path("/api/users")
 public class  UserResource {
 
     public static class EditUserRequest { public String firstName; public String lastName; public String phone; }

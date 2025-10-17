@@ -290,7 +290,7 @@ public class DishResource {
     }
 
     @PATCH
-    @Path("/{id}")
+    @Path("/stock/{id}")
     @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_STOCK)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateDishStock(@PathParam("id") int dishId, @Valid @NotNull StockUpdateForm stockForm) {
@@ -322,7 +322,7 @@ public class DishResource {
     }
 
     @PATCH
-    @Path("/{id}")
+    @Path("/availability/{id}")
     @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_AVAILABILITY)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateDishAvailability(@PathParam("id") int dishId, @Valid @NotNull AvailabilityUpdateForm availabilityForm) {

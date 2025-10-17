@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/api/chef")
+@Path("/api/chefs")
 public class ChefResource {
 
     private final ChefService chefService;
@@ -110,9 +110,9 @@ public class ChefResource {
     }
 
     @GET
-    @Path("/{id}")
+    @Path("/{chefId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("id") int id) {
+    public Response getById(@PathParam("chefId") int id) {
         return chefService.findChefById(id)
                 .map(c -> Response.ok(ChefDto.fromChef(uriInfo, c)).build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());

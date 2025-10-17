@@ -48,6 +48,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
     private JwtAuthorizationFilter jwtAuthorizationFilter;
+    @Autowired
+    private AccessValidator accessValidator;
 
 //    @Autowired
 //    private AccessControl accessControl;
@@ -78,9 +80,38 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
+                // request para todos y todas
                 .antMatchers("/api/categories/**").permitAll()
-                .antMatchers("/api/dishes/**").permitAll()
-                .antMatchers("/api/neighborhoods/**").authenticated()
+                .antMatchers("/api/neighborhoods/**").permitAll()
+                .antMatchers("/api/images/**").permitAll()
+                .antMatchers("/api/payment-methods/**").permitAll()
+                .antMatchers("/api/order-status/**").permitAll()
+                .antMatchers("/api/steps/**").permitAll()
+
+                // algunos que son libres y otros autenticado
+                // CHEFS ENDPOINTS
+                .antMatchers(HttpMethod.GET , "/api/chefs/").permitAll() // todos pueden ver los chefs
+                .antMatchers(HttpMethod.GET , "/api/chefs/{chefId}/**").permitAll() // todos pueden ver el perfil del chef y sus reviews
+                .antMatchers(HttpMethod.GET , "/api/chefs/sales").authenticated() // solo el chef puede ver sus ventas
+                .antMatchers(HttpMethod.POST , "/api/chefs/").authenticated() // para registrarte como chef tenes q estar logeado
+                .antMatchers(HttpMethod.PUT , "/api/chefs/").authenticated() // para editar el chef tenes q estar logeado
+
+                // DISHES ENDPOINTS
+                .antMatchers(HttpMethod.GET ,"/api/dishes/**").permitAll() // todos pueden ver los platos y el detalle
+                .antMatchers(HttpMethod.POST , "/api/dishes/").authenticated() // solo el chef puede crear platos para su perfil
+                .antMatchers(HttpMethod.PATCH , "/api/dishes/stock/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // solo el chef puede editar sus platos
+                .antMatchers(HttpMethod.PATCH , "/api/dishes/availability/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // solo el chef puede editar sus platos
+
+                // ORDERS ENDPOINTS
+                .antMatchers(HttpMethod.GET, "/api/orders/{orderId}/**").access("@accessValidator.orderBelongs(#orderId)") // solo el chef o el usuario dueño del order pueden ver el order
+                .antMatchers(HttpMethod.POST , "/api/orders/payment/{orderId}").access("@accessValidator.orderBelongs(#orderId)")
+                .antMatchers(HttpMethod.POST , "/api/orders/review/{orderId}").access("@accessValidator.orderBelongs(#orderId)")
+                .antMatchers(HttpMethod.POST , "/api/orders/receipt/{orderId}").access("@accessValidator.orderBelongs(#orderId)")
+
+                // USERS ENDPOINTS
+                .antMatchers(HttpMethod.POST, "/api/users/").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/users/**").authenticated()
+
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
                 .and().headers().cacheControl().disable()

@@ -25,7 +25,7 @@ import java.net.URI;
 import java.util.Optional;
 
 @Component
-@Path("/api/chef")
+@Path("/api/chefs")
 public class ChefActionsResource {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ChefActionsResource.class);
