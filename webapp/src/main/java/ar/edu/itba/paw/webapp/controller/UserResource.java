@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.UserCreateForm;
@@ -121,17 +122,15 @@ public class  UserResource {
 
     //orders
     @GET
-    @Path("/{userId}/orders")
+    @Path("/orders")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listByUser(@PathParam("userId") int userId,
+    public Response listByUser(
                                @QueryParam("page") @DefaultValue("1") int page,
                                @QueryParam("size") @DefaultValue("16") final int size) {
-        //todo ver cómo obtenemos el userId
-        if (userId <= 0) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("userId is required").build();
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
         }
-        User user = userService.findById(userId).orElse(null);
-        // Validate pagination parameters
         if (page < 1) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Page number must be greater than 0")

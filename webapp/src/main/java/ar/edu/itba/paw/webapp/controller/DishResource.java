@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.CategoryService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
@@ -37,12 +39,14 @@ public class DishResource {
     private final DishService dishService;
     private final CategoryService categoryService;
     private final UserService userService;
+    private final ChefService chefService;
 
     @Autowired
-    public DishResource(DishService dishService, CategoryService categoryService, UserService userService) {
+    public DishResource(DishService dishService, CategoryService categoryService, UserService userService, ChefService chefService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
         this.userService = userService;
+        this.chefService = chefService;
     }
 
     @Context
@@ -164,12 +168,14 @@ public class DishResource {
                     .build();
         }
         Category cat = opCat.get();
-        
-        // Get chef (hardcoded for now)
-        Optional<User> optionalUser = userService.findById(34);
-        if (optionalUser.isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Invalid userId\"}")
+
+        Chef chef;
+        try {
+            chef = SecurityUtils.getCurrentChef(userService, chefService);
+        }catch (Exception e)
+        {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity("{\"error\": \"User not authenticated as chef\"}")
                     .build();
         }
         
@@ -192,7 +198,7 @@ public class DishResource {
                 price,
                 Step.fromCode(step),
                 imageFile,
-                (Chef) optionalUser.get()
+                chef
         );
         
         if (dish != null) {
@@ -215,9 +221,17 @@ public class DishResource {
 
     @PATCH
     @Path("/{id}")
-    @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE)
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateDish(@PathParam("id") int dishId, @Valid DishUpdateForm updateForm) {
+    public Response updateDish( @PathParam("id") int dishId,
+                                @FormDataParam("name") String name,
+                                @FormDataParam("category") int categoryId,
+                                @FormDataParam("description") String description,
+                                @FormDataParam("stock") int stock,
+                                @FormDataParam("price") double price,
+                                @FormDataParam("step") int stepId,
+                                @FormDataParam("available") boolean available,
+                                @FormDataParam("image") final InputStream imageInputStream) throws IOException {
         try {
             // Verify the dish exists
             Dish dish = dishService.getDishById(dishId).orElse(null);
@@ -228,7 +242,7 @@ public class DishResource {
             }
 
             // Validate and get category (required field)
-            Category category = categoryService.getCategory(updateForm.getCategoryId()).orElse(null);
+            Category category = categoryService.getCategory(categoryId).orElse(null);
             if (category == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid category ID")
@@ -236,28 +250,27 @@ public class DishResource {
             }
             
             // Validate and get step (required field)
-            Step step = Step.fromCode(updateForm.getStepId());
+            Step step = Step.fromCode(stepId);
             if (step == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid step ID. Valid values: 1=ENTRADA, 2=PRINCIPAL, 3=POSTRE")
                         .build();
             }
-            
-            // All fields are required when using the custom media type
-            // Update the dish with all new values
+
+            MultipartFile imageFile = null;
+            if (imageInputStream != null) {
+                byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+                if (imageBytes.length > 0) {
+                    imageFile = new SimpleMultipartFile("image", "dish-image.jpg", "image/jpeg", imageBytes);
+                }
+            }
+
             dishService.updateDish(
-                dishId, 
-                updateForm.getName(), 
-                category, 
-                updateForm.getDescription(), 
-                updateForm.getStock(), 
-                updateForm.getPrice(), 
-                step, 
-                null // Image updates require separate multipart endpoint
+                dishId, name, category, description, stock, price, step,imageFile
             );
             
             // Update availability (required field)
-            dishService.setAvailability(dishId, updateForm.getAvailable());
+            dishService.setAvailability(dishId, available);
 
             // Return the updated dish
             Dish updatedDish = dishService.getDishById(dishId).orElse(null);
@@ -289,8 +302,6 @@ public class DishResource {
                         .build();
             }
 
-            // Update only the stock
-            //TODO: Change to userId=0 as placeholder
             dishService.updateStock( stockForm.getStock(), dishId);
 
             // Return the updated dish

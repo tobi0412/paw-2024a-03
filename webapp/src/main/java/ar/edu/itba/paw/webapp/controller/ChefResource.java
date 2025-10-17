@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -120,18 +121,17 @@ public class ChefResource {
 
     //Sales
     @GET
-    @Path("/{userId}/sales")
+    @Path("/sales")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listByUser(@PathParam("userId") int userId,
+    public Response listByUser(
                                @QueryParam("status") int status,
                                @QueryParam("page") @DefaultValue("1") int page,
                                  @QueryParam("size") @DefaultValue("16") final int size
                                ){
-        //todo ver cómo obtenemos el userId
-        if (userId <= 0) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("userId is required").build();
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
         }
-        User user = userService.findById(userId).orElse(null);
         // Validate pagination parameters
         if (page < 1) {
             return Response.status(Response.Status.BAD_REQUEST)
@@ -139,7 +139,6 @@ public class ChefResource {
                     .build();
         }
         List<Order> listSales;
-        // todo Por ahora devolvemos ventas del usuario; la obtención de User real se hará en auth
         OrderStatus orderStatus;
         if(status == 1) {
             orderStatus = OrderStatus.PENDING_CONFIRMATION;
@@ -200,7 +199,7 @@ public class ChefResource {
     public Response chefRating(@PathParam("chefId") int chefId,
                                @QueryParam("orderBy") @DefaultValue("0") int orderBy,
                                @QueryParam("page") @DefaultValue("1") int page,
-                                 @QueryParam("size") @DefaultValue("10") final int size
+                               @QueryParam("size") @DefaultValue("10") final int size
     ){
         if(page < 1){
             page = 1;

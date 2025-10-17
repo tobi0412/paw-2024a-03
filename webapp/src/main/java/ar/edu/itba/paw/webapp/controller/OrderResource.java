@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.dto.OrderDetailsDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
@@ -98,11 +99,10 @@ public class OrderResource {
             return Response.status(Response.Status.BAD_REQUEST).entity("Rate must be between 1 and 5").build();
         }
 
-        //todo ver bien lo de auth
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        User user = userService.findByMail(auth.getName()).orElse(null);
-        if (user == null) return Response.status(Response.Status.UNAUTHORIZED).build();
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
+        }
 
 
         Order order = orderService.getOrderById(orderId).orElse(null);
@@ -114,7 +114,18 @@ public class OrderResource {
         return Response.noContent().build();
     }
 
-    // todo: falta el upload payment pero viene ligado al subir imagen
+    @POST
+    @Path("/{orderId}/payment-receipt")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    public Response uploadReceipt(@PathParam("orderId") int orderId,
+                                  @FormDataParam("image") MultipartFile image) throws IOException {
+        // todo check email
+        Order o = orderService.uploadPaymentReceipt(orderId, image, null, null);
+        if(o == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        return Response.noContent().build();
+    }
 
     @POST
     @Path("/orders/receipt/{orderId}")
