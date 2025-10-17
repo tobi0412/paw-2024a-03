@@ -8,6 +8,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.UserCreateForm;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -50,6 +51,14 @@ public class  UserResource {
                 .orElse(Response.status(Response.Status.UNAUTHORIZED).build());
     }
 
+    @GET
+    @Path("/{userId}")
+    public Response getUserById(@PathParam("userId") int userId) {
+        return userService.findById(userId)
+                .map(u -> Response.ok(UserDto.fromUser(uriInfo, u)).build())
+                .orElse(Response.status(Response.Status.NOT_FOUND).build());
+    }
+
     //todo: revisar
     @PUT
     @Path("/")
@@ -64,30 +73,32 @@ public class  UserResource {
 
    @POST
    @Path("/")
-   @Consumes(MediaType.APPLICATION_JSON)
+   @Consumes(MediaType.MULTIPART_FORM_DATA)
    @Produces(MediaType.APPLICATION_JSON)
-   public Response create(@Valid UserCreateForm form) {
-       if (form == null) {
-           return Response.status(Response.Status.BAD_REQUEST)
-                   .entity("Request body is required")
+   public Response create(@FormDataParam("firstName") String firstName,
+                          @FormDataParam("lastName") String lastName,
+                          @FormDataParam("email") String email,
+                          @FormDataParam("password") String password,
+                          @FormDataParam("repeatPassword") String repeatPassword,
+                          @FormDataParam("phone") String phone) {
+
+       if (!userService.mailAvailable(email)) {
+           return Response.status(Response.Status.CONFLICT)
+                   .entity("{\"error\": \"Email is already taken\"}")
                    .build();
        }
 
-       // Check if email is available
-       if (!userService.mailAvailable(form.getEmail())) {
-           return Response.status(Response.Status.CONFLICT)
-                   .entity("Email is already taken")
-                   .build();
-       }
+        if(!password.equals(repeatPassword)) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Password and repeat password do not match")
+                    .build();
+        }
+
 
        try {
            // Create the user
            User newUser = userService.register(
-               form.getFirstName(), 
-               form.getLastName(), 
-               form.getEmail(), 
-               form.getPassword(), 
-               form.getPhone()
+               firstName,lastName,email,password,phone
            );
 
            // Create the URI for the created resource

@@ -107,54 +107,7 @@ public class ChefResource {
 
         return responseBuilder.build();
     }
-// no funca
-//    @POST
-//    @Path("/{userId}")
-//    @Consumes(MediaType.APPLICATION_JSON)
-//    @Produces(MediaType.APPLICATION_JSON)
-//    public Response createChef(@PathParam("userId") int userId,@Valid ChefForm chefForm) throws IOException {
-//        if(chefForm == null){
-//            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid chef data").build();
-//        }
-//        Optional<User> optionalUser = userService.findById(userId);
-//        if(optionalUser.isEmpty()){
-//            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid userId").build();
-//        }
-//        Optional<Neighborhood> optionalNeighborhood = neighborhoodService.getNeighborhood(chefForm.getFkNeighborhood());
-//        if(optionalNeighborhood.isEmpty()){
-//            System.out.println("Neighborhood not found: " + chefForm.getFkNeighborhood());
-//            return Response.status(Response.Status.BAD_REQUEST).entity("Invalid neighborhood").build();
-//        }
-//        User user = optionalUser.get();
-//        Neighborhood neighborhood = optionalNeighborhood.get();
-//        Chef chef = chefService.registerChef(
-//                user,
-//                neighborhood,
-//                chefForm.getAddress(),
-//                chefForm.getImage(),
-//                chefForm.getDescription(),
-//                chefForm.isCash(),
-//                chefForm.isTransfer(),
-//                chefForm.getCbu());
-//
-//        if (chef != null) {
-//            // URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(chef.getId())).build();
-//            // return Response.created(location).build();
-//            URI location = uriInfo.getAbsolutePathBuilder().build();
-//
-//            // Create a simple response object with the chef ID and location
-//            String responseBody = String.format("{\"id\": %d, \"location\": \"%s\"}",
-//                    chef.getId(), location.toString());
-//
-//            return Response.created(location)
-//                    .entity(responseBody)
-//                    .build();
-//        } else {
-//            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Failed to create chef").build();
-//        }
-//    }
 
-    //todo revisar tobi
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)

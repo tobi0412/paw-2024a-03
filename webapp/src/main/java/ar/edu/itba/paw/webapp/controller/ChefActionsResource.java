@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import org.apache.commons.io.IOUtils;
@@ -13,8 +14,6 @@ import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -46,11 +45,10 @@ public class ChefActionsResource {
     }
 
     @POST
-    @Path("/{userId}")
+    @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response registerChef(@PathParam("userId") int userId,
-                                 @FormDataParam("image") final InputStream imageInputStream,
+    public Response registerChef(@FormDataParam("image") final InputStream imageInputStream,
                                  @FormDataParam("neighborhoodId") int neighborhoodId,
                                  @FormDataParam("address") String address,
                                  @FormDataParam("description") String description,
@@ -58,22 +56,22 @@ public class ChefActionsResource {
                                  @FormDataParam("transfer") boolean transfer,
                                  @FormDataParam("cbu") String cbu) throws IOException {
         
-        LOGGER.info("registerChef called for userId: {}", userId);
+        // Get the authenticated user from JWT token
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
+        }
 
-        // Get user by ID
-        Optional<User> userOpt = userService.findById(userId);
-        if (!userOpt.isPresent()) {
-            LOGGER.warn("User not found with ID: {}", userId);
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Invalid user ID\"}")
+        if(user.isIsChef()) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity("{\"error\": \"User is already chef\"}")
                     .build();
         }
         
-        User user = userOpt.get();
-        
+        LOGGER.info("registerChef called for userId: {}", user.getFirstName());
+
         // Validate neighborhood
         Optional<Neighborhood> neighborhoodOpt = neighborhoodService.getNeighborhood(neighborhoodId);
-        System.out.println("Neighborhood ID: " + neighborhoodId + ", Found: " + neighborhoodOpt.isPresent());
         if (neighborhoodOpt.isEmpty()) {
             LOGGER.warn("Invalid neighborhood ID: {}", neighborhoodId);
             return Response.status(Response.Status.BAD_REQUEST)
@@ -108,7 +106,7 @@ public class ChefActionsResource {
                     .path(String.valueOf(chef.getId()))
                     .build();
 
-            userService.setIsChef(userId);
+            userService.setIsChef(user.getId());
 
             ChefDto dto = ChefDto.fromChef(uriInfo, chef);
             
@@ -140,11 +138,18 @@ public class ChefActionsResource {
                              @FormDataParam("transfer") boolean transfer,
                              @FormDataParam("cbu") String cbu) throws IOException {
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        User u = userService.findByMail(auth.getName()).orElse(null);
-        if (u == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        Chef chef = (Chef) u;
+        // Get the authenticated chef from JWT token
+        Chef chef;
+        try {
+            chef = SecurityUtils.getCurrentChef(userService, chefService);
+        } catch (SecurityException e) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
+        } catch (ClassCastException e) {
+            return Response.status(Response.Status.FORBIDDEN).entity("{\"error\": \"User is not a chef\"}").build();
+        }
+        if (chef == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"Chef not found\"}").build();
+        }
 
         Chef edited = chefService.editChef(chef.getId(), firstName, lastName, phone, address, description, neighborhoodId, image, cash, transfer, cbu);
         return Response.ok(ChefDto.fromChef(uriInfo, edited)).build();
