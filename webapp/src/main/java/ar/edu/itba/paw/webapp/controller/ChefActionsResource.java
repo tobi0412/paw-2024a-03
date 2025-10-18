@@ -45,10 +45,11 @@ public class ChefActionsResource {
     }
 
     @POST
-    @Path("/")
+    @Path("/{chefId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response registerChef(@FormDataParam("image") final InputStream imageInputStream,
+    public Response registerChef(@PathParam("chefId") int chefId,
+                                 @FormDataParam("image") final InputStream imageInputStream,
                                  @FormDataParam("neighborhoodId") int neighborhoodId,
                                  @FormDataParam("address") String address,
                                  @FormDataParam("description") String description,
@@ -58,7 +59,7 @@ public class ChefActionsResource {
         
         // Get the authenticated user from JWT token
         User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null) {
+        if (user.getId() != chefId) {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
         }
 
@@ -124,10 +125,11 @@ public class ChefActionsResource {
 
     // PUT PARA EDITAR EL CHEF
     @PUT
-    @Path("/")
+    @Path("/{chefId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response editChef(@FormDataParam("image") MultipartFile image,
+    public Response editChef(@PathParam("chefId") int chefId,
+                             @FormDataParam("image") MultipartFile image,
                              @FormDataParam("firstName") String firstName,
                              @FormDataParam("lastName") String lastName,
                              @FormDataParam("phone") String phone,
@@ -147,7 +149,7 @@ public class ChefActionsResource {
         } catch (ClassCastException e) {
             return Response.status(Response.Status.FORBIDDEN).entity("{\"error\": \"User is not a chef\"}").build();
         }
-        if (chef == null) {
+        if (chef == null || chefId != chef.getId()) {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"Chef not found\"}").build();
         }
 

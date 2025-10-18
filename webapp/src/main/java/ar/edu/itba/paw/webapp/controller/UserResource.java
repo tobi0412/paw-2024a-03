@@ -42,15 +42,15 @@ public class  UserResource {
         this.chefService = chefService;
     }
 
-    @GET
-    @Path("/")
-    public Response me() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        return userService.findByMail(auth.getName())
-                .map(u -> Response.ok(UserDto.fromUser(uriInfo, u)).build())
-                .orElse(Response.status(Response.Status.UNAUTHORIZED).build());
-    }
+//    @GET
+//    @Path("/")
+//    public Response me() {
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
+//        return userService.findByMail(auth.getName())
+//                .map(u -> Response.ok(UserDto.fromUser(uriInfo, u)).build())
+//                .orElse(Response.status(Response.Status.UNAUTHORIZED).build());
+//    }
 
     @GET
     @Path("/{userId}")
@@ -60,14 +60,17 @@ public class  UserResource {
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 
-    //todo: revisar
+
     @PUT
-    @Path("/")
-    public Response edit(EditUserRequest req) {
+    @Path("/{userId}")
+    public Response edit(@PathParam("userId") int userId,EditUserRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
         User u = userService.findByMail(auth.getName()).orElse(null);
         if (u == null) return Response.status(Response.Status.UNAUTHORIZED).build();
+        if (u.getId() != userId) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authorized to edit this profile\"}").build();
+        }
         User edited = userService.editUser(u.getId(), req.firstName, req.lastName, req.phone);
         return Response.ok(UserDto.fromUser(uriInfo, edited)).build();
     }
@@ -122,13 +125,13 @@ public class  UserResource {
 
     //orders
     @GET
-    @Path("/orders")
+    @Path("/{userId}/orders")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listByUser(
+    public Response listByUser(@PathParam("userId") int userId,
                                @QueryParam("page") @DefaultValue("1") int page,
                                @QueryParam("size") @DefaultValue("16") final int size) {
         User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null) {
+        if (user == null || user.getId() != userId) {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
         }
         if (page < 1) {
@@ -136,8 +139,6 @@ public class  UserResource {
                     .entity("Page number must be greater than 0")
                     .build();
         }
-
-        // todo Por ahora devolvemos ordenes del usuario; la obtención de User real se hará en auth
         List<Order> listOrders = orderService.getOrders(user, page, size);
 
         List<OrderDto> orders = listOrders.stream().map(o -> OrderDto.fromOrder(uriInfo, o)).collect(Collectors.toList());

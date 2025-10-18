@@ -92,9 +92,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 // CHEFS ENDPOINTS
                 .antMatchers(HttpMethod.GET , "/api/chefs/").permitAll() // todos pueden ver los chefs
                 .antMatchers(HttpMethod.GET , "/api/chefs/{chefId}/**").permitAll() // todos pueden ver el perfil del chef y sus reviews
-                .antMatchers(HttpMethod.GET , "/api/chefs/sales").authenticated() // solo el chef puede ver sus ventas
-                .antMatchers(HttpMethod.POST , "/api/chefs/").authenticated() // para registrarte como chef tenes q estar logeado
-                .antMatchers(HttpMethod.PUT , "/api/chefs/").authenticated() // para editar el chef tenes q estar logeado
+                .antMatchers(HttpMethod.GET , "/api/chefs/{chefId}/sales").access("@accessValidator.userBelongs(#chefId)")//.authenticated() // solo el chef puede ver sus ventas
+                .antMatchers(HttpMethod.POST , "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // para registrarte como chef tenes q estar logeado
+                .antMatchers(HttpMethod.PUT , "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // para editar el chef tenes q estar logeado
 
                 // DISHES ENDPOINTS
                 .antMatchers(HttpMethod.GET ,"/api/dishes/**").permitAll() // todos pueden ver los platos y el detalle
@@ -111,6 +111,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 // USERS ENDPOINTS
                 .antMatchers(HttpMethod.POST, "/api/users/").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/users/**").authenticated()
+                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#chefId)")
 
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())

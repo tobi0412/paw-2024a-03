@@ -73,4 +73,9 @@ public class AccessValidator {
         }
         return false;
     }
+
+    public boolean userBelongs(int idUser){
+        User currentUser = getCurrentUser();
+        return currentUser != null && currentUser.getId() == idUser;
+    }
 }

@@ -121,15 +121,15 @@ public class ChefResource {
 
     //Sales
     @GET
-    @Path("/sales")
+    @Path("/{chefId}/sales")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listByUser(
+    public Response listByUser(@PathParam("chefId") int chefId,
                                @QueryParam("status") int status,
                                @QueryParam("page") @DefaultValue("1") int page,
-                                 @QueryParam("size") @DefaultValue("16") final int size
+                               @QueryParam("size") @DefaultValue("16") final int size
                                ){
         User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null) {
+        if (user == null || user.getId() != chefId) {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
         }
         // Validate pagination parameters
@@ -194,7 +194,7 @@ public class ChefResource {
 
     //reviews
     @GET
-    @Path("{chefId}/reviews")
+    @Path("/{chefId}/reviews")
     @Produces(MediaType.APPLICATION_JSON)
     public Response chefRating(@PathParam("chefId") int chefId,
                                @QueryParam("orderBy") @DefaultValue("0") int orderBy,
