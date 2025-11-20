@@ -72,5 +72,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         response.addHeader("access-token", accessToken);
         response.addHeader("refresh-token", refreshToken);
         response.addHeader("Authorization", "Bearer " + accessToken);
+        response.addHeader("X-User-Id", String.valueOf(userDetails.getUserId()));
     }
 }

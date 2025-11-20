@@ -80,7 +80,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
-                // request para todos y todas
+                
+                // ========== RUTAS PÚBLICAS (sin autenticación) ==========
                 .antMatchers("/api/categories/**").permitAll()
                 .antMatchers("/api/neighborhoods/**").permitAll()
                 .antMatchers("/api/images/**").permitAll()
@@ -88,31 +89,46 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/order-status/**").permitAll()
                 .antMatchers("/api/steps/**").permitAll()
 
-                // algunos que son libres y otros autenticado
-                // CHEFS ENDPOINTS
-                .antMatchers(HttpMethod.GET , "/api/chefs/").permitAll() // todos pueden ver los chefs
-                .antMatchers(HttpMethod.GET , "/api/chefs/{chefId}/**").permitAll() // todos pueden ver el perfil del chef y sus reviews
-                .antMatchers(HttpMethod.GET , "/api/chefs/{chefId}/sales").access("@accessValidator.userBelongs(#chefId)")//.authenticated() // solo el chef puede ver sus ventas
-                .antMatchers(HttpMethod.POST , "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // para registrarte como chef tenes q estar logeado
-                .antMatchers(HttpMethod.PUT , "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // para editar el chef tenes q estar logeado
+                // ========== CHEFS ENDPOINTS ==========
+                // Rutas específicas primero (múltiples segmentos)
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/sales").access("@accessValidator.userBelongs(#chefId)") // solo el chef puede ver sus ventas
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/reviews").permitAll() // todos pueden ver las reviews
+                // Rutas con chefId y métodos que modifican
+                .antMatchers(HttpMethod.POST, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // registrarse como chef
+                .antMatchers(HttpMethod.PUT, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // editar chef
+                // Rutas genéricas GET al final
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}").permitAll() // ver perfil del chef
+                .antMatchers(HttpMethod.GET, "/api/chefs/").permitAll() // listar chefs
+                
+                // ========== DISHES ENDPOINTS ==========
+                // Rutas específicas con path más largo primero
+                .antMatchers(HttpMethod.PATCH, "/api/dishes/stock/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // actualizar stock
+                .antMatchers(HttpMethod.PATCH, "/api/dishes/availability/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // actualizar disponibilidad
+                // Rutas con dishId
+                .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // editar plato completo
+                .antMatchers(HttpMethod.GET, "/api/dishes/{dishId}").permitAll() // ver plato específico
+                // Rutas sin parámetros
+                .antMatchers(HttpMethod.POST, "/api/dishes/").authenticated() // crear plato (requiere ser chef)
+                .antMatchers(HttpMethod.GET, "/api/dishes/").permitAll() // listar platos
+                
+                // ========== ORDERS ENDPOINTS ==========
+                // Rutas específicas POST con múltiples segmentos primero
+                .antMatchers(HttpMethod.POST, "/api/orders/payment/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // subir comprobante de pago
+                .antMatchers(HttpMethod.POST, "/api/orders/review/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // calificar orden
+                .antMatchers(HttpMethod.POST, "/api/orders/receipt/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // subir recibo
+                // GET de órdenes
+                .antMatchers(HttpMethod.GET, "/api/orders/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // ver orden específica
+                .antMatchers(HttpMethod.GET, "/api/sales/{saleId}").access("@accessValidator.orderBelongs(#saleId)") // ver venta (es un alias de orden)
 
-                // DISHES ENDPOINTS
-                .antMatchers(HttpMethod.GET ,"/api/dishes/**").permitAll() // todos pueden ver los platos y el detalle
-                .antMatchers(HttpMethod.POST , "/api/dishes/").authenticated() // solo el chef puede crear platos para su perfil
-                .antMatchers(HttpMethod.PATCH , "/api/dishes/stock/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // solo el chef puede editar sus platos
-                .antMatchers(HttpMethod.PATCH , "/api/dishes/availability/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // solo el chef puede editar sus platos
-
-                // ORDERS ENDPOINTS
-                .antMatchers(HttpMethod.GET, "/api/orders/{orderId}/**").access("@accessValidator.orderBelongs(#orderId)") // solo el chef o el usuario dueño del order pueden ver el order
-                .antMatchers(HttpMethod.POST , "/api/orders/payment/{orderId}").access("@accessValidator.orderBelongs(#orderId)")
-                .antMatchers(HttpMethod.POST , "/api/orders/review/{orderId}").access("@accessValidator.orderBelongs(#orderId)")
-                .antMatchers(HttpMethod.POST , "/api/orders/receipt/{orderId}").access("@accessValidator.orderBelongs(#orderId)")
-
-                // USERS ENDPOINTS
-                .antMatchers(HttpMethod.POST, "/api/users/").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/users/**").authenticated()
-                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#chefId)")
-
+                // ========== USERS ENDPOINTS ==========
+                // Rutas específicas con múltiples segmentos primero
+                .antMatchers(HttpMethod.GET, "/api/users/{userId}/orders").access("@accessValidator.userBelongs(#userId)") // ver órdenes del usuario
+                // Rutas con userId
+                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)") // editar usuario
+                .antMatchers(HttpMethod.GET, "/api/users/{userId}").authenticated() // ver usuario específico
+                // Rutas sin parámetros
+                .antMatchers(HttpMethod.POST, "/api/users/").permitAll() // registro de usuario
+                
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
                 .and().headers().cacheControl().disable()

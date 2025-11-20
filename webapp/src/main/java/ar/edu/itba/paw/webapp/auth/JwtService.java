@@ -74,8 +74,7 @@ public class JwtService {
         claims.put("role", userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList()));
-        //TODO: PONER EL ID
-//        claims.put("userId", userDetails. getUser().getId());
+        claims.put("userId", userDetails.getUserId());
 
         return Jwts.builder()
                 .setClaims(claims)

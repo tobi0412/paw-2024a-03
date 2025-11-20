@@ -42,7 +42,7 @@ public class PawUserDetailsService implements UserDetailsService {
         }else{
             roles.add(new SimpleGrantedAuthority("ROLE_EDITUSERPROFILE"));
         }
-        return new PawUserDetails(user.getEmail(),user.getPassword(), roles);
+        return new PawUserDetails(user.getEmail(), user.getPassword(), user.getId(), roles);
 
     }
 
