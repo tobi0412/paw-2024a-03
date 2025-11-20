@@ -55,7 +55,7 @@ public class DishDaoJPA implements DishDao {
             stringQuery.append(" AND price < ").append(maxPrice);
         }
         if (user != null) {
-            stringQuery.append(" AND fk_user != ").append(user.getId());
+            stringQuery.append(" AND fk_user = ").append(user.getId());
         }
         if (order == -1) {
             stringQuery.append(" ORDER BY d.price DESC ");
@@ -108,7 +108,7 @@ public class DishDaoJPA implements DishDao {
             stringQuery.append(" AND price < ").append(maxPrice);
         }
         if (user != null) {
-            stringQuery.append(" AND fk_user != ").append(user.getId());
+            stringQuery.append(" AND fk_user = ").append(user.getId());
         }
 
         Query query = em.createNativeQuery(stringQuery.toString());

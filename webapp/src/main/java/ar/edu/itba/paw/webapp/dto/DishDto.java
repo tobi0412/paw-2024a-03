@@ -14,6 +14,11 @@ public class DishDto {
     private boolean available;
     private URI self;
     private URI image;
+    private Integer categoryId;
+    private String categoryName;
+    private String step;
+    private Integer chefId;
+    private String chefName;
 
     public static DishDto fromDish(UriInfo uriInfo, Dish dish) {
         DishDto dto = new DishDto();
@@ -32,6 +37,23 @@ public class DishDto {
                     .path("api/images").path(String.valueOf(dish.getFkImage())).build();
         }
         
+        // Add category information
+        if (dish.getCategory() != null) {
+            dto.categoryId = dish.getCategory().getId();
+            dto.categoryName = dish.getCategory().getName();
+        }
+        
+        // Add step information (usando getName() del enum Step para obtener nombre en español)
+        if (dish.getStep() != null) {
+            dto.step = dish.getStep().getName();
+        }
+        
+        // Add chef information
+        if (dish.getChef() != null) {
+            dto.chefId = dish.getChef().getId();
+            dto.chefName = dish.getChef().getFirstName() + " " + dish.getChef().getLastName();
+        }
+        
         return dto;
     }
 
@@ -43,6 +65,11 @@ public class DishDto {
     public boolean isAvailable() { return available; }
     public URI getSelf() { return self; }
     public URI getImage() { return image; }
+    public Integer getCategoryId() { return categoryId; }
+    public String getCategoryName() { return categoryName; }
+    public String getStep() { return step; }
+    public Integer getChefId() { return chefId; }
+    public String getChefName() { return chefName; }
 }
 
 

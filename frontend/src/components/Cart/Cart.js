@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const Cart = ({ cart, onRemoveFromCart, onOrder }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   const getCartTotal = () => {
     return cart.reduce((total, item) => total + (item.dish.price * item.quantity), 0);
   };
@@ -18,28 +20,76 @@ const Cart = ({ cart, onRemoveFromCart, onOrder }) => {
     return null;
   }
 
+  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+
   return (
-    <div className="cart-sidebar">
-      <h3>Mi carrito</h3>
-      {cart.map((item) => (
-        <div key={item.dish.id} className="cart-item">
-          <div className="cart-item-info">
-            <div className="cart-item-name">{item.dish.name}</div>
-            <div className="cart-item-quantity">Cantidad: {item.quantity}</div>
+    <>
+      {/* Botón flotante del carrito */}
+      <button 
+        className="cart-toggle-btn"
+        onClick={() => setIsExpanded(!isExpanded)}
+        aria-label="Ver carrito"
+      >
+        <div className="cart-toggle-content">
+          <span className="cart-icon">🛒</span>
+          <div className="cart-toggle-info">
+            <span className="cart-badge">{totalItems}</span>
+            <span className="cart-toggle-total">{formatPrice(getCartTotal())}</span>
           </div>
-          <div className="cart-item-price">
-            {formatPrice(item.dish.price * item.quantity)}
-          </div>
-          <button onClick={() => onRemoveFromCart(item.dish.id)}>×</button>
         </div>
-      ))}
-      <div className="cart-total">
-        <strong>Total: {formatPrice(getCartTotal())}</strong>
-      </div>
-      <button className="order-btn" onClick={onOrder}>
-        Realizar pedido
       </button>
-    </div>
+
+      {/* Overlay cuando está expandido */}
+      {isExpanded && (
+        <div 
+          className="cart-overlay"
+          onClick={() => setIsExpanded(false)}
+        />
+      )}
+
+      {/* Panel del carrito */}
+      <div className={`cart-sidebar ${isExpanded ? 'expanded' : ''}`}>
+        <div className="cart-header">
+          <h3>Mi carrito</h3>
+          <button 
+            className="cart-close-btn"
+            onClick={() => setIsExpanded(false)}
+            aria-label="Cerrar carrito"
+          >
+            ×
+          </button>
+        </div>
+        
+        {/* Contenido scrolleable */}
+        <div className="cart-content">
+          {cart.map((item) => (
+            <div key={item.dish.id} className="cart-item">
+              <div className="cart-item-info">
+                <div className="cart-item-name">{item.dish.name}</div>
+                <div className="cart-item-quantity">Cantidad: {item.quantity}</div>
+              </div>
+              <div className="cart-item-price">
+                {formatPrice(item.dish.price * item.quantity)}
+              </div>
+              <button 
+                className="cart-item-remove"
+                onClick={() => onRemoveFromCart(item.dish.id)}
+                aria-label="Eliminar del carrito"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="cart-total">
+          <strong>Total: {formatPrice(getCartTotal())}</strong>
+        </div>
+        <button className="order-btn" onClick={onOrder}>
+          Realizar pedido
+        </button>
+      </div>
+    </>
   );
 };
 

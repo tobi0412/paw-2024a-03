@@ -44,6 +44,14 @@ const ChefCard = ({ chef, onChefClick }) => {
           <span className="rating-value">({formatRating(chef?.rating)})</span>
           <span className="rating-count">({chef?.ratingQty || 0})</span>
         </div>
+        {chef?.dishCount !== undefined && (
+          <div className="chef-dish-count">
+            <span className="dish-count-icon">🍽️</span>
+            <span className="dish-count-text">
+              {chef.dishCount} {chef.dishCount === 1 ? 'plato' : 'platos'}
+            </span>
+          </div>
+        )}
         <div className="chef-payment">
           {chef?.cash && (
             <span className="payment-method">💵 Efectivo</span>

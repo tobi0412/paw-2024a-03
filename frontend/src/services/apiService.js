@@ -30,15 +30,47 @@ apiClient.interceptors.response.use(
     // Verificar si recibimos nuevos tokens en la respuesta
     const newAccessToken = response.headers['access-token'];
     const newRefreshToken = response.headers['refresh-token'];
+    const userIdFromHeader = response.headers['x-user-id'];
     
     if (newAccessToken || newRefreshToken) {
       // Actualizar tokens en el servicio de autenticación
       const currentUser = authService.getCurrentUser();
-      if (currentUser) {
+      
+      // Si tenemos userId en el header y el usuario no lo tiene, actualizarlo
+      if (userIdFromHeader && (!currentUser || !currentUser.id)) {
+        const userId = parseInt(userIdFromHeader);
+        if (!currentUser) {
+          // Crear objeto usuario básico con el userId
+          authService.setAuthData(
+            { id: userId, name: '', email: '' },
+            newAccessToken || authService.getAccessToken(),
+            newRefreshToken || authService.getRefreshToken()
+          );
+        } else {
+          // Actualizar el userId si no lo tiene
+          currentUser.id = userId;
+          authService.setAuthData(
+            currentUser,
+            newAccessToken || authService.getAccessToken(),
+            newRefreshToken || authService.getRefreshToken()
+          );
+        }
+      } else if (currentUser) {
         authService.setAuthData(
           currentUser,
           newAccessToken || authService.getAccessToken(),
           newRefreshToken || authService.getRefreshToken()
+        );
+      }
+    } else if (userIdFromHeader) {
+      // Si recibimos userId en el header, actualizar el usuario si no lo tiene
+      const currentUser = authService.getCurrentUser();
+      if (currentUser && !currentUser.id) {
+        currentUser.id = parseInt(userIdFromHeader);
+        authService.setAuthData(
+          currentUser,
+          authService.getAccessToken(),
+          authService.getRefreshToken()
         );
       }
     }
@@ -85,7 +117,8 @@ export const apiService = {
   },
 
   async getDishesByChef(chefId) {
-    const response = await apiClient.get(`/dishes?chefId=${chefId}`);
+    // Obtener todos los platos del chef sin paginación (size=100 para asegurar que se obtengan todos)
+    const response = await apiClient.get(`/dishes?chefId=${chefId}&size=100`);
     return response.data;
   },
 
@@ -96,12 +129,12 @@ export const apiService = {
 
   // Métodos para chefs
   async getChefs(page = 1, size = 10) {
-    const response = await apiClient.get(`/chef/?page=${page}&size=${size}`);
+    const response = await apiClient.get(`/chefs/?page=${page}&size=${size}`);
     return response.data;
   },
 
   async getChefById(chefId) {
-    const response = await apiClient.get(`/chef/${chefId}`);
+    const response = await apiClient.get(`/chefs/${chefId}`);
     return response.data;
   },
 
@@ -119,29 +152,124 @@ export const apiService = {
 
   // Métodos de autenticación
   async signup(userData) {
-    const response = await apiClient.post('/user', userData);
+    const formData = new FormData();
+    formData.append('firstName', userData.firstName);
+    formData.append('lastName', userData.lastName);
+    formData.append('email', userData.email);
+    formData.append('phone', userData.phone);
+    formData.append('password', userData.password);
+    formData.append('repeatPassword', userData.repeatPassword);
+    
+    const response = await apiClient.post('/users/', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
     return response.data;
   },
 
   async getCurrentUser() {
-    const response = await apiClient.get('/user');
+    const currentUser = authService.getCurrentUser();
+    let userId = null;
+    
+    // Intentar obtener userId del objeto usuario
+    if (currentUser && currentUser.id) {
+      userId = currentUser.id;
+    } else {
+      // Intentar obtener userId del token
+      const accessToken = authService.getAccessToken();
+      if (accessToken) {
+        userId = authService.getUserIdFromToken(accessToken);
+      }
+    }
+    
+    if (!userId) {
+      throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
+    }
+    
+    const response = await apiClient.get(`/users/${userId}`);
+    
+    // Si el usuario no tenía id, actualizarlo después de obtener los datos
+    if (currentUser && !currentUser.id && response.data && response.data.id) {
+      currentUser.id = response.data.id;
+      authService.setAuthData(
+        currentUser,
+        authService.getAccessToken(),
+        authService.getRefreshToken()
+      );
+    }
+    
     return response.data;
   },
 
   // Método para obtener datos completos del chef actual
   async getCurrentChef() {
-    const response = await apiClient.get('/chef/');
+    const currentUser = authService.getCurrentUser();
+    let userId = null;
+    
+    // Intentar obtener userId del objeto usuario
+    if (currentUser && currentUser.id) {
+      userId = currentUser.id;
+    } else {
+      // Intentar obtener userId del token
+      const accessToken = authService.getAccessToken();
+      if (accessToken) {
+        userId = authService.getUserIdFromToken(accessToken);
+      }
+    }
+    
+    if (!userId) {
+      throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
+    }
+    
+    const response = await apiClient.get(`/chefs/${userId}`);
     return response.data;
   },
 
   // Método para editar perfil de usuario
   async editUser(userData) {
-    const response = await apiClient.put('/user/', userData);
+    const currentUser = authService.getCurrentUser();
+    let userId = null;
+    
+    // Intentar obtener userId del objeto usuario
+    if (currentUser && currentUser.id) {
+      userId = currentUser.id;
+    } else {
+      // Intentar obtener userId del token
+      const accessToken = authService.getAccessToken();
+      if (accessToken) {
+        userId = authService.getUserIdFromToken(accessToken);
+      }
+    }
+    
+    if (!userId) {
+      throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
+    }
+    
+    const response = await apiClient.put(`/users/${userId}`, userData);
     return response.data;
   },
 
   // Método para editar perfil de chef
   async editChef(chefData) {
+    const currentUser = authService.getCurrentUser();
+    let userId = null;
+    
+    // Intentar obtener userId del objeto usuario
+    if (currentUser && currentUser.id) {
+      userId = currentUser.id;
+    } else {
+      // Intentar obtener userId del token
+      const accessToken = authService.getAccessToken();
+      if (accessToken) {
+        userId = authService.getUserIdFromToken(accessToken);
+      }
+    }
+    
+    if (!userId) {
+      throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
+    }
+    
     const formData = new FormData();
     
     // Agregar campos del chef
@@ -164,7 +292,7 @@ export const apiService = {
       formData.append('image', chefData.image);
     }
 
-    const response = await apiClient.put('/chef/', formData, {
+    const response = await apiClient.put(`/chefs/${userId}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -193,7 +321,7 @@ export const apiService = {
       formData.append('image', chefData.image);
     }
 
-    const response = await apiClient.post(`/chef/${userId}`, formData, {
+    const response = await apiClient.post(`/chefs/${userId}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }

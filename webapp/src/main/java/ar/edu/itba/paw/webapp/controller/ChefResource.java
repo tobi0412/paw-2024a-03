@@ -20,26 +20,28 @@ import java.util.stream.Collectors;
 public class ChefResource {
 
     private static final int CACHE_MAX_AGE = 300; // 5 minutos para listas y detalles
-    
+
     private final ChefService chefService;
     private final OrderService orderService;
     private final UserService userService;
     private final ReviewService reviewService;
     private final NeighborhoodService neighborhoodService;
     private final CategoryService categoryService;
+    private final DishService dishService;
 
     @Context
     private UriInfo uriInfo;
 
 
     @Autowired
-    public ChefResource(ChefService chefService, OrderService orderService, UserService userService, ReviewService reviewService, NeighborhoodService neighborhoodService, CategoryService categoryService) {
+    public ChefResource(ChefService chefService, OrderService orderService, UserService userService, ReviewService reviewService, NeighborhoodService neighborhoodService, CategoryService categoryService, DishService dishService) {
         this.chefService = chefService;
         this.orderService = orderService;
         this.userService = userService;
         this.reviewService = reviewService;
         this.neighborhoodService = neighborhoodService;
         this.categoryService = categoryService;
+        this.dishService = dishService;
     }
 
     @GET
@@ -78,13 +80,13 @@ public class ChefResource {
 
         // Get chefs with pagination
         List<Chef> chefs = chefService.getChefs(cat, neigh, null, page, size, order, minRating);
-        
+
         // Cache condicional: generar ETag basado en los chefs
-        String etagValue = CacheUtils.buildEtagForList(chefs, 
-                (c1, c2) -> Integer.compare(c1.getId(), c2.getId()), 
+        String etagValue = CacheUtils.buildEtagForList(chefs,
+                (c1, c2) -> Integer.compare(c1.getId(), c2.getId()),
                 "chefs-page" + page);
         EntityTag etag = new EntityTag(etagValue);
-        
+
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
@@ -92,8 +94,14 @@ public class ChefResource {
                     .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                     .build();
         }
-        
-        List<ChefDto> dto = chefs.stream().map(c -> ChefDto.fromChef(uriInfo, c)).collect(Collectors.toList());
+
+        List<ChefDto> dto = chefs.stream().map(c -> {
+            ChefDto chefDto = ChefDto.fromChef(uriInfo, c);
+            // Count dishes for this chef (only active and not deleted)
+            int dishCount = dishService.getDishByUser(c, null).size();
+            chefDto.setDishCount(dishCount);
+            return chefDto;
+        }).collect(Collectors.toList());
 
         // Get total count for pagination metadata
         long totalElements = chefService.getTotalCount(cat, neigh, null, minRating);
@@ -137,17 +145,17 @@ public class ChefResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("chefId") int id, @Context Request request) {
         java.util.Optional<Chef> chefOpt = chefService.findChefById(id);
-        
+
         if (chefOpt.isEmpty()) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        
+
         Chef chef = chefOpt.get();
-        
+
         // Cache condicional: generar ETag basado en el chef
         String etagValue = CacheUtils.buildEtagForObject(chef, "chef-" + id);
         EntityTag etag = new EntityTag(etagValue);
-        
+
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
@@ -155,9 +163,15 @@ public class ChefResource {
                     .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                     .build();
         }
+
+        // Crear ChefDto y contar platos
+        ChefDto chefDto = ChefDto.fromChef(uriInfo, chef);
+        // Count dishes for this chef (only active and not deleted)
+        int dishCount = dishService.getDishByUser(chef, null).size();
+        chefDto.setDishCount(dishCount);
         
         // Retornar el chef con headers de cache
-        return Response.ok(ChefDto.fromChef(uriInfo, chef))
+        return Response.ok(chefDto)
                 .tag(etag)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                 .build();
@@ -257,13 +271,13 @@ public class ChefResource {
 
         // Get reviews with pagination
         List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy,page, size);
-        
+
         // Cache condicional: generar ETag basado en las reviews
-        String etagValue = CacheUtils.buildEtagForList(reviews, 
-                (r1, r2) -> Integer.compare(r1.getReviewId(), r2.getReviewId()), 
+        String etagValue = CacheUtils.buildEtagForList(reviews,
+                (r1, r2) -> Integer.compare(r1.getReviewId(), r2.getReviewId()),
                 "reviews-chef" + chefId + "-page" + page);
         EntityTag etag = new EntityTag(etagValue);
-        
+
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
@@ -271,7 +285,7 @@ public class ChefResource {
                     .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                     .build();
         }
-        
+
         List<ReviewDto> dto = reviews.stream().map(r -> ReviewDto.fromReview(uriInfo, r)).collect(Collectors.toList());
 
         // Get total count for pagination metadata

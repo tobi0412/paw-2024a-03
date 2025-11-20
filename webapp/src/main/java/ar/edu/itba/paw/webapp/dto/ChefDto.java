@@ -23,6 +23,7 @@ public class ChefDto {
     private String cbu;
     private Double rating;
     private int ratingQty;
+    private int dishCount;
 
     public static ChefDto fromChef(Chef c) {
         ChefDto dto = new ChefDto();
@@ -79,6 +80,8 @@ public class ChefDto {
     public String getCbu() { return cbu; }
     public Double getRating() { return rating; }
     public int getRatingQty() { return ratingQty; }
+    public int getDishCount() { return dishCount; }
+    public void setDishCount(int dishCount) { this.dishCount = dishCount; }
 }
 
 

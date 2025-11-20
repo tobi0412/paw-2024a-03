@@ -24,7 +24,7 @@ const App = () => {
   const [currentView, setCurrentView] = useState('dishes');
   const [selectedChef, setSelectedChef] = useState(null);
   const [selectedDish, setSelectedDish] = useState(null);
-  const [chefMenu, setChefMenu] = useState({ starters: [], mainCourses: [], desserts: [] });
+  const [chefMenu, setChefMenu] = useState({ entrada: [], principal: [], postre: [] });
   const [cart, setCart] = useState([]);
   const [dishes, setDishes] = useState([]);
   const [chefs, setChefs] = useState([]);
@@ -99,7 +99,7 @@ const App = () => {
       setLoading(true);
       const response = await apiService.request({
         method: 'GET',
-        url: `/chef/?page=${page}&size=${pageSize}`
+        url: `/chefs/?page=${page}&size=${pageSize}`
       });
       
       setChefs(response.data);
@@ -160,12 +160,13 @@ const App = () => {
       // Obtener platos del chef (usando el endpoint de platos con filtro)
       const dishes = await apiService.getDishesByChef(chefId);
       
-      // Organizar platos por categorías
+      // Organizar platos por steps (las columnas principales)
       const menu = {
-        starters: dishes.filter(dish => dish.step === 'ENTRADA'),
-        mainCourses: dishes.filter(dish => dish.step === 'PRINCIPAL'),
-        desserts: dishes.filter(dish => dish.step === 'POSTRE')
+        entrada: dishes.filter(dish => dish.step === 'Entrada'),
+        principal: dishes.filter(dish => dish.step === 'Plato principal'),
+        postre: dishes.filter(dish => dish.step === 'Postre')
       };
+      
       setChefMenu(menu);
       setError(null);
     } catch (err) {

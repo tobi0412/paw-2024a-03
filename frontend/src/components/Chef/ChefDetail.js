@@ -1,19 +1,73 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
 
 const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCart, onOrder }) => {
-  const [activeCategory, setActiveCategory] = useState('starters');
+  const [activeStep, setActiveStep] = useState('entrada');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [showShareNotification, setShowShareNotification] = useState(false);
 
-  const getCategoryTitle = () => {
-    switch (activeCategory) {
-      case 'starters': return 'Entradas';
-      case 'mainCourses': return 'Platos principales';
-      case 'desserts': return 'Postres';
-      default: return 'Entradas';
+  // Obtener las categorías únicas de los platos del step activo
+  const availableCategories = useMemo(() => {
+    const dishes = chefMenu[activeStep] || [];
+    const categoriesSet = new Set(dishes.map(dish => dish.categoryName).filter(Boolean));
+    return Array.from(categoriesSet).sort();
+  }, [chefMenu, activeStep]);
+
+  // Filtrar platos por step y categoría
+  const filteredDishes = useMemo(() => {
+    const dishes = chefMenu[activeStep] || [];
+    if (selectedCategory === 'all') {
+      return dishes;
     }
+    return dishes.filter(dish => dish.categoryName === selectedCategory);
+  }, [chefMenu, activeStep, selectedCategory]);
+
+  // Cuando cambia el step, resetear el filtro de categoría
+  React.useEffect(() => {
+    setSelectedCategory('all');
+  }, [activeStep]);
+
+  const getCategoryEmoji = (categoryName) => {
+    const emojiMap = {
+      'Milanesas': '🍗',
+      'Sandwich': '🥪',
+      'Pastas': '🍝',
+      'Pizza': '🍕',
+      'Sushi': '🍣',
+      'Tarta': '🥧',
+      'Empanadas': '🥟',
+      'Carnes': '🥩',
+      'Ensaladas': '🥗',
+      'Pescados': '🐟',
+      'Sopas': '🍲',
+      'Pollo': '🍗',
+      'Vegetariano': '🥬',
+      'Celíaco': '🌾',
+      'Mexicana': '🌮',
+      'Asiática': '🍜',
+      'Otros': '🍽️'
+    };
+    return emojiMap[categoryName] || '🍽️';
+  };
+
+  const getStepTitle = (step) => {
+    const stepTitles = {
+      entrada: 'Entradas',
+      principal: 'Platos Principales',
+      postre: 'Postres'
+    };
+    return stepTitles[step] || step;
+  };
+
+  const getStepEmoji = (step) => {
+    const stepEmojis = {
+      entrada: '🥗',
+      principal: '🍽️',
+      postre: '🍰'
+    };
+    return stepEmojis[step] || '🍽️';
   };
 
   const getRatingStars = (rating) => {
@@ -54,76 +108,131 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
     <div className="chef-detail-container">
       {selectedChef && (
         <>
-          {/* Sidebar del chef */}
-          <div className="chef-sidebar">
-            <div className="chef-profile">
+          {/* Header del chef - información arriba centrada */}
+          <div className="chef-header">
+            <div className="chef-header-content">
               <div className="chef-avatar">
                 <ChefImage 
                   chef={selectedChef} 
                   style={{ fontSize: '3rem' }}
                 />
               </div>
-              <h2>{selectedChef.firstName} {selectedChef.lastName}</h2>
-              <div className="chef-rating">
-                <span className="rating-stars">
-                  {getRatingStars(selectedChef.rating)}
-                </span>
-                <span className="rating-value">({formatRating(selectedChef.rating)})</span>
-                <span className="rating-count">({selectedChef.ratingQty || 0} reseñas)</span>
+              <div className="chef-info-main">
+                <h2>{selectedChef.firstName} {selectedChef.lastName}</h2>
+                <p className="chef-location">📍 {selectedChef.neighborhoodName}</p>
+                <div className="chef-rating">
+                  <span className="rating-stars">
+                    {getRatingStars(selectedChef.rating)}
+                  </span>
+                  <span className="rating-value">({formatRating(selectedChef.rating)})</span>
+                  <span className="rating-count">({selectedChef.ratingQty || 0} reseñas)</span>
+                </div>
               </div>
-              <button className="reviews-btn">Ver reseñas</button>
-              <p className="chef-location">📍 {selectedChef.neighborhoodName}</p>
-              <p className="chef-description">{selectedChef.description}</p>
-              <button className="share-btn" onClick={handleShareChef}>
-                <span>📤</span>
-                Compartir chef
-              </button>
+              <div className="chef-info-secondary">
+                <p className="chef-description">{selectedChef.description}</p>
+              </div>
+              <div className="chef-actions">
+                <button className="reviews-btn">Ver reseñas</button>
+                <button className="share-btn" onClick={handleShareChef}>
+                  <span>📤</span>
+                  Compartir chef
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Contenido principal del menú */}
-          <div className="menu-content">
+          {/* Contenido principal - platos y carrito */}
+          <div className="chef-main-content">
+            {/* Sección de menú */}
+            <div className="menu-content">
+            {/* Tabs de Steps (Entrada, Principal, Postre) */}
             <div className="menu-tabs">
               <button 
-                className={`menu-tab ${activeCategory === 'starters' ? 'active' : ''}`}
-                onClick={() => setActiveCategory('starters')}
+                className={`menu-tab ${activeStep === 'entrada' ? 'active' : ''}`}
+                onClick={() => setActiveStep('entrada')}
               >
-                🥗 Entradas
+                {getStepEmoji('entrada')} Entradas
+                {chefMenu.entrada?.length > 0 && (
+                  <span className="tab-count">{chefMenu.entrada.length}</span>
+                )}
               </button>
               <button 
-                className={`menu-tab ${activeCategory === 'mainCourses' ? 'active' : ''}`}
-                onClick={() => setActiveCategory('mainCourses')}
+                className={`menu-tab ${activeStep === 'principal' ? 'active' : ''}`}
+                onClick={() => setActiveStep('principal')}
               >
-                🍽️ Platos principales
+                {getStepEmoji('principal')} Platos Principales
+                {chefMenu.principal?.length > 0 && (
+                  <span className="tab-count">{chefMenu.principal.length}</span>
+                )}
               </button>
               <button 
-                className={`menu-tab ${activeCategory === 'desserts' ? 'active' : ''}`}
-                onClick={() => setActiveCategory('desserts')}
+                className={`menu-tab ${activeStep === 'postre' ? 'active' : ''}`}
+                onClick={() => setActiveStep('postre')}
               >
-                🍰 Postres
+                {getStepEmoji('postre')} Postres
+                {chefMenu.postre?.length > 0 && (
+                  <span className="tab-count">{chefMenu.postre.length}</span>
+                )}
               </button>
             </div>
 
-            <div className="menu-section">
-              <h3>{getCategoryTitle()}</h3>
-              <div className="dishes-grid">
-                {chefMenu[activeCategory]?.map((dish) => (
-                  <DishCard 
-                    key={dish.id} 
-                    dish={dish} 
-                    onAddToCart={onAddToCart}
-                  />
+            {/* Filtros de Categorías */}
+            {availableCategories.length > 0 && (
+              <div className="category-filters">
+                <button
+                  className={`category-filter ${selectedCategory === 'all' ? 'active' : ''}`}
+                  onClick={() => setSelectedCategory('all')}
+                >
+                  Todas
+                </button>
+                {availableCategories.map((category) => (
+                  <button
+                    key={category}
+                    className={`category-filter ${selectedCategory === category ? 'active' : ''}`}
+                    onClick={() => setSelectedCategory(category)}
+                  >
+                    {getCategoryEmoji(category)} {category}
+                  </button>
                 ))}
               </div>
-            </div>
-          </div>
+            )}
 
-          {/* Carrito */}
-          <Cart 
-            cart={cart}
-            onRemoveFromCart={onRemoveFromCart}
-            onOrder={onOrder}
-          />
+            {/* Sección de platos */}
+            <div className="menu-section">
+              <h3>{getStepEmoji(activeStep)} {getStepTitle(activeStep)}</h3>
+              {selectedCategory !== 'all' && (
+                <p className="filter-indicator">
+                  Mostrando: {getCategoryEmoji(selectedCategory)} {selectedCategory}
+                </p>
+              )}
+              <div className="dishes-grid">
+                {filteredDishes.length > 0 ? (
+                  filteredDishes.map((dish) => (
+                    <DishCard 
+                      key={dish.id} 
+                      dish={dish} 
+                      onAddToCart={onAddToCart}
+                    />
+                  ))
+                ) : (
+                  <p className="no-dishes">
+                    {selectedCategory === 'all' 
+                      ? `No hay ${getStepTitle(activeStep).toLowerCase()} disponibles`
+                      : `No hay platos de ${selectedCategory} en ${getStepTitle(activeStep).toLowerCase()}`
+                    }
+                  </p>
+                )}
+              </div>
+            </div>
+            </div>
+
+            {/* Carrito */}
+            <Cart 
+              cart={cart}
+              onRemoveFromCart={onRemoveFromCart}
+              onOrder={onOrder}
+            />
+          </div>
         </>
       )}
       

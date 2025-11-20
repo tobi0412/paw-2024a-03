@@ -101,6 +101,48 @@ class AuthService {
     return this.user;
   }
 
+  // Decodificar JWT para obtener el userId
+  getUserIdFromToken(token) {
+    if (!token) return null;
+    try {
+      // Verificar que el token tenga el formato correcto (3 partes separadas por puntos)
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        console.warn('Token no tiene el formato JWT correcto');
+        return null;
+      }
+      
+      const base64Url = parts[1];
+      if (!base64Url) {
+        return null;
+      }
+      
+      // Decodificar base64url
+      let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      // Agregar padding si es necesario
+      while (base64.length % 4) {
+        base64 += '=';
+      }
+      
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+          })
+          .join('')
+      );
+      
+      const decoded = JSON.parse(jsonPayload);
+      
+      // El backend usa "userId" en los claims del JWT
+      return decoded.userId || null;
+    } catch (error) {
+      console.error('Error decodificando token:', error);
+      return null;
+    }
+  }
+
   // Establecer datos de autenticación
   setAuthData(user, accessToken, refreshToken) {
     this.user = user;
@@ -130,15 +172,95 @@ class AuthService {
 
       const accessToken = response.headers.get('access-token');
       const refreshToken = response.headers.get('refresh-token');
+      const userIdFromHeader = response.headers.get('x-user-id');
       
-      // Obtener información del usuario usando el endpoint /api/user
+      // Intentar obtener userId del header primero, luego del token
+      let userId = null;
+      if (userIdFromHeader) {
+        userId = parseInt(userIdFromHeader);
+      } else {
+        userId = this.getUserIdFromToken(accessToken);
+      }
+      
+      if (!userId) {
+        // Si no podemos obtener el userId, intentar hacer una petición para obtenerlo
+        // usando el token directamente
+        console.warn('No se pudo obtener el userId del header ni del token, intentando obtenerlo del servidor...');
+        // Continuar sin userId por ahora, se obtendrá en la siguiente petición
+      }
+      
+      // Obtener información del usuario usando el endpoint /api/users/{userId}
       // Temporalmente establecer el token para la petición
       const originalToken = this.accessToken;
       this.accessToken = accessToken;
       
       try {
-        const { apiService } = await import('./apiService');
-        const userData = await apiService.getCurrentUser();
+        let userData;
+        
+        if (userId) {
+          // Si tenemos userId, obtener los datos del usuario
+          const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json',
+            }
+          });
+
+          if (!userResponse.ok) {
+            throw new Error('Error al obtener información del usuario');
+          }
+
+          userData = await userResponse.json();
+        } else {
+          // Si no tenemos userId, intentar obtenerlo del token después de la petición
+          // Hacer una petición simple para obtener el userId del header
+          const testResponse = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json',
+            }
+          });
+          
+          const userIdFromResponse = testResponse.headers.get('x-user-id');
+          if (userIdFromResponse) {
+            userId = parseInt(userIdFromResponse);
+            const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
+              method: 'GET',
+              headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json',
+              }
+            });
+            
+            if (userResponse.ok) {
+              userData = await userResponse.json();
+            } else {
+              throw new Error('Error al obtener información del usuario');
+            }
+          } else {
+            // Último intento: decodificar el token
+            userId = this.getUserIdFromToken(accessToken);
+            if (userId) {
+              const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
+                method: 'GET',
+                headers: {
+                  'Authorization': `Bearer ${accessToken}`,
+                  'Content-Type': 'application/json',
+                }
+              });
+              
+              if (userResponse.ok) {
+                userData = await userResponse.json();
+              } else {
+                throw new Error('Error al obtener información del usuario');
+              }
+            } else {
+              throw new Error('No se pudo obtener el ID del usuario');
+            }
+          }
+        }
         
         // Construir el objeto usuario con el formato correcto
         const user = {
@@ -152,7 +274,8 @@ class AuthService {
       } catch (userError) {
         // Restaurar token original
         this.accessToken = originalToken;
-        throw new Error('Error al obtener información del usuario');
+        console.error('Error obteniendo información del usuario:', userError);
+        throw new Error(userError.message || 'Error al obtener información del usuario');
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -163,19 +286,18 @@ class AuthService {
   // Registro de usuario
   async signup(userData) {
     try {
-      const response = await fetch(`${this.baseURL}/user`, {
+      // El backend espera multipart/form-data
+      const formData = new FormData();
+      formData.append('firstName', userData.firstName);
+      formData.append('lastName', userData.lastName);
+      formData.append('email', userData.email);
+      formData.append('phone', userData.phone);
+      formData.append('password', userData.password);
+      formData.append('repeatPassword', userData.repeatPassword);
+
+      const response = await fetch(`${this.baseURL}/users/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName: userData.firstName,
-          lastName: userData.lastName,
-          email: userData.email,
-          phone: userData.phone,
-          password: userData.password,
-          repeatPassword: userData.repeatPassword
-        })
+        body: formData
       });
 
       if (!response.ok) {
@@ -224,9 +346,9 @@ class AuthService {
       }
 
       // Actualizar información del usuario si tenemos un nuevo access token
-      if (newAccessToken && this.user) {
+      if (newAccessToken && this.user && this.user.id) {
         try {
-          const userResponse = await fetch(`${this.baseURL}/user`, {
+          const userResponse = await fetch(`${this.baseURL}/users/${this.user.id}`, {
             method: 'GET',
             headers: {
               'Authorization': `Bearer ${newAccessToken}`,
