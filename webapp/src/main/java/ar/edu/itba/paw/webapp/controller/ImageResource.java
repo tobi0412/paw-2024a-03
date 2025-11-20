@@ -24,7 +24,8 @@ import java.net.URI;
 public class ImageResource {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageResource.class);
-    private static final int CACHE_MAX_AGE = 604800;
+    // Cache por 1 año (imágenes son inmutables una vez creadas)
+    private static final int CACHE_MAX_AGE = 31536000; // 365 días
 
     private final ImageService imageService;
     private final ImageDao imageDao;
@@ -47,14 +48,20 @@ public class ImageResource {
         Image img = new Image(imageService.getImage(imageId));
         EntityTag etag = new EntityTag(CacheUtils.buildEtagForObject(img, "|images"));
 
+        // Cache condicional: si el cliente tiene el mismo ETag, devolver 304 Not Modified
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
-            return rb.tag(etag).build();
+            LOGGER.debug("Image {} not modified, returning 304", imageId);
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                    .build();
         }
 
+        // Cache incondicional: las imágenes son inmutables, cache agresivo
+        LOGGER.debug("Returning image {} with cache headers", imageId);
         return Response.ok(img.getBytes())
                 .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
                 .build();
     }
 

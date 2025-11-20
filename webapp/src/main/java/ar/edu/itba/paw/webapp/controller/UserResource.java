@@ -9,6 +9,7 @@ import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.UserCreateForm;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -26,6 +27,9 @@ import java.util.stream.Collectors;
 @Path("/api/users")
 public class  UserResource {
 
+    private static final int CACHE_MAX_AGE = 180; // 3 minutos para datos de usuario
+    private static final int CACHE_MAX_AGE_ORDERS = 60; // 1 minuto para órdenes (pueden cambiar más seguido)
+    
     public static class EditUserRequest { public String firstName; public String lastName; public String phone; }
 
     private final UserService userService;
@@ -54,10 +58,32 @@ public class  UserResource {
 
     @GET
     @Path("/{userId}")
-    public Response getUserById(@PathParam("userId") int userId) {
-        return userService.findById(userId)
-                .map(u -> Response.ok(UserDto.fromUser(uriInfo, u)).build())
-                .orElse(Response.status(Response.Status.NOT_FOUND).build());
+    public Response getUserById(@PathParam("userId") int userId, @Context Request request) {
+        java.util.Optional<User> userOpt = userService.findById(userId);
+        
+        if (userOpt.isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        
+        User user = userOpt.get();
+        
+        // Cache condicional: generar ETag basado en el usuario
+        String etagValue = CacheUtils.buildEtagForObject(user, "user-" + userId);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                    .build();
+        }
+        
+        // Retornar el usuario con headers de cache (privado porque está autenticado)
+        return Response.ok(UserDto.fromUser(uriInfo, user))
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                .build();
     }
 
 
@@ -129,7 +155,8 @@ public class  UserResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response listByUser(@PathParam("userId") int userId,
                                @QueryParam("page") @DefaultValue("1") int page,
-                               @QueryParam("size") @DefaultValue("16") final int size) {
+                               @QueryParam("size") @DefaultValue("16") final int size,
+                               @Context Request request) {
         User user = SecurityUtils.getCurrentUser(userService);
         if (user == null || user.getId() != userId) {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
@@ -140,6 +167,20 @@ public class  UserResource {
                     .build();
         }
         List<Order> listOrders = orderService.getOrders(user, page, size);
+
+        // Cache condicional: generar ETag basado en las órdenes
+        String etagValue = CacheUtils.buildEtagForList(listOrders, 
+                (o1, o2) -> Integer.compare(o1.getIdOrder(), o2.getIdOrder()), 
+                "orders-user" + userId + "-page" + page);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE_ORDERS, false, true, false, false))
+                    .build();
+        }
 
         List<OrderDto> orders = listOrders.stream().map(o -> OrderDto.fromOrder(uriInfo, o)).collect(Collectors.toList());
 
@@ -172,6 +213,10 @@ public class  UserResource {
             URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
             responseBuilder.link(nextPageUri, "next");
         }
+
+        // Agregar headers de cache (privado porque requiere autenticación)
+        responseBuilder.tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE_ORDERS, false, true, false, false));
 
         return responseBuilder.build();
     }

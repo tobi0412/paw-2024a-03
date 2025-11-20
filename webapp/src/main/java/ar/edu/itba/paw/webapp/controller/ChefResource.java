@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.*;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,8 @@ import java.util.stream.Collectors;
 @Path("/api/chefs")
 public class ChefResource {
 
+    private static final int CACHE_MAX_AGE = 300; // 5 minutos para listas y detalles
+    
     private final ChefService chefService;
     private final OrderService orderService;
     private final UserService userService;
@@ -47,7 +50,8 @@ public class ChefResource {
                          @QueryParam("page") @DefaultValue("1") int page,
                          @QueryParam("size") @DefaultValue("16") final int size,
                          @QueryParam("order") @DefaultValue("0") int order,
-                         @QueryParam("minRating") @DefaultValue("0") int minRating) {
+                         @QueryParam("minRating") @DefaultValue("0") int minRating,
+                         @Context Request request) {
 
         // Validate pagination parameters
         if (page < 1) {
@@ -74,6 +78,21 @@ public class ChefResource {
 
         // Get chefs with pagination
         List<Chef> chefs = chefService.getChefs(cat, neigh, null, page, size, order, minRating);
+        
+        // Cache condicional: generar ETag basado en los chefs
+        String etagValue = CacheUtils.buildEtagForList(chefs, 
+                (c1, c2) -> Integer.compare(c1.getId(), c2.getId()), 
+                "chefs-page" + page);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                    .build();
+        }
+        
         List<ChefDto> dto = chefs.stream().map(c -> ChefDto.fromChef(uriInfo, c)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
@@ -106,16 +125,42 @@ public class ChefResource {
             responseBuilder.link(nextPageUri, "next");
         }
 
+        // Agregar headers de cache
+        responseBuilder.tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false));
+
         return responseBuilder.build();
     }
 
     @GET
     @Path("/{chefId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("chefId") int id) {
-        return chefService.findChefById(id)
-                .map(c -> Response.ok(ChefDto.fromChef(uriInfo, c)).build())
-                .orElse(Response.status(Response.Status.NOT_FOUND).build());
+    public Response getById(@PathParam("chefId") int id, @Context Request request) {
+        java.util.Optional<Chef> chefOpt = chefService.findChefById(id);
+        
+        if (chefOpt.isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        
+        Chef chef = chefOpt.get();
+        
+        // Cache condicional: generar ETag basado en el chef
+        String etagValue = CacheUtils.buildEtagForObject(chef, "chef-" + id);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                    .build();
+        }
+        
+        // Retornar el chef con headers de cache
+        return Response.ok(ChefDto.fromChef(uriInfo, chef))
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                .build();
     }
 
 
@@ -199,7 +244,8 @@ public class ChefResource {
     public Response chefRating(@PathParam("chefId") int chefId,
                                @QueryParam("orderBy") @DefaultValue("0") int orderBy,
                                @QueryParam("page") @DefaultValue("1") int page,
-                               @QueryParam("size") @DefaultValue("10") final int size
+                               @QueryParam("size") @DefaultValue("10") final int size,
+                               @Context Request request
     ){
         if(page < 1){
             page = 1;
@@ -211,6 +257,21 @@ public class ChefResource {
 
         // Get reviews with pagination
         List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy,page, size);
+        
+        // Cache condicional: generar ETag basado en las reviews
+        String etagValue = CacheUtils.buildEtagForList(reviews, 
+                (r1, r2) -> Integer.compare(r1.getReviewId(), r2.getReviewId()), 
+                "reviews-chef" + chefId + "-page" + page);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                    .build();
+        }
+        
         List<ReviewDto> dto = reviews.stream().map(r -> ReviewDto.fromReview(uriInfo, r)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
@@ -244,6 +305,10 @@ public class ChefResource {
             URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
             responseBuilder.link(nextPageUri, "next");
         }
+
+        // Agregar headers de cache
+        responseBuilder.tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false));
 
         return responseBuilder.build();
     }

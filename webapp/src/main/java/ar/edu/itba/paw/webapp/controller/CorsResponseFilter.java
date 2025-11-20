@@ -15,7 +15,9 @@ public class CorsResponseFilter implements ContainerResponseFilter {
         responseContext.getHeaders().putSingle("Access-Control-Allow-Credentials", "true");
         responseContext.getHeaders().putSingle("Access-Control-Allow-Headers", "origin, content-type, accept, authorization");
         responseContext.getHeaders().putSingle("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, HEAD");
-        responseContext.getHeaders().putSingle("Cache-Control", "no-transform");
+        
+        // NO sobrescribir Cache-Control - dejar que cada recurso configure su propia política de cache
+        // Los recursos individuales ya configuran sus propios headers de Cache-Control y ETags
     }
 }
 

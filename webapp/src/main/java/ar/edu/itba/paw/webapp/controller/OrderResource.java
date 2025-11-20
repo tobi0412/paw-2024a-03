@@ -12,6 +12,7 @@ import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.RatingForm;
 import ar.edu.itba.paw.webapp.form.UploadPaymentForm;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,8 @@ import java.util.stream.Collectors;
 @Path("/api")
 public class OrderResource {
 
+    private static final int CACHE_MAX_AGE = 30; // 30 segundos para órdenes (cambian frecuentemente)
+    
     private final OrderService orderService;
     private final UserService userService;
     private final ChefService chefService;
@@ -54,16 +57,32 @@ public class OrderResource {
     @GET
     @Path("/orders/{orderId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getOrderById(@PathParam("orderId") int orderId) {
+    public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
         Order o = orderService.getOrderById(orderId).orElse(null);
         if(o == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         o.setDetails(orderDetailsService.getOrderDetails(orderId));
 
+        // Cache condicional: generar ETag basado en la orden
+        String etagValue = CacheUtils.buildEtagForObject(o, "order-" + orderId);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                    .build();
+        }
+
         OrderDto orderDto = OrderDto.fromOrder(uriInfo, o);
         
-        return Response.ok(orderDto).build();
+        // Retornar la orden con headers de cache (privado porque requiere autenticación)
+        return Response.ok(orderDto)
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                .build();
     }
 
 
@@ -127,7 +146,10 @@ public class OrderResource {
         }
         // todo check email
         Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile,null, null);
-        return getOrderById(orderId);
+        
+        // Retornar la orden actualizada sin cache (es un recurso recién modificado)
+        uploaded.setDetails(orderDetailsService.getOrderDetails(orderId));
+        return Response.ok(OrderDto.fromOrder(uriInfo, uploaded)).build();
     }
 
 
@@ -135,8 +157,8 @@ public class OrderResource {
     @GET
     @Path("/sales/{saleId}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getSaleById(@PathParam("saleId") int saleId) {
-        return getOrderById(saleId);
+    public Response getSaleById(@PathParam("saleId") int saleId, @Context Request request) {
+        return getOrderById(saleId, request);
     }
 
 }

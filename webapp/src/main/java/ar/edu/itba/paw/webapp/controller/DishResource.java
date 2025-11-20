@@ -10,6 +10,7 @@ import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -36,6 +37,8 @@ import java.util.stream.Collectors;
 public class DishResource {
 
     private static final Logger log = LoggerFactory.getLogger(DishResource.class);
+    private static final int CACHE_MAX_AGE = 300; // 5 minutos para listas y detalles
+    
     private final DishService dishService;
     private final CategoryService categoryService;
     private final UserService userService;
@@ -61,7 +64,8 @@ public class DishResource {
             @QueryParam(value = "category") List<Integer> category,
             @QueryParam(value = "orderBy") @DefaultValue("0") int orderBy,
             @QueryParam(value = "minPrice") @DefaultValue("0") String minPrice,
-            @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice
+            @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice,
+            @Context Request request
     ) {
         // Validate pagination parameters
         if (page < 1) {
@@ -101,6 +105,22 @@ public class DishResource {
 
         // Get dishes with pagination
         List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, null, page, size, minPriceValue, maxPriceValue, orderBy);
+        
+        // Cache condicional: generar ETag basado en los platos
+        String etagValue = CacheUtils.buildEtagForList(listDishes, 
+                (d1, d2) -> Integer.compare(d1.getId(), d2.getId()), 
+                "dishes-page" + page);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            log.debug("Dishes list not modified, returning 304");
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                    .build();
+        }
+        
         List<DishDto> dishes = listDishes.stream().map(l -> DishDto.fromDish(uriInfo, l)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
@@ -132,6 +152,10 @@ public class DishResource {
             URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
             responseBuilder.link(nextPageUri, "next");
         }
+
+        // Agregar headers de cache
+        responseBuilder.tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false));
 
         return responseBuilder.build();
     }
@@ -202,7 +226,11 @@ public class DishResource {
         );
         
         if (dish != null) {
-            return getById(dish.getId());
+            // Retornar el plato creado sin cache (es un recurso nuevo)
+            URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(dish.getId())).build();
+            return Response.created(location)
+                    .entity(DishDto.fromDish(uriInfo, dish))
+                    .build();
         } else {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Failed to create dish\"}")
@@ -213,10 +241,33 @@ public class DishResource {
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("id") int id) {
-        return dishService.getDishById(id)
-                .map(d -> Response.ok(DishDto.fromDish(uriInfo, d)).build())
-                .orElse(Response.status(Response.Status.NOT_FOUND).build());
+    public Response getById(@PathParam("id") int id, @Context Request request) {
+        Optional<Dish> dishOpt = dishService.getDishById(id);
+        
+        if (dishOpt.isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        
+        Dish dish = dishOpt.get();
+        
+        // Cache condicional: generar ETag basado en el plato
+        String etagValue = CacheUtils.buildEtagForObject(dish, "dish-" + id);
+        EntityTag etag = new EntityTag(etagValue);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            log.debug("Dish {} not modified, returning 304", id);
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                    .build();
+        }
+        
+        // Retornar el plato con headers de cache
+        return Response.ok(DishDto.fromDish(uriInfo, dish))
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                .build();
     }
 
     @PATCH
