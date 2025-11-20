@@ -1,0 +1,195 @@
+import React, { useState, useEffect } from 'react';
+import { apiService } from '../../services/apiService';
+
+const Reviews = ({ chefId, chefName, onClose }) => {
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [orderBy, setOrderBy] = useState(0); // 0: default, -1: rating asc, 1: rating desc, 2: date desc
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 10;
+
+  useEffect(() => {
+    if (chefId) {
+      fetchReviews();
+    } else {
+      console.error('No chefId provided to Reviews component');
+      setError('ID de chef no válido');
+      setLoading(false);
+    }
+  }, [chefId, orderBy, currentPage]);
+
+  const fetchReviews = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const response = await apiService.request({
+        method: 'GET',
+        url: `/chefs/${chefId}/reviews?orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`
+      });
+
+      // El backend devuelve un array directamente
+      const reviewsData = Array.isArray(response.data) ? response.data : [];
+      setReviews(reviewsData);
+      
+      // Obtener información de paginación de los headers
+      const totalCountHeader = response.headers['x-total-count'] || response.headers['X-Total-Count'];
+      const totalPagesHeader = response.headers['x-total-pages'] || response.headers['X-Total-Pages'];
+      
+      if (totalCountHeader) {
+        const count = parseInt(totalCountHeader);
+        setTotalCount(isNaN(count) ? 0 : count);
+      } else {
+        setTotalCount(reviewsData.length);
+      }
+      
+      if (totalPagesHeader) {
+        const pages = parseInt(totalPagesHeader);
+        setTotalPages(isNaN(pages) ? 1 : pages);
+      } else {
+        setTotalPages(1);
+      }
+    } catch (err) {
+      setError('Error al cargar las reseñas: ' + (err.response?.data?.message || err.message || 'Error desconocido'));
+      setReviews([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Fecha no disponible';
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) {
+        return 'Fecha inválida';
+      }
+      return date.toLocaleDateString('es-AR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    } catch (e) {
+      console.error('Error formatting date:', dateString, e);
+      return 'Fecha inválida';
+    }
+  };
+
+  const getRatingStars = (rating) => {
+    const fullStars = Math.floor(rating || 0);
+    const emptyStars = 5 - fullStars;
+    return '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+  };
+
+  const getOrderByLabel = (value) => {
+    switch (value) {
+      case -1: return 'Calificación: Menor a Mayor';
+      case 1: return 'Calificación: Mayor a Menor';
+      case 2: return 'Más Recientes';
+      default: return 'Orden por defecto';
+    }
+  };
+
+  return (
+    <div className="reviews-page">
+      <div className="reviews-container">
+        <div className="reviews-header">
+          <button className="reviews-back-btn" onClick={onClose} aria-label="Volver">
+            ← Volver
+          </button>
+          <h2>Reseñas de {chefName}</h2>
+        </div>
+
+        {loading ? (
+          <div className="reviews-loading">Cargando reseñas...</div>
+        ) : error ? (
+          <div className="reviews-error">{error}</div>
+        ) : (
+          <>
+            <div className="reviews-controls">
+              <div className="reviews-stats">
+                <span className="reviews-count">
+                  {totalCount} {totalCount === 1 ? 'reseña' : 'reseñas'}
+                </span>
+              </div>
+              <div className="reviews-sort">
+                <label htmlFor="sort-select">Ordenar por:</label>
+                <select
+                  id="sort-select"
+                  value={orderBy}
+                  onChange={(e) => {
+                    setOrderBy(parseInt(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="sort-select"
+                >
+                  <option value={0}>Orden por defecto</option>
+                  <option value={2}>Más Recientes</option>
+                  <option value={1}>Calificación: Mayor a Menor</option>
+                  <option value={-1}>Calificación: Menor a Mayor</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="reviews-list">
+              {reviews.length === 0 ? (
+                <div className="no-reviews">
+                  <p>No hay reseñas disponibles para este chef.</p>
+                </div>
+              ) : (
+                reviews.map((review) => (
+                    <div key={review.id || review.reviewId || Math.random()} className="review-card">
+                      <div className="review-header">
+                        <div className="review-rating">
+                          <span className="rating-stars">
+                            {getRatingStars(review.rating)}
+                          </span>
+                          <span className="rating-value">{review.rating}/5</span>
+                        </div>
+                        <div className="review-date">
+                          {formatDate(review.date)}
+                        </div>
+                      </div>
+                      {review.comment && (
+                        <div className="review-comment">
+                          {review.comment}
+                        </div>
+                      )}
+                    </div>
+                ))
+              )}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="reviews-pagination">
+                <button
+                  className="pagination-btn"
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                >
+                  Anterior
+                </button>
+                <span className="pagination-info">
+                  Página {currentPage} de {totalPages}
+                </span>
+                <button
+                  className="pagination-btn"
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  Siguiente
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Reviews;
+

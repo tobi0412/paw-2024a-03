@@ -24,9 +24,20 @@ const DishList = ({ dishes, onDishClick }) => {
     }).format(price);
   };
 
+  // Filtrar platos sin stock
+  const availableDishes = dishes.filter(dish => dish.stock > 0);
+
+  if (availableDishes.length === 0) {
+    return (
+      <div className="no-dishes">
+        <h3>No hay platos disponibles</h3>
+      </div>
+    );
+  }
+
   return (
     <div className="dishes-grid">
-      {dishes.map((dish) => (
+      {availableDishes.map((dish) => (
         <div 
           key={dish.id} 
           className={`dish-card clickable-dish-card ${getStockStatus(dish.stock)}`}

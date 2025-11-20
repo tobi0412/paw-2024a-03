@@ -15,13 +15,16 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
     return Array.from(categoriesSet).sort();
   }, [chefMenu, activeStep]);
 
-  // Filtrar platos por step y categoría
+  // Filtrar platos por step y categoría, excluyendo los sin stock
   const filteredDishes = useMemo(() => {
     const dishes = chefMenu[activeStep] || [];
+    // Filtrar platos sin stock
+    const dishesWithStock = dishes.filter(dish => dish.stock > 0);
+    
     if (selectedCategory === 'all') {
-      return dishes;
+      return dishesWithStock;
     }
-    return dishes.filter(dish => dish.categoryName === selectedCategory);
+    return dishesWithStock.filter(dish => dish.categoryName === selectedCategory);
   }, [chefMenu, activeStep, selectedCategory]);
 
   // Cuando cambia el step, resetear el filtro de categoría
@@ -132,7 +135,12 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
                 <p className="chef-description">{selectedChef.description}</p>
               </div>
               <div className="chef-actions">
-                <button className="reviews-btn">Ver reseñas</button>
+                <button 
+                  className="reviews-btn" 
+                  onClick={() => window.location.hash = `#/chef/${selectedChef.id}/reviews`}
+                >
+                  Ver reseñas
+                </button>
                 <button className="share-btn" onClick={handleShareChef}>
                   <span>📤</span>
                   Compartir chef
@@ -245,6 +253,7 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
           </div>
         </div>
       )}
+
     </div>
   );
 };

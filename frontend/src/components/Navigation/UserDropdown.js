@@ -1,22 +1,45 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 const UserDropdown = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, right: 0 });
   const dropdownRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  // Calcular posición del dropdown cuando se abre
+  useEffect(() => {
+    if (isOpen && toggleRef.current) {
+      const rect = toggleRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + 4,
+        right: window.innerWidth - rect.right
+      });
+    }
+  }, [isOpen]);
 
   // Cerrar dropdown al hacer click fuera
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      const dropdownMenu = document.querySelector('.user-dropdown-menu');
+      if (dropdownMenu && !dropdownMenu.contains(event.target) &&
+          toggleRef.current && !toggleRef.current.contains(event.target)) {
         setIsOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    // Pequeño delay para evitar que el click que abre el dropdown lo cierre inmediatamente
+    const timeoutId = setTimeout(() => {
+      document.addEventListener('mousedown', handleClickOutside);
+    }, 0);
+
     return () => {
+      clearTimeout(timeoutId);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [isOpen]);
 
   const handleProfileClick = () => {
     setIsOpen(false);
@@ -38,6 +61,7 @@ const UserDropdown = ({ user, onLogout }) => {
   return (
     <div className="user-dropdown" ref={dropdownRef}>
       <button
+        ref={toggleRef}
         className="user-dropdown-toggle"
         onClick={() => setIsOpen(!isOpen)}
         style={{
@@ -72,18 +96,18 @@ const UserDropdown = ({ user, onLogout }) => {
         <span style={{ fontSize: '12px', opacity: 0.8 }}>▼</span>
       </button>
 
-      {isOpen && (
+      {isOpen && createPortal(
         <div className="user-dropdown-menu" style={{
-          position: 'absolute',
-          top: '100%',
-          right: '0',
+          position: 'fixed',
+          top: `${dropdownPosition.top}px`,
+          right: `${dropdownPosition.right}px`,
           backgroundColor: 'white',
           border: '1px solid #e0e0e0',
           borderRadius: '8px',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
           minWidth: '200px',
-          zIndex: 1000,
-          marginTop: '4px'
+          zIndex: 99999,
+          marginTop: '0'
         }}>
           <div className="dropdown-header" style={{
             padding: '12px 16px',
@@ -185,7 +209,8 @@ const UserDropdown = ({ user, onLogout }) => {
               🚪 Cerrar Sesión
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

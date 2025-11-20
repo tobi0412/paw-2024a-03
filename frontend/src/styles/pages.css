@@ -507,6 +507,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-6);
+  min-height: 200px;
+  align-items: start;
 }
 
 .menu-section .no-dishes {
@@ -517,6 +519,8 @@
   margin: var(--space-8) auto;
   width: 100%;
   display: block;
+  grid-column: 1 / -1;
+  justify-self: center;
 }
 
 /* ===== RESPONSIVE PARA PÁGINA DE CHEF ===== */

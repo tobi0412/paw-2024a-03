@@ -4,6 +4,7 @@ import './styles/navbar.css';
 import './styles/components.css';
 import './styles/pages.css';
 import './styles/responsive.css';
+import './styles/reviews.css';
 import './components/Navigation/Navigation.css';
 import Navigation from './components/Navigation/Navigation';
 import UserDropdown from './components/Navigation/UserDropdown';
@@ -12,6 +13,7 @@ import DishList from './components/Product/DishList';
 import ChefList from './components/Chef/ChefList';
 import ChefDetail from './components/Chef/ChefDetail';
 import BecomeChef from './components/Chef/BecomeChef';
+import Reviews from './components/Chef/Reviews';
 import ProductDetailCard from './components/Product/Dish';
 import Pagination from './components/UI/Pagination';
 import Login from './components/Auth/Login';
@@ -46,7 +48,10 @@ const App = () => {
         url: `/dishes?page=${page}&size=${pageSize}`
       });
       
-      setDishes(response.data);
+      // Filtrar platos sin stock
+      const dishesData = Array.isArray(response.data) ? response.data : [];
+      const availableDishes = dishesData.filter(dish => dish.stock > 0);
+      setDishes(availableDishes);
       setError(null);
       
       // Parse Link header for navigation
@@ -160,11 +165,14 @@ const App = () => {
       // Obtener platos del chef (usando el endpoint de platos con filtro)
       const dishes = await apiService.getDishesByChef(chefId);
       
+      // Filtrar platos sin stock
+      const availableDishes = Array.isArray(dishes) ? dishes.filter(dish => dish.stock > 0) : [];
+      
       // Organizar platos por steps (las columnas principales)
       const menu = {
-        entrada: dishes.filter(dish => dish.step === 'Entrada'),
-        principal: dishes.filter(dish => dish.step === 'Plato principal'),
-        postre: dishes.filter(dish => dish.step === 'Postre')
+        entrada: availableDishes.filter(dish => dish.step === 'Entrada'),
+        principal: availableDishes.filter(dish => dish.step === 'Plato principal'),
+        postre: availableDishes.filter(dish => dish.step === 'Postre')
       };
       
       setChefMenu(menu);
@@ -194,7 +202,18 @@ const App = () => {
   // Función para manejar el routing basado en hash
   const handleHashChange = () => {
     const hash = window.location.hash;
-    if (hash.startsWith('#/chef/')) {
+    if (hash.startsWith('#/chef/') && hash.includes('/reviews')) {
+      const parts = hash.split('/');
+      const chefId = parseInt(parts[2]);
+      setCurrentView('reviews');
+      // Cargar datos del chef si no están disponibles
+      if (!selectedChef || selectedChef.id !== chefId) {
+        fetchChefDetail(chefId);
+      } else {
+        // Asegurar que selectedChef tenga el id correcto
+        setSelectedChef({ ...selectedChef, id: chefId });
+      }
+    } else if (hash.startsWith('#/chef/')) {
       const chefId = parseInt(hash.split('/')[2]);
       setCurrentView('chef-detail');
       fetchChefDetail(chefId);
@@ -594,8 +613,37 @@ const App = () => {
         {currentView === 'profile' && (user || authService.getCurrentUser()) && (
           <MyProfile user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
         )}
+
+        {currentView === 'reviews' && (() => {
+          // Obtener chefId de la URL si selectedChef no está disponible
+          const hash = window.location.hash;
+          let chefId = null;
+          let chefName = 'Chef';
+          
+          if (hash.startsWith('#/chef/') && hash.includes('/reviews')) {
+            const parts = hash.split('/');
+            chefId = parseInt(parts[2]);
+          }
+          
+          if (selectedChef) {
+            chefId = selectedChef.id;
+            if (selectedChef.firstName && selectedChef.lastName) {
+              chefName = `${selectedChef.firstName} ${selectedChef.lastName}`;
+            }
+          }
+          
+          return chefId ? (
+            <Reviews
+              chefId={chefId}
+              chefName={chefName}
+              onClose={() => window.location.hash = `#/chef/${chefId}`}
+            />
+          ) : (
+            <div className="loading">Cargando información del chef...</div>
+          );
+        })()}
         
-        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && (
+        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'reviews' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && (
           <Pagination 
             currentPage={currentPage}
             totalPages={totalPages}
