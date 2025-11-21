@@ -14,6 +14,8 @@ public class DishDto {
     private boolean available;
     private URI self;
     private URI image;
+    private URI chef;  
+    private URI category; 
     private Integer categoryId;
     private String categoryName;
     private String step;
@@ -41,6 +43,8 @@ public class DishDto {
         if (dish.getCategory() != null) {
             dto.categoryId = dish.getCategory().getId();
             dto.categoryName = dish.getCategory().getName();
+            dto.category = uriInfo.getBaseUriBuilder()
+                    .path("api/categories").path(String.valueOf(dish.getCategory().getId())).build();
         }
         
         // Add step information (usando getName() del enum Step para obtener nombre en español)
@@ -52,6 +56,8 @@ public class DishDto {
         if (dish.getChef() != null) {
             dto.chefId = dish.getChef().getId();
             dto.chefName = dish.getChef().getFirstName() + " " + dish.getChef().getLastName();
+            dto.chef = uriInfo.getBaseUriBuilder()
+                    .path("api/chefs").path(String.valueOf(dish.getChef().getId())).build();
         }
         
         return dto;
@@ -65,6 +71,8 @@ public class DishDto {
     public boolean isAvailable() { return available; }
     public URI getSelf() { return self; }
     public URI getImage() { return image; }
+    public URI getChef() { return chef; }
+    public URI getCategory() { return category; }
     public Integer getCategoryId() { return categoryId; }
     public String getCategoryName() { return categoryName; }
     public String getStep() { return step; }

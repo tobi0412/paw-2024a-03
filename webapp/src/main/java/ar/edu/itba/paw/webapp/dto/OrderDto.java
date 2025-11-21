@@ -22,9 +22,11 @@ public class OrderDto {
     private boolean rated;
     private List<OrderDetailsDto> items;
     private URI self;
+    private URI user; 
+    private URI chef; 
     private URI paymentImage;
-    private ChefInfo chef; // Información del chef (solo cuando el pedido está confirmado)
-    private String chefName; // Nombre del chef para mostrar en las notificaciones
+    private ChefInfo chefInfo; 
+    private String chefName; 
 
     public static class ChefInfo {
         private String cbu;
@@ -93,84 +95,50 @@ public class OrderDto {
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/orders").path(String.valueOf(dto.id)).build();
 
+        
+        if (o.getUser() != null) {
+            dto.user = uriInfo.getBaseUriBuilder()
+                    .path("api/users").path(String.valueOf(o.getUser().getId())).build();
+        }
+        
+        if (o.getChef() != null) {
+            dto.chef = uriInfo.getBaseUriBuilder()
+                    .path("api/chefs").path(String.valueOf(o.getChef().getId())).build();
+        }
+        
         // Incluir nombre del chef siempre
         if (o.getChef() != null) {
             dto.chefName = o.getChef().getFirstName() + " " + o.getChef().getLastName();
-
-            // Solo incluir información completa del chef (incluyendo CBU) si el pedido está
-            // confirmado
-            if (isEffectivelyConfirmed) {
-                dto.chef = new ChefInfo(
-                        o.getChef().getCbu(),
-                        o.getChef().getAddress(),
-                        o.getChef().getPhoneNumber());
+            
+            // Solo incluir información completa del chef (incluyendo CBU) si el pedido está confirmado
+            if (o.isConfirmed()) {
+                dto.chefInfo = new ChefInfo(
+                    o.getChef().getCbu(),
+                    o.getChef().getAddress(),
+                    o.getChef().getPhoneNumber()
+                );
             }
         }
 
         return dto;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public int getUserId() {
-        return userId;
-    }
-
-    public int getChefId() {
-        return chefId;
-    }
-
-    public LocalDateTime getDate() {
-        return date;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public PaymentMethod getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public boolean isPaid() {
-        return paid;
-    }
-
-    public boolean isConfirmed() {
-        return confirmed;
-    }
-
-    public boolean isRated() {
-        return rated;
-    }
-
-    public List<OrderDetailsDto> getItems() {
-        return items;
-    }
-
-    public URI getSelf() {
-        return self;
-    }
-
-    public URI getPaymentImage() {
-        return paymentImage;
-    }
-
-    public ChefInfo getChef() {
-        return chef;
-    }
-
-    public void setChef(ChefInfo chef) {
-        this.chef = chef;
-    }
-
-    public String getChefName() {
-        return chefName;
-    }
-
-    public void setChefName(String chefName) {
-        this.chefName = chefName;
-    }
+    public int getId() { return id; }
+    public int getUserId() { return userId; }
+    public int getChefId() { return chefId; }
+    public LocalDateTime getDate() { return date; }
+    public OrderStatus getStatus() { return status; }
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+    public boolean isPaid() { return paid; }
+    public boolean isConfirmed() { return confirmed; }
+    public boolean isRated() { return rated; }
+    public List<OrderDetailsDto> getItems() { return items; }
+    public URI getSelf() { return self; }
+    public URI getUser() { return user; }
+    public URI getChef() { return chef; }
+    public URI getPaymentImage() { return paymentImage; }
+    public ChefInfo getChefInfo() { return chefInfo; }
+    public void setChefInfo(ChefInfo chefInfo) { this.chefInfo = chefInfo; }
+    public String getChefName() { return chefName; }
+    public void setChefName(String chefName) { this.chefName = chefName; }
 }
