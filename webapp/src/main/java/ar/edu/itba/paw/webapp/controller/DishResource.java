@@ -65,6 +65,7 @@ public class DishResource {
             @QueryParam(value = "orderBy") @DefaultValue("0") int orderBy,
             @QueryParam(value = "minPrice") @DefaultValue("0") String minPrice,
             @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice,
+            @QueryParam(value = "chefId") Integer chefId,
             @Context Request request
     ) {
         // Validate pagination parameters
@@ -96,6 +97,7 @@ public class DishResource {
         int [] neighborhoodArray = null;
         int [] categoryArray = null;
         User filterUser = null;
+        Chef filterChef = null;
 
         if(!neighborhood.isEmpty()){
             neighborhoodArray = neighborhood != null ? neighborhood.stream().mapToInt(Integer::intValue).toArray() : new int[0];
@@ -104,8 +106,23 @@ public class DishResource {
             categoryArray = category != null ? category.stream().mapToInt(Integer::intValue).toArray() : new int[0];
         }
 
+        if (chefId != null) {
+            if (chefId <= 0) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Chef ID must be greater than 0\"}")
+                        .build();
+            }
+            filterChef = chefService.findChefById(chefId).orElse(null);
+            if (filterChef == null) {
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("{\"error\": \"Chef not found\"}")
+                        .build();
+            }
+            filterUser = filterChef;
+        }
+
         // Get dishes with pagination
-        List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, null, page, size, minPriceValue, maxPriceValue, orderBy);
+        List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, filterUser, page, size, minPriceValue, maxPriceValue, orderBy);
 
         // Cache condicional: generar ETag basado en los platos
         String etagValue = CacheUtils.buildEtagForList(listDishes,
@@ -125,7 +142,7 @@ public class DishResource {
         List<DishDto> dishes = listDishes.stream().map(l -> DishDto.fromDish(uriInfo, l)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
-        long totalElements = dishService.getTotalCount(neighborhoodArray, categoryArray, null, minPriceValue, maxPriceValue);
+        long totalElements = dishService.getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue);
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
 
         // Build pagination links

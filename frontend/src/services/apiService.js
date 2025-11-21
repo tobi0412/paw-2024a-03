@@ -121,6 +121,14 @@ export const apiService = {
     return response.data;
   },
 
+  async getAvailableDishesByChef(chefId, page = 1, size = 50) {
+    const normalizedSize = Math.min(Math.max(size, 1), 100);
+    const response = await apiClient.get(
+      `/dishes?chefId=${chefId}&page=${page}&size=${normalizedSize}`
+    );
+    return response.data;
+  },
+
   async createDish(dishData) {
     const response = await apiClient.post('/dishes/', dishData, {
       headers: {

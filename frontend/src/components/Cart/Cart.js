@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
-const Cart = ({ cart, onRemoveFromCart, onOrder }) => {
+const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const getCartTotal = () => {
@@ -15,6 +15,18 @@ const Cart = ({ cart, onRemoveFromCart, onOrder }) => {
       maximumFractionDigits: 0
     }).format(price);
   };
+
+  useEffect(() => {
+    if (openTrigger > 0 && cart.length > 0) {
+      setIsExpanded(true);
+    }
+  }, [openTrigger, cart.length]);
+
+  useEffect(() => {
+    if (cart.length === 0) {
+      setIsExpanded(false);
+    }
+  }, [cart.length]);
 
   if (cart.length === 0) {
     return null;

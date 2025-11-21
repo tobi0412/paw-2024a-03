@@ -1193,27 +1193,6 @@
   box-shadow: 0 0 0 2px rgba(255, 1, 1, 0.2);
 }
 
-.dish-order-btn {
-  background: #ff0101;
-  color: white;
-  border: none;
-  padding: 0.75rem 2rem;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.dish-order-btn:hover:not(:disabled) {
-  background: #cc0101;
-}
-
-.dish-order-btn:disabled {
-  background: #ccc;
-  cursor: not-allowed;
-}
-
 .dish-stock-info {
   color: #666;
   font-size: 0.9rem;

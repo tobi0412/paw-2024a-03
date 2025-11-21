@@ -7,7 +7,7 @@ import ChefInfoLink from '../Chef/ChefInfoLink';
 import StockIndicator from './StockIndicator';
 import LocationTag from './LocationTag';
 
-const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDishes }) => {
+const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDishes, onAddAndGoToChef }) => {
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showShareNotification, setShowShareNotification] = useState(false);
@@ -16,6 +16,10 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
     setIsAddingToCart(true);
     try {
       await onAddToCart(dish, qty);
+      // Si hay función para añadir y navegar al chef, usarla
+      if (onAddAndGoToChef) {
+        onAddAndGoToChef(dish, qty);
+      }
       // Opcional: mostrar feedback de éxito
       setQuantity(1); // Reset quantity after successful add
     } catch (error) {

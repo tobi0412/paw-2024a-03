@@ -130,6 +130,7 @@
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border-light);
   flex-shrink: 0;
+  gap: var(--space-4);
 }
 
 .dish-price {

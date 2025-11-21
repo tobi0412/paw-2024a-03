@@ -3,7 +3,15 @@ import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
 
-const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCart, onOrder }) => {
+const ChefDetail = ({
+  selectedChef,
+  chefMenu,
+  cart,
+  onAddToCart,
+  onRemoveFromCart,
+  onOrder,
+  cartOpenTrigger
+}) => {
   const [activeStep, setActiveStep] = useState('entrada');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showShareNotification, setShowShareNotification] = useState(false);
@@ -239,6 +247,7 @@ const ChefDetail = ({ selectedChef, chefMenu, cart, onAddToCart, onRemoveFromCar
               cart={cart}
               onRemoveFromCart={onRemoveFromCart}
               onOrder={onOrder}
+              openTrigger={cartOpenTrigger}
             />
           </div>
         </>

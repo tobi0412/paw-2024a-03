@@ -30,6 +30,7 @@ const App = () => {
   const [selectedDish, setSelectedDish] = useState(null);
   const [chefMenu, setChefMenu] = useState({ entrada: [], principal: [], postre: [] });
   const [cart, setCart] = useState([]);
+  const [cartOpenTrigger, setCartOpenTrigger] = useState(0);
   const [dishes, setDishes] = useState([]);
   const [chefs, setChefs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -163,11 +164,10 @@ const App = () => {
       const chefData = await apiService.getChefById(chefId);
       setSelectedChef(chefData);
       
-      // Obtener platos del chef (usando el endpoint de platos con filtro)
-      const dishes = await apiService.getDishesByChef(chefId);
+      // Obtener platos disponibles del chef (solo los publicados y con stock)
+      const dishes = await apiService.getAvailableDishesByChef(chefId, 1, 200);
       
-      // Filtrar platos sin stock
-      const availableDishes = Array.isArray(dishes) ? dishes.filter(dish => dish.stock > 0) : [];
+      const availableDishes = Array.isArray(dishes) ? dishes : [];
       
       // Organizar platos por steps (las columnas principales)
       const menu = {
@@ -340,34 +340,50 @@ const App = () => {
 
 
   // Funciones para manejar el carrito
+  const addDishToCart = (dish, quantity) => {
+    if (!dish || quantity <= 0) return;
+
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.dish.id === dish.id);
+      if (existingItem) {
+        return prevCart.map((item) =>
+          item.dish.id === dish.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+      return [...prevCart, { dish, quantity }];
+    });
+  };
+
   const addToCart = (dish, quantity) => {
-    if (quantity <= 0) return;
-    
-    const existingItem = cart.find(item => item.dish.id === dish.id);
-    if (existingItem) {
-      setCart(cart.map(item => 
-        item.dish.id === dish.id 
-          ? { ...item, quantity: item.quantity + quantity }
-          : item
-      ));
-    } else {
-      setCart([...cart, { dish, quantity }]);
-    }
+    addDishToCart(dish, quantity);
   };
 
   const removeFromCart = (dishId) => {
-    setCart(cart.filter(item => item.dish.id !== dishId));
+    setCart((prevCart) => prevCart.filter((item) => item.dish.id !== dishId));
   };
 
   const updateCartQuantity = (dishId, quantity) => {
     if (quantity <= 0) {
       removeFromCart(dishId);
     } else {
-      setCart(cart.map(item => 
-        item.dish.id === dishId 
-          ? { ...item, quantity }
-          : item
-      ));
+      setCart((prevCart) =>
+        prevCart.map((item) =>
+          item.dish.id === dishId
+            ? { ...item, quantity }
+            : item
+        )
+      );
+    }
+  };
+
+  const handleAddToCartAndGoToChef = (dish, quantity) => {
+    if (!dish) return;
+    addDishToCart(dish, quantity);
+    setCartOpenTrigger((prev) => prev + 1);
+    if (dish.chefId) {
+      window.location.hash = `#/chef/${dish.chefId}`;
     }
   };
 
@@ -627,7 +643,10 @@ const App = () => {
         <Navigation currentView={currentView} />
         
         {currentView === 'dishes' && (
-          <DishList dishes={dishes} onDishClick={handleDishClick} />
+          <DishList
+            dishes={dishes}
+            onDishClick={handleDishClick}
+          />
         )}
         
         {currentView === 'chefs' && (
@@ -642,6 +661,7 @@ const App = () => {
             onAddToCart={addToCart}
             onRemoveFromCart={removeFromCart}
             onOrder={handleOrder}
+            cartOpenTrigger={cartOpenTrigger}
           />
         )}
 
@@ -649,6 +669,7 @@ const App = () => {
           <ProductDetailCard 
             dish={selectedDish}
             onAddToCart={addToCart}
+            onAddAndGoToChef={handleAddToCartAndGoToChef}
             onGoHome={handleGoHome}
             onShare={handleShare}
             onSeeMoreDishes={handleSeeMoreDishes}
