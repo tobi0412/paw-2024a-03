@@ -16,6 +16,8 @@ import java.util.Optional;
 public interface OrderService {
     Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants);
 
+    Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants, PaymentMethod paymentMethod);
+
     Order create(User user, Chef chef, LocalDateTime date, int idDish, int cant);
 
     List<Order> getOrders(User user, int page, int size);

@@ -25,33 +25,35 @@ public class ChefServiceImpl implements ChefService {
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
-    public ChefServiceImpl(ChefDao chefDao, ImageService imageService,NeighborhoodService neighborhoodService, ReviewService reviewService) {
+    public ChefServiceImpl(ChefDao chefDao, ImageService imageService, NeighborhoodService neighborhoodService,
+            ReviewService reviewService) {
         this.chefDao = chefDao;
-        this.imageService=imageService;
-        this.neighborhoodService=neighborhoodService;
-        this.reviewService=reviewService;
+        this.imageService = imageService;
+        this.neighborhoodService = neighborhoodService;
+        this.reviewService = reviewService;
     }
 
     @Transactional(readOnly = false)
     @Override
-    public Chef registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description,boolean cash, boolean transfer, String cbu) throws IOException {
+    public Chef registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image,
+            String description, boolean cash, boolean transfer, String cbu) throws IOException {
         LOGGER.atDebug().setMessage("Register as chef user with ID: {}").addArgument(user.getId()).log();
         int fkImg;
-        if(image != null)
-            fkImg= imageService.uploadImage(image);
+        if (image != null)
+            fkImg = imageService.uploadImage(image);
         else
             fkImg = -1;
-        return chefDao.registerChef(user,neighborhood,address,fkImg,description,cash,transfer,cbu);
+        return chefDao.registerChef(user, neighborhood, address, fkImg, description, cash, transfer, cbu);
     }
 
-    @Transactional (readOnly = true)
+    @Transactional(readOnly = true)
     @Override
-    public List<Chef> searchChefsByName(String text){
+    public List<Chef> searchChefsByName(String text) {
         String escapedText = text.replace("/", "\\/").replace("%", "\\%");
         return chefDao.searchChefsByName(escapedText);
     }
 
-    @Transactional (readOnly = true)
+    @Transactional(readOnly = true)
     @Override
     public Optional<Chef> findChefById(int id) {
         LOGGER.atDebug().setMessage("Getting chef with ID: {}").addArgument(id).log();
@@ -60,31 +62,36 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user, int orderBy, int minRating){
-        return chefDao.nextPage(neighborhood,category,user,currentPage,size,orderBy,minRating);
+    public boolean nextPage(int[] category, int[] neighborhood, int currentPage, int size, User user, int orderBy,
+            int minRating) {
+        return chefDao.nextPage(neighborhood, category, user, currentPage, size, orderBy, minRating);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<Chef> getTopChefs(int cant){
+    public List<Chef> getTopChefs(int cant) {
         return chefDao.getTopChefs(cant);
     }
 
     @Transactional(readOnly = false)
     @Override
-    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description, int neighborhood, MultipartFile image,boolean cash, boolean transfer, String cbu) throws IOException {
-        if(image.isEmpty()){
-            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),-1,cash,transfer,cbu);
-        }else{
+    public Chef editChef(int id, String firstName, String lastName, String phone, String address, String description,
+            int neighborhood, MultipartFile image, boolean cash, boolean transfer, String cbu) throws IOException {
+        if (image == null || image.isEmpty()) {
+            return chefDao.editChef(id, firstName, lastName, phone, address, description,
+                    neighborhoodService.getNeighborhood(neighborhood).orElse(null), -1, cash, transfer, cbu);
+        } else {
             int fkImage = imageService.uploadImage(image);
-            return chefDao.editChef(id,firstName,lastName,phone,address,description,neighborhoodService.getNeighborhood(neighborhood).orElse(null),fkImage,cash,transfer,cbu);
+            return chefDao.editChef(id, firstName, lastName, phone, address, description,
+                    neighborhoodService.getNeighborhood(neighborhood).orElse(null), fkImage, cash, transfer, cbu);
         }
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int size, int orderBy, int minRating) {
-        return chefDao.queryBuilder(ineighborhoods,icategories,current,page, size, orderBy, minRating);
+    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int size, int orderBy,
+            int minRating) {
+        return chefDao.queryBuilder(ineighborhoods, icategories, current, page, size, orderBy, minRating);
     }
 
     @Transactional(readOnly = true)
@@ -93,7 +100,7 @@ public class ChefServiceImpl implements ChefService {
         return chefDao.getTotalCount(neighborhoods, categories, current, minRating);
     }
 
-    @Transactional(readOnly=false)
+    @Transactional(readOnly = false)
     @Override
     public void rateChef(Chef chef, int rating, String comment, User user) {
         chefDao.rateChef(chef, rating);

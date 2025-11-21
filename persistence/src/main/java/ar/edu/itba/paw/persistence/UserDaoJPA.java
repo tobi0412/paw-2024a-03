@@ -66,11 +66,19 @@ public class UserDaoJPA implements UserDao {
     @Override
     public User editUser(int id, String firstName, String lastName, String phone){
         User user = em.find(User.class, id);
-        if (user != null) {
+        if (user == null) {
+            throw new IllegalArgumentException("User with id " + id + " not found");
+        }
+        if (firstName != null) {
             user.setFirstName(SQLEscape.escapeSql(firstName));
+        }
+        if (lastName != null) {
             user.setLastName(SQLEscape.escapeSql(lastName));
+        }
+        if (phone != null) {
             user.setPhoneNumber(SQLEscape.escapeSql(phone));
         }
+        // El EntityManager automáticamente sincroniza los cambios en la transacción
         return user;
     }
     @Override

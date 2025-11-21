@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderDetails;
+import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
@@ -159,6 +160,60 @@ public class OrderResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getSaleById(@PathParam("saleId") int saleId, @Context Request request) {
         return getOrderById(saleId, request);
+    }
+
+    @PATCH
+    @Path("/orders/{orderId}/status")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateOrderStatus(@PathParam("orderId") int orderId, UpdateStatusRequest request) {
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity("{\"error\": \"User not authenticated\"}")
+                    .build();
+        }
+
+        Order order = orderService.getOrderById(orderId).orElse(null);
+        if (order == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\": \"Order not found\"}")
+                    .build();
+        }
+
+        // Verificar que el usuario sea el chef del pedido
+        if (order.getChef().getId() != user.getId()) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\": \"Only the chef can update order status\"}")
+                    .build();
+        }
+
+        // Validar el nuevo estado
+        OrderStatus newStatus;
+        try {
+            newStatus = OrderStatus.valueOf(request.status);
+        } catch (IllegalArgumentException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid status\"}")
+                    .build();
+        }
+
+        // Actualizar el estado
+        orderService.updatePaymentStatus(orderId, newStatus, null, null, true);
+
+        // Retornar la orden actualizada
+        Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
+        if (updatedOrder == null) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Error updating order\"}")
+                    .build();
+        }
+        updatedOrder.setDetails(orderDetailsService.getOrderDetails(orderId));
+        return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder)).build();
+    }
+
+    public static class UpdateStatusRequest {
+        public String status;
     }
 
 }

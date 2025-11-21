@@ -116,9 +116,13 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.POST, "/api/orders/payment/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // subir comprobante de pago
                 .antMatchers(HttpMethod.POST, "/api/orders/review/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // calificar orden
                 .antMatchers(HttpMethod.POST, "/api/orders/receipt/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // subir recibo
+                // PATCH para actualizar estado (solo chef)
+                .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}/status").access("@accessValidator.saleBelongs(#orderId)") // actualizar estado del pedido (solo chef)
+                // POST para crear órdenes
+                .antMatchers(HttpMethod.POST, "/api/orders").authenticated() // crear orden (requiere autenticación)
                 // GET de órdenes
                 .antMatchers(HttpMethod.GET, "/api/orders/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // ver orden específica
-                .antMatchers(HttpMethod.GET, "/api/sales/{saleId}").access("@accessValidator.orderBelongs(#saleId)") // ver venta (es un alias de orden)
+                .antMatchers(HttpMethod.GET, "/api/sales/{saleId}").access("@accessValidator.orderOrSaleBelongs(#saleId)") // ver venta (permite al comprador o al chef)
 
                 // ========== USERS ENDPOINTS ==========
                 // Rutas específicas con múltiples segmentos primero

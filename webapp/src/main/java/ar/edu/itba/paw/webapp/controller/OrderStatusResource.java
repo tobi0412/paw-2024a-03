@@ -22,7 +22,6 @@ public class OrderStatusResource {
     @GET
     public Response list() {
         List<OrderStatusDto> status = Arrays.stream(OrderStatus.values())
-                .filter(s -> s != OrderStatus.NULL)
                 .map(OrderStatusDto::from)
                 .collect(Collectors.toList());
         return Response.ok(status).build();
@@ -32,7 +31,7 @@ public class OrderStatusResource {
     @Path("/{code}")
     public Response getByCode(@PathParam("code") int code) {
         OrderStatus status = OrderStatus.getStatusByCode(code);
-        if (status == null || status == OrderStatus.NULL) {
+        if (status == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         OrderStatusDto dto = OrderStatusDto.from(status);

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.OrderDetailsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
@@ -30,19 +31,53 @@ public class  UserResource {
     private static final int CACHE_MAX_AGE = 180; // 3 minutos para datos de usuario
     private static final int CACHE_MAX_AGE_ORDERS = 60; // 1 minuto para órdenes (pueden cambiar más seguido)
     
-    public static class EditUserRequest { public String firstName; public String lastName; public String phone; }
+    public static class EditUserRequest { 
+        private String firstName; 
+        private String lastName; 
+        private String phone;
+        
+        public EditUserRequest() {
+            // Constructor por defecto necesario para deserialización JSON
+        }
+        
+        public String getFirstName() {
+            return firstName;
+        }
+        
+        public void setFirstName(String firstName) {
+            this.firstName = firstName;
+        }
+        
+        public String getLastName() {
+            return lastName;
+        }
+        
+        public void setLastName(String lastName) {
+            this.lastName = lastName;
+        }
+        
+        public String getPhone() {
+            return phone;
+        }
+        
+        public void setPhone(String phone) {
+            this.phone = phone;
+        }
+    }
 
     private final UserService userService;
     private final OrderService orderService;
+    private final OrderDetailsService orderDetailsService;
     private final ChefService chefService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
-    public UserResource(UserService userService, OrderService orderService, ChefService chefService) {
+    public UserResource(UserService userService, OrderService orderService, OrderDetailsService orderDetailsService, ChefService chefService) {
         this.userService = userService;
         this.orderService = orderService;
+        this.orderDetailsService = orderDetailsService;
         this.chefService = chefService;
     }
 
@@ -89,16 +124,49 @@ public class  UserResource {
 
     @PUT
     @Path("/{userId}")
-    public Response edit(@PathParam("userId") int userId,EditUserRequest req) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response edit(@PathParam("userId") int userId, EditUserRequest req) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        User u = userService.findByMail(auth.getName()).orElse(null);
-        if (u == null) return Response.status(Response.Status.UNAUTHORIZED).build();
-        if (u.getId() != userId) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authorized to edit this profile\"}").build();
+        if (auth == null) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity("{\"error\": \"User not authenticated\"}")
+                    .build();
         }
-        User edited = userService.editUser(u.getId(), req.firstName, req.lastName, req.phone);
-        return Response.ok(UserDto.fromUser(uriInfo, edited)).build();
+        
+        User u = userService.findByMail(auth.getName()).orElse(null);
+        if (u == null) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity("{\"error\": \"User not found\"}")
+                    .build();
+        }
+        
+        if (u.getId() != userId) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity("{\"error\": \"User not authorized to edit this profile\"}")
+                    .build();
+        }
+        
+        // Validar que el request tenga los campos necesarios
+        if (req == null || req.firstName == null || req.lastName == null || req.phone == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Missing required fields: firstName, lastName, phone\"}")
+                    .build();
+        }
+        
+        try {
+            User edited = userService.editUser(u.getId(), req.firstName, req.lastName, req.phone);
+            if (edited == null) {
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("{\"error\": \"User not found\"}")
+                        .build();
+            }
+            return Response.ok(UserDto.fromUser(uriInfo, edited)).build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Error updating user: " + e.getMessage() + "\"}")
+                    .build();
+        }
     }
 
    @POST
@@ -166,7 +234,14 @@ public class  UserResource {
                     .entity("Page number must be greater than 0")
                     .build();
         }
+        // Obtener órdenes con detalles cargados
         List<Order> listOrders = orderService.getOrders(user, page, size);
+        // Cargar detalles para cada orden
+        for (Order order : listOrders) {
+            if (order.getDetails() == null) {
+                order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+            }
+        }
 
         // Cache condicional: generar ETag basado en las órdenes
         String etagValue = CacheUtils.buildEtagForList(listOrders, 

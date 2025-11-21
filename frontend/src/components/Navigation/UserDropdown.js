@@ -48,8 +48,7 @@ const UserDropdown = ({ user, onLogout }) => {
 
   const handleOrdersClick = () => {
     setIsOpen(false);
-    // TODO: Navegar a los pedidos del usuario
-    console.log('Ver pedidos del usuario');
+    window.location.hash = '#/orders';
   };
 
   const handleSettingsClick = () => {

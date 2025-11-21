@@ -32,9 +32,10 @@ public class ChefResource {
     @Context
     private UriInfo uriInfo;
 
-
     @Autowired
-    public ChefResource(ChefService chefService, OrderService orderService, UserService userService, ReviewService reviewService, NeighborhoodService neighborhoodService, CategoryService categoryService, DishService dishService) {
+    public ChefResource(ChefService chefService, OrderService orderService, UserService userService,
+            ReviewService reviewService, NeighborhoodService neighborhoodService, CategoryService categoryService,
+            DishService dishService) {
         this.chefService = chefService;
         this.orderService = orderService;
         this.userService = userService;
@@ -48,12 +49,12 @@ public class ChefResource {
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON)
     public Response list(@QueryParam("categories") List<Integer> categories,
-                         @QueryParam("neighborhoods") List<Integer> neighborhoods,
-                         @QueryParam("page") @DefaultValue("1") int page,
-                         @QueryParam("size") @DefaultValue("16") final int size,
-                         @QueryParam("order") @DefaultValue("0") int order,
-                         @QueryParam("minRating") @DefaultValue("0") int minRating,
-                         @Context Request request) {
+            @QueryParam("neighborhoods") List<Integer> neighborhoods,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("16") final int size,
+            @QueryParam("order") @DefaultValue("0") int order,
+            @QueryParam("minRating") @DefaultValue("0") int minRating,
+            @Context Request request) {
 
         // Validate pagination parameters
         if (page < 1) {
@@ -61,7 +62,7 @@ public class ChefResource {
                     .entity("Page number must be greater than 0")
                     .build();
         }
-        
+
         if (size < 1 || size > 100) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Page size must be between 1 and 100")
@@ -71,10 +72,10 @@ public class ChefResource {
         int[] cat = null;
         int[] neigh = null;
 
-        if(categories != null && !categories.isEmpty()){
+        if (categories != null && !categories.isEmpty()) {
             cat = categories.stream().mapToInt(Integer::intValue).toArray();
         }
-        if(neighborhoods != null && !neighborhoods.isEmpty()){
+        if (neighborhoods != null && !neighborhoods.isEmpty()) {
             neigh = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
         }
 
@@ -109,11 +110,12 @@ public class ChefResource {
 
         // Build pagination links
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
-        
+
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
-        
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<ChefDto>>(dto) {})
+
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<ChefDto>>(dto) {
+        })
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)
                 .header("X-Current-Page", page)
@@ -169,7 +171,7 @@ public class ChefResource {
         // Count dishes for this chef (only active and not deleted)
         int dishCount = dishService.getDishByUser(chef, null).size();
         chefDto.setDishCount(dishCount);
-        
+
         // Retornar el chef con headers de cache
         return Response.ok(chefDto)
                 .tag(etag)
@@ -197,21 +199,22 @@ public class ChefResource {
                 .map(d -> DishDto.fromDish(uriInfo, d))
                 .collect(Collectors.toList());
 
-        return Response.ok(new GenericEntity<List<DishDto>>(dishes) {}).build();
+        return Response.ok(new GenericEntity<List<DishDto>>(dishes) {
+        }).build();
     }
 
-    //Sales
+    // Sales
     @GET
     @Path("/{chefId}/sales")
     @Produces(MediaType.APPLICATION_JSON)
     public Response listByUser(@PathParam("chefId") int chefId,
-                               @QueryParam("status") int status,
-                               @QueryParam("page") @DefaultValue("1") int page,
-                               @QueryParam("size") @DefaultValue("16") final int size
-                               ){
+            @QueryParam("status") int status,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("16") final int size) {
         User user = SecurityUtils.getCurrentUser(userService);
         if (user == null || user.getId() != chefId) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}")
+                    .build();
         }
         // Validate pagination parameters
         if (page < 1) {
@@ -221,27 +224,45 @@ public class ChefResource {
         }
         List<Order> listSales;
         OrderStatus orderStatus;
-        if(status == 1) {
+        if (status == 1) {
             orderStatus = OrderStatus.PENDING_CONFIRMATION;
-        } else if(status == 2) {
+        } else if (status == 2) {
             orderStatus = OrderStatus.PENDING_PAYMENT;
-        } else if(status == 3) {
+        } else if (status == 3) {
             orderStatus = OrderStatus.PAYMENT_MADE;
-        } else if(status == 4) {
+        } else if (status == 4) {
             orderStatus = OrderStatus.REJECTED;
-        } else if(status == 5) {
+        } else if (status == 5) {
             orderStatus = OrderStatus.READY_FOR_PICKUP;
         } else {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Status not valid")
                     .build();
         }
-        listSales = orderService.getOrdersFromChefByStatus((Chef) user, orderStatus, page, size);
+        // Obtener el Chef del usuario
+        Chef chef = chefService.findChefById(chefId).orElse(null);
+        if (chef == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\": \"Chef not found\"}")
+                    .build();
+        }
+
+        listSales = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
 
         List<SalesDto> sales = listSales.stream().map(s -> SalesDto.fromSale(uriInfo, s)).collect(Collectors.toList());
 
-        //Get total count for pagination metadata
-        long totalElements = orderService.getTotalSalesCount((Chef) user);
+        // Get total count for pagination metadata - contar solo las ventas del estado
+        // específico
+        // Primero obtenemos el total de todas las páginas para este estado
+        boolean hasNextPage = orderService.nextPage(chef, orderStatus, page, size);
+        long totalElements;
+        if (hasNextPage) {
+            // Si hay más páginas, estimamos el total (aproximado)
+            totalElements = (long) page * size + (hasNextPage ? size : listSales.size());
+        } else {
+            // Si no hay más páginas, el total es exacto
+            totalElements = (long) (page - 1) * size + listSales.size();
+        }
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
 
         // Build pagination links
@@ -250,7 +271,8 @@ public class ChefResource {
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
 
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<SalesDto>>(sales) {})
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<SalesDto>>(sales) {
+        })
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)
                 .header("X-Current-Page", page)
@@ -273,26 +295,25 @@ public class ChefResource {
         return responseBuilder.build();
     }
 
-    //reviews
+    // reviews
     @GET
     @Path("/{chefId}/reviews")
     @Produces(MediaType.APPLICATION_JSON)
     public Response chefRating(@PathParam("chefId") int chefId,
-                               @QueryParam("orderBy") @DefaultValue("0") int orderBy,
-                               @QueryParam("page") @DefaultValue("1") int page,
-                               @QueryParam("size") @DefaultValue("10") final int size,
-                               @Context Request request
-    ){
-        if(page < 1){
+            @QueryParam("orderBy") @DefaultValue("0") int orderBy,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("10") final int size,
+            @Context Request request) {
+        if (page < 1) {
             page = 1;
         }
         Chef chef = chefService.findChefById(chefId).orElse(null);
-        if(chef == null) {
+        if (chef == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
         // Get reviews with pagination
-        List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy,page, size);
+        List<Review> reviews = reviewService.getReviewsByChef(chef, orderBy, page, size);
 
         // Cache condicional: generar ETag basado en las reviews
         String etagValue = CacheUtils.buildEtagForList(reviews,
@@ -321,8 +342,8 @@ public class ChefResource {
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
 
-
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<ReviewDto>>(dto) {})
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<ReviewDto>>(dto) {
+        })
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)
                 .header("X-Current-Page", page)
@@ -349,5 +370,3 @@ public class ChefResource {
         return responseBuilder.build();
     }
 }
-
-

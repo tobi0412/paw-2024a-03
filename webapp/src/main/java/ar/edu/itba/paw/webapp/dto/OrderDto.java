@@ -23,6 +23,29 @@ public class OrderDto {
     private List<OrderDetailsDto> items;
     private URI self;
     private URI paymentImage;
+    private ChefInfo chef; // Información del chef (solo cuando el pedido está confirmado)
+    private String chefName; // Nombre del chef para mostrar en las notificaciones
+
+    public static class ChefInfo {
+        private String cbu;
+        private String address;
+        private String phone;
+
+        public ChefInfo() {}
+
+        public ChefInfo(String cbu, String address, String phone) {
+            this.cbu = cbu;
+            this.address = address;
+            this.phone = phone;
+        }
+
+        public String getCbu() { return cbu; }
+        public void setCbu(String cbu) { this.cbu = cbu; }
+        public String getAddress() { return address; }
+        public void setAddress(String address) { this.address = address; }
+        public String getPhone() { return phone; }
+        public void setPhone(String phone) { this.phone = phone; }
+    }
 
     public static OrderDto fromOrder(UriInfo uriInfo, Order o) {
         OrderDto dto = new OrderDto();
@@ -42,6 +65,21 @@ public class OrderDto {
         }
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/orders").path(String.valueOf(dto.id)).build();
+        
+        // Incluir nombre del chef siempre
+        if (o.getChef() != null) {
+            dto.chefName = o.getChef().getFirstName() + " " + o.getChef().getLastName();
+            
+            // Solo incluir información completa del chef (incluyendo CBU) si el pedido está confirmado
+            if (o.isConfirmed()) {
+                dto.chef = new ChefInfo(
+                    o.getChef().getCbu(),
+                    o.getChef().getAddress(),
+                    o.getChef().getPhoneNumber()
+                );
+            }
+        }
+        
         return dto;
     }
 
@@ -57,6 +95,10 @@ public class OrderDto {
     public List<OrderDetailsDto> getItems() { return items; }
     public URI getSelf() { return self; }
     public URI getPaymentImage() { return paymentImage; }
+    public ChefInfo getChef() { return chef; }
+    public void setChef(ChefInfo chef) { this.chef = chef; }
+    public String getChefName() { return chefName; }
+    public void setChefName(String chefName) { this.chefName = chefName; }
 }
 
 

@@ -15,10 +15,12 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
   const handleAddToCart = async (productId, qty) => {
     setIsAddingToCart(true);
     try {
-      await onAddToCart(dish, qty);
-      // Si hay función para añadir y navegar al chef, usarla
+      // Si hay función para añadir y navegar al chef, usarla (ya incluye addToCart)
       if (onAddAndGoToChef) {
         onAddAndGoToChef(dish, qty);
+      } else {
+        // Si no, solo añadir al carrito
+        await onAddToCart(dish, qty);
       }
       // Opcional: mostrar feedback de éxito
       setQuantity(1); // Reset quantity after successful add
@@ -79,8 +81,8 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
         <div className="product-detail-content">
           {/* Left section - Image */}
           <div className="product-detail-image">
-            <ProductImage 
-              src={dish.image} 
+            <ProductImage
+              src={dish.image}
               alt={dish.name}
               className="product-image--zoom"
             />
@@ -89,13 +91,13 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
           {/* Right section - Details and ordering */}
           <div className="product-detail-info">
             <ProductInfo product={dish} />
-            
+
             {/* Chef Information */}
             {dish.chef && (
               <div className="product-chef-section">
                 <h3>Preparado por:</h3>
-                <ChefInfoLink 
-                  chef={dish.chef} 
+                <ChefInfoLink
+                  chef={dish.chef}
                   onChefClick={handleSeeMoreDishes}
                 />
               </div>
@@ -103,7 +105,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
 
             {/* Location */}
             {dish.neighborhoodName && (
-              <LocationTag 
+              <LocationTag
                 location={dish.neighborhoodName}
                 className="product-location"
               />
@@ -111,7 +113,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
 
             {/* Stock Indicator */}
             <StockIndicator stock={dish.stock} />
-            
+
             {/* Order Section */}
             <div className="product-order-section">
               <h3>Seleccionar cantidad:</h3>
@@ -136,19 +138,19 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
 
         {/* Bottom action buttons */}
         <div className="product-action-buttons">
-          <button 
+          <button
             className="product-action-btn"
             onClick={handleGoHome}
           >
             ← Volver al inicio
           </button>
-          <button 
+          <button
             className="product-action-btn"
             onClick={handleShare}
           >
             📤 Compartir
           </button>
-          <button 
+          <button
             className="product-action-btn"
             onClick={handleSeeMoreDishes}
           >
@@ -156,7 +158,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
           </button>
         </div>
       </div>
-      
+
       {/* Notificación de compartir */}
       {showShareNotification && (
         <div className="share-notification">

@@ -35,8 +35,12 @@ public class SalesDto {
         dto.paymentMethod = s.getPaymentMethod();
         dto.paid = s.isPaid();
         dto.confirmed = s.isConfirmed();
-        dto.paymentImage = uriInfo.getBaseUriBuilder()
-                .path("api/images").path(String.valueOf(s.getFkImagePayment())).build();
+        if (s.getFkImagePayment() != null && s.getFkImagePayment() > 0) {
+            dto.paymentImage = uriInfo.getBaseUriBuilder()
+                    .path("api/images").path(String.valueOf(s.getFkImagePayment())).build();
+        } else {
+            dto.paymentImage = null;
+        }
         dto.rated = s.isRated();
         if (s.getDetails() != null) {
             dto.items = s.getDetails().stream().map(od -> OrderDetailsDto.fromOrderDetails(uriInfo, od)).collect(Collectors.toList());

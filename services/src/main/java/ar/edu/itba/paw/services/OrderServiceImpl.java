@@ -46,6 +46,23 @@ public class OrderServiceImpl implements OrderService {
         orderDetailsService.create(order,idDish,cants);
         return order;
     }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants, PaymentMethod paymentMethod) {
+        LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DATE: {}. PAYMENT: {}")
+                .addArgument(user.getId())
+                .addArgument(chef.getId())
+                .addArgument(date)
+                .addArgument(paymentMethod)
+                .log();
+
+        Order order = orderDao.create(user, chef, date);
+        order.setPaymentMethod(paymentMethod);
+        orderDetailsService.create(order, idDish, cants);
+        return order;
+    }
+
     @Transactional (readOnly = false)
     @Override
     public Order create( User user, Chef chef, LocalDateTime date, int idDish, int cants) {

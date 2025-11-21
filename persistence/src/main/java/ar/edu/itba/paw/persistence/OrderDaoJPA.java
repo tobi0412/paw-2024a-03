@@ -63,7 +63,8 @@ public class OrderDaoJPA implements OrderDao {
     }
     @Override
     public List<Order> getOrders(User user, int page, int size) {
-        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true ORDER BY date DESC");
+        // Remover el filtro de confirmed = true para mostrar todos los pedidos
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * size);
         query.setMaxResults(size);
@@ -71,7 +72,7 @@ public class OrderDaoJPA implements OrderDao {
         List<Object> idObjects = query.getResultList();
 
 
-        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
         finalQuery.setParameter(1, idObjects.stream()
                 .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList()));
@@ -109,7 +110,8 @@ public class OrderDaoJPA implements OrderDao {
     @Override
     public boolean nextPage (User user, int page){
         page ++;
-        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" AND confirmed = true ORDER BY date DESC");
+        // Remover el filtro de confirmed = true
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_user = "+user.getId()+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * ORDER_QUANTITY);
         query.setMaxResults(ORDER_QUANTITY);
@@ -130,7 +132,8 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     private List<Integer> idsQueryBuilder(Chef chef, OrderStatus status, int page, int size){
-        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND confirmed = true AND fk_code_payment = "+status.getCode()+" ORDER BY date DESC");
+        // Remover el filtro de confirmed = true para mostrar todos los pedidos independientemente del estado
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND fk_code_payment = "+status.getCode()+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * size);
         query.setMaxResults(size);
@@ -148,7 +151,29 @@ public class OrderDaoJPA implements OrderDao {
         if(ids.isEmpty()){
             return new ArrayList<>();
         }
-        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 AND confirmed = true ORDER BY date DESC", Order.class);
+        // Remover el filtro de confirmed = true para mostrar todos los pedidos
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
+        finalQuery.setParameter(1, ids);
+        return finalQuery.getResultList();
+    }
+    
+    // Método para obtener todos los pedidos del chef sin filtrar por estado
+    public List<Order> getAllOrdersFromChef(Chef chef, int page, int size) {
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" ORDER BY date DESC");
+        Query query = em.createNativeQuery(stringQuery.toString());
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
+
+        List<Object> idObjects = query.getResultList();
+        List<Integer> ids = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+        
+        if(ids.isEmpty()){
+            return new ArrayList<>();
+        }
+        
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
         finalQuery.setParameter(1, ids);
         return finalQuery.getResultList();
     }

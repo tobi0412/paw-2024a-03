@@ -426,6 +426,17 @@ const ChefPanel = ({ user, onBack }) => {
     });
   };
 
+  const handleUpdateOrderStatus = async (orderId, newStatus) => {
+    try {
+      await apiService.updateOrderStatus(orderId, newStatus);
+      // Recargar las ventas después de actualizar el estado
+      fetchSales(salesStatus, salesPage);
+    } catch (error) {
+      console.error('Error actualizando estado del pedido:', error);
+      setSalesError('No pudimos actualizar el estado del pedido. Intenta nuevamente.');
+    }
+  };
+
   const getCategoryClass = (categoryId) => {
     if (!categoryId && categoryId !== 0) return 'category-neutral';
     const index = Math.abs(parseInt(categoryId, 10)) % categoryColorClasses.length;
@@ -918,14 +929,38 @@ const ChefPanel = ({ user, onBack }) => {
                           Ver comprobante
                         </a>
                       )}
-                      <a
-                        className="panel-button ghost"
-                        href={sale.self}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Ver en API
-                      </a>
+                      {sale.status === 'PENDING_CONFIRMATION' && (
+                        <>
+                          <button
+                            className="panel-button"
+                            onClick={() => handleUpdateOrderStatus(sale.id, 'PENDING_PAYMENT')}
+                          >
+                            Aceptar
+                          </button>
+                          <button
+                            className="panel-button danger"
+                            onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
+                          >
+                            Rechazar
+                          </button>
+                        </>
+                      )}
+                      {sale.status === 'PENDING_PAYMENT' && sale.paymentImage && (
+                        <button
+                          className="panel-button"
+                          onClick={() => handleUpdateOrderStatus(sale.id, 'PAYMENT_MADE')}
+                        >
+                          Aceptar pago
+                        </button>
+                      )}
+                      {sale.status === 'PAYMENT_MADE' && (
+                        <button
+                          className="panel-button"
+                          onClick={() => handleUpdateOrderStatus(sale.id, 'READY_FOR_PICKUP')}
+                        >
+                          Marcar como listo
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

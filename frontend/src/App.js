@@ -21,6 +21,9 @@ import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
 import MyProfile from './components/Profile/MyProfile';
 import ChefPanel from './components/Chef/ChefPanel';
+import CheckoutModal from './components/Checkout/CheckoutModal';
+import UserOrders from './components/Orders/UserOrders';
+import OrdersNotification from './components/Orders/OrdersNotification';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
 
@@ -41,6 +44,8 @@ const App = () => {
   const [pageSize, setPageSize] = useState(12);
   const [links, setLinks] = useState({});
   const [user, setUser] = useState(null);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [checkoutChefId, setCheckoutChefId] = useState(null);
   
 
   const fetchDishes = async (page = 1) => {
@@ -267,6 +272,16 @@ const App = () => {
         // Redirigir a inicio si no es chef
         window.location.hash = '#/';
       }
+    } else if (hash === '#/orders') {
+      // Solo usuarios autenticados pueden acceder a sus pedidos
+      const currentUser = authService.getCurrentUser();
+      
+      if (user || currentUser) {
+        setCurrentView('orders');
+      } else {
+        // Redirigir a login si no está autenticado
+        window.location.hash = '#/login';
+      }
     }
   };
 
@@ -401,9 +416,87 @@ const App = () => {
   };
 
   const handleOrder = () => {
-    // TODO: Implementar lógica de pedido
-    console.log('Realizar pedido:', cart);
-    alert('Funcionalidad de pedido en desarrollo');
+    // Validar que el usuario esté autenticado
+    if (!user) {
+      alert('Debes iniciar sesión para realizar un pedido');
+      window.location.hash = '#/login';
+      return;
+    }
+
+    // Validar que el carrito no esté vacío
+    if (!cart || cart.length === 0) {
+      alert('Tu carrito está vacío');
+      return;
+    }
+
+    // Obtener el chefId del primer plato y validar que todos los platos sean del mismo chef
+    const firstDish = cart[0].dish;
+    const chefId = firstDish.chefId || firstDish.chef?.id;
+    
+    if (!chefId) {
+      alert('Error: No se pudo identificar el chef de los platos');
+      return;
+    }
+
+    // Validar que todos los platos sean del mismo chef
+    const allSameChef = cart.every(item => {
+      const itemChefId = item.dish.chefId || item.dish.chef?.id;
+      return itemChefId === chefId;
+    });
+
+    if (!allSameChef) {
+      alert('Todos los platos del carrito deben ser del mismo chef. Por favor, realiza pedidos separados para diferentes chefs.');
+      return;
+    }
+
+    // Abrir el modal de checkout
+    setCheckoutChefId(chefId);
+    setShowCheckoutModal(true);
+  };
+
+  const handleConfirmOrder = async (paymentMethod) => {
+    if (!cart || cart.length === 0) {
+      alert('Tu carrito está vacío');
+      setShowCheckoutModal(false);
+      return;
+    }
+
+    const firstDish = cart[0].dish;
+    const chefId = firstDish.chefId || firstDish.chef?.id;
+    
+    if (!chefId) {
+      alert('Error: No se pudo identificar el chef de los platos');
+      setShowCheckoutModal(false);
+      return;
+    }
+
+    // Extraer dishIds y quantities
+    const dishIds = cart.map(item => item.dish.id);
+    const quantities = cart.map(item => item.quantity);
+
+    try {
+      // Crear la orden con el método de pago
+      const order = await apiService.createOrder(chefId, dishIds, quantities, paymentMethod);
+      
+      // Mostrar mensaje de éxito
+      alert(`¡Pedido realizado con éxito! Tu pedido #${order.id || order.idOrder || 'N/A'} ha sido creado.`);
+      
+      // Cerrar el modal
+      setShowCheckoutModal(false);
+      
+      // Limpiar el carrito
+      setCart([]);
+      
+      // Opcional: redirigir a la página de pedidos o a la página principal
+      // window.location.hash = '#/orders';
+    } catch (error) {
+      console.error('Error al crear el pedido:', error);
+      const errorMessage = error?.response?.data?.error || 
+                          error?.response?.data?.message || 
+                          error?.message || 
+                          'No se pudo realizar el pedido. Por favor, intenta nuevamente.';
+      alert(`Error: ${errorMessage}`);
+    }
   };
 
   const handleGoHome = () => {
@@ -643,14 +736,24 @@ const App = () => {
         <Navigation currentView={currentView} />
         
         {currentView === 'dishes' && (
-          <DishList
-            dishes={dishes}
-            onDishClick={handleDishClick}
-          />
+          <>
+            {user && <OrdersNotification user={user} />}
+            <DishList
+              dishes={dishes}
+              onDishClick={handleDishClick}
+            />
+          </>
         )}
         
         {currentView === 'chefs' && (
-          <ChefList chefs={chefs} onChefClick={handleChefClick} />
+          <>
+            {user && <OrdersNotification user={user} />}
+            <ChefList chefs={chefs} onChefClick={handleChefClick} />
+          </>
+        )}
+
+        {currentView === 'orders' && (
+          <UserOrders user={user} />
         )}
         
         {currentView === 'chef-detail' && (
@@ -761,6 +864,15 @@ const App = () => {
           />
         )}
       </main>
+
+      {/* Modal de checkout */}
+      <CheckoutModal
+        isOpen={showCheckoutModal}
+        onClose={() => setShowCheckoutModal(false)}
+        cart={cart}
+        chefId={checkoutChefId}
+        onConfirmOrder={handleConfirmOrder}
+      />
     </div>
   );
 };

@@ -1,7 +1,11 @@
 import React from 'react';
+import authService from '../../services/authService';
 
 const Navigation = ({ currentView }) => {
-  // Solo mostrar las pestañas en la página principal (dishes y chefs)
+  const user = authService.getCurrentUser();
+  const isAuthenticated = authService.isAuthenticated();
+
+  // Mostrar navegación solo en páginas principales
   if (currentView !== 'dishes' && currentView !== 'chefs') {
     return null;
   }

@@ -66,6 +66,18 @@ public class AccessValidator {
         return false;
     }
 
+    public boolean orderOrSaleBelongs(int id){
+        Optional<Order> optional = orderService.getOrderById(id);
+        if(optional.isPresent()){
+            Order order = optional.get();
+            User currentUser = getCurrentUser();
+            // Permite acceso si el usuario es el comprador o el chef es el vendedor
+            return order.getUser().getId() == currentUser.getId() || 
+                   order.getChef().getId() == currentUser.getId();
+        }
+        return false;
+    }
+
     public boolean dishBelongs(int idDish){
         Optional<Dish> optional = dishService.getDishById(idDish);
         if(optional.isPresent()){

@@ -373,6 +373,46 @@ export const apiService = {
     return response.data;
   },
 
+  // Método para crear una orden
+  async createOrder(chefId, dishIds, quantities, paymentMethod = null) {
+    const requestBody = {
+      chefId,
+      dishIds,
+      quantities
+    };
+    
+    // Agregar método de pago si se proporciona
+    if (paymentMethod) {
+      requestBody.paymentMethod = paymentMethod;
+    }
+    
+    const response = await apiClient.post('/orders', requestBody, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    return response.data;
+  },
+
+  // Método para obtener pedidos del usuario
+  async getUserOrders(userId, page = 1, size = 10) {
+    return await apiClient.get(`/users/${userId}/orders?page=${page}&size=${size}`);
+  },
+
+  // Método para actualizar el estado de un pedido (solo chef)
+  async updateOrderStatus(orderId, status) {
+    const response = await apiClient.patch(
+      `/orders/${orderId}/status`,
+      { status },
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    return response.data;
+  },
+
   // Método genérico para peticiones personalizadas
   async request(config) {
     return await apiClient(config);
