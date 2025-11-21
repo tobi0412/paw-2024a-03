@@ -44,7 +44,9 @@ public class OrderDaoJPA implements OrderDao {
 
     @Override
     public int[] getCantSales(Chef chef){
-        String sql = "SELECT fk_code_payment, COUNT(*) AS order_count FROM orders WHERE fk_chef = ?1 AND confirmed = true GROUP BY fk_code_payment";
+        // Contar todos los pedidos por estado, sin filtrar por confirmed
+        // porque necesitamos incluir pedidos en PENDING_CONFIRMATION y REJECTED que no están confirmados
+        String sql = "SELECT fk_code_payment, COUNT(*) AS order_count FROM orders WHERE fk_chef = ?1 GROUP BY fk_code_payment";
 
         List<Object[]> results = em.createNativeQuery(sql)
                 .setParameter(1,chef.getId())
@@ -132,8 +134,10 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     private List<Integer> idsQueryBuilder(Chef chef, OrderStatus status, int page, int size){
-        // Remover el filtro de confirmed = true para mostrar todos los pedidos independientemente del estado
-        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND fk_code_payment = "+status.getCode()+" ORDER BY date DESC");
+        // La BD guarda los códigos del enum (1-6), no los ordinales (0-5)
+        // Por lo tanto, usamos getCode() que devuelve el código correcto
+        int statusCode = status.getCode();
+        StringBuilder stringQuery = new StringBuilder("SELECT id_order FROM orders WHERE fk_chef = "+chef.getId()+" AND fk_code_payment = "+statusCode+" ORDER BY date DESC");
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * size);
         query.setMaxResults(size);
@@ -195,6 +199,10 @@ public class OrderDaoJPA implements OrderDao {
         Order o = getOrderById(idOrder).orElse(null);
         if(o!=null){
             o.setStatus(newStatus);
+            // Si el nuevo estado es PAYMENT_MADE y el método de pago es CASH, marcar como pagado
+            if (newStatus == OrderStatus.PAYMENT_MADE && o.getPaymentMethod() == PaymentMethod.CASH) {
+                o.setPaid(true);
+            }
         }
     }
 

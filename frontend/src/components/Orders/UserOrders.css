@@ -200,6 +200,83 @@
   word-break: break-all;
 }
 
+.user-order-payment-section {
+  background-color: #e8f5e9;
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid #4CAF50;
+  margin-top: 12px;
+}
+
+.user-order-upload-section {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-receipt-label {
+  cursor: pointer;
+  display: inline-block;
+}
+
+.upload-button {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #4CAF50;
+  color: white;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.upload-button:hover {
+  background-color: #45a049;
+}
+
+.submit-receipt-button {
+  padding: 8px 16px;
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.submit-receipt-button:hover:not(:disabled) {
+  background-color: #1976D2;
+}
+
+.submit-receipt-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.user-order-receipt-uploaded {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  background-color: #d4edda;
+  border-radius: 4px;
+}
+
+.view-receipt-link {
+  color: #155724;
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+.view-receipt-link:hover {
+  color: #0d3e14;
+}
+
 .user-orders-pagination {
   display: flex;
   justify-content: center;

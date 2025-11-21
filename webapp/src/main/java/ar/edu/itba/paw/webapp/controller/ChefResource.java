@@ -12,7 +12,9 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -234,6 +236,8 @@ public class ChefResource {
             orderStatus = OrderStatus.REJECTED;
         } else if (status == 5) {
             orderStatus = OrderStatus.READY_FOR_PICKUP;
+        } else if (status == 6) {
+            orderStatus = OrderStatus.DELIVERED;
         } else {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Status not valid")
@@ -293,6 +297,53 @@ public class ChefResource {
         }
 
         return responseBuilder.build();
+    }
+
+    @GET
+    @Path("/{chefId}/sales/counts")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getSalesCounts(@PathParam("chefId") int chefId) {
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null || user.getId() != chefId) {
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}")
+                    .build();
+        }
+        
+        Chef chef = chefService.findChefById(chefId).orElse(null);
+        if (chef == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\": \"Chef not found\"}")
+                    .build();
+        }
+        
+        // Obtener cantidades por estado usando getCantSales
+        // El array ret tiene índices code-1: ret[0]=código1, ret[1]=código2, ret[2]=código3, etc.
+        int[] counts = orderService.getCantSales(chef);
+        
+        // Mapear los códigos del backend a los IDs del frontend
+        // Backend códigos: 1=PENDING_CONFIRMATION, 2=REJECTED, 3=PENDING_PAYMENT, 4=PAYMENT_MADE, 5=READY_FOR_PICKUP
+        // Frontend IDs: 1=Por confirmar, 2=Pendiente de pago, 3=En preparación, 4=Rechazados, 5=Listo para entrega
+        // Mapeo: backend code 1 (ret[0]) -> frontend id 1
+        //        backend code 3 (ret[2]) -> frontend id 2
+        //        backend code 4 (ret[3]) -> frontend id 3
+        //        backend code 2 (ret[1]) -> frontend id 4
+        //        backend code 5 (ret[4]) -> frontend id 5
+        Map<Integer, Integer> countsMap = new HashMap<>();
+        if (counts.length > 0) {
+            countsMap.put(1, counts[0]); // PENDING_CONFIRMATION (código 1, índice 0) -> frontend id 1
+            countsMap.put(2, counts.length > 2 ? counts[2] : 0); // PENDING_PAYMENT (código 3, índice 2) -> frontend id 2
+            countsMap.put(3, counts.length > 3 ? counts[3] : 0); // PAYMENT_MADE (código 4, índice 3) -> frontend id 3
+            countsMap.put(4, counts.length > 1 ? counts[1] : 0); // REJECTED (código 2, índice 1) -> frontend id 4
+            countsMap.put(5, counts.length > 4 ? counts[4] : 0); // READY_FOR_PICKUP (código 5, índice 4) -> frontend id 5
+        } else {
+            countsMap.put(1, 0);
+            countsMap.put(2, 0);
+            countsMap.put(3, 0);
+            countsMap.put(4, 0);
+            countsMap.put(5, 0);
+        }
+        
+        return Response.ok(countsMap).build();
     }
 
     // reviews

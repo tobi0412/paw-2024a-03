@@ -182,6 +182,10 @@ export const apiService = {
     return await apiClient.get(`/chefs/${chefId}/sales?status=${status}&page=${page}&size=${size}`);
   },
 
+  async getChefSalesCounts(chefId) {
+    return await apiClient.get(`/chefs/${chefId}/sales/counts`);
+  },
+
   // Métodos para barrios (requieren autenticación)
   async getNeighborhoods() {
     const response = await apiClient.get('/neighborhoods');
@@ -395,8 +399,16 @@ export const apiService = {
   },
 
   // Método para obtener pedidos del usuario
-  async getUserOrders(userId, page = 1, size = 10) {
-    return await apiClient.get(`/users/${userId}/orders?page=${page}&size=${size}`);
+  async getUserOrders(userId, page = 1, size = 10, noCache = false) {
+    const url = `/users/${userId}/orders?page=${page}&size=${size}`;
+    const config = noCache ? {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      }
+    } : {};
+    return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
   },
 
   // Método para actualizar el estado de un pedido (solo chef)
@@ -407,6 +419,23 @@ export const apiService = {
       {
         headers: {
           'Content-Type': 'application/json'
+        }
+      }
+    );
+    return response.data;
+  },
+
+  // Método para subir comprobante de pago
+  async uploadPaymentReceipt(orderId, imageFile) {
+    const formData = new FormData();
+    formData.append('image', imageFile);
+    
+    const response = await apiClient.post(
+      `/orders/receipt/${orderId}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data'
         }
       }
     );

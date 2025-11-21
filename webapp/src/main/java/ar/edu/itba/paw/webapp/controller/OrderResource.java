@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.models.OrderStatus;
+import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
@@ -150,7 +151,9 @@ public class OrderResource {
         
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
         uploaded.setDetails(orderDetailsService.getOrderDetails(orderId));
-        return Response.ok(OrderDto.fromOrder(uriInfo, uploaded)).build();
+        return Response.ok(OrderDto.fromOrder(uriInfo, uploaded))
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
+                .build();
     }
 
 
@@ -198,10 +201,22 @@ public class OrderResource {
                     .build();
         }
 
+        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a PENDING_PAYMENT),
+        // verificar el método de pago para determinar el estado correcto
+        if (order.getStatus() == OrderStatus.PENDING_CONFIRMATION && newStatus == OrderStatus.PENDING_PAYMENT) {
+            // Si el método de pago es CASH, pasar directamente a PAYMENT_MADE
+            if (order.getPaymentMethod() != null && order.getPaymentMethod() == PaymentMethod.CASH) {
+                newStatus = OrderStatus.PAYMENT_MADE;
+                // Marcar como pagado automáticamente
+                order.setPaid(true);
+            }
+            // Si es TRANSFER, mantener PENDING_PAYMENT (el usuario debe subir comprobante)
+        }
+
         // Actualizar el estado
         orderService.updatePaymentStatus(orderId, newStatus, null, null, true);
 
-        // Retornar la orden actualizada
+        // Retornar la orden actualizada sin cache (es un recurso recién modificado)
         Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
         if (updatedOrder == null) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
@@ -209,7 +224,9 @@ public class OrderResource {
                     .build();
         }
         updatedOrder.setDetails(orderDetailsService.getOrderDetails(orderId));
-        return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder)).build();
+        return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
+                .build();
     }
 
     public static class UpdateStatusRequest {

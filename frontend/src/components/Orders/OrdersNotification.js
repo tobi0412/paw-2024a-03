@@ -16,16 +16,59 @@ const formatCurrency = (value) => {
   }
 };
 
-const formatDate = (dateString) => {
-  if (!dateString) return '—';
+const formatDate = (dateValue) => {
+  if (!dateValue) return '—';
+  
   try {
-    const date = new Date(dateString);
+    let date;
+    
+    // Si es un array (formato LocalDateTime de Jackson)
+    if (Array.isArray(dateValue)) {
+      const [year, month, day] = dateValue;
+      date = new Date(year, month - 1, day);
+    }
+    // Si es un string ISO
+    else if (typeof dateValue === 'string') {
+      let isoString = dateValue;
+      if (isoString.includes(' ') && !isoString.includes('T')) {
+        isoString = isoString.replace(' ', 'T');
+      }
+      // Si no tiene zona horaria, tratarlo como local
+      if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
+        const parts = isoString.split(/[-T:.]/);
+        if (parts.length >= 3) {
+          const year = parseInt(parts[0], 10);
+          const month = parseInt(parts[1], 10) - 1;
+          const day = parseInt(parts[2], 10);
+          date = new Date(year, month, day);
+        } else {
+          date = new Date(isoString);
+        }
+      } else {
+        date = new Date(isoString);
+      }
+    }
+    else if (typeof dateValue === 'number') {
+      date = new Date(dateValue);
+    }
+    else if (dateValue instanceof Date) {
+      date = dateValue;
+    }
+    else {
+      date = new Date(dateValue);
+    }
+    
+    if (isNaN(date.getTime())) {
+      return String(dateValue);
+    }
+    
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const year = date.getFullYear();
     return `${month}-${day}-${year}`;
-  } catch {
-    return dateString;
+  } catch (error) {
+    console.error('Error parsing date:', dateValue, error);
+    return String(dateValue);
   }
 };
 

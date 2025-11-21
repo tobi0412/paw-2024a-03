@@ -16,19 +16,20 @@ const availabilityFilters = [
 ];
 
 const saleStatusOptions = [
-  { id: 1, label: 'Por confirmar', icon: '⏳' },
-  { id: 2, label: 'Pendiente de pago', icon: '💳' },
-  { id: 3, label: 'Pagos recibidos', icon: '✅' },
-  { id: 4, label: 'Rechazados', icon: '🚫' },
-  { id: 5, label: 'Listo para entrega', icon: '📦' }
+  { id: 1, label: 'Por confirmar', icon: '⏳', backendCode: 1 },
+  { id: 2, label: 'Pendiente de pago', icon: '💳', backendCode: 3 },
+  { id: 3, label: 'En preparación', icon: '👨‍🍳', backendCode: 4 },
+  { id: 4, label: 'Rechazados', icon: '🚫', backendCode: 2 },
+  { id: 5, label: 'Listo para entrega', icon: '📦', backendCode: 5 }
 ];
 
 const statusLabels = {
   PENDING_CONFIRMATION: 'Pendiente de confirmación',
   PENDING_PAYMENT: 'Pendiente de pago',
-  PAYMENT_MADE: 'Pago realizado',
+  PAYMENT_MADE: 'En preparación',
   READY_FOR_PICKUP: 'Listo para entrega',
-  REJECTED: 'Rechazado'
+  REJECTED: 'Rechazado',
+  DELIVERED: 'Entregado'
 };
 
 const statusBadgeClass = {
@@ -36,7 +37,8 @@ const statusBadgeClass = {
   PENDING_PAYMENT: 'info',
   PAYMENT_MADE: 'success',
   READY_FOR_PICKUP: 'primary',
-  REJECTED: 'danger'
+  REJECTED: 'danger',
+  DELIVERED: 'success'
 };
 
 const categoryColorClasses = [
@@ -68,19 +70,73 @@ const formatCurrency = (value) => {
   }
 };
 
-const formatDateTime = (dateString) => {
-  if (!dateString) return '—';
+const formatDateTime = (dateValue) => {
+  if (!dateValue) return '—';
+  
   try {
-    const date = new Date(dateString);
+    let date;
+    
+    // Si es un array (formato LocalDateTime de Jackson: [año, mes, día, hora, minuto, segundo, nanosegundos])
+    if (Array.isArray(dateValue)) {
+      const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
+      // Los meses en LocalDateTime son 1-12, pero Date usa 0-11
+      date = new Date(year, month - 1, day, hour, minute, second);
+    }
+    // Si es un string ISO (2025-11-21T16:05:12 o 2025-11-21T16:05:12.084)
+    else if (typeof dateValue === 'string') {
+      // Si no tiene 'T', agregarlo para formato ISO
+      let isoString = dateValue;
+      if (isoString.includes(' ') && !isoString.includes('T')) {
+        isoString = isoString.replace(' ', 'T');
+      }
+      // Si no tiene zona horaria, tratarlo como local (sin conversión UTC)
+      if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
+        // Parsear como fecha local
+        const parts = isoString.split(/[-T:.]/);
+        if (parts.length >= 3) {
+          const year = parseInt(parts[0], 10);
+          const month = parseInt(parts[1], 10) - 1; // Date usa 0-11
+          const day = parseInt(parts[2], 10);
+          const hour = parts[3] ? parseInt(parts[3], 10) : 0;
+          const minute = parts[4] ? parseInt(parts[4], 10) : 0;
+          const second = parts[5] ? parseInt(parts[5], 10) : 0;
+          date = new Date(year, month, day, hour, minute, second);
+        } else {
+          date = new Date(isoString);
+        }
+      } else {
+        date = new Date(isoString);
+      }
+    }
+    // Si es un número (timestamp)
+    else if (typeof dateValue === 'number') {
+      date = new Date(dateValue);
+    }
+    // Si ya es un objeto Date
+    else if (dateValue instanceof Date) {
+      date = dateValue;
+    }
+    else {
+      // Intentar parsear como string
+      date = new Date(dateValue);
+    }
+    
+    // Validar que la fecha sea válida
+    if (isNaN(date.getTime())) {
+      return String(dateValue);
+    }
+    
     return new Intl.DateTimeFormat('es-AR', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'America/Argentina/Buenos_Aires'
     }).format(date);
-  } catch {
-    return dateString;
+  } catch (error) {
+    console.error('Error parsing date:', dateValue, error);
+    return String(dateValue);
   }
 };
 
@@ -88,6 +144,83 @@ const getDishIdFromUri = (uri) => {
   if (!uri) return null;
   const parts = uri.split('/');
   return parts[parts.length - 1] || null;
+};
+
+const getPaymentMethodLabel = (paymentMethod) => {
+  if (!paymentMethod) return null;
+  // Puede venir como string o como objeto
+  const method = typeof paymentMethod === 'string' 
+    ? paymentMethod 
+    : paymentMethod.name || paymentMethod.toString();
+  
+  if (method === 'CASH' || method === 'cash') return 'Efectivo';
+  if (method === 'TRANSFER' || method === 'transfer') return 'Transferencia';
+  return method;
+};
+
+const getPaymentMethodBadgeClass = (paymentMethod) => {
+  if (!paymentMethod) return 'neutral';
+  // Puede venir como string o como objeto
+  const method = typeof paymentMethod === 'string' 
+    ? paymentMethod 
+    : paymentMethod.name || paymentMethod.toString();
+  
+  if (method === 'CASH' || method === 'cash') return 'success'; // Verde para Efectivo
+  if (method === 'TRANSFER' || method === 'transfer') return 'info'; // Azul para Transferencia
+  return 'neutral';
+};
+
+// Helper para normalizar el estado del pedido (puede venir como string o como objeto)
+const getOrderStatus = (status) => {
+  if (!status) return null;
+  
+  // Si es un string, devolverlo directamente
+  if (typeof status === 'string') {
+    // Verificar si es un nombre de enum válido
+    const validStatuses = ['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'];
+    if (validStatuses.includes(status)) {
+      return status;
+    }
+    // Si no es un nombre válido, intentar mapearlo
+    return status;
+  }
+  
+  // Si es un objeto (enum serializado por Jackson)
+  if (typeof status === 'object' && status !== null) {
+    // Jackson puede serializar enums de diferentes maneras:
+    // 1. Como objeto con propiedades name, code, status
+    if (status.name) return status.name;
+    if (status.key) return status.key;
+    
+    // 2. Como objeto con la propiedad del enum mismo
+    // Intentar obtener todas las claves posibles del enum
+    const enumKeys = Object.keys(status);
+    for (const key of enumKeys) {
+      if (['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'].includes(key)) {
+        return key;
+      }
+    }
+    
+    // 3. Si tiene una propiedad 'status' o cualquier otra que contenga el nombre
+    for (const key of Object.keys(status)) {
+      const value = status[key];
+      if (typeof value === 'string' && ['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'].includes(value)) {
+        return value;
+      }
+    }
+    
+    // 4. Intentar desde toString() - Jackson a veces serializa como "PENDING_CONFIRMATION"
+    const stringValue = String(status);
+    if (stringValue && stringValue !== '[object Object]') {
+      const match = stringValue.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
+      if (match) return match[1];
+    }
+  }
+  
+  // Como último recurso, convertir a string y buscar el patrón
+  const stringStatus = String(status);
+  const match = stringStatus.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
+  return match ? match[1] : stringStatus;
 };
 
 const ChefPanel = ({ user, onBack }) => {
@@ -141,6 +274,17 @@ const ChefPanel = ({ user, onBack }) => {
     pageSize: 10
   });
   const [statusTotals, setStatusTotals] = useState({});
+  
+  // Estados para pedidos entregados
+  const [deliveredOrders, setDeliveredOrders] = useState([]);
+  const [deliveredLoading, setDeliveredLoading] = useState(false);
+  const [deliveredError, setDeliveredError] = useState(null);
+  const [deliveredPage, setDeliveredPage] = useState(1);
+  const [deliveredPagination, setDeliveredPagination] = useState({
+    totalPages: 1,
+    totalCount: 0,
+    pageSize: 10
+  });
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -187,6 +331,18 @@ const ChefPanel = ({ user, onBack }) => {
         const pageSize =
           parseInt(response.headers['x-page-size'] || '10', 10) || 10;
 
+        // Debug: verificar qué datos llegan
+        console.log('Sales data received:', {
+          statusParam,
+          dataLength: data.length,
+          firstSale: data[0] ? {
+            id: data[0].id,
+            status: data[0].status,
+            statusType: typeof data[0].status,
+            normalizedStatus: data[0] ? getOrderStatus(data[0].status) : null
+          } : null
+        });
+        
         setSales(data);
         setSalesPagination({
           totalPages,
@@ -218,11 +374,75 @@ const ChefPanel = ({ user, onBack }) => {
     }
   }, [activeTab, fetchDishes]);
 
+  const fetchSalesCounts = useCallback(async () => {
+    if (!chefId) return;
+    try {
+      const response = await apiService.getChefSalesCounts(chefId);
+      const counts = response.data || {};
+      // Mapear los totales recibidos del backend
+      setStatusTotals({
+        1: counts[1] || 0, // Por confirmar
+        2: counts[2] || 0, // Pendiente de pago
+        3: counts[3] || 0, // En preparación
+        4: counts[4] || 0, // Rechazados
+        5: counts[5] || 0  // Listo para entrega
+      });
+    } catch (error) {
+      console.error('Error fetching sales counts:', error);
+    }
+  }, [chefId]);
+
   useEffect(() => {
     if (activeTab === 'sales') {
+      // Cargar todos los totales al entrar en la pestaña
+      fetchSalesCounts();
       fetchSales(salesStatus, salesPage);
     }
-  }, [activeTab, salesStatus, salesPage, fetchSales]);
+  }, [activeTab, salesStatus, salesPage, fetchSales, fetchSalesCounts]);
+
+  const fetchDeliveredOrders = useCallback(
+    async (pageParam) => {
+      if (!chefId) return;
+      setDeliveredLoading(true);
+      setDeliveredError(null);
+      try {
+        const response = await apiService.getChefSales(
+          chefId,
+          6, // Estado 6 = DELIVERED
+          pageParam,
+          10
+        );
+        const data = Array.isArray(response.data) ? response.data : [];
+        const totalPages =
+          parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
+        const totalCount =
+          parseInt(response.headers['x-total-count'] || data.length || '0', 10) ||
+          0;
+        const pageSize =
+          parseInt(response.headers['x-page-size'] || '10', 10) || 10;
+
+        setDeliveredOrders(data);
+        setDeliveredPagination({
+          totalPages,
+          totalCount,
+          pageSize
+        });
+      } catch (error) {
+        console.error(error);
+        setDeliveredError('No pudimos cargar los pedidos entregados. Intenta nuevamente.');
+        setDeliveredOrders([]);
+      } finally {
+        setDeliveredLoading(false);
+      }
+    },
+    [chefId]
+  );
+
+  useEffect(() => {
+    if (activeTab === 'delivered') {
+      fetchDeliveredOrders(deliveredPage);
+    }
+  }, [activeTab, deliveredPage, fetchDeliveredOrders]);
 
   const dishStats = useMemo(() => {
     const total = dishes.length;
@@ -826,11 +1046,16 @@ const ChefPanel = ({ user, onBack }) => {
           <h2>Mis ventas</h2>
           <p>Seguimiento en tiempo real de tus pedidos y su estado.</p>
         </div>
-        <div className="sales-summary">
-          <span>Total de pedidos: {salesPagination.totalCount}</span>
-          <span>
-            Página {salesPage} de {salesPagination.totalPages}
-          </span>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div className="sales-summary">
+            <span>Total de pedidos: {salesPagination.totalCount}</span>
+            <span>
+              Página {salesPage} de {salesPagination.totalPages}
+            </span>
+          </div>
+          <button className="panel-button" onClick={() => setActiveTab('delivered')}>
+            📋 Ver pedidos entregados
+          </button>
         </div>
       </div>
 
@@ -883,7 +1108,7 @@ const ChefPanel = ({ user, onBack }) => {
                       {sale.items?.length
                         ? sale.items.map((item, index) => (
                             <li key={`${sale.id}-${index}`}>
-                              Plato #{getDishIdFromUri(item.dish)} · {item.quantity} porciones
+                              {item.dishName || `Plato #${getDishIdFromUri(item.dish)}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
                             </li>
                           ))
                         : <li>Sin detalles disponibles</li>}
@@ -893,74 +1118,95 @@ const ChefPanel = ({ user, onBack }) => {
                   <td>
                     <span
                       className={`status-badge ${
-                        statusBadgeClass[sale.status] || 'neutral'
+                        statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
                       }`}
                     >
-                      {statusLabels[sale.status] || sale.status}
+                      {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
                     </span>
                   </td>
                   <td>
                     <div className="payment-status">
-                      <span
-                        className={`status-badge ${
-                          sale.paid ? 'success' : 'warning'
-                        }`}
-                      >
-                        {sale.paid ? 'Pago acreditado' : 'Pendiente de pago'}
-                      </span>
-                      <span
-                        className={`status-badge ${
-                          sale.confirmed ? 'primary' : 'neutral'
-                        }`}
-                      >
-                        {sale.confirmed ? 'Confirmado' : 'Sin confirmar'}
-                      </span>
+                      {sale.paymentMethod ? (
+                        <span className={`status-badge ${getPaymentMethodBadgeClass(sale.paymentMethod)}`}>
+                          {getPaymentMethodLabel(sale.paymentMethod)}
+                        </span>
+                      ) : (
+                        <span className="status-badge neutral">—</span>
+                      )}
                     </div>
                   </td>
                   <td>
                     <div className="actions-column">
-                      {sale.paymentImage && (
-                        <a
-                          className="panel-button secondary"
-                          href={sale.paymentImage}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Ver comprobante
-                        </a>
-                      )}
-                      {sale.status === 'PENDING_CONFIRMATION' && (
-                        <>
-                          <button
-                            className="panel-button"
-                            onClick={() => handleUpdateOrderStatus(sale.id, 'PENDING_PAYMENT')}
-                          >
-                            Aceptar
-                          </button>
-                          <button
-                            className="panel-button danger"
-                            onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
-                          >
-                            Rechazar
-                          </button>
-                        </>
-                      )}
-                      {sale.status === 'PENDING_PAYMENT' && sale.paymentImage && (
-                        <button
-                          className="panel-button"
-                          onClick={() => handleUpdateOrderStatus(sale.id, 'PAYMENT_MADE')}
-                        >
-                          Aceptar pago
-                        </button>
-                      )}
-                      {sale.status === 'PAYMENT_MADE' && (
-                        <button
-                          className="panel-button"
-                          onClick={() => handleUpdateOrderStatus(sale.id, 'READY_FOR_PICKUP')}
-                        >
-                          Marcar como listo
-                        </button>
-                      )}
+                      {(() => {
+                        const orderStatus = getOrderStatus(sale.status);
+                        // Debug para ver qué está pasando
+                        if (salesStatus === 1) { // Solo cuando estamos en "Por confirmar"
+                          console.log('Order action check:', {
+                            saleId: sale.id,
+                            rawStatus: sale.status,
+                            normalizedStatus: orderStatus,
+                            isPendingConfirmation: orderStatus === 'PENDING_CONFIRMATION',
+                            salesStatusFilter: salesStatus
+                          });
+                        }
+                        return (
+                          <>
+                            {sale.paymentImage && (
+                              <a
+                                className="panel-button secondary"
+                                href={sale.paymentImage}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Ver comprobante
+                              </a>
+                            )}
+                            {/* Mostrar botones de aceptar/rechazar si:
+                                1. El estado normalizado es PENDING_CONFIRMATION, O
+                                2. Estamos en la pestaña "Por confirmar" (status=1) - incluso si el backend devuelve estados incorrectos */}
+                            {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === 1) && (
+                              <>
+                                <button
+                                  className="panel-button"
+                                  onClick={() => handleUpdateOrderStatus(sale.id, 'PENDING_PAYMENT')}
+                                >
+                                  Aceptar
+                                </button>
+                                <button
+                                  className="panel-button danger"
+                                  onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
+                                >
+                                  Rechazar
+                                </button>
+                              </>
+                            )}
+                            {orderStatus === 'PENDING_PAYMENT' && sale.paymentImage && (
+                              <button
+                                className="panel-button"
+                                onClick={() => handleUpdateOrderStatus(sale.id, 'PAYMENT_MADE')}
+                              >
+                                Aceptar pago
+                              </button>
+                            )}
+                            {orderStatus === 'PAYMENT_MADE' && (
+                              <button
+                                className="panel-button"
+                                onClick={() => handleUpdateOrderStatus(sale.id, 'READY_FOR_PICKUP')}
+                              >
+                                Marcar como listo
+                              </button>
+                            )}
+                            {orderStatus === 'READY_FOR_PICKUP' && (
+                              <button
+                                className="panel-button success"
+                                onClick={() => handleUpdateOrderStatus(sale.id, 'DELIVERED')}
+                              >
+                                Entregado
+                              </button>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </td>
                 </tr>
@@ -986,6 +1232,104 @@ const ChefPanel = ({ user, onBack }) => {
             className="panel-button ghost"
             disabled={salesPage === salesPagination.totalPages}
             onClick={() => handleChangeSalesPage('next')}
+          >
+            Siguiente →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderDeliveredTab = () => (
+    <div className="panel-section">
+      <div className="panel-section-header">
+        <div>
+          <h2>Pedidos entregados</h2>
+          <p>Historial de todos los pedidos que ya fueron entregados.</p>
+        </div>
+        <button className="panel-button ghost" onClick={() => setActiveTab('sales')}>
+          ← Volver a mis ventas
+        </button>
+      </div>
+
+      <div className="panel-table-wrapper">
+        {deliveredLoading ? (
+          <div className="panel-loader">Cargando pedidos entregados...</div>
+        ) : deliveredError ? (
+          <div className="panel-error">{deliveredError}</div>
+        ) : deliveredOrders.length === 0 ? (
+          <div className="panel-empty">
+            <p>No hay pedidos entregados aún.</p>
+          </div>
+        ) : (
+          <table className="panel-table sales-table">
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Fecha y hora</th>
+                <th>Estado</th>
+                <th>Pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              {deliveredOrders.map((sale) => (
+                <tr key={sale.id}>
+                  <td>
+                    <strong>Pedido #{sale.id}</strong>
+                    <ul className="sale-items">
+                      {sale.items?.length
+                        ? sale.items.map((item, index) => (
+                            <li key={`${sale.id}-${index}`}>
+                              {item.dishName || `Plato #${getDishIdFromUri(item.dish)}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
+                            </li>
+                          ))
+                        : <li>Sin detalles disponibles</li>}
+                    </ul>
+                  </td>
+                  <td>{formatDateTime(sale.date)}</td>
+                  <td>
+                    <span
+                      className={`status-badge ${
+                        statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
+                      }`}
+                    >
+                      {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="payment-status">
+                      {sale.paymentMethod ? (
+                        <span className={`status-badge ${getPaymentMethodBadgeClass(sale.paymentMethod)}`}>
+                          {getPaymentMethodLabel(sale.paymentMethod)}
+                        </span>
+                      ) : (
+                        <span className="status-badge neutral">—</span>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {deliveredOrders.length > 0 && (
+        <div className="panel-pagination">
+          <button
+            className="panel-button ghost"
+            disabled={deliveredPage === 1}
+            onClick={() => setDeliveredPage(prev => Math.max(1, prev - 1))}
+          >
+            ← Anterior
+          </button>
+          <span>
+            Página {deliveredPage} de {deliveredPagination.totalPages}
+          </span>
+          <button
+            className="panel-button ghost"
+            disabled={deliveredPage === deliveredPagination.totalPages}
+            onClick={() => setDeliveredPage(prev => Math.min(deliveredPagination.totalPages, prev + 1))}
           >
             Siguiente →
           </button>
@@ -1053,6 +1397,7 @@ const ChefPanel = ({ user, onBack }) => {
           {activeTab === 'dishes' && renderDishesTab()}
           {activeTab === 'create' && renderCreateTab()}
           {activeTab === 'sales' && renderSalesTab()}
+          {activeTab === 'delivered' && renderDeliveredTab()}
           </div>
       </div>
     </div>
