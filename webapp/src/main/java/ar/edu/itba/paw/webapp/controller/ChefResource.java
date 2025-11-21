@@ -177,6 +177,28 @@ public class ChefResource {
                 .build();
     }
 
+    @GET
+    @Path("/{chefId}/dishes")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getChefDishes(@PathParam("chefId") int chefId) {
+        User currentUser = SecurityUtils.getCurrentUser(userService);
+        if (currentUser == null || currentUser.getId() != chefId) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\": \"User not authorized\"}")
+                    .build();
+        }
+
+        Chef chef = chefService.findChefById(chefId).orElse(null);
+        if (chef == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        List<DishDto> dishes = dishService.getDishByUser(chef, null).stream()
+                .map(d -> DishDto.fromDish(uriInfo, d))
+                .collect(Collectors.toList());
+
+        return Response.ok(new GenericEntity<List<DishDto>>(dishes) {}).build();
+    }
 
     //Sales
     @GET

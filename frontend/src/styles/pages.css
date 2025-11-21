@@ -553,30 +553,30 @@
     text-align: center;
     align-items: center;
   }
-  
+
   .chef-info-main {
     align-items: center;
   }
-  
+
   .chef-info-main .chef-location {
     justify-content: center;
   }
-  
+
   .chef-info-secondary {
     text-align: center;
   }
-  
+
   .chef-actions {
     justify-content: center;
     margin-left: 0;
     width: 100%;
   }
-  
+
   .chef-main-content {
     flex-direction: column;
     padding: var(--space-6);
   }
-  
+
   .cart-sidebar {
     width: 100%;
     right: -100%;
@@ -611,50 +611,50 @@
     padding: var(--space-6) var(--space-4);
     align-items: stretch;
   }
-  
+
   .chef-card {
     min-height: 430px;
   }
-  
+
   .chef-header {
     padding: var(--space-6);
   }
-  
+
   .chef-avatar {
     width: 100px;
     height: 100px;
   }
-  
+
   .chef-info-main h2 {
     font-size: var(--font-size-2xl);
   }
-  
+
   .chef-main-content {
     padding: var(--space-6);
   }
-  
+
   .menu-tabs {
     flex-direction: column;
     gap: var(--space-1);
   }
-  
+
   .menu-tab {
     padding: var(--space-3) var(--space-4);
   }
-  
+
   .menu-section h3 {
     font-size: var(--font-size-2xl);
   }
-  
+
   .menu-section .dishes-grid {
     grid-template-columns: 1fr;
     gap: var(--space-4);
   }
-  
+
   .cart-header {
     padding: var(--space-4);
   }
-  
+
   .cart-header h3 {
     font-size: var(--font-size-xl);
   }
@@ -671,32 +671,32 @@
     padding: var(--space-4) var(--space-3);
     align-items: stretch;
   }
-  
+
   .chef-card {
     min-height: 410px;
   }
-  
+
   .chef-header {
     padding: var(--space-4);
   }
-  
+
   .chef-avatar {
     width: 80px;
     height: 80px;
   }
-  
+
   .chef-info-main h2 {
     font-size: var(--font-size-xl);
   }
-  
+
   .chef-main-content {
     padding: var(--space-4);
   }
-  
+
   .menu-section h3 {
     font-size: var(--font-size-xl);
   }
-  
+
   .cart-header {
     padding: var(--space-3);
   }
@@ -899,6 +899,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }

@@ -179,24 +179,24 @@
     padding: var(--space-6) var(--space-4);
     align-items: stretch;
   }
-  
+
   .dish-card {
     min-height: 380px;
   }
-  
+
   .dish-image {
     height: 180px;
   }
-  
+
   .dish-info {
     padding: var(--space-4);
   }
-  
+
   .dish-title {
     font-size: var(--font-size-lg);
     min-height: 2.8em;
   }
-  
+
   .dish-price {
     font-size: var(--font-size-base);
   }
@@ -209,14 +209,15 @@
     padding: var(--space-4) var(--space-3);
     align-items: stretch;
   }
-  
+
   .dish-card {
     min-height: 360px;
   }
 }
 
 /* ===== ESTADOS DE CARGA Y ERROR ===== */
-.loading, .error {
+.loading,
+.error {
   text-align: center;
   padding: var(--space-12);
   background: var(--color-background);
@@ -450,23 +451,23 @@
     gap: var(--space-3);
     padding: var(--space-4) var(--space-4);
   }
-  
+
   .pagination-numbers {
     order: 2;
     flex-wrap: wrap;
     gap: var(--space-1);
   }
-  
+
   .pagination-info {
     order: 1;
     margin-bottom: var(--space-2);
   }
-  
+
   .pagination-btn {
     min-height: 36px;
     font-size: var(--font-size-xs);
   }
-  
+
   .pagination-btn.page-number {
     min-width: 36px;
   }
@@ -579,22 +580,22 @@
     padding: 0 var(--space-4);
     margin: var(--space-6) auto var(--space-4) auto;
   }
-  
+
   .tabs-container {
     width: 100%;
     max-width: 400px;
   }
-  
+
   .tab-btn {
     flex: 1;
     padding: var(--space-3) var(--space-4);
     min-width: auto;
   }
-  
+
   .tab-text {
     font-size: var(--font-size-xs);
   }
-  
+
   .tab-icon {
     font-size: var(--font-size-base);
   }
@@ -606,7 +607,7 @@
     gap: var(--space-1);
     padding: var(--space-3) var(--space-2);
   }
-  
+
   .tab-text {
     font-size: var(--font-size-xs);
   }
@@ -666,6 +667,7 @@
     transform: translateX(100%);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -677,6 +679,7 @@
     transform: translateX(0);
     opacity: 1;
   }
+
   to {
     transform: translateX(100%);
     opacity: 0;
@@ -690,13 +693,13 @@
     right: var(--space-4);
     left: var(--space-4);
   }
-  
+
   .share-notification-content {
     min-width: auto;
     width: 100%;
     padding: var(--space-3) var(--space-4);
   }
-  
+
   .share-notification-text {
     font-size: var(--font-size-xs);
   }
@@ -704,6 +707,11 @@
 
 /* ===== ANIMATIONS ===== */
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }

@@ -117,9 +117,41 @@ export const apiService = {
   },
 
   async getDishesByChef(chefId) {
-    // Obtener todos los platos del chef sin paginación (size=100 para asegurar que se obtengan todos)
-    const response = await apiClient.get(`/dishes?chefId=${chefId}&size=100`);
+    const response = await apiClient.get(`/chefs/${chefId}/dishes`);
     return response.data;
+  },
+
+  async createDish(dishData) {
+    const response = await apiClient.post('/dishes/', dishData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+
+  async updateDishStock(dishId, stock) {
+    return await apiClient.patch(
+      `/dishes/stock/${dishId}`,
+      { stock },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.lunchbox.dishes.update.stock.v1+json'
+        }
+      }
+    );
+  },
+
+  async updateDishAvailability(dishId, available) {
+    return await apiClient.patch(
+      `/dishes/availability/${dishId}`,
+      { available },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.lunchbox.dishes.update.availability.v1+json'
+        }
+      }
+    );
   },
 
   async getDishById(dishId) {
@@ -136,6 +168,10 @@ export const apiService = {
   async getChefById(chefId) {
     const response = await apiClient.get(`/chefs/${chefId}`);
     return response.data;
+  },
+
+  async getChefSales(chefId, status, page = 1, size = 10) {
+    return await apiClient.get(`/chefs/${chefId}/sales?status=${status}&page=${page}&size=${size}`);
   },
 
   // Métodos para barrios (requieren autenticación)

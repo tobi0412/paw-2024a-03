@@ -146,20 +146,20 @@
   .navbar {
     height: 56px;
   }
-  
+
   .container-fluid {
     padding: 0 var(--space-4);
   }
-  
+
   .navbar-brand {
     font-size: var(--font-size-xl);
   }
-  
+
   .cook-button {
     padding: var(--space-2) var(--space-4);
     font-size: var(--font-size-xs);
   }
-  
+
   .cook-button span:first-child {
     font-size: var(--font-size-base);
   }
