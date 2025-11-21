@@ -220,6 +220,15 @@
           <version>3.2.2</version>
           <configuration>
               <packagingExcludes>**/logback-test.xml</packagingExcludes>
+              <!-- Integrate frontend build into WAR -->
+              <webResources>
+                  <resource>
+                      <!-- Frontend build output directory -->
+                      <directory>${project.basedir}/../frontend/dist</directory>
+                      <!-- Target path in WAR (will be accessible at /app/*) -->
+                      <targetPath>app</targetPath>
+                  </resource>
+              </webResources>
           </configuration>
         </plugin>
         <plugin>
