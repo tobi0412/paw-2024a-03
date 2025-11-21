@@ -1,6 +1,11 @@
 package ar.edu.itba.paw.models;
 
 public final class SQLEscape {
+    
+    private SQLEscape() {
+        throw new AssertionError("Utility class - do not instantiate");
+    }
+    
     public static String escapeSql(String input) {
         if (input == null) {
             return null;

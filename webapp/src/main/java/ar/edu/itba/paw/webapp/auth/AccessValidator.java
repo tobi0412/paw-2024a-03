@@ -36,7 +36,8 @@ public class AccessValidator {
         String mail = auth.getName();
         User user = userService.findByMail(mail).orElse(null);
         if(user != null && user.isIsChef()){
-            return chefService.findChefById(user.getId()).orElseThrow(ChefNotFoundException::new);
+            final int userId = user.getId();
+            return chefService.findChefById(userId).orElseThrow(() -> new ChefNotFoundException(userId));
         }
         return user;
     }

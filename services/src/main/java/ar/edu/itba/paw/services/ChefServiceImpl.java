@@ -21,16 +21,18 @@ public class ChefServiceImpl implements ChefService {
     private final ImageService imageService;
     private final NeighborhoodService neighborhoodService;
     private final ReviewService reviewService;
+    private final UserService userService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
     public ChefServiceImpl(ChefDao chefDao, ImageService imageService, NeighborhoodService neighborhoodService,
-            ReviewService reviewService) {
+            ReviewService reviewService, UserService userService) {
         this.chefDao = chefDao;
         this.imageService = imageService;
         this.neighborhoodService = neighborhoodService;
         this.reviewService = reviewService;
+        this.userService = userService;
     }
 
     @Transactional(readOnly = false)
@@ -44,6 +46,18 @@ public class ChefServiceImpl implements ChefService {
         else
             fkImg = -1;
         return chefDao.registerChef(user, neighborhood, address, fkImg, description, cash, transfer, cbu);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Chef registerChefComplete(User user, Neighborhood neighborhood, String address, MultipartFile image,
+            String description, boolean cash, boolean transfer, String cbu) throws IOException {
+        LOGGER.atDebug().setMessage("Register complete (chef + user flag) for user with ID: {}").addArgument(user.getId()).log();
+        Chef chef = registerChef(user, neighborhood, address, image, description, cash, transfer, cbu);
+        if (chef != null) {
+            userService.setIsChef(user.getId());
+        }
+        return chef;
     }
 
     @Transactional(readOnly = true)

@@ -89,8 +89,8 @@ public class ChefActionsResource {
             }
         }
         
-        // Create chef
-        Chef chef = chefService.registerChef(
+        // Create chef (includes setting user as chef)
+        Chef chef = chefService.registerChefComplete(
                 user,
                 neighborhoodOpt.get(),
                 address,
@@ -106,8 +106,6 @@ public class ChefActionsResource {
                     .path("api/chef")
                     .path(String.valueOf(chef.getId()))
                     .build();
-
-            userService.setIsChef(user.getId());
 
             ChefDto dto = ChefDto.fromChef(uriInfo, chef);
             

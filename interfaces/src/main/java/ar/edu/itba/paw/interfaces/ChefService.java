@@ -14,6 +14,8 @@ public interface ChefService {
 
     Chef registerChef(User user, Neighborhood neighborhood, String address, MultipartFile image, String description ,boolean cash, boolean transfer, String cbu) throws IOException;
 
+    Chef registerChefComplete(User user, Neighborhood neighborhood, String address, MultipartFile image, String description ,boolean cash, boolean transfer, String cbu) throws IOException;
+
     List<Chef> getChefs(int[] categories, int[] neighborhoods, User current, int page, int size, int orderBy, int minRating);
 
     Optional<Chef> findChefById(int id);
