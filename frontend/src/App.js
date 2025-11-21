@@ -9,6 +9,7 @@ import './components/Navigation/Navigation.css';
 import Navigation from './components/Navigation/Navigation';
 import UserDropdown from './components/Navigation/UserDropdown';
 import CookButton from './components/Navigation/CookButton';
+import ChefPanelButton from './components/Navigation/ChefPanelButton';
 import DishList from './components/Product/DishList';
 import ChefList from './components/Chef/ChefList';
 import ChefDetail from './components/Chef/ChefDetail';
@@ -19,6 +20,7 @@ import Pagination from './components/UI/Pagination';
 import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
 import MyProfile from './components/Profile/MyProfile';
+import ChefPanel from './components/Chef/ChefPanel';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
 
@@ -48,10 +50,9 @@ const App = () => {
         url: `/dishes?page=${page}&size=${pageSize}`
       });
       
-      // Filtrar platos sin stock
+      // El backend ya filtra los platos sin stock, no necesitamos filtrar aquí
       const dishesData = Array.isArray(response.data) ? response.data : [];
-      const availableDishes = dishesData.filter(dish => dish.stock > 0);
-      setDishes(availableDishes);
+      setDishes(dishesData);
       setError(null);
       
       // Parse Link header for navigation
@@ -256,16 +257,48 @@ const App = () => {
         // Redirigir a login si no está autenticado
         window.location.hash = '#/login';
       }
+    } else if (hash === '#/chef-panel') {
+      // Solo chefs pueden acceder al panel de chef
+      const currentUser = authService.getCurrentUser();
+      
+      if ((user && (user.chef || user.isChef)) || (currentUser && (currentUser.chef || currentUser.isChef))) {
+        setCurrentView('chef-panel');
+      } else {
+        // Redirigir a inicio si no es chef
+        window.location.hash = '#/';
+      }
     }
   };
 
   useEffect(() => {
     // Cargar usuario desde el servicio de autenticación
-    const currentUser = authService.getCurrentUser();
-    if (currentUser) {
-      setUser(currentUser);
-    }
+    const loadUser = async () => {
+      const currentUser = authService.getCurrentUser();
+      
+      if (currentUser && authService.isAuthenticated()) {
+        // Siempre recargar desde el backend para tener datos actualizados
+        try {
+          const fullUser = await apiService.getCurrentUser();
+          setUser(fullUser);
+          // Actualizar en authService
+          authService.setAuthData(
+            fullUser,
+            authService.getAccessToken(),
+            authService.getRefreshToken()
+          );
+        } catch (err) {
+          console.error('Error al cargar usuario completo:', err);
+          // Si falla, limpiar la sesión
+          authService.clearAuth();
+          setUser(null);
+        }
+      } else {
+        // Si no hay usuario o no está autenticado, asegurar que el estado esté limpio
+        setUser(null);
+      }
+    };
     
+    loadUser();
     handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -379,9 +412,28 @@ const App = () => {
   };
 
   // Funciones de autenticación
-  const handleLogin = (userData) => {
+  const handleLogin = async (userData) => {
+    // Limpiar cualquier estado anterior
+    setUser(null);
+    
+    // Establecer el nuevo usuario
     setUser(userData);
-    // El servicio de autenticación ya maneja el almacenamiento
+    
+    // Asegurar que tengamos los datos más recientes del backend
+    try {
+      const fullUser = await apiService.getCurrentUser();
+      setUser(fullUser);
+      // Actualizar en authService
+      authService.setAuthData(
+        fullUser,
+        authService.getAccessToken(),
+        authService.getRefreshToken()
+      );
+    } catch (err) {
+      console.error('Error al cargar usuario completo después del login:', err);
+      // Si falla, usar los datos que ya tenemos
+    }
+    
     // Redirigir a la página principal
     window.location.hash = '#/';
   };
@@ -394,9 +446,17 @@ const App = () => {
   };
 
   const handleLogout = () => {
-    authService.logout();
+    // Limpiar estado del usuario inmediatamente
     setUser(null);
-    window.location.hash = '#/';
+    
+    // Limpiar otros estados de la aplicación
+    setSelectedChef(null);
+    setSelectedDish(null);
+    setChefMenu({ entrada: [], principal: [], postre: [] });
+    setCart([]);
+    
+    // authService.logout() maneja la limpieza y redirección
+    authService.logout();
   };
 
   const handleSwitchToSignup = () => {
@@ -421,7 +481,8 @@ const App = () => {
               <strong>LUNCHBOX</strong>
             </a>
             <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
-              {user && <CookButton user={user} />}
+              {user && (user.chef || user.isChef) && <ChefPanelButton user={user} />}
+              {user && !(user.chef || user.isChef) && <CookButton user={user} />}
               <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
                 {user ? (
                   <li className="nav-item" style={{ position: 'relative' }}>
@@ -470,7 +531,8 @@ const App = () => {
               <strong>LUNCHBOX</strong>
             </a>
             <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
-              {user && <CookButton user={user} />}
+              {user && (user.chef || user.isChef) && <ChefPanelButton user={user} />}
+              {user && !(user.chef || user.isChef) && <CookButton user={user} />}
               <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
                 {user ? (
                   <li className="nav-item" style={{ position: 'relative' }}>
@@ -535,7 +597,8 @@ const App = () => {
             <strong>LUNCHBOX</strong>
           </a>
           <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
-            {user && <CookButton user={user} />}
+            {user && (user.chef || user.isChef) && <ChefPanelButton user={user} />}
+            {user && !(user.chef || user.isChef) && <CookButton user={user} />}
             <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
               {user ? (
                 <li className="nav-item" style={{ position: 'relative' }}>
@@ -607,11 +670,33 @@ const App = () => {
         )}
         
         {currentView === 'become-chef' && (user || authService.getCurrentUser()) && (
-          <BecomeChef user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
+          <BecomeChef 
+            user={user || authService.getCurrentUser()} 
+            onBack={() => window.location.hash = '#/'}
+            onChefRegistered={async () => {
+              // Recargar información del usuario después de registrarse como chef
+              try {
+                const updatedUser = await apiService.getCurrentUser();
+                setUser(updatedUser);
+                // Actualizar también en authService
+                authService.setAuthData(
+                  updatedUser,
+                  authService.getAccessToken(),
+                  authService.getRefreshToken()
+                );
+              } catch (err) {
+                console.error('Error al recargar información del usuario:', err);
+              }
+            }}
+          />
         )}
 
         {currentView === 'profile' && (user || authService.getCurrentUser()) && (
           <MyProfile user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
+        )}
+
+        {currentView === 'chef-panel' && (user || authService.getCurrentUser()) && (
+          <ChefPanel user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
         )}
 
         {currentView === 'reviews' && (() => {
@@ -643,7 +728,7 @@ const App = () => {
           );
         })()}
         
-        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'reviews' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && (
+        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'reviews' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && currentView !== 'chef-panel' && (
           <Pagination 
             currentPage={currentPage}
             totalPages={totalPages}

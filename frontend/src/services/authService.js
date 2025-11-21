@@ -154,6 +154,9 @@ class AuthService {
   // Login con credenciales usando Basic Auth
   async login(email, password) {
     try {
+      // Limpiar cualquier sesión anterior antes de hacer login
+      this.clearAuth();
+      
       // Crear credenciales Basic Auth
       const credentials = btoa(`${email}:${password}`);
       
@@ -266,7 +269,9 @@ class AuthService {
         const user = {
           id: userData.id,
           name: userData.firstName,
-          email: userData.email
+          email: userData.email,
+          chef: userData.chef,
+          isChef: userData.chef || userData.isChef || false
         };
 
         this.setAuthData(user, accessToken, refreshToken);
@@ -361,7 +366,9 @@ class AuthService {
             const updatedUser = {
               id: userData.id,
               name: userData.firstName,
-              email: userData.email
+              email: userData.email,
+              chef: userData.chef,
+              isChef: userData.chef || userData.isChef || false
             };
             this.user = updatedUser;
           }
@@ -422,7 +429,8 @@ class AuthService {
   // Logout
   logout() {
     this.clearAuth();
-    window.location.hash = '#/';
+    // Usar replace para evitar que el navegador guarde el estado en el historial
+    window.location.replace(window.location.origin + '/#/');
   }
 }
 

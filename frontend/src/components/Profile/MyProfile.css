@@ -136,6 +136,9 @@
   color: #666;
   font-size: 0.85rem;
   margin-top: 4px;
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.5;
 }
 
 .payment-methods {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './MyProfile.css';
 import { apiService } from '../../services/apiService';
-import { fixEncodingArray } from '../../utils/encodingUtils';
+import { fixEncodingArray, fixEncoding } from '../../utils/encodingUtils';
 
 const MyProfile = ({ user, onBack }) => {
   const [formData, setFormData] = useState({
@@ -32,7 +32,7 @@ const MyProfile = ({ user, onBack }) => {
         const currentUser = await apiService.getCurrentUser();
         
         // Cargar barrios si es chef
-        if (currentUser.chef) {
+        if (currentUser && (currentUser.chef || currentUser.isChef)) {
           const neighborhoodsData = await apiService.getNeighborhoods();
           const correctedNeighborhoods = fixEncodingArray(neighborhoodsData, 'name');
           setNeighborhoods(correctedNeighborhoods);
@@ -41,14 +41,14 @@ const MyProfile = ({ user, onBack }) => {
           try {
             const chefData = await apiService.getCurrentChef();
             setFormData({
-              firstName: chefData.firstName || '',
-              lastName: chefData.lastName || '',
-              phone: chefData.phone || '',
-              address: chefData.address || '',
-              description: chefData.description || '',
-              neighborhoodId: chefData.neighborhoodId || '',
-              cash: chefData.cash || false,
-              transfer: chefData.transfer || false,
+              firstName: fixEncoding(chefData.firstName || currentUser.firstName || ''),
+              lastName: fixEncoding(chefData.lastName || currentUser.lastName || ''),
+              phone: chefData.phone || chefData.phoneNumber || currentUser.phone || '',
+              address: fixEncoding(chefData.address || ''),
+              description: fixEncoding(chefData.description || ''),
+              neighborhoodId: chefData.neighborhoodId || chefData.neighborhood?.id || '',
+              cash: chefData.cash !== undefined ? chefData.cash : false,
+              transfer: chefData.transfer !== undefined ? chefData.transfer : false,
               cbu: chefData.cbu || '',
               image: null
             });
@@ -56,8 +56,8 @@ const MyProfile = ({ user, onBack }) => {
             console.error('Error loading chef data:', chefError);
             // Si falla cargar datos del chef, usar solo datos básicos del usuario
             setFormData({
-              firstName: currentUser.firstName || '',
-              lastName: currentUser.lastName || '',
+              firstName: fixEncoding(currentUser.firstName || ''),
+              lastName: fixEncoding(currentUser.lastName || ''),
               phone: currentUser.phone || '',
               address: '',
               description: '',
@@ -71,8 +71,8 @@ const MyProfile = ({ user, onBack }) => {
         } else {
           // Usuario normal, solo datos básicos
           setFormData({
-            firstName: currentUser.firstName || '',
-            lastName: currentUser.lastName || '',
+            firstName: fixEncoding(currentUser.firstName || ''),
+            lastName: fixEncoding(currentUser.lastName || ''),
             phone: currentUser.phone || '',
             address: '',
             description: '',
@@ -140,7 +140,7 @@ const MyProfile = ({ user, onBack }) => {
     }
 
     // Validaciones específicas para chef
-    if (user.isChef) {
+    if (user && (user.isChef || user.chef)) {
       if (!formData.neighborhoodId) {
         errors.neighborhoodId = 'Debes seleccionar un barrio';
       }
@@ -185,7 +185,7 @@ const MyProfile = ({ user, onBack }) => {
     try {
       let result;
       
-      if (user.isChef) {
+      if (user && (user.isChef || user.chef)) {
         // Editar perfil de chef
         result = await apiService.editChef(formData);
       } else {
@@ -314,7 +314,7 @@ const MyProfile = ({ user, onBack }) => {
           </div>
 
           {/* Información específica de chef */}
-          {user.isChef && (
+          {user && (user.isChef || user.chef) && (
             <div className="form-section">
               <h3>Información de Chef</h3>
               

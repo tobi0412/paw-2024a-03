@@ -90,9 +90,14 @@ const UserDropdown = ({ user, onLogout }) => {
           fontSize: '14px',
           fontWeight: 'bold'
         }}>
-          {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+          {(() => {
+            const firstName = user.firstName || user.name || '';
+            return firstName ? firstName.charAt(0).toUpperCase() : 'U';
+          })()}
         </div>
-        <span style={{ fontSize: '14px' }}>{user.name}</span>
+        <span style={{ fontSize: '14px' }}>
+          {user.firstName || user.name || 'Usuario'}
+        </span>
         <span style={{ fontSize: '12px', opacity: 0.8 }}>▼</span>
       </button>
 
@@ -114,7 +119,11 @@ const UserDropdown = ({ user, onLogout }) => {
             borderBottom: '1px solid #f0f0f0',
             backgroundColor: '#f8f9fa'
           }}>
-            <div style={{ fontWeight: 'bold', color: '#333' }}>{user.name}</div>
+            <div style={{ fontWeight: 'bold', color: '#333' }}>
+              {user.firstName && user.lastName 
+                ? `${user.firstName} ${user.lastName}` 
+                : user.firstName || user.name || 'Usuario'}
+            </div>
             <div style={{ fontSize: '12px', color: '#666' }}>{user.email}</div>
           </div>
           
