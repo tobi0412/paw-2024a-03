@@ -339,10 +339,12 @@ const App = () => {
       fetchDishDetail(dishId);
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
-      fetchChefs(currentPage);
+      setCurrentPage(1);
+      fetchChefs(1, chefFilters);
     } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
       setCurrentView('dishes');
-      fetchDishes(currentPage);
+      setCurrentPage(1);
+      fetchDishes(1, filters);
     } else if (hash === '#/login') {
       setCurrentView('login');
     } else if (hash === '#/signup') {
