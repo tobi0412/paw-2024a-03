@@ -5,6 +5,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/responsive.css';
 import './styles/reviews.css';
+import './styles/rating.css';
 import './components/Navigation/Navigation.css';
 import Navigation from './components/Navigation/Navigation';
 import UserDropdown from './components/Navigation/UserDropdown';
@@ -259,6 +260,51 @@ const App = () => {
     try {
       setLoading(true);
       const dishData = await apiService.getDishById(dishId);
+      console.log('Plato obtenido del backend:', dishData);
+      console.log('dishData.chef:', dishData.chef);
+      console.log('Tipo de dishData.chef:', typeof dishData.chef);
+
+      // Si el plato tiene URI del chef, hacer fetch de la información completa del chef
+      if (dishData.chef && dishData.chef.uri) {
+        console.log('El chef tiene URI:', dishData.chef.uri);
+        try {
+          // Extraer el ID del chef de la URI
+          const chefIdMatch = dishData.chef.uri.match(/\/chefs\/(\d+)/);
+          if (chefIdMatch) {
+            const chefId = parseInt(chefIdMatch[1]);
+            console.log('ID del chef extraído:', chefId);
+            const chefData = await apiService.getChefById(chefId);
+            console.log('Datos del chef obtenidos:', chefData);
+            // Combinar la información del chef con el plato
+            dishData.chef = {
+              ...dishData.chef,
+              ...chefData
+            };
+            console.log('Chef combinado:', dishData.chef);
+          }
+        } catch (chefErr) {
+          console.error('Error fetching chef details:', chefErr);
+          // Continuar aunque falle el fetch del chef
+        }
+      } else if (typeof dishData.chef === 'string') {
+        // Si chef es solo un string (URI), hacer fetch directamente
+        console.log('Chef es un string (URI):', dishData.chef);
+        try {
+          const chefIdMatch = dishData.chef.match(/\/chefs\/(\d+)/);
+          if (chefIdMatch) {
+            const chefId = parseInt(chefIdMatch[1]);
+            console.log('ID del chef extraído de string:', chefId);
+            const chefData = await apiService.getChefById(chefId);
+            console.log('Datos del chef obtenidos:', chefData);
+            dishData.chef = chefData;
+            console.log('Chef asignado:', dishData.chef);
+          }
+        } catch (chefErr) {
+          console.error('Error fetching chef details:', chefErr);
+        }
+      }
+
+      console.log('Plato final antes de setSelectedDish:', dishData);
       setSelectedDish(dishData);
       setError(null);
     } catch (err) {
