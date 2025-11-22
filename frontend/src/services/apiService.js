@@ -4,6 +4,7 @@ import authService from './authService';
 // Crear instancia de axios con configuración base
 const apiClient = axios.create({
   baseURL: 'http://localhost:8081/api',
+  // baseURL: '/paw-2024a-03/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json'

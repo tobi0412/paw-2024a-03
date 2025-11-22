@@ -11,6 +11,7 @@ import UserDropdown from './components/Navigation/UserDropdown';
 import CookButton from './components/Navigation/CookButton';
 import ChefPanelButton from './components/Navigation/ChefPanelButton';
 import DishList from './components/Product/DishList';
+import DishFilters from './components/Product/DishFilters';
 import ChefList from './components/Chef/ChefList';
 import ChefDetail from './components/Chef/ChefDetail';
 import BecomeChef from './components/Chef/BecomeChef';
@@ -46,18 +47,66 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [checkoutChefId, setCheckoutChefId] = useState(null);
+  const [filters, setFilters] = useState({
+    searchText: '',
+    categories: [],
+    neighborhoods: [],
+    minPrice: 0,
+    maxPrice: 0,
+    orderBy: 0
+  });
   
 
-  const fetchDishes = async (page = 1) => {
+  const fetchDishes = async (page = 1, appliedFilters = filters) => {
     try {
       setLoading(true);
+      
+      // Construir URL con parámetros de filtrado
+      let url = `/dishes?page=${page}&size=${pageSize}`;
+      
+      // Agregar filtros de categorías
+      if (appliedFilters.categories && appliedFilters.categories.length > 0) {
+        appliedFilters.categories.forEach(catId => {
+          url += `&category=${catId}`;
+        });
+      }
+      
+      // Agregar filtros de barrios
+      if (appliedFilters.neighborhoods && appliedFilters.neighborhoods.length > 0) {
+        appliedFilters.neighborhoods.forEach(neighId => {
+          url += `&neighborhood=${neighId}`;
+        });
+      }
+      
+      // Agregar filtros de precio
+      if (appliedFilters.minPrice && appliedFilters.minPrice > 0) {
+        url += `&minPrice=${appliedFilters.minPrice}`;
+      }
+      if (appliedFilters.maxPrice && appliedFilters.maxPrice > 0) {
+        url += `&maxPrice=${appliedFilters.maxPrice}`;
+      }
+      
+      // Agregar ordenamiento
+      if (appliedFilters.orderBy && appliedFilters.orderBy !== 0) {
+        url += `&orderBy=${appliedFilters.orderBy}`;
+      }
+      
       const response = await apiService.request({
         method: 'GET',
-        url: `/dishes?page=${page}&size=${pageSize}`
+        url: url
       });
       
       // El backend ya filtra los platos sin stock, no necesitamos filtrar aquí
-      const dishesData = Array.isArray(response.data) ? response.data : [];
+      let dishesData = Array.isArray(response.data) ? response.data : [];
+      
+      // Aplicar filtro de búsqueda por texto (nombre) en el frontend
+      if (appliedFilters.searchText && appliedFilters.searchText.trim()) {
+        const searchLower = appliedFilters.searchText.toLowerCase().trim();
+        dishesData = dishesData.filter(dish => 
+          dish.name && dish.name.toLowerCase().includes(searchLower)
+        );
+      }
+      
       setDishes(dishesData);
       setError(null);
       
@@ -321,11 +370,18 @@ const App = () => {
 
   useEffect(() => {
     if (currentView === 'dishes') {
-      fetchDishes(currentPage);
+      fetchDishes(currentPage, filters);
     } else if (currentView === 'chefs') {
       fetchChefs(currentPage);
     }
   }, [currentPage, currentView]);
+  
+  // Manejador para cambios en los filtros
+  const handleFilterChange = (newFilters) => {
+    setFilters(newFilters);
+    setCurrentPage(1); // Reset a la primera página cuando cambian los filtros
+    fetchDishes(1, newFilters);
+  };
 
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) {
@@ -738,6 +794,10 @@ const App = () => {
         {currentView === 'dishes' && (
           <>
             {user && <OrdersNotification user={user} />}
+            <DishFilters 
+              onFilterChange={handleFilterChange}
+              initialFilters={filters}
+            />
             <DishList
               dishes={dishes}
               onDishClick={handleDishClick}

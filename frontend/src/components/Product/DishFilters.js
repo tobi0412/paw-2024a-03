@@ -1,0 +1,268 @@
+import React, { useState, useEffect } from 'react';
+import { apiService } from '../../services/apiService';
+import { fixEncoding } from '../../utils/encodingUtils';
+
+const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
+  const [searchText, setSearchText] = useState(initialFilters.searchText || '');
+  const [selectedCategories, setSelectedCategories] = useState(initialFilters.categories || []);
+  const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(initialFilters.neighborhoods || []);
+  const [minPrice, setMinPrice] = useState(initialFilters.minPrice || '');
+  const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice || '');
+  const [orderBy, setOrderBy] = useState(initialFilters.orderBy || '0');
+
+  const [categories, setCategories] = useState([]);
+  const [neighborhoods, setNeighborhoods] = useState([]);
+  const [loadingFilters, setLoadingFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Cargar categorías y barrios desde el backend
+  useEffect(() => {
+    const loadFiltersData = async () => {
+      try {
+        setLoadingFilters(true);
+        const [categoriesData, neighborhoodsData] = await Promise.all([
+          apiService.getCategories(),
+          apiService.getNeighborhoods()
+        ]);
+
+        setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+        setNeighborhoods(Array.isArray(neighborhoodsData) ? neighborhoodsData : []);
+      } catch (error) {
+        console.error('Error cargando filtros:', error);
+      } finally {
+        setLoadingFilters(false);
+      }
+    };
+
+    loadFiltersData();
+  }, []);
+
+  // Aplicar filtros
+  const handleApplyFilters = () => {
+    const filters = {
+      searchText: searchText.trim(),
+      categories: selectedCategories,
+      neighborhoods: selectedNeighborhoods,
+      minPrice: minPrice ? parseInt(minPrice) : 0,
+      maxPrice: maxPrice ? parseInt(maxPrice) : 0,
+      orderBy: parseInt(orderBy)
+    };
+
+    onFilterChange(filters);
+  };
+
+  // Limpiar todos los filtros
+  const handleClearFilters = () => {
+    setSearchText('');
+    setSelectedCategories([]);
+    setSelectedNeighborhoods([]);
+    setMinPrice('');
+    setMaxPrice('');
+    setOrderBy('0');
+
+    onFilterChange({
+      searchText: '',
+      categories: [],
+      neighborhoods: [],
+      minPrice: 0,
+      maxPrice: 0,
+      orderBy: 0
+    });
+  };
+
+  // Toggle de categorías
+  const handleCategoryToggle = (categoryId) => {
+    setSelectedCategories(prev => {
+      if (prev.includes(categoryId)) {
+        return prev.filter(id => id !== categoryId);
+      } else {
+        return [...prev, categoryId];
+      }
+    });
+  };
+
+  // Toggle de barrios
+  const handleNeighborhoodToggle = (neighborhoodId) => {
+    setSelectedNeighborhoods(prev => {
+      if (prev.includes(neighborhoodId)) {
+        return prev.filter(id => id !== neighborhoodId);
+      } else {
+        return [...prev, neighborhoodId];
+      }
+    });
+  };
+
+  // Contar filtros activos
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (searchText.trim()) count++;
+    if (selectedCategories.length > 0) count++;
+    if (selectedNeighborhoods.length > 0) count++;
+    if (minPrice || maxPrice) count++;
+    if (orderBy !== '0') count++;
+    return count;
+  };
+
+  const activeFiltersCount = getActiveFiltersCount();
+
+  return (
+    <div className="dish-filters">
+      <div className="filters-header">
+        <div className="filters-title">
+          <h3>🔍 Filtros</h3>
+          {activeFiltersCount > 0 && (
+            <span className="active-filters-badge">{activeFiltersCount}</span>
+          )}
+        </div>
+        <button
+          className="toggle-filters-btn"
+          onClick={() => setShowFilters(!showFilters)}
+        >
+          {showFilters ? '▲ Ocultar' : '▼ Mostrar'} Filtros
+        </button>
+      </div>
+
+      {showFilters && (
+        <div className="filters-content">
+          {/* Buscador por texto - Ocupa todo el ancho */}
+          <div className="filter-group filter-group-full">
+            <label className="filter-label">
+              <span className="filter-icon">📝</span>
+              Buscar por nombre
+            </label>
+            <input
+              type="text"
+              className="filter-input"
+              placeholder="Ej: Empanadas, Pizza, Milanesa..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter') {
+                  handleApplyFilters();
+                }
+              }}
+            />
+          </div>
+
+          {/* Ordenamiento */}
+          <div className="filter-group">
+            <label className="filter-label">
+              <span className="filter-icon">↕️</span>
+              Ordenar por
+            </label>
+            <select
+              className="filter-select"
+              value={orderBy}
+              onChange={(e) => setOrderBy(e.target.value)}
+            >
+              <option value="0">Sin ordenar</option>
+              <option value="1">Precio: Menor a Mayor</option>
+              <option value="-1">Precio: Mayor a Menor</option>
+            </select>
+          </div>
+
+          {/* Filtros de precio */}
+          <div className="filter-group">
+            <label className="filter-label">
+              <span className="filter-icon">💰</span>
+              Rango de precio
+            </label>
+            <div className="price-range-inputs">
+              <input
+                type="number"
+                className="filter-input price-input"
+                placeholder="Mínimo"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+                min="0"
+              />
+              <span className="price-separator">-</span>
+              <input
+                type="number"
+                className="filter-input price-input"
+                placeholder="Maximo"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                min="0"
+              />
+            </div>
+          </div>
+
+          {/* Filtros por categorías */}
+          <div className="filter-group">
+            <label className="filter-label">
+              <span className="filter-icon">🍽️</span>
+              Categorías
+              {selectedCategories.length > 0 && (
+                <span className="selection-count">({selectedCategories.length})</span>
+              )}
+            </label>
+            {loadingFilters ? (
+              <div className="filter-loading">Cargando categorías...</div>
+            ) : (
+              <div className="filter-options">
+                {categories.map(category => (
+                  <label key={category.id} className="filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(category.id)}
+                      onChange={() => handleCategoryToggle(category.id)}
+                    />
+                    <span>{fixEncoding(category.name)}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filtros por barrios */}
+          <div className="filter-group">
+            <label className="filter-label">
+              <span className="filter-icon">📍</span>
+              Barrios
+              {selectedNeighborhoods.length > 0 && (
+                <span className="selection-count">({selectedNeighborhoods.length})</span>
+              )}
+            </label>
+            {loadingFilters ? (
+              <div className="filter-loading">Cargando barrios...</div>
+            ) : (
+              <div className="filter-options scrollable">
+                {neighborhoods.map(neighborhood => (
+                  <label key={neighborhood.id} className="filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={selectedNeighborhoods.includes(neighborhood.id)}
+                      onChange={() => handleNeighborhoodToggle(neighborhood.id)}
+                    />
+                    <span>{fixEncoding(neighborhood.name)}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Botones de acción */}
+          <div className="filter-actions">
+            <button
+              className="btn-apply-filters"
+              onClick={handleApplyFilters}
+            >
+              Aplicar Filtros
+            </button>
+            <button
+              className="btn-clear-filters"
+              onClick={handleClearFilters}
+            >
+              Limpiar Todo
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default DishFilters;
+
+
