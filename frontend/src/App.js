@@ -13,6 +13,7 @@ import ChefPanelButton from './components/Navigation/ChefPanelButton';
 import DishList from './components/Product/DishList';
 import DishFilters from './components/Product/DishFilters';
 import ChefList from './components/Chef/ChefList';
+import ChefFilters from './components/Chef/ChefFilters';
 import ChefDetail from './components/Chef/ChefDetail';
 import BecomeChef from './components/Chef/BecomeChef';
 import Reviews from './components/Chef/Reviews';
@@ -55,29 +56,41 @@ const App = () => {
     maxPrice: 0,
     orderBy: 0
   });
-  
+
+  const [chefFilters, setChefFilters] = useState({
+    searchText: '',
+    neighborhoods: []
+  });
+
 
   const fetchDishes = async (page = 1, appliedFilters = filters) => {
     try {
       setLoading(true);
-      
+
+      console.log('fetchDishes - Página:', page, 'Filtros aplicados:', appliedFilters);
+
       // Construir URL con parámetros de filtrado
       let url = `/dishes?page=${page}&size=${pageSize}`;
-      
+
+      // Agregar filtro de búsqueda por texto
+      if (appliedFilters.searchText && appliedFilters.searchText.trim()) {
+        url += `&search=${encodeURIComponent(appliedFilters.searchText.trim())}`;
+      }
+
       // Agregar filtros de categorías
       if (appliedFilters.categories && appliedFilters.categories.length > 0) {
         appliedFilters.categories.forEach(catId => {
           url += `&category=${catId}`;
         });
       }
-      
+
       // Agregar filtros de barrios
       if (appliedFilters.neighborhoods && appliedFilters.neighborhoods.length > 0) {
         appliedFilters.neighborhoods.forEach(neighId => {
           url += `&neighborhood=${neighId}`;
         });
       }
-      
+
       // Agregar filtros de precio
       if (appliedFilters.minPrice && appliedFilters.minPrice > 0) {
         url += `&minPrice=${appliedFilters.minPrice}`;
@@ -85,31 +98,34 @@ const App = () => {
       if (appliedFilters.maxPrice && appliedFilters.maxPrice > 0) {
         url += `&maxPrice=${appliedFilters.maxPrice}`;
       }
-      
+
       // Agregar ordenamiento
       if (appliedFilters.orderBy && appliedFilters.orderBy !== 0) {
         url += `&orderBy=${appliedFilters.orderBy}`;
       }
-      
+
+      console.log('fetchDishes - URL construida:', url);
+
       const response = await apiService.request({
         method: 'GET',
         url: url
       });
-      
+
       // El backend ya filtra los platos sin stock, no necesitamos filtrar aquí
       let dishesData = Array.isArray(response.data) ? response.data : [];
-      
-      // Aplicar filtro de búsqueda por texto (nombre) en el frontend
+
+      // Aplicar filtro de búsqueda por texto (nombre) en el frontend como respaldo
+      // (en caso de que el backend no lo soporte aún)
       if (appliedFilters.searchText && appliedFilters.searchText.trim()) {
         const searchLower = appliedFilters.searchText.toLowerCase().trim();
-        dishesData = dishesData.filter(dish => 
+        dishesData = dishesData.filter(dish =>
           dish.name && dish.name.toLowerCase().includes(searchLower)
         );
       }
-      
+
       setDishes(dishesData);
       setError(null);
-      
+
       // Parse Link header for navigation
       const linkHeader = response.headers['link'];
       const parsedLinks = {};
@@ -121,17 +137,17 @@ const App = () => {
         }
       }
       setLinks(parsedLinks);
-      
+
       // Extract pagination info from Link header
       let calculatedTotalPages = 1;
       let calculatedTotalCount = 0;
-      
+
       if (parsedLinks.last) {
         const lastUrl = new URL(parsedLinks.last);
         const lastPage = parseInt(lastUrl.searchParams.get('page') || '1');
         calculatedTotalPages = lastPage;
       }
-      
+
       // Calculate total count based on current page data and total pages
       if (response.data && response.data.length > 0) {
         // If we have data and we're on the last page, calculate total count
@@ -142,11 +158,11 @@ const App = () => {
           calculatedTotalCount = calculatedTotalPages * pageSize;
         }
       }
-      
+
       setTotalCount(calculatedTotalCount);
       setTotalPages(calculatedTotalPages);
       setCurrentPage(page);
-      
+
     } catch (err) {
       setError('Error al cargar los platos: ' + err.message);
       console.error('Error fetching dishes:', err);
@@ -155,17 +171,16 @@ const App = () => {
     }
   };
 
-  const fetchChefs = async (page = 1) => {
+  const fetchChefs = async (page = 1, appliedFilters = chefFilters) => {
     try {
       setLoading(true);
-      const response = await apiService.request({
-        method: 'GET',
-        url: `/chefs/?page=${page}&size=${pageSize}`
-      });
-      
+      console.log('fetchChefs - Página:', page, 'Filtros aplicados:', appliedFilters);
+      const response = await apiService.getFilteredChefs(page, pageSize, appliedFilters);
+      console.log('fetchChefs - Respuesta recibida:', response.data);
+
       setChefs(response.data);
       setError(null);
-      
+
       // Parse Link header for navigation
       const linkHeader = response.headers['link'];
       const parsedLinks = {};
@@ -177,17 +192,17 @@ const App = () => {
         }
       }
       setLinks(parsedLinks);
-      
+
       // Extract pagination info from Link header
       let calculatedTotalPages = 1;
       let calculatedTotalCount = 0;
-      
+
       if (parsedLinks.last) {
         const lastUrl = new URL(parsedLinks.last);
         const lastPage = parseInt(lastUrl.searchParams.get('page') || '1');
         calculatedTotalPages = lastPage;
       }
-      
+
       // Calculate total count based on current page data and total pages
       if (response.data && response.data.length > 0) {
         // If we have data and we're on the last page, calculate total count
@@ -198,11 +213,11 @@ const App = () => {
           calculatedTotalCount = calculatedTotalPages * pageSize;
         }
       }
-      
+
       setTotalCount(calculatedTotalCount);
       setTotalPages(calculatedTotalPages);
       setCurrentPage(page);
-      
+
     } catch (err) {
       setError('Error al cargar los chefs: ' + err.message);
       console.error('Error fetching chefs:', err);
@@ -217,19 +232,19 @@ const App = () => {
       // Obtener información del chef
       const chefData = await apiService.getChefById(chefId);
       setSelectedChef(chefData);
-      
+
       // Obtener platos disponibles del chef (solo los publicados y con stock)
       const dishes = await apiService.getAvailableDishesByChef(chefId, 1, 200);
-      
+
       const availableDishes = Array.isArray(dishes) ? dishes : [];
-      
+
       // Organizar platos por steps (las columnas principales)
       const menu = {
         entrada: availableDishes.filter(dish => dish.step === 'Entrada'),
         principal: availableDishes.filter(dish => dish.step === 'Plato principal'),
         postre: availableDishes.filter(dish => dish.step === 'Postre')
       };
-      
+
       setChefMenu(menu);
       setError(null);
     } catch (err) {
@@ -292,7 +307,7 @@ const App = () => {
       // Verificar también desde el servicio de autenticación
       const currentUser = authService.getCurrentUser();
       console.log('Usuario desde authService:', currentUser);
-      
+
       if (user || currentUser) {
         console.log('Usuario autenticado, navegando a become-chef');
         setCurrentView('become-chef');
@@ -304,7 +319,7 @@ const App = () => {
     } else if (hash === '#/profile') {
       // Solo usuarios autenticados pueden acceder al perfil
       const currentUser = authService.getCurrentUser();
-      
+
       if (user || currentUser) {
         setCurrentView('profile');
       } else {
@@ -314,7 +329,7 @@ const App = () => {
     } else if (hash === '#/chef-panel') {
       // Solo chefs pueden acceder al panel de chef
       const currentUser = authService.getCurrentUser();
-      
+
       if ((user && (user.chef || user.isChef)) || (currentUser && (currentUser.chef || currentUser.isChef))) {
         setCurrentView('chef-panel');
       } else {
@@ -324,7 +339,7 @@ const App = () => {
     } else if (hash === '#/orders') {
       // Solo usuarios autenticados pueden acceder a sus pedidos
       const currentUser = authService.getCurrentUser();
-      
+
       if (user || currentUser) {
         setCurrentView('orders');
       } else {
@@ -338,7 +353,7 @@ const App = () => {
     // Cargar usuario desde el servicio de autenticación
     const loadUser = async () => {
       const currentUser = authService.getCurrentUser();
-      
+
       if (currentUser && authService.isAuthenticated()) {
         // Siempre recargar desde el backend para tener datos actualizados
         try {
@@ -361,7 +376,7 @@ const App = () => {
         setUser(null);
       }
     };
-    
+
     loadUser();
     handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
@@ -372,15 +387,24 @@ const App = () => {
     if (currentView === 'dishes') {
       fetchDishes(currentPage, filters);
     } else if (currentView === 'chefs') {
-      fetchChefs(currentPage);
+      fetchChefs(currentPage, chefFilters);
     }
   }, [currentPage, currentView]);
-  
-  // Manejador para cambios en los filtros
+
+  // Manejador para cambios en los filtros de platos
   const handleFilterChange = (newFilters) => {
+    console.log('handleFilterChange - Nuevos filtros recibidos:', newFilters);
     setFilters(newFilters);
     setCurrentPage(1); // Reset a la primera página cuando cambian los filtros
     fetchDishes(1, newFilters);
+  };
+
+  // Manejador para cambios en los filtros de chefs
+  const handleChefFilterChange = (newFilters) => {
+    console.log('handleChefFilterChange - Nuevos filtros recibidos:', newFilters);
+    setChefFilters(newFilters);
+    setCurrentPage(1); // Reset a la primera página cuando cambian los filtros
+    fetchChefs(1, newFilters);
   };
 
   const goToPage = (page) => {
@@ -488,7 +512,7 @@ const App = () => {
     // Obtener el chefId del primer plato y validar que todos los platos sean del mismo chef
     const firstDish = cart[0].dish;
     const chefId = firstDish.chefId || firstDish.chef?.id;
-    
+
     if (!chefId) {
       alert('Error: No se pudo identificar el chef de los platos');
       return;
@@ -519,7 +543,7 @@ const App = () => {
 
     const firstDish = cart[0].dish;
     const chefId = firstDish.chefId || firstDish.chef?.id;
-    
+
     if (!chefId) {
       alert('Error: No se pudo identificar el chef de los platos');
       setShowCheckoutModal(false);
@@ -533,24 +557,24 @@ const App = () => {
     try {
       // Crear la orden con el método de pago
       const order = await apiService.createOrder(chefId, dishIds, quantities, paymentMethod);
-      
+
       // Mostrar mensaje de éxito
       alert(`¡Pedido realizado con éxito! Tu pedido #${order.id || order.idOrder || 'N/A'} ha sido creado.`);
-      
+
       // Cerrar el modal
       setShowCheckoutModal(false);
-      
+
       // Limpiar el carrito
       setCart([]);
-      
+
       // Opcional: redirigir a la página de pedidos o a la página principal
       // window.location.hash = '#/orders';
     } catch (error) {
       console.error('Error al crear el pedido:', error);
-      const errorMessage = error?.response?.data?.error || 
-                          error?.response?.data?.message || 
-                          error?.message || 
-                          'No se pudo realizar el pedido. Por favor, intenta nuevamente.';
+      const errorMessage = error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        error?.message ||
+        'No se pudo realizar el pedido. Por favor, intenta nuevamente.';
       alert(`Error: ${errorMessage}`);
     }
   };
@@ -580,10 +604,10 @@ const App = () => {
   const handleLogin = async (userData) => {
     // Limpiar cualquier estado anterior
     setUser(null);
-    
+
     // Establecer el nuevo usuario
     setUser(userData);
-    
+
     // Asegurar que tengamos los datos más recientes del backend
     try {
       const fullUser = await apiService.getCurrentUser();
@@ -598,7 +622,7 @@ const App = () => {
       console.error('Error al cargar usuario completo después del login:', err);
       // Si falla, usar los datos que ya tenemos
     }
-    
+
     // Redirigir a la página principal
     window.location.hash = '#/';
   };
@@ -613,13 +637,13 @@ const App = () => {
   const handleLogout = () => {
     // Limpiar estado del usuario inmediatamente
     setUser(null);
-    
+
     // Limpiar otros estados de la aplicación
     setSelectedChef(null);
     setSelectedDish(null);
     setChefMenu({ entrada: [], principal: [], postre: [] });
     setCart([]);
-    
+
     // authService.logout() maneja la limpieza y redirección
     authService.logout();
   };
@@ -640,7 +664,7 @@ const App = () => {
             <a
               className="navbar-brand"
               href="#/"
-              onClick={(e)=>{e.preventDefault(); window.location.hash = '#/';}}
+              onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
               style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
             >
               <strong>LUNCHBOX</strong>
@@ -656,12 +680,12 @@ const App = () => {
                 ) : (
                   <>
                     <li className="nav-item">
-                      <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                      <a className="nav-link" href="#/login" onClick={(e) => { e.preventDefault(); window.location.hash = '#/login'; }} style={{ color: 'white', marginRight: 15 }}>
                         Login
                       </a>
                     </li>
                     <li className="nav-item">
-                      <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                      <a className="nav-link" href="#/signup" onClick={(e) => { e.preventDefault(); window.location.hash = '#/signup'; }} style={{ color: 'white' }}>
                         Sign up
                       </a>
                     </li>
@@ -690,7 +714,7 @@ const App = () => {
             <a
               className="navbar-brand"
               href="#/"
-              onClick={(e)=>{e.preventDefault(); window.location.hash = '#/';}}
+              onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
               style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
             >
               <strong>LUNCHBOX</strong>
@@ -706,12 +730,12 @@ const App = () => {
                 ) : (
                   <>
                     <li className="nav-item">
-                      <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                      <a className="nav-link" href="#/login" onClick={(e) => { e.preventDefault(); window.location.hash = '#/login'; }} style={{ color: 'white', marginRight: 15 }}>
                         Login
                       </a>
                     </li>
                     <li className="nav-item">
-                      <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                      <a className="nav-link" href="#/signup" onClick={(e) => { e.preventDefault(); window.location.hash = '#/signup'; }} style={{ color: 'white' }}>
                         Sign up
                       </a>
                     </li>
@@ -725,7 +749,7 @@ const App = () => {
           <div className="loading-full">
             <h2 style={{ color: '#dc3545' }}>Error</h2>
             <p>{error}</p>
-            <button 
+            <button
               onClick={() => window.location.reload()}
               style={{
                 background: '#ff0101',
@@ -756,7 +780,7 @@ const App = () => {
           <a
             className="navbar-brand"
             href="#/"
-            onClick={(e)=>{e.preventDefault(); window.location.hash = '#/';}}
+            onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
             style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
           >
             <strong>LUNCHBOX</strong>
@@ -772,12 +796,12 @@ const App = () => {
               ) : (
                 <>
                   <li className="nav-item">
-                    <a className="nav-link" href="#/login" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/login';}} style={{ color: 'white', marginRight: 15 }}>
+                    <a className="nav-link" href="#/login" onClick={(e) => { e.preventDefault(); window.location.hash = '#/login'; }} style={{ color: 'white', marginRight: 15 }}>
                       Login
                     </a>
                   </li>
                   <li className="nav-item">
-                    <a className="nav-link" href="#/signup" onClick={(e)=>{e.preventDefault(); window.location.hash = '#/signup';}} style={{ color: 'white' }}>
+                    <a className="nav-link" href="#/signup" onClick={(e) => { e.preventDefault(); window.location.hash = '#/signup'; }} style={{ color: 'white' }}>
                       Sign up
                     </a>
                   </li>
@@ -787,14 +811,14 @@ const App = () => {
           </div>
         </div>
       </nav>
-      
+
       <main className="dishes-container">
         <Navigation currentView={currentView} />
-        
+
         {currentView === 'dishes' && (
           <>
             {user && <OrdersNotification user={user} />}
-            <DishFilters 
+            <DishFilters
               onFilterChange={handleFilterChange}
               initialFilters={filters}
             />
@@ -804,10 +828,14 @@ const App = () => {
             />
           </>
         )}
-        
+
         {currentView === 'chefs' && (
           <>
             {user && <OrdersNotification user={user} />}
+            <ChefFilters
+              onFilterChange={handleChefFilterChange}
+              initialFilters={chefFilters}
+            />
             <ChefList chefs={chefs} onChefClick={handleChefClick} />
           </>
         )}
@@ -815,9 +843,9 @@ const App = () => {
         {currentView === 'orders' && (
           <UserOrders user={user} />
         )}
-        
+
         {currentView === 'chef-detail' && (
-          <ChefDetail 
+          <ChefDetail
             selectedChef={selectedChef}
             chefMenu={chefMenu}
             cart={cart}
@@ -829,7 +857,7 @@ const App = () => {
         )}
 
         {currentView === 'dish-detail' && selectedDish && (
-          <ProductDetailCard 
+          <ProductDetailCard
             dish={selectedDish}
             onAddToCart={addToCart}
             onAddAndGoToChef={handleAddToCartAndGoToChef}
@@ -840,22 +868,22 @@ const App = () => {
         )}
 
         {currentView === 'login' && (
-          <Login 
+          <Login
             onLogin={handleLogin}
             onSwitchToSignup={handleSwitchToSignup}
           />
         )}
 
         {currentView === 'signup' && (
-          <Signup 
+          <Signup
             onSignup={handleSignup}
             onSwitchToLogin={handleSwitchToLogin}
           />
         )}
-        
+
         {currentView === 'become-chef' && (user || authService.getCurrentUser()) && (
-          <BecomeChef 
-            user={user || authService.getCurrentUser()} 
+          <BecomeChef
+            user={user || authService.getCurrentUser()}
             onBack={() => window.location.hash = '#/'}
             onChefRegistered={async () => {
               // Recargar información del usuario después de registrarse como chef
@@ -888,19 +916,19 @@ const App = () => {
           const hash = window.location.hash;
           let chefId = null;
           let chefName = 'Chef';
-          
+
           if (hash.startsWith('#/chef/') && hash.includes('/reviews')) {
             const parts = hash.split('/');
             chefId = parseInt(parts[2]);
           }
-          
+
           if (selectedChef) {
             chefId = selectedChef.id;
             if (selectedChef.firstName && selectedChef.lastName) {
               chefName = `${selectedChef.firstName} ${selectedChef.lastName}`;
             }
           }
-          
+
           return chefId ? (
             <Reviews
               chefId={chefId}
@@ -911,9 +939,9 @@ const App = () => {
             <div className="loading">Cargando información del chef...</div>
           );
         })()}
-        
+
         {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'reviews' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && currentView !== 'chef-panel' && (
-          <Pagination 
+          <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
             onGoToPage={goToPage}

@@ -32,11 +32,11 @@ apiClient.interceptors.response.use(
     const newAccessToken = response.headers['access-token'];
     const newRefreshToken = response.headers['refresh-token'];
     const userIdFromHeader = response.headers['x-user-id'];
-    
+
     if (newAccessToken || newRefreshToken) {
       // Actualizar tokens en el servicio de autenticación
       const currentUser = authService.getCurrentUser();
-      
+
       // Si tenemos userId en el header y el usuario no lo tiene, actualizarlo
       if (userIdFromHeader && (!currentUser || !currentUser.id)) {
         const userId = parseInt(userIdFromHeader);
@@ -75,7 +75,7 @@ apiClient.interceptors.response.use(
         );
       }
     }
-    
+
     return response;
   },
   async (error) => {
@@ -88,7 +88,7 @@ apiClient.interceptors.response.use(
       try {
         // Intentar renovar el token
         const refreshSuccess = await authService.refreshTokens();
-        
+
         if (refreshSuccess) {
           // Reintentar la petición original con el nuevo token
           const newToken = authService.getAccessToken();
@@ -179,6 +179,35 @@ export const apiService = {
     return response.data;
   },
 
+  async getFilteredChefs(page = 1, size = 10, filters = {}) {
+    console.log('getFilteredChefs - Parámetros recibidos:', { page, size, filters });
+
+    const params = new URLSearchParams();
+    params.append('page', page);
+    params.append('size', size);
+
+    // Agregar filtro de búsqueda por texto
+    if (filters.searchText && filters.searchText.trim()) {
+      params.append('search', filters.searchText.trim());
+      console.log('getFilteredChefs - Agregando búsqueda:', filters.searchText.trim());
+    }
+
+    // Agregar filtros de barrios usando 'neighborhoods' como en el backend
+    if (filters.neighborhoods && filters.neighborhoods.length > 0) {
+      filters.neighborhoods.forEach(neighborhoodId => {
+        params.append('neighborhoods', neighborhoodId);
+      });
+      console.log('getFilteredChefs - Agregando barrios:', filters.neighborhoods);
+    }
+
+    const finalUrl = `/chefs/?${params.toString()}`;
+    console.log('getFilteredChefs - URL final construida:', finalUrl);
+
+    const response = await apiClient.get(finalUrl);
+    console.log('getFilteredChefs - Respuesta del servidor:', response.data);
+    return response;
+  },
+
   async getChefSales(chefId, status, page = 1, size = 10) {
     return await apiClient.get(`/chefs/${chefId}/sales?status=${status}&page=${page}&size=${size}`);
   },
@@ -208,7 +237,7 @@ export const apiService = {
     formData.append('phone', userData.phone);
     formData.append('password', userData.password);
     formData.append('repeatPassword', userData.repeatPassword);
-    
+
     const response = await apiClient.post('/users/', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
@@ -220,7 +249,7 @@ export const apiService = {
   async getCurrentUser() {
     const currentUser = authService.getCurrentUser();
     let userId = null;
-    
+
     // Intentar obtener userId del objeto usuario
     if (currentUser && currentUser.id) {
       userId = currentUser.id;
@@ -231,13 +260,13 @@ export const apiService = {
         userId = authService.getUserIdFromToken(accessToken);
       }
     }
-    
+
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
-    
+
     const response = await apiClient.get(`/users/${userId}`);
-    
+
     // Si el usuario no tenía id, actualizarlo después de obtener los datos
     if (currentUser && !currentUser.id && response.data && response.data.id) {
       currentUser.id = response.data.id;
@@ -247,7 +276,7 @@ export const apiService = {
         authService.getRefreshToken()
       );
     }
-    
+
     return response.data;
   },
 
@@ -255,7 +284,7 @@ export const apiService = {
   async getCurrentChef() {
     const currentUser = authService.getCurrentUser();
     let userId = null;
-    
+
     // Intentar obtener userId del objeto usuario
     if (currentUser && currentUser.id) {
       userId = currentUser.id;
@@ -266,11 +295,11 @@ export const apiService = {
         userId = authService.getUserIdFromToken(accessToken);
       }
     }
-    
+
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
-    
+
     const response = await apiClient.get(`/chefs/${userId}`);
     return response.data;
   },
@@ -279,7 +308,7 @@ export const apiService = {
   async editUser(userData) {
     const currentUser = authService.getCurrentUser();
     let userId = null;
-    
+
     // Intentar obtener userId del objeto usuario
     if (currentUser && currentUser.id) {
       userId = currentUser.id;
@@ -290,11 +319,11 @@ export const apiService = {
         userId = authService.getUserIdFromToken(accessToken);
       }
     }
-    
+
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
-    
+
     const response = await apiClient.put(`/users/${userId}`, userData);
     return response.data;
   },
@@ -303,7 +332,7 @@ export const apiService = {
   async editChef(chefData) {
     const currentUser = authService.getCurrentUser();
     let userId = null;
-    
+
     // Intentar obtener userId del objeto usuario
     if (currentUser && currentUser.id) {
       userId = currentUser.id;
@@ -314,13 +343,13 @@ export const apiService = {
         userId = authService.getUserIdFromToken(accessToken);
       }
     }
-    
+
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
-    
+
     const formData = new FormData();
-    
+
     // Agregar campos del chef
     formData.append('firstName', chefData.firstName);
     formData.append('lastName', chefData.lastName);
@@ -330,12 +359,12 @@ export const apiService = {
     formData.append('neighborhoodId', chefData.neighborhoodId);
     formData.append('cash', chefData.cash);
     formData.append('transfer', chefData.transfer);
-    
+
     // Solo agregar CBU si transfer es true y hay CBU
     if (chefData.transfer && chefData.cbu && chefData.cbu.trim()) {
       formData.append('cbu', chefData.cbu.trim());
     }
-    
+
     // Solo agregar imagen si existe
     if (chefData.image) {
       formData.append('image', chefData.image);
@@ -352,19 +381,19 @@ export const apiService = {
   // Método para registrar chef
   async registerChef(userId, chefData) {
     const formData = new FormData();
-    
+
     // Agregar campos exactamente como los espera el backend
     formData.append('neighborhoodId', chefData.neighborhoodId);
     formData.append('address', chefData.address);
     formData.append('description', chefData.description);
     formData.append('cash', chefData.cash);
     formData.append('transfer', chefData.transfer);
-    
+
     // Solo agregar CBU si transfer es true y hay CBU
     if (chefData.transfer && chefData.cbu && chefData.cbu.trim()) {
       formData.append('cbu', chefData.cbu.trim());
     }
-    
+
     // Solo agregar imagen si existe
     if (chefData.image) {
       formData.append('image', chefData.image);
@@ -385,12 +414,12 @@ export const apiService = {
       dishIds,
       quantities
     };
-    
+
     // Agregar método de pago si se proporciona
     if (paymentMethod) {
       requestBody.paymentMethod = paymentMethod;
     }
-    
+
     const response = await apiClient.post('/orders', requestBody, {
       headers: {
         'Content-Type': 'application/json'
@@ -430,7 +459,7 @@ export const apiService = {
   async uploadPaymentReceipt(orderId, imageFile) {
     const formData = new FormData();
     formData.append('image', imageFile);
-    
+
     const response = await apiClient.post(
       `/orders/receipt/${orderId}`,
       formData,

@@ -48,6 +48,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       orderBy: parseInt(orderBy)
     };
 
+    console.log('DishFilters - Aplicando filtros:', filters);
     onFilterChange(filters);
   };
 

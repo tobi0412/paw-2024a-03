@@ -50,8 +50,8 @@ public class ChefResource {
     @GET
     @Path("/")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response list(@QueryParam("categories") List<Integer> categories,
-            @QueryParam("neighborhoods") List<Integer> neighborhoods,
+    public Response list(@QueryParam("neighborhoods") List<Integer> neighborhoods,
+            @QueryParam("search") String searchText,
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") final int size,
             @QueryParam("order") @DefaultValue("0") int order,
@@ -71,18 +71,25 @@ public class ChefResource {
                     .build();
         }
 
-        int[] cat = null;
         int[] neigh = null;
 
-        if (categories != null && !categories.isEmpty()) {
-            cat = categories.stream().mapToInt(Integer::intValue).toArray();
-        }
         if (neighborhoods != null && !neighborhoods.isEmpty()) {
             neigh = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
         }
 
-        // Get chefs with pagination
-        List<Chef> chefs = chefService.getChefs(cat, neigh, null, page, size, order, minRating);
+        // Get chefs with pagination (sin filtro de categorías)
+        List<Chef> chefs = chefService.getChefs(null, neigh, null, page, size, order, minRating);
+
+        // Si hay búsqueda por texto, filtrar los resultados
+        if (searchText != null && !searchText.trim().isEmpty()) {
+            String searchLower = searchText.toLowerCase().trim();
+            chefs = chefs.stream()
+                    .filter(chef -> {
+                        String fullName = (chef.getFirstName() + " " + chef.getLastName()).toLowerCase();
+                        return fullName.contains(searchLower);
+                    })
+                    .collect(Collectors.toList());
+        }
 
         // Cache condicional: generar ETag basado en los chefs
         String etagValue = CacheUtils.buildEtagForList(chefs,
@@ -106,8 +113,14 @@ public class ChefResource {
             return chefDto;
         }).collect(Collectors.toList());
 
-        // Get total count for pagination metadata
-        long totalElements = chefService.getTotalCount(cat, neigh, null, minRating);
+        // Get total count for pagination metadata (sin filtro de categorías)
+        long totalElements = chefService.getTotalCount(null, neigh, null, minRating);
+        
+        // Si hay búsqueda por texto, ajustar el total count
+        if (searchText != null && !searchText.trim().isEmpty()) {
+            totalElements = chefs.size();
+        }
+        
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
 
         // Build pagination links
