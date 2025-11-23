@@ -1,6 +1,7 @@
 class AuthService {
   constructor() {
-    this.baseURL = 'http://localhost:8081/api';
+    // Usar URL relativa en producción, localhost en desarrollo
+    this.baseURL = process.env.NODE_ENV === 'production' ? '/paw-2024a-03/api' : 'http://localhost:8081/api';
     this.accessToken = null;
     this.refreshToken = null;
     this.user = null;
@@ -429,8 +430,10 @@ class AuthService {
   // Logout
   logout() {
     this.clearAuth();
-    // Usar replace para evitar que el navegador guarde el estado en el historial
-    window.location.replace(window.location.origin + '/#/');
+    // En producción: redirigir a /paw-2024a-03/#/
+    // En desarrollo: redirigir a /#/
+    const basePath = process.env.NODE_ENV === 'production' ? '/paw-2024a-03' : '';
+    window.location.replace(window.location.origin + basePath + '/#/');
   }
 }
 

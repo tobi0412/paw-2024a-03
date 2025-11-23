@@ -52,6 +52,8 @@ public class UserDaoJPA implements UserDao {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setPassword(password);
+            em.merge(user);
+            em.flush();
         }
     }
 

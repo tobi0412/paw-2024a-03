@@ -219,7 +219,8 @@ public class EmailServiceImpl implements EmailService {
     @Async
     public void sendPasswordResetEmail(String to, String token, Locale locale) {
         Map<String, Object> params = new HashMap<>();
-        params.put("link", "reset-password?token=" + token);
+        // El método sendMessageUsingThymeleafTemplate automáticamente agrega basePath al "link"
+        params.put("link", "/#/reset-password?token=" + token);
         sendMessageUsingThymeleafTemplate("passwordReset", to, "Password Reset", locale, params);
     }
 }
