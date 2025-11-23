@@ -1,11 +1,16 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const webpack = require('webpack');
 
-module.exports = {
+module.exports = (env, argv) => {
+  const isProduction = argv.mode === 'production';
+  
+  return {
   entry: './src/index.js',
   output: {
     path: path.resolve(__dirname, 'dist'),
     filename: 'bundle.js',
+    publicPath: isProduction ? '/paw-2024a-03/app/' : '/',
     clean: true,
   },
   module: {
@@ -34,6 +39,9 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: './public/index.html',
     }),
+    new webpack.DefinePlugin({
+      'process.env.NODE_ENV': JSON.stringify(isProduction ? 'production' : 'development'),
+    }),
   ],
   devServer: {
     static: {
@@ -48,4 +56,5 @@ module.exports = {
   resolve: {
     extensions: ['.js', '.jsx'],
   },
+  };
 };

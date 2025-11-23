@@ -22,6 +22,8 @@ import ProductDetailCard from './components/Product/Dish';
 import Pagination from './components/UI/Pagination';
 import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
+import ForgotPassword from './components/Auth/ForgotPassword';
+import ResetPassword from './components/Auth/ResetPassword';
 import MyProfile from './components/Profile/MyProfile';
 import ChefPanel from './components/Chef/ChefPanel';
 import CheckoutModal from './components/Checkout/CheckoutModal';
@@ -349,6 +351,10 @@ const App = () => {
       setCurrentView('login');
     } else if (hash === '#/signup') {
       setCurrentView('signup');
+    } else if (hash === '#/forgot-password') {
+      setCurrentView('forgot-password');
+    } else if (hash.startsWith('#/reset-password')) {
+      setCurrentView('reset-password');
     } else if (hash === '#/become-chef') {
       // Solo usuarios autenticados pueden acceder a become-chef
       console.log('Intentando acceder a become-chef, usuario:', user);
@@ -704,6 +710,10 @@ const App = () => {
     window.location.hash = '#/login';
   };
 
+  const handleSwitchToForgotPassword = () => {
+    window.location.hash = '#/forgot-password';
+  };
+
   if (loading) {
     return (
       <div className="loading-page">
@@ -919,6 +929,7 @@ const App = () => {
           <Login
             onLogin={handleLogin}
             onSwitchToSignup={handleSwitchToSignup}
+            onSwitchToForgotPassword={handleSwitchToForgotPassword}
           />
         )}
 
@@ -927,6 +938,14 @@ const App = () => {
             onSignup={handleSignup}
             onSwitchToLogin={handleSwitchToLogin}
           />
+        )}
+
+        {currentView === 'forgot-password' && (
+          <ForgotPassword />
+        )}
+
+        {currentView === 'reset-password' && (
+          <ResetPassword />
         )}
 
         {currentView === 'become-chef' && (user || authService.getCurrentUser()) && (

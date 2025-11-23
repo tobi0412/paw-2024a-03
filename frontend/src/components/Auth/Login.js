@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './Login.css';
 import authService from '../../services/authService';
 
-const Login = ({ onLogin, onSwitchToSignup }) => {
+const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -47,24 +47,24 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
     setIsLoading(true);
-    
+
     try {
       // Usar el servicio de autenticación para hacer login
       const result = await authService.login(formData.email, formData.password);
-      
+
       if (result.success) {
         // Notificar al componente padre sobre el login exitoso
         onLogin(result.user);
       } else {
         setErrors({ general: result.error || 'Error al iniciar sesión. Verifica tus credenciales.' });
       }
-      
+
     } catch (error) {
       setErrors({ general: 'Error al iniciar sesión. Verifica tus credenciales.' });
       console.error('Login error:', error);
@@ -136,11 +136,11 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
               <span className="checkmark"></span>
               Recordarme
             </label>
-            <a href="#" className="forgot-password">¿Olvidaste tu contraseña?</a>
+            <a href="#/forgot-password" className="forgot-password" onClick={(e) => { e.preventDefault(); onSwitchToForgotPassword(); }}>¿Olvidaste tu contraseña?</a>
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="auth-button"
             disabled={isLoading}
           >
@@ -155,11 +155,12 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
           </button>
         </form>
 
+
         <div className="auth-footer">
           <p>
             ¿No tienes cuenta?{' '}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="link-button"
               onClick={onSwitchToSignup}
               disabled={isLoading}

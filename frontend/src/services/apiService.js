@@ -2,9 +2,9 @@ import axios from 'axios';
 import authService from './authService';
 
 // Crear instancia de axios con configuración base
+// En producción usa URL relativa, en desarrollo usa localhost
 const apiClient = axios.create({
-  baseURL: 'http://localhost:8081/api',
-  // baseURL: '/paw-2024a-03/api',
+  baseURL: process.env.NODE_ENV === 'production' ? '/paw-2024a-03/api' : 'http://localhost:8081/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json'
