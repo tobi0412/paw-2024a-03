@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const DishCard = ({ dish, onAddToCart }) => {
+  const { t } = useTranslation();
   const handleAddToCart = () => {
     const quantity = parseInt(document.getElementById(`quantity-${dish.id}`).value) || 1;
     onAddToCart(dish, quantity);
@@ -40,7 +42,6 @@ const DishCard = ({ dish, onAddToCart }) => {
             min="1" 
             max={dish.stock}
             defaultValue="1"
-            placeholder="Cantidad"
             className="quantity-input"
             id={`quantity-${dish.id}`}
           />
@@ -49,11 +50,11 @@ const DishCard = ({ dish, onAddToCart }) => {
             onClick={handleAddToCart}
             disabled={dish.stock === 0}
           >
-            Agregar
+            {t('dishes.card.addToCart')}
           </button>
         </div>
         <p className={`stock-info ${dish.stock === 0 ? 'out-of-stock' : ''}`}>
-          {dish.stock === 0 ? 'Sin stock' : `Quedan ${dish.stock} porciones`}
+          {dish.stock === 0 ? t('dishes.card.outOfStock') : t('dishes.card.stockRemaining', { count: dish.stock })}
         </p>
       </div>
     </div>

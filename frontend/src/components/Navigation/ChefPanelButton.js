@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const ChefPanelButton = ({ user }) => {
+  const { t } = useTranslation();
   const handlePanelClick = (e) => {
     e.preventDefault();
     window.location.hash = '#/chef-panel';
@@ -20,7 +22,7 @@ const ChefPanelButton = ({ user }) => {
       }}
     >
       <span>👨‍🍳</span>
-      <span>Panel de Chef</span>
+      <span>{t('nav.chefPanel')}</span>
     </a>
   );
 };

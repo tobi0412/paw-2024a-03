@@ -1,36 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './ChefPanel.css';
 import { apiService } from '../../services/apiService';
 
-const stepOptions = [
-  { value: '1', label: 'Entrada' },
-  { value: '2', label: 'Plato principal' },
-  { value: '3', label: 'Postre' }
-];
-
-const availabilityFilters = [
-  { value: 'all', label: 'Todos' },
-  { value: 'active', label: 'Activos' },
-  { value: 'paused', label: 'Pausados' },
-  { value: 'out', label: 'Sin stock' }
-];
-
-const saleStatusOptions = [
-  { id: 1, label: 'Por confirmar', icon: '⏳', backendCode: 1 },
-  { id: 2, label: 'Pendiente de pago', icon: '💳', backendCode: 3 },
-  { id: 3, label: 'En preparación', icon: '👨‍🍳', backendCode: 4 },
-  { id: 4, label: 'Rechazados', icon: '🚫', backendCode: 2 },
-  { id: 5, label: 'Listo para entrega', icon: '📦', backendCode: 5 }
-];
-
-const statusLabels = {
-  PENDING_CONFIRMATION: 'Pendiente de confirmación',
-  PENDING_PAYMENT: 'Pendiente de pago',
-  PAYMENT_MADE: 'En preparación',
-  READY_FOR_PICKUP: 'Listo para entrega',
-  REJECTED: 'Rechazado',
-  DELIVERED: 'Entregado'
-};
+// These will be populated using t() inside the component
 
 const statusBadgeClass = {
   PENDING_CONFIRMATION: 'warning',
@@ -249,12 +222,44 @@ const getOrderStatus = (status) => {
 };
 
 const ChefPanel = ({ user, onBack }) => {
+  const { t } = useTranslation();
+  
   const chefId =
     user?.chefId ||
     user?.id ||
     user?.chef?.id ||
     user?.chef?.userId ||
     null;
+
+  const stepOptions = [
+    { value: '1', label: t('chefPanel.dishForm.stepOptions.starter') },
+    { value: '2', label: t('chefPanel.dishForm.stepOptions.main') },
+    { value: '3', label: t('chefPanel.dishForm.stepOptions.dessert') }
+  ];
+
+  const availabilityFilters = [
+    { value: 'all', label: t('chefPanel.filters.all') },
+    { value: 'active', label: t('chefPanel.filters.active') },
+    { value: 'paused', label: t('chefPanel.filters.paused') },
+    { value: 'out', label: t('chefPanel.filters.outOfStock') }
+  ];
+
+  const saleStatusOptions = [
+    { id: 1, label: t('chefPanel.orderStatus.toConfirm'), icon: '⏳', backendCode: 1 },
+    { id: 2, label: t('chefPanel.orderStatus.pendingPayment'), icon: '💳', backendCode: 3 },
+    { id: 3, label: t('chefPanel.orderStatus.inPreparation'), icon: '👨‍🍳', backendCode: 4 },
+    { id: 4, label: t('chefPanel.orderStatus.rejected'), icon: '🚫', backendCode: 2 },
+    { id: 5, label: t('chefPanel.orderStatus.readyForPickup'), icon: '📦', backendCode: 5 }
+  ];
+
+  const statusLabels = {
+    PENDING_CONFIRMATION: t('chefPanel.orderStatus.pendingConfirmation'),
+    PENDING_PAYMENT: t('chefPanel.orderStatus.pendingPayment'),
+    PAYMENT_MADE: t('chefPanel.orderStatus.inPreparation'),
+    READY_FOR_PICKUP: t('chefPanel.orderStatus.readyForPickup'),
+    REJECTED: t('chefPanel.orderStatus.rejected'),
+    DELIVERED: t('chefPanel.orderStatus.delivered')
+  };
 
   const [activeTab, setActiveTab] = useState('dishes');
   const [categories, setCategories] = useState([]);
@@ -555,7 +560,7 @@ const ChefPanel = ({ user, onBack }) => {
       });
     } catch (error) {
       console.error(error);
-      setDishesError('No pudimos actualizar el stock. Intenta nuevamente.');
+      setDishesError(t('chefPanel.dishes.updateStockError'));
     } finally {
       setUpdatingStockId(null);
     }
@@ -599,17 +604,17 @@ const ChefPanel = ({ user, onBack }) => {
 
   const validateCreateForm = () => {
     const errors = {};
-    if (!createForm.name.trim()) errors.name = 'El nombre es obligatorio';
-    if (!createForm.description.trim()) errors.description = 'La descripción es obligatoria';
-    if (!createForm.category) errors.category = 'Selecciona una categoría';
-    if (!createForm.step) errors.step = 'Selecciona la etapa del menú';
+    if (!createForm.name.trim()) errors.name = t('chefPanel.dishForm.errors.nameRequired');
+    if (!createForm.description.trim()) errors.description = t('chefPanel.dishForm.errors.descriptionRequired');
+    if (!createForm.category) errors.category = t('chefPanel.dishForm.errors.categoryRequired');
+    if (!createForm.step) errors.step = t('chefPanel.dishForm.errors.stepRequired');
 
     if (!createForm.price || Number(createForm.price) <= 0) {
-      errors.price = 'Ingresa un precio mayor a 0';
+      errors.price = t('chefPanel.dishForm.errors.priceRequired');
     }
 
     if (createForm.stock === '' || Number(createForm.stock) < 0) {
-      errors.stock = 'El stock no puede ser negativo';
+      errors.stock = t('chefPanel.dishForm.errors.stockInvalid');
     }
 
     return errors;
@@ -638,7 +643,7 @@ const ChefPanel = ({ user, onBack }) => {
       await apiService.createDish(formData);
       setCreateFeedback({
         type: 'success',
-        message: 'Plato creado correctamente. Ya aparece en tu listado.'
+        message: t('chefPanel.dishes.createSuccess')
       });
       setCreateForm(initialCreateForm);
       setImagePreview(null);
@@ -709,33 +714,33 @@ const ChefPanel = ({ user, onBack }) => {
     <div className="panel-section">
       <div className="panel-section-header">
         <div>
-          <h2>Mis platos</h2>
-          <p>Gestioná el stock y la disponibilidad de todas tus preparaciones.</p>
+          <h2>{t('chefPanel.dishes.myDishes')}</h2>
+          <p>{t('chefPanel.dishes.subtitle')}</p>
         </div>
         <button className="panel-button" onClick={() => setActiveTab('create')}>
-          ➕ Crear nuevo plato
+          ➕ {t('chefPanel.dishes.createNew')}
         </button>
       </div>
 
       <div className="metrics-grid">
         <div className="metric-card">
-          <span className="metric-label">Platos totales</span>
+          <span className="metric-label">{t('chefPanel.stats.totalDishes')}</span>
           <span className="metric-value">{dishStats.total}</span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Activos</span>
+          <span className="metric-label">{t('chefPanel.stats.active')}</span>
           <span className="metric-value success">{dishStats.active}</span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Pausados</span>
+          <span className="metric-label">{t('chefPanel.stats.paused')}</span>
           <span className="metric-value warning">{dishStats.paused}</span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Sin stock</span>
+          <span className="metric-label">{t('chefPanel.stats.outOfStock')}</span>
           <span className="metric-value danger">{dishStats.outOfStock}</span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Stock bajo (≤5)</span>
+          <span className="metric-label">{t('chefPanel.stats.lowStock')}</span>
           <span className="metric-value info">{dishStats.lowStock}</span>
         </div>
       </div>
@@ -743,14 +748,13 @@ const ChefPanel = ({ user, onBack }) => {
       <div className="filters-card">
         <div className="filters-row search-row">
           <div className="filter-control search-control">
-            <label htmlFor="dish-search">Buscar</label>
+            <label htmlFor="dish-search">{t('common.search')}</label>
             <div className="search-input-wrapper">
               <span className="search-icon" aria-hidden="true">🔍</span>
               <input
                 className="search-field"
                 id="dish-search"
                 type="text"
-                placeholder="Buscar por nombre o descripción"
                 value={dishFilters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
                 aria-label="Buscar plato por nombre o descripción"
@@ -766,7 +770,7 @@ const ChefPanel = ({ user, onBack }) => {
                 </button>
               )}
             </div>
-            <span className="field-hint">Filtra por nombre o descripción</span>
+            <span className="field-hint">{t('chefPanel.dishes.filterHint')}</span>
           </div>
         </div>
         <div className="filters-row filters-grid">
@@ -785,12 +789,12 @@ const ChefPanel = ({ user, onBack }) => {
             </select>
           </div>
           <div className="filter-control">
-            <label>Etapa</label>
+            <label>{t('chefPanel.dishForm.step')}</label>
             <select
               value={dishFilters.step}
               onChange={(e) => handleFilterChange('step', e.target.value)}
             >
-              <option value="">Todas</option>
+              <option value="">{t('chefPanel.filters.all')}</option>
               {stepOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -799,7 +803,7 @@ const ChefPanel = ({ user, onBack }) => {
             </select>
           </div>
           <div className="filter-control">
-            <label>Estado</label>
+            <label>{t('chefPanel.dishForm.status')}</label>
             <select
               value={dishFilters.availability}
               onChange={(e) => handleFilterChange('availability', e.target.value)}
@@ -840,11 +844,11 @@ const ChefPanel = ({ user, onBack }) => {
           <table className="panel-table">
             <thead>
               <tr>
-                <th>Plato</th>
-                <th>Categoría y etapa</th>
-                <th>Precio</th>
-                <th>Stock</th>
-                <th>Estado</th>
+                <th>{t('chefPanel.table.dish')}</th>
+                <th>{t('chefPanel.table.categoryAndStep')}</th>
+                <th>{t('chefPanel.table.price')}</th>
+                <th>{t('chefPanel.table.stock')}</th>
+                <th>{t('chefPanel.table.status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -906,7 +910,7 @@ const ChefPanel = ({ user, onBack }) => {
                            String(stockDrafts[dish.id]) === String(dish.stock))
                         }
                       >
-                        {updatingStockId === dish.id ? 'Guardando...' : 'Actualizar'}
+                        {updatingStockId === dish.id ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.update')}
                       </button>
                     </div>
                   </td>
@@ -917,7 +921,7 @@ const ChefPanel = ({ user, onBack }) => {
                           dish.available ? 'success' : 'warning'
                         }`}
                       >
-                        {dish.available ? 'Publicado' : 'Pausado'}
+                        {dish.available ? t('chefPanel.dishes.published') : t('chefPanel.dishes.paused')}
                       </span>
                       <button
                         className="panel-button ghost"
@@ -927,7 +931,7 @@ const ChefPanel = ({ user, onBack }) => {
                         {updatingAvailabilityId === dish.id
                           ? 'Actualizando...'
                           : dish.available
-                          ? 'Pausar'
+                          ? t('chefPanel.dishes.pause')
                           : 'Publicar'}
                       </button>
                     </div>
@@ -945,8 +949,8 @@ const ChefPanel = ({ user, onBack }) => {
     <div className="panel-section panel-form-section">
       <div className="panel-section-header">
         <div>
-          <h2>Crear nuevo plato</h2>
-          <p>Completá los campos para sumar una nueva preparación a tu menú.</p>
+          <h2>{t('chefPanel.dishes.createNew')}</h2>
+          <p>{t('chefPanel.dishes.createSubtitle')}</p>
         </div>
         <button className="panel-button ghost" onClick={() => setActiveTab('dishes')}>
           ← Volver al listado
@@ -962,7 +966,7 @@ const ChefPanel = ({ user, onBack }) => {
       <form className="create-dish-form" onSubmit={handleCreateDish}>
         <div className="form-row multi compact">
           <div className="form-field name-field">
-            <label>Nombre del plato</label>
+            <label>{t('chefPanel.dishForm.name')}</label>
             <input
               type="text"
               value={createForm.name}
@@ -985,7 +989,7 @@ const ChefPanel = ({ user, onBack }) => {
 
         <div className="form-row multi">
           <div className="form-field">
-            <label>Stock disponible</label>
+            <label>{t('chefPanel.dishForm.stock')}</label>
             <input
               type="number"
               min="0"
@@ -1000,7 +1004,7 @@ const ChefPanel = ({ user, onBack }) => {
               value={createForm.category}
               onChange={(e) => handleCreateInputChange('category', e.target.value)}
             >
-              <option value="">Seleccioná una categoría</option>
+              <option value="">{t('chefPanel.dishForm.selectCategory')}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -1012,12 +1016,12 @@ const ChefPanel = ({ user, onBack }) => {
             )}
           </div>
           <div className="form-field">
-            <label>Etapa del menú</label>
+            <label>{t('chefPanel.dishForm.step')}</label>
             <select
               value={createForm.step}
               onChange={(e) => handleCreateInputChange('step', e.target.value)}
             >
-              <option value="">Seleccioná una opción</option>
+              <option value="">{t('chefPanel.dishForm.selectOption')}</option>
               {stepOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -1060,19 +1064,19 @@ const ChefPanel = ({ user, onBack }) => {
           </div>
           <div className={`image-preview ${imagePreview ? '' : 'empty'}`}>
             <div className="image-preview-header">
-              <span>Vista previa</span>
+              <span>{t('chefPanel.dishForm.preview')}</span>
             </div>
             {imagePreview ? (
               <img src={imagePreview} alt="Vista previa del plato" />
             ) : (
-              <div className="image-placeholder">No seleccionaste una imagen</div>
+              <div className="image-placeholder">{t('chefPanel.dishForm.noImage')}</div>
             )}
             <button
               type="button"
               className="panel-button secondary image-upload-trigger"
               onClick={() => fileInputRef.current?.click()}
             >
-              {imagePreview ? 'Cambiar imagen' : 'Seleccionar imagen'}
+              {imagePreview ? t('chefPanel.dishForm.changeImage') : t('chefPanel.dishForm.selectImage')}
             </button>
           </div>
         </div>
@@ -1083,7 +1087,7 @@ const ChefPanel = ({ user, onBack }) => {
             className="panel-button"
             disabled={createLoading}
           >
-            {createLoading ? 'Guardando...' : 'Publicar plato'}
+            {createLoading ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.publish')}
           </button>
         </div>
       </form>
@@ -1095,17 +1099,17 @@ const ChefPanel = ({ user, onBack }) => {
       <div className="panel-section-header">
         <div>
           <h2>Mis ventas</h2>
-          <p>Seguimiento en tiempo real de tus pedidos y su estado.</p>
+          <p>{t('chefPanel.sales.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <div className="sales-summary">
-            <span>Total de pedidos: {salesPagination.totalCount}</span>
+            <span>{t('chefPanel.sales.totalOrders')}: {salesPagination.totalCount}</span>
             <span>
-              Página {salesPage} de {salesPagination.totalPages}
+              {t('common.page')} {salesPage} {t('common.of')} {salesPagination.totalPages}
             </span>
           </div>
           <button className="panel-button" onClick={() => setActiveTab('delivered')}>
-            📋 Ver pedidos entregados
+            📋 {t('chefPanel.orders.viewDelivered')}
           </button>
         </div>
       </div>
@@ -1137,7 +1141,7 @@ const ChefPanel = ({ user, onBack }) => {
           <div className="panel-error">{salesError}</div>
         ) : sales.length === 0 ? (
           <div className="panel-empty">
-            <p>No hay pedidos en este estado.</p>
+            <p>{t('chefPanel.sales.noOrders')}</p>
           </div>
         ) : (
           <table className="panel-table sales-table">
@@ -1287,7 +1291,7 @@ const ChefPanel = ({ user, onBack }) => {
                                 onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
                                 style={{ marginTop: '8px' }}
                               >
-                                Cancelar pedido
+                                {t('chefPanel.orders.cancel')}
                               </button>
                             )}
                           </>
@@ -1330,8 +1334,8 @@ const ChefPanel = ({ user, onBack }) => {
     <div className="panel-section">
       <div className="panel-section-header">
         <div>
-          <h2>Pedidos entregados</h2>
-          <p>Historial de todos los pedidos que ya fueron entregados.</p>
+          <h2>{t('chefPanel.orders.delivered')}</h2>
+          <p>{t('chefPanel.orders.deliveredSubtitle')}</p>
         </div>
         <button className="panel-button ghost" onClick={() => setActiveTab('sales')}>
           ← Volver a mis ventas
@@ -1340,12 +1344,12 @@ const ChefPanel = ({ user, onBack }) => {
 
       <div className="panel-table-wrapper">
         {deliveredLoading ? (
-          <div className="panel-loader">Cargando pedidos entregados...</div>
+          <div className="panel-loader">{t('common.loading')}...</div>
         ) : deliveredError ? (
           <div className="panel-error">{deliveredError}</div>
         ) : deliveredOrders.length === 0 ? (
           <div className="panel-empty">
-            <p>No hay pedidos entregados aún.</p>
+            <p>{t('chefPanel.orders.noDelivered')}</p>
           </div>
         ) : (
           <table className="panel-table sales-table">
@@ -1410,7 +1414,7 @@ const ChefPanel = ({ user, onBack }) => {
             ← Anterior
           </button>
           <span>
-            Página {deliveredPage} de {deliveredPagination.totalPages}
+            {t('common.page')} {deliveredPage} {t('common.of')} {deliveredPagination.totalPages}
           </span>
           <button
             className="panel-button ghost"
@@ -1429,7 +1433,7 @@ const ChefPanel = ({ user, onBack }) => {
       <div className="chef-panel-wrapper">
         <div className="chef-panel-container">
           <div className="chef-panel-header">
-            <h1>👨‍🍳 Panel de Chef</h1>
+            <h1>👨‍🍳 {t('chefPanel.title')}</h1>
             <p>
               Necesitás completar el registro de chef para acceder a estas herramientas.
             </p>
@@ -1471,9 +1475,9 @@ const ChefPanel = ({ user, onBack }) => {
       <div className="chef-panel-wrapper">
       <div className="chef-panel-container">
         <div className="chef-panel-header">
-          <h1>👨‍🍳 Panel de Chef</h1>
+          <h1>👨‍🍳 {t('chefPanel.title')}</h1>
               <p>
-                Hola {user?.firstName || user?.name || 'chef'}, gestioná tus platos y pedidos desde un solo lugar.
+                {t('chefPanel.welcome', { name: user?.firstName || user?.name || 'chef' })}
               </p>
         </div>
 
@@ -1483,21 +1487,21 @@ const ChefPanel = ({ user, onBack }) => {
           onClick={() => setActiveTab('dishes')}
         >
           <span className="tab-icon">🍽️</span>
-            <span>Mis platos</span>
+            <span>{t('chefPanel.tabs.dishes')}</span>
         </button>
         <button
           className={`panel-tab ${activeTab === 'create' ? 'active' : ''}`}
           onClick={() => setActiveTab('create')}
         >
           <span className="tab-icon">➕</span>
-            <span>Crear plato</span>
+            <span>{t('chefPanel.dishes.create')}</span>
         </button>
         <button
           className={`panel-tab ${activeTab === 'sales' ? 'active' : ''}`}
           onClick={() => setActiveTab('sales')}
         >
           <span className="tab-icon">💰</span>
-            <span>Mis ventas</span>
+            <span>{t('chefPanel.tabs.sales')}</span>
         </button>
       </div>
 

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import './Login.css';
 
 const ForgotPassword = () => {
+    const { t } = useTranslation();
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
@@ -23,9 +25,9 @@ const ForgotPassword = () => {
                     'Content-Type': 'application/vnd.lunchbox.users.password.reset.request.v1+json'
                 }
             });
-            setMessage('Recibirás un correo con instrucciones para restablecer tu contraseña.');
+            setMessage(t('auth.forgotPassword.successMessage'));
         } catch (err) {
-            setError('Ocurrió un error. Por favor intenta nuevamente.');
+            setError(t('auth.forgotPassword.errorMessage'));
         } finally {
             setLoading(false);
         }
@@ -35,8 +37,8 @@ const ForgotPassword = () => {
         <div className="auth-container">
             <div className="auth-card">
                 <div className="auth-header">
-                    <h1>Recuperar Contraseña</h1>
-                    <p>Ingresa tu email para recibir instrucciones.</p>
+                    <h1>{t('auth.forgotPassword.title')}</h1>
+                    <p>{t('auth.forgotPassword.subtitle')}</p>
                 </div>
 
                 {message && (
@@ -60,14 +62,13 @@ const ForgotPassword = () => {
 
                 <form onSubmit={handleSubmit} className="auth-form">
                     <div className="form-group">
-                        <label htmlFor="email">Email</label>
+                        <label htmlFor="email">{t('auth.forgotPassword.email')}</label>
                         <input
                             type="email"
                             id="email"
                             className={error ? 'error' : ''}
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="tu@email.com"
                             required
                             disabled={loading}
                         />
@@ -76,10 +77,10 @@ const ForgotPassword = () => {
                         {loading ? (
                             <>
                                 <div className="button-spinner"></div>
-                                Enviando...
+                                {t('auth.forgotPassword.loading')}
                             </>
                         ) : (
-                            'Enviar'
+                            t('auth.forgotPassword.submit')
                         )}
                     </button>
                 </form>
@@ -87,7 +88,7 @@ const ForgotPassword = () => {
                 <div className="auth-footer">
                     <p>
                         <a href="#/login" className="link-button" style={{ textDecoration: 'none' }}>
-                            Volver al Login
+                            {t('auth.forgotPassword.backToLogin')}
                         </a>
                     </p>
                 </div>

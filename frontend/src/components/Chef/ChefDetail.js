@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
@@ -12,6 +13,7 @@ const ChefDetail = ({
   onOrder,
   cartOpenTrigger
 }) => {
+  const { t } = useTranslation();
   const [activeStep, setActiveStep] = useState('entrada');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showShareNotification, setShowShareNotification] = useState(false);
@@ -65,9 +67,9 @@ const ChefDetail = ({
 
   const getStepTitle = (step) => {
     const stepTitles = {
-      entrada: 'Entradas',
-      principal: 'Platos Principales',
-      postre: 'Postres'
+      entrada: t('chefDetail.steps.starters'),
+      principal: t('chefDetail.steps.mains'),
+      postre: t('chefDetail.steps.desserts')
     };
     return stepTitles[step] || step;
   };
@@ -136,7 +138,7 @@ const ChefDetail = ({
                     {getRatingStars(selectedChef.rating)}
                   </span>
                   <span className="rating-value">({formatRating(selectedChef.rating)})</span>
-                  <span className="rating-count">({selectedChef.ratingQty || 0} reseñas)</span>
+                  <span className="rating-count">({selectedChef.ratingQty || 0} {selectedChef.ratingQty === 1 ? t('reviews.reviewSingular') : t('reviews.reviewPlural')})</span>
                 </div>
               </div>
               <div className="chef-info-secondary">
@@ -147,11 +149,11 @@ const ChefDetail = ({
                   className="reviews-btn" 
                   onClick={() => window.location.hash = `#/chef/${selectedChef.id}/reviews`}
                 >
-                  Ver reseñas
+                  {t('chefDetail.viewReviews')}
                 </button>
                 <button className="share-btn" onClick={handleShareChef}>
                   <span>📤</span>
-                  Compartir chef
+                  {t('chefDetail.share')}
                 </button>
               </div>
             </div>
@@ -167,7 +169,7 @@ const ChefDetail = ({
                 className={`menu-tab ${activeStep === 'entrada' ? 'active' : ''}`}
                 onClick={() => setActiveStep('entrada')}
               >
-                {getStepEmoji('entrada')} Entradas
+                {getStepEmoji('entrada')} {t('chefDetail.steps.starters')}
                 {chefMenu.entrada?.length > 0 && (
                   <span className="tab-count">{chefMenu.entrada.length}</span>
                 )}
@@ -176,7 +178,7 @@ const ChefDetail = ({
                 className={`menu-tab ${activeStep === 'principal' ? 'active' : ''}`}
                 onClick={() => setActiveStep('principal')}
               >
-                {getStepEmoji('principal')} Platos Principales
+                {getStepEmoji('principal')} {t('chefDetail.steps.mains')}
                 {chefMenu.principal?.length > 0 && (
                   <span className="tab-count">{chefMenu.principal.length}</span>
                 )}
@@ -185,7 +187,7 @@ const ChefDetail = ({
                 className={`menu-tab ${activeStep === 'postre' ? 'active' : ''}`}
                 onClick={() => setActiveStep('postre')}
               >
-                {getStepEmoji('postre')} Postres
+                {getStepEmoji('postre')} {t('chefDetail.steps.desserts')}
                 {chefMenu.postre?.length > 0 && (
                   <span className="tab-count">{chefMenu.postre.length}</span>
                 )}
@@ -199,7 +201,7 @@ const ChefDetail = ({
                   className={`category-filter ${selectedCategory === 'all' ? 'active' : ''}`}
                   onClick={() => setSelectedCategory('all')}
                 >
-                  Todas
+                  {t('chefDetail.allCategories')}
                 </button>
                 {availableCategories.map((category) => (
                   <button

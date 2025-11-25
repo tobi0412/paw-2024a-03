@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const CookButton = ({ user }) => {
+  const { t } = useTranslation();
   const handleCookClick = () => {
     console.log('CookButton clicked, user:', user);
     // Usuario autenticado - navegar a registro de chef
@@ -13,7 +15,7 @@ const CookButton = ({ user }) => {
       onClick={handleCookClick}
     >
       <span>👨‍🍳</span>
-      <span>Quiero cocinar</span>
+      <span>{t('nav.becomeChef')}</span>
     </button>
   );
 };

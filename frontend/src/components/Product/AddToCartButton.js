@@ -1,6 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const AddToCartButton = ({ productId, quantity, onAddToCart, disabled = false, loading = false }) => {
+  const { t } = useTranslation();
+  
   const handleClick = () => {
     if (!disabled && !loading && quantity > 0) {
       onAddToCart(productId, quantity);
@@ -12,15 +15,15 @@ const AddToCartButton = ({ productId, quantity, onAddToCart, disabled = false, l
       className={`add-to-cart-btn ${disabled ? 'add-to-cart-btn--disabled' : ''} ${loading ? 'add-to-cart-btn--loading' : ''}`}
       onClick={handleClick}
       disabled={disabled || loading}
-      aria-label="Añadir al carrito"
+      aria-label={t('dishDetail.addToCartLabel')}
     >
       {loading ? (
         <>
           <span className="loading-spinner"></span>
-          Añadiendo...
+          {t('dishDetail.adding')}
         </>
       ) : (
-        'Añadir al Carrito'
+        t('dishDetail.addToCart')
       )}
     </button>
   );

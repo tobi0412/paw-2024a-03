@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './Login.css'; // Reutilizamos los mismos estilos
 import authService from '../../services/authService';
 
 const Signup = ({ onSignup, onSwitchToLogin }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -53,43 +55,43 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
     const newErrors = {};
 
     if (!formData.firstName.trim()) {
-      newErrors.firstName = 'El nombre es requerido';
+      newErrors.firstName = t('auth.signup.errors.firstNameRequired');
     } else if (formData.firstName.trim().length < 3) {
-      newErrors.firstName = 'El nombre debe tener al menos 3 caracteres';
+      newErrors.firstName = t('auth.signup.errors.firstNameShort');
     } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚÑ ]+$/.test(formData.firstName)) {
-      newErrors.firstName = 'El nombre solo puede contener letras y espacios';
+      newErrors.firstName = t('auth.signup.errors.firstNameInvalid');
     }
 
     if (!formData.lastName.trim()) {
-      newErrors.lastName = 'El apellido es requerido';
+      newErrors.lastName = t('auth.signup.errors.lastNameRequired');
     } else if (formData.lastName.trim().length < 3) {
-      newErrors.lastName = 'El apellido debe tener al menos 3 caracteres';
+      newErrors.lastName = t('auth.signup.errors.lastNameShort');
     } else if (!/^[a-zA-ZáéíóúÁÉÍÓÚÑ ]+$/.test(formData.lastName)) {
-      newErrors.lastName = 'El apellido solo puede contener letras y espacios';
+      newErrors.lastName = t('auth.signup.errors.lastNameInvalid');
     }
 
     if (!formData.email) {
-      newErrors.email = 'El email es requerido';
+      newErrors.email = t('auth.signup.errors.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'El email no es válido';
+      newErrors.email = t('auth.signup.errors.emailInvalid');
     }
 
     if (!formData.phone) {
-      newErrors.phone = 'El teléfono es requerido';
+      newErrors.phone = t('auth.signup.errors.phoneRequired');
     } else if (!/^\d{8,12}$/.test(formData.phone)) {
-      newErrors.phone = 'El teléfono debe tener entre 8 y 12 dígitos';
+      newErrors.phone = t('auth.signup.errors.phoneInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'La contraseña es requerida';
+      newErrors.password = t('auth.signup.errors.passwordRequired');
     } else if (formData.password.length < 8) {
-      newErrors.password = 'La contraseña debe tener al menos 8 caracteres';
+      newErrors.password = t('auth.signup.errors.passwordShort');
     }
 
     if (!formData.repeatPassword) {
-      newErrors.repeatPassword = 'Confirma tu contraseña';
+      newErrors.repeatPassword = t('auth.signup.errors.repeatPasswordRequired');
     } else if (formData.password !== formData.repeatPassword) {
-      newErrors.repeatPassword = 'Las contraseñas no coinciden';
+      newErrors.repeatPassword = t('auth.signup.errors.passwordMismatch');
     }
 
     setErrors(newErrors);
@@ -124,11 +126,11 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           email: result.user.email
         });
       } else {
-        setErrors({ general: result.error || 'Error al crear la cuenta. Intenta nuevamente.' });
+        setErrors({ general: result.error || t('auth.signup.errors.signupFailed') });
       }
       
     } catch (error) {
-      setErrors({ general: 'Error de conexión. Verifica que el servidor esté funcionando.' });
+      setErrors({ general: t('auth.signup.errors.signupFailed') });
       console.error('Signup error:', error);
     } finally {
       setIsLoading(false);
@@ -139,8 +141,8 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
     <div className="auth-container">
       <div className="auth-card">
         <div className="auth-header">
-          <h1>Crear Cuenta</h1>
-          <p>Únete a <strong>LUNCHBOX</strong> y descubre deliciosos platos</p>
+          <h1>{t('auth.signup.title')}</h1>
+          <p>{t('auth.signup.subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
@@ -151,7 +153,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           )}
 
           <div className="form-group">
-            <label htmlFor="firstName">Nombre</label>
+            <label htmlFor="firstName">{t('auth.signup.firstName')}</label>
             <input
               type="text"
               id="firstName"
@@ -159,14 +161,13 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
               value={formData.firstName}
               onChange={handleChange}
               className={errors.firstName ? 'error' : ''}
-              placeholder="Tu nombre"
               disabled={isLoading}
             />
             {errors.firstName && <span className="field-error">{errors.firstName}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="lastName">Apellido</label>
+            <label htmlFor="lastName">{t('auth.signup.lastName')}</label>
             <input
               type="text"
               id="lastName"
@@ -174,14 +175,13 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
               value={formData.lastName}
               onChange={handleChange}
               className={errors.lastName ? 'error' : ''}
-              placeholder="Tu apellido"
               disabled={isLoading}
             />
             {errors.lastName && <span className="field-error">{errors.lastName}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{t('auth.signup.email')}</label>
             <input
               type="email"
               id="email"
@@ -189,14 +189,13 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
               value={formData.email}
               onChange={handleChange}
               className={errors.email ? 'error' : ''}
-              placeholder="tu@email.com"
               disabled={isLoading}
             />
             {errors.email && <span className="field-error">{errors.email}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="phone">Teléfono</label>
+            <label htmlFor="phone">{t('auth.signup.phone')}</label>
             <div className="phone-input-container">
               <select
                 name="countryCode"
@@ -218,7 +217,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
                 value={formData.phone}
                 onChange={handleChange}
                 className={`phone-input ${errors.phone ? 'error' : ''}`}
-                placeholder="11 1234-5678"
                 disabled={isLoading}
               />
             </div>
@@ -226,7 +224,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
+            <label htmlFor="password">{t('auth.signup.password')}</label>
             <div className="password-input-container">
               <input
                 type={showPassword ? "text" : "password"}
@@ -235,7 +233,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
                 value={formData.password}
                 onChange={handleChange}
                 className={`password-input ${formData.password ? 'with-toggle' : ''} ${errors.password ? 'error' : ''}`}
-                placeholder="Mínimo 8 caracteres"
                 disabled={isLoading}
               />
               {formData.password && (
@@ -245,7 +242,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isLoading}
                 >
-                  {showPassword ? 'Ocultar' : 'Mostrar'}
+                  {showPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
                 </button>
               )}
             </div>
@@ -253,7 +250,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="repeatPassword">Confirmar contraseña</label>
+            <label htmlFor="repeatPassword">{t('auth.signup.repeatPassword')}</label>
             <div className="password-input-container">
               <input
                 type={showRepeatPassword ? "text" : "password"}
@@ -262,7 +259,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
                 value={formData.repeatPassword}
                 onChange={handleChange}
                 className={`password-input ${formData.repeatPassword ? 'with-toggle' : ''} ${errors.repeatPassword ? 'error' : ''}`}
-                placeholder="Repite tu contraseña"
                 disabled={isLoading}
               />
               {formData.repeatPassword && (
@@ -288,24 +284,24 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
             {isLoading ? (
               <>
                 <div className="button-spinner"></div>
-                Creando cuenta...
+                {t('auth.signup.loading')}
               </>
             ) : (
-              'Crear Cuenta'
+              t('auth.signup.submit')
             )}
           </button>
         </form>
 
         <div className="auth-footer">
           <p>
-            ¿Ya tienes cuenta?{' '}
+            {t('auth.signup.hasAccount')}{' '}
             <button 
               type="button" 
               className="link-button"
               onClick={onSwitchToLogin}
               disabled={isLoading}
             >
-              Inicia sesión aquí
+              {t('auth.signup.loginLink')}
             </button>
           </p>
         </div>

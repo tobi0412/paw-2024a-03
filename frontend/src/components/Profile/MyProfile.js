@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import './MyProfile.css';
 import { apiService } from '../../services/apiService';
 import { fixEncodingArray, fixEncoding } from '../../utils/encodingUtils';
 
 const MyProfile = ({ user, onBack }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -122,49 +124,49 @@ const MyProfile = ({ user, onBack }) => {
     const errors = {};
 
     if (!formData.firstName.trim()) {
-      errors.firstName = 'El nombre es requerido';
+      errors.firstName = t('profile.errors.firstNameRequired');
     } else if (formData.firstName.trim().length < 2) {
-      errors.firstName = 'El nombre debe tener al menos 2 caracteres';
+      errors.firstName = t('profile.errors.firstNameShort');
     }
 
     if (!formData.lastName.trim()) {
-      errors.lastName = 'El apellido es requerido';
+      errors.lastName = t('profile.errors.lastNameRequired');
     } else if (formData.lastName.trim().length < 2) {
-      errors.lastName = 'El apellido debe tener al menos 2 caracteres';
+      errors.lastName = t('profile.errors.lastNameShort');
     }
 
     if (!formData.phone.trim()) {
-      errors.phone = 'El teléfono es requerido';
+      errors.phone = t('profile.errors.phoneRequired');
     } else if (!/^(\+\d{1,3})?\d{8,12}$/.test(formData.phone.trim())) {
-      errors.phone = 'El teléfono debe tener entre 8 y 12 dígitos';
+      errors.phone = t('profile.errors.phoneInvalid');
     }
 
     // Validaciones específicas para chef
     if (user && (user.isChef || user.chef)) {
       if (!formData.neighborhoodId) {
-        errors.neighborhoodId = 'Debes seleccionar un barrio';
+        errors.neighborhoodId = t('profile.errors.neighborhoodRequired');
       }
 
       if (!formData.address.trim()) {
-        errors.address = 'La dirección es requerida';
+        errors.address = t('profile.errors.addressRequired');
       } else if (formData.address.trim().length < 10) {
-        errors.address = 'La dirección debe tener al menos 10 caracteres';
+        errors.address = t('profile.errors.addressShort');
       }
 
       if (!formData.description.trim()) {
-        errors.description = 'La descripción es requerida';
+        errors.description = t('profile.errors.descriptionRequired');
       } else if (formData.description.trim().length < 20) {
-        errors.description = 'La descripción debe tener al menos 20 caracteres';
+        errors.description = t('profile.errors.descriptionShort');
       }
 
       if (!formData.cash && !formData.transfer) {
-        errors.payment = 'Debes seleccionar al menos un método de pago';
+        errors.payment = t('profile.errors.paymentRequired');
       }
 
       if (formData.transfer && !formData.cbu.trim()) {
-        errors.cbu = 'El CBU es requerido para transferencias bancarias';
+        errors.cbu = t('profile.errors.cbuRequired');
       } else if (formData.transfer && formData.cbu.trim() && !/^\d{22}$/.test(formData.cbu.trim())) {
-        errors.cbu = 'El CBU debe tener exactamente 22 dígitos';
+        errors.cbu = t('profile.errors.cbuInvalid');
       }
     }
 
@@ -243,8 +245,8 @@ const MyProfile = ({ user, onBack }) => {
     <div className="profile-container">
       <div className="profile-content">
         <div className="profile-header">
-          <h1>👤 Mi Perfil</h1>
-          <p>Actualiza tu información personal</p>
+          <h1>👤 {t('profile.title')}</h1>
+          <p>{t('profile.subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="profile-form">
@@ -256,10 +258,10 @@ const MyProfile = ({ user, onBack }) => {
 
           {/* Información básica */}
           <div className="form-section">
-            <h3>Información Personal</h3>
+            <h3>{t('profile.personalInfo')}</h3>
             
             <div className="form-group">
-              <label htmlFor="firstName">Nombre</label>
+              <label htmlFor="firstName">{t('profile.firstName')}</label>
               <input
                 type="text"
                 id="firstName"
@@ -267,7 +269,6 @@ const MyProfile = ({ user, onBack }) => {
                 value={formData.firstName}
                 onChange={handleChange}
                 className={validationErrors.firstName ? 'error' : ''}
-                placeholder="Tu nombre"
                 disabled={isLoading}
                 required
               />
@@ -277,7 +278,7 @@ const MyProfile = ({ user, onBack }) => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="lastName">Apellido</label>
+              <label htmlFor="lastName">{t('profile.lastName')}</label>
               <input
                 type="text"
                 id="lastName"
@@ -285,7 +286,6 @@ const MyProfile = ({ user, onBack }) => {
                 value={formData.lastName}
                 onChange={handleChange}
                 className={validationErrors.lastName ? 'error' : ''}
-                placeholder="Tu apellido"
                 disabled={isLoading}
                 required
               />
@@ -295,7 +295,7 @@ const MyProfile = ({ user, onBack }) => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="phone">Teléfono</label>
+              <label htmlFor="phone">{t('profile.phone')}</label>
               <input
                 type="tel"
                 id="phone"
@@ -303,7 +303,6 @@ const MyProfile = ({ user, onBack }) => {
                 value={formData.phone}
                 onChange={handleChange}
                 className={validationErrors.phone ? 'error' : ''}
-                placeholder="Tu número de teléfono"
                 disabled={isLoading}
                 required
               />
@@ -316,10 +315,10 @@ const MyProfile = ({ user, onBack }) => {
           {/* Información específica de chef */}
           {user && (user.isChef || user.chef) && (
             <div className="form-section">
-              <h3>Información de Chef</h3>
+              <h3>{t('profile.chefInfo')}</h3>
               
               <div className="form-group">
-                <label htmlFor="neighborhoodId">Barrio</label>
+                <label htmlFor="neighborhoodId">{t('profile.neighborhood')}</label>
                 <select
                   id="neighborhoodId"
                   name="neighborhoodId"
@@ -342,7 +341,7 @@ const MyProfile = ({ user, onBack }) => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="address">Dirección de cocina</label>
+                <label htmlFor="address">{t('profile.address')}</label>
                 <input
                   type="text"
                   id="address"
@@ -350,7 +349,6 @@ const MyProfile = ({ user, onBack }) => {
                   value={formData.address}
                   onChange={handleChange}
                   className={validationErrors.address ? 'error' : ''}
-                  placeholder="Ingresa tu dirección completa"
                   disabled={isLoading}
                   required
                 />
@@ -360,7 +358,7 @@ const MyProfile = ({ user, onBack }) => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="image">Foto de perfil (opcional)</label>
+                <label htmlFor="image">{t('profile.profileImage')}</label>
                 <input
                   type="file"
                   id="image"
@@ -373,14 +371,13 @@ const MyProfile = ({ user, onBack }) => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="description">Descripción de tu cocina</label>
+                <label htmlFor="description">{t('profile.description')}</label>
                 <textarea
                   id="description"
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
                   className={validationErrors.description ? 'error' : ''}
-                  placeholder="Cuéntanos sobre tu estilo culinario, especialidades, etc."
                   rows="4"
                   disabled={isLoading}
                   required
@@ -391,7 +388,7 @@ const MyProfile = ({ user, onBack }) => {
               </div>
 
               <div className="form-group">
-                <label>Métodos de pago</label>
+                <label>{t('profile.paymentMethods')}</label>
                 <div className="payment-methods">
                   <label className="checkbox-label">
                     <input
@@ -401,7 +398,7 @@ const MyProfile = ({ user, onBack }) => {
                       onChange={handleChange}
                       disabled={isLoading}
                     />
-                    <span>Efectivo</span>
+                    <span>{t('profile.cash')}</span>
                   </label>
                   <label className="checkbox-label">
                     <input
@@ -411,7 +408,7 @@ const MyProfile = ({ user, onBack }) => {
                       onChange={handleChange}
                       disabled={isLoading}
                     />
-                    <span>Transferencia bancaria</span>
+                    <span>{t('profile.transfer')}</span>
                   </label>
                 </div>
                 {validationErrors.payment && (
@@ -421,7 +418,7 @@ const MyProfile = ({ user, onBack }) => {
 
               {formData.transfer && (
                 <div className="form-group">
-                  <label htmlFor="cbu">CBU (para transferencias)</label>
+                  <label htmlFor="cbu">{t('profile.cbu')}</label>
                   <input
                     type="text"
                     id="cbu"
@@ -429,7 +426,6 @@ const MyProfile = ({ user, onBack }) => {
                     value={formData.cbu}
                     onChange={handleChange}
                     className={validationErrors.cbu ? 'error' : ''}
-                    placeholder="Ingresa tu CBU (22 dígitos)"
                     disabled={isLoading}
                     maxLength="22"
                   />
@@ -448,14 +444,14 @@ const MyProfile = ({ user, onBack }) => {
               onClick={onBack}
               disabled={isLoading}
             >
-              Cancelar
+              {t('profile.cancel')}
             </button>
             <button
               type="submit"
               className="submit-button"
               disabled={isLoading}
             >
-              {isLoading ? 'Actualizando...' : 'Actualizar Perfil'}
+              {isLoading ? t('profile.saving') : t('profile.save')}
             </button>
           </div>
         </form>

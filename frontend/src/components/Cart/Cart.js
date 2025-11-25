@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const getCartTotal = () => {
@@ -62,7 +64,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
       {/* Panel del carrito */}
       <div className={`cart-sidebar ${isExpanded ? 'expanded' : ''}`}>
         <div className="cart-header">
-          <h3>Mi carrito</h3>
+          <h3>{t('cart.title')}</h3>
           <button 
             className="cart-close-btn"
             onClick={() => setIsExpanded(false)}
@@ -78,7 +80,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
             <div key={item.dish.id} className="cart-item">
               <div className="cart-item-info">
                 <div className="cart-item-name">{item.dish.name}</div>
-                <div className="cart-item-quantity">Cantidad: {item.quantity}</div>
+                <div className="cart-item-quantity">{t('cart.quantityLabel')}: {item.quantity}</div>
               </div>
               <div className="cart-item-price">
                 {formatPrice(item.dish.price * item.quantity)}
@@ -95,10 +97,10 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
         </div>
 
         <div className="cart-total">
-          <strong>Total: {formatPrice(getCartTotal())}</strong>
+          <strong>{t('common.total')}: {formatPrice(getCartTotal())}</strong>
         </div>
         <button className="order-btn" onClick={onOrder}>
-          Realizar pedido
+          {t('cart.checkout')}
         </button>
       </div>
     </>

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 
 const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
+    const { t } = useTranslation();
     const [searchText, setSearchText] = useState(initialFilters.searchText || '');
     const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(initialFilters.neighborhoods || []);
 
@@ -74,7 +76,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
         <div className="dish-filters">
             <div className="filters-header">
                 <div className="filters-title">
-                    <h3>🔍 Filtros</h3>
+                    <h3>🔍 {t('chefs.filters.title')}</h3>
                     {activeFiltersCount > 0 && (
                         <span className="active-filters-badge">{activeFiltersCount}</span>
                     )}
@@ -83,7 +85,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     className="toggle-filters-btn"
                     onClick={() => setShowFilters(!showFilters)}
                 >
-                    {showFilters ? '▲ Ocultar' : '▼ Mostrar'} Filtros
+                    {showFilters ? `▲ ${t('chefs.filters.hide')}` : `▼ ${t('chefs.filters.show')}`}
                 </button>
             </div>
 
@@ -92,12 +94,11 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     <div className="filter-group">
                         <label className="filter-label">
                             <span className="filter-icon">📝</span>
-                            Buscar por nombre
+                            {t('chefs.filters.searchByName')}
                         </label>
                         <input
                             type="text"
                             className="filter-input"
-                            placeholder="Ej: Juan, María, Restaurante..."
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
                             onKeyPress={(e) => {
@@ -112,7 +113,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     <div className="filter-group filter-group-full">
                         <label className="filter-label">
                             <span className="filter-icon">📍</span>
-                            Barrios
+                            {t('chefs.filters.neighborhoods')}
                             {selectedNeighborhoods.length > 0 && (
                                 <span className="selection-count">({selectedNeighborhoods.length})</span>
                             )}
@@ -141,13 +142,13 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                             className="btn-apply-filters"
                             onClick={handleApplyFilters}
                         >
-                            Aplicar Filtros
+                            {t('chefs.filters.apply')}
                         </button>
                         <button
                             className="btn-clear-filters"
                             onClick={handleClearFilters}
                         >
-                            Limpiar Todo
+                            {t('chefs.filters.clearAll')}
                         </button>
                     </div>
                 </div>

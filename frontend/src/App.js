@@ -29,10 +29,13 @@ import ChefPanel from './components/Chef/ChefPanel';
 import CheckoutModal from './components/Checkout/CheckoutModal';
 import UserOrders from './components/Orders/UserOrders';
 import OrdersNotification from './components/Orders/OrdersNotification';
+import LanguageSelector from './components/UI/LanguageSelector';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
+import { useTranslation } from 'react-i18next';
 
 const App = () => {
+  const { t } = useTranslation();
   const [currentView, setCurrentView] = useState('dishes');
   const [selectedChef, setSelectedChef] = useState(null);
   const [selectedDish, setSelectedDish] = useState(null);
@@ -739,12 +742,12 @@ const App = () => {
                   <>
                     <li className="nav-item">
                       <a className="nav-link" href="#/login" onClick={(e) => { e.preventDefault(); window.location.hash = '#/login'; }} style={{ color: 'white', marginRight: 15 }}>
-                        Login
+                        {t ? t('nav.login') : 'Login'}
                       </a>
                     </li>
                     <li className="nav-item">
                       <a className="nav-link" href="#/signup" onClick={(e) => { e.preventDefault(); window.location.hash = '#/signup'; }} style={{ color: 'white' }}>
-                        Sign up
+                        {t ? t('nav.signup') : 'Sign up'}
                       </a>
                     </li>
                   </>
@@ -753,13 +756,13 @@ const App = () => {
             </div>
           </div>
         </nav>
-        <div className="loading-content">
-          <div className="loading-full">
-            <div className="loading-spinner-large"></div>
-            <h2>Cargando...</h2>
-            <p>Por favor espera mientras cargamos el contenido</p>
+          <div className="loading-content">
+            <div className="loading-full">
+              <div className="loading-spinner-large"></div>
+              <h2>{t('common.loading')}...</h2>
+              <p>{t ? t('common.loading') : 'Loading'}...</p>
+            </div>
           </div>
-        </div>
       </div>
     );
   }
@@ -789,12 +792,12 @@ const App = () => {
                   <>
                     <li className="nav-item">
                       <a className="nav-link" href="#/login" onClick={(e) => { e.preventDefault(); window.location.hash = '#/login'; }} style={{ color: 'white', marginRight: 15 }}>
-                        Login
+                        {t ? t('nav.login') : 'Login'}
                       </a>
                     </li>
                     <li className="nav-item">
                       <a className="nav-link" href="#/signup" onClick={(e) => { e.preventDefault(); window.location.hash = '#/signup'; }} style={{ color: 'white' }}>
-                        Sign up
+                        {t ? t('nav.signup') : 'Sign up'}
                       </a>
                     </li>
                   </>
@@ -843,7 +846,8 @@ const App = () => {
           >
             <strong>LUNCHBOX</strong>
           </a>
-          <div className="navbar-right" style={{ display: 'flex', alignItems: 'center' }}>
+          <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <LanguageSelector />
             {user && (user.chef || user.isChef) && <ChefPanelButton user={user} />}
             {user && !(user.chef || user.isChef) && <CookButton user={user} />}
             <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>

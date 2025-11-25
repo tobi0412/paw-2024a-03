@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 
 const UserDropdown = ({ user, onLogout }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, right: 0 });
   const dropdownRef = useRef(null);
@@ -146,7 +148,7 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              👤 Mi Perfil
+              👤 {t('nav.profile')}
             </button>
             
             <button
@@ -168,7 +170,7 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              📦 Mis Pedidos
+              📦 {t('nav.orders')}
             </button>
             
             <button
@@ -190,7 +192,7 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              ⚙️ Configuración
+              ⚙️ {t('nav.settings')}
             </button>
             
             <div style={{ borderTop: '1px solid #f0f0f0', margin: '4px 0' }}></div>
@@ -214,7 +216,7 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              🚪 Cerrar Sesión
+              🚪 {t('nav.logout')}
             </button>
           </div>
         </div>,

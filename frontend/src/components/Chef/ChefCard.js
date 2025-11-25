@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import ChefImage from './ChefImage';
 import { fixEncoding } from '../../utils/encodingUtils';
 
 const ChefCard = ({ chef, onChefClick }) => {
+  const { t } = useTranslation();
   const handleClick = () => {
     if (onChefClick) {
       onChefClick(chef.id);
@@ -29,7 +31,7 @@ const ChefCard = ({ chef, onChefClick }) => {
       </div>
       <div className="chef-info">
         <h3 className="chef-title">
-          {chef?.firstName || 'Chef'} {chef?.lastName || 'Anónimo'}
+          {chef?.firstName || t('chefs.defaultName')} {chef?.lastName || t('chefs.anonymous')}
         </h3>
         {chef?.description && (
           <p className="chef-description">{chef.description}</p>
@@ -48,16 +50,16 @@ const ChefCard = ({ chef, onChefClick }) => {
           <div className="chef-dish-count">
             <span className="dish-count-icon">🍽️</span>
             <span className="dish-count-text">
-              {chef.dishCount} {chef.dishCount === 1 ? 'plato' : 'platos'}
+              {chef.dishCount} {chef.dishCount === 1 ? t('chefs.dishSingular') : t('chefs.dishPlural')}
             </span>
           </div>
         )}
         <div className="chef-payment">
           {chef?.cash && (
-            <span className="payment-method">💵 Efectivo</span>
+            <span className="payment-method">💵 {t('checkout.cash')}</span>
           )}
           {chef?.transfer && (
-            <span className="payment-method">💳 Transferencia</span>
+            <span className="payment-method">💳 {t('checkout.transfer')}</span>
           )}
         </div>
       </div>

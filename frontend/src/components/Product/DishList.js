@@ -1,10 +1,13 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const DishList = ({ dishes, onDishClick }) => {
+  const { t } = useTranslation();
+  
   if (dishes.length === 0) {
     return (
       <div className="no-dishes">
-        <h3>No hay platos disponibles</h3>
+        <h3>{t('dishes.noResults')}</h3>
       </div>
     );
   }
@@ -28,7 +31,7 @@ const DishList = ({ dishes, onDishClick }) => {
   if (dishes.length === 0) {
     return (
       <div className="no-dishes">
-        <h3>No hay platos disponibles</h3>
+        <h3>{t('dishes.noResults')}</h3>
       </div>
     );
   }
@@ -60,7 +63,7 @@ const DishList = ({ dishes, onDishClick }) => {
                 <p className="dish-price">{formatPrice(dish.price)}</p>
               )}
               <p className="stock-info">
-                {dish.stock === 0 ? 'Sin stock' : `${dish.stock} disponibles`}
+                {dish.stock === 0 ? t('dishes.card.outOfStock') : t('dishDetail.stock.available', { count: dish.stock })}
               </p>
             </div>
           </div>

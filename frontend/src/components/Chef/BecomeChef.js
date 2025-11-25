@@ -200,7 +200,6 @@ const BecomeChef = ({ user, onBack }) => {
               value={formData.address}
               onChange={handleChange}
               className={validationErrors.address ? 'error' : ''}
-              placeholder="Ingresa tu dirección completa"
               disabled={isLoading}
               required
             />
@@ -232,7 +231,6 @@ const BecomeChef = ({ user, onBack }) => {
               value={formData.description}
               onChange={handleChange}
               className={validationErrors.description ? 'error' : ''}
-              placeholder="Cuéntanos sobre tu estilo culinario, especialidades, etc."
               rows="4"
               disabled={isLoading}
               required
@@ -281,7 +279,6 @@ const BecomeChef = ({ user, onBack }) => {
                 value={formData.cbu}
                 onChange={handleChange}
                 className={validationErrors.cbu ? 'error' : ''}
-                placeholder="Ingresa tu CBU (22 dígitos)"
                 disabled={isLoading}
                 maxLength="22"
               />

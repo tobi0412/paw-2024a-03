@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import './Login.css';
 import authService from '../../services/authService';
 
 const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -30,15 +32,15 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
     const newErrors = {};
 
     if (!formData.email) {
-      newErrors.email = 'El email es requerido';
+      newErrors.email = t('auth.login.errors.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'El email no es válido';
+      newErrors.email = t('auth.login.errors.emailInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'La contraseña es requerida';
+      newErrors.password = t('auth.login.errors.passwordRequired');
     } else if (formData.password.length < 6) {
-      newErrors.password = 'La contraseña debe tener al menos 6 caracteres';
+      newErrors.password = t('auth.login.errors.passwordShort');
     }
 
     setErrors(newErrors);
@@ -62,11 +64,11 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
         // Notificar al componente padre sobre el login exitoso
         onLogin(result.user);
       } else {
-        setErrors({ general: result.error || 'Error al iniciar sesión. Verifica tus credenciales.' });
+        setErrors({ general: result.error || t('auth.login.errors.loginFailed') });
       }
 
     } catch (error) {
-      setErrors({ general: 'Error al iniciar sesión. Verifica tus credenciales.' });
+      setErrors({ general: t('auth.login.errors.loginFailed') });
       console.error('Login error:', error);
     } finally {
       setIsLoading(false);
@@ -77,8 +79,8 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
     <div className="auth-container">
       <div className="auth-card">
         <div className="auth-header">
-          <h1>Iniciar Sesión</h1>
-          <p>Bienvenido de vuelta a <strong>LUNCHBOX</strong></p>
+          <h1>{t('auth.login.title')}</h1>
+          <p>{t('auth.login.subtitle')} <strong>LUNCHBOX</strong></p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
@@ -89,7 +91,7 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
           )}
 
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{t('auth.login.email')}</label>
             <input
               type="email"
               id="email"
@@ -97,14 +99,13 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
               value={formData.email}
               onChange={handleChange}
               className={errors.email ? 'error' : ''}
-              placeholder="tu@email.com"
               disabled={isLoading}
             />
             {errors.email && <span className="field-error">{errors.email}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
+            <label htmlFor="password">{t('auth.login.password')}</label>
             <div className="password-input-container">
               <input
                 type={showPassword ? "text" : "password"}
@@ -113,7 +114,6 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
                 value={formData.password}
                 onChange={handleChange}
                 className={`password-input ${formData.password ? 'with-toggle' : ''} ${errors.password ? 'error' : ''}`}
-                placeholder="Tu contraseña"
                 disabled={isLoading}
               />
               {formData.password && (
@@ -123,7 +123,7 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isLoading}
                 >
-                  {showPassword ? 'Ocultar' : 'Mostrar'}
+                  {showPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
                 </button>
               )}
             </div>
@@ -134,9 +134,9 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
             <label className="checkbox-container">
               <input type="checkbox" />
               <span className="checkmark"></span>
-              Recordarme
+              {t('auth.login.rememberMe')}
             </label>
-            <a href="#/forgot-password" className="forgot-password" onClick={(e) => { e.preventDefault(); onSwitchToForgotPassword(); }}>¿Olvidaste tu contraseña?</a>
+            <a href="#/forgot-password" className="forgot-password" onClick={(e) => { e.preventDefault(); onSwitchToForgotPassword(); }}>{t('auth.login.forgotPassword')}</a>
           </div>
 
           <button
@@ -147,10 +147,10 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
             {isLoading ? (
               <>
                 <div className="button-spinner"></div>
-                Iniciando sesión...
+                {t('auth.login.loading')}
               </>
             ) : (
-              'Iniciar Sesión'
+              t('auth.login.submit')
             )}
           </button>
         </form>
@@ -158,14 +158,14 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
 
         <div className="auth-footer">
           <p>
-            ¿No tienes cuenta?{' '}
+            {t('auth.login.noAccount')}{' '}
             <button
               type="button"
               className="link-button"
               onClick={onSwitchToSignup}
               disabled={isLoading}
             >
-              Regístrate aquí
+              {t('auth.login.signupLink')}
             </button>
           </p>
         </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import './UserOrders.css';
 import { apiService } from '../../services/apiService';
 
@@ -86,13 +87,7 @@ const formatDateTime = (dateValue) => {
   }
 };
 
-const statusLabels = {
-  PENDING_CONFIRMATION: 'Pendiente de confirmación',
-  PENDING_PAYMENT: 'Pendiente de pago',
-  PAYMENT_MADE: 'Pago realizado',
-  READY_FOR_PICKUP: 'Listo para entrega',
-  REJECTED: 'Rechazado'
-};
+// statusLabels now defined inside component using t()
 
 const statusBadgeClass = {
   PENDING_CONFIRMATION: 'warning',
@@ -103,6 +98,7 @@ const statusBadgeClass = {
 };
 
 const UserOrders = ({ user }) => {
+  const { t } = useTranslation();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -115,6 +111,15 @@ const UserOrders = ({ user }) => {
   const [viewingReceipt, setViewingReceipt] = useState(null);
   const [uploadMessage, setUploadMessage] = useState({ show: false, type: '', text: '' });
   const fileInputRefs = useRef({});
+  
+  const statusMap = {
+    PENDING_CONFIRMATION: t('orders.status.PENDING_CONFIRMATION'),
+    PENDING_PAYMENT: t('orders.status.PENDING_PAYMENT'),
+    PAYMENT_MADE: t('orders.status.PAYMENT_MADE'),
+    READY_FOR_PICKUP: t('orders.status.READY_FOR_PICKUP'),
+    REJECTED: t('orders.status.REJECTED'),
+    DELIVERED: t('orders.status.DELIVERED')
+  };
 
   useEffect(() => {
     if (user && user.id) {
@@ -156,7 +161,7 @@ const UserOrders = ({ user }) => {
       setTotalCount(totalCount);
     } catch (err) {
       console.error('Error fetching orders:', err);
-      setError('No pudimos cargar tus pedidos. Intenta nuevamente.');
+      setError(t('orders.loadError'));
       setOrders([]);
     } finally {
       setLoading(false);
@@ -194,7 +199,7 @@ const UserOrders = ({ user }) => {
   const handleUploadReceipt = async (orderId) => {
     const file = selectedFile[orderId];
     if (!file) {
-      setUploadMessage({ show: true, type: 'error', text: 'Por favor selecciona un archivo' });
+      setUploadMessage({ show: true, type: 'error', text: t('orders.selectFileError') });
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
       return;
     }
@@ -214,11 +219,11 @@ const UserOrders = ({ user }) => {
         delete updated[orderId];
         return updated;
       });
-      setUploadMessage({ show: true, type: 'success', text: 'Comprobante subido correctamente' });
+      setUploadMessage({ show: true, type: 'success', text: t('orders.uploadSuccess') });
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
     } catch (err) {
       console.error('Error subiendo comprobante:', err);
-      setUploadMessage({ show: true, type: 'error', text: 'Error al subir el comprobante. Intenta nuevamente.' });
+      setUploadMessage({ show: true, type: 'error', text: t('orders.uploadError') });
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 5000);
     } finally {
       setUploadingReceipt(prev => ({ ...prev, [orderId]: false }));
@@ -242,7 +247,7 @@ const UserOrders = ({ user }) => {
       setTotalCount(totalCount);
     } catch (err) {
       console.error('Error fetching orders:', err);
-      setError('No pudimos cargar tus pedidos. Intenta nuevamente.');
+      setError(t('orders.loadError'));
       setOrders([]);
     } finally {
       setLoading(false);
@@ -296,17 +301,17 @@ const UserOrders = ({ user }) => {
 
       <div className="user-orders-section">
         <div className="user-orders-header">
-          <h2>📦 Mis pedidos</h2>
-          <p>Gestiona y sigue el estado de tus pedidos</p>
+          <h2>📦 {t('orders.title')}</h2>
+          <p>{t('orders.subtitle')}</p>
         </div>
 
       {loading ? (
-        <div className="user-orders-loading">Cargando pedidos...</div>
+        <div className="user-orders-loading">{t('common.loading')}...</div>
       ) : error ? (
         <div className="user-orders-error">{error}</div>
       ) : orders.length === 0 ? (
         <div className="user-orders-empty">
-          <p>No tienes pedidos aún.</p>
+          <p>{t('orders.noOrders')}</p>
         </div>
       ) : (
         <>
@@ -315,19 +320,19 @@ const UserOrders = ({ user }) => {
               <div key={order.id || order.idOrder} className="user-order-card">
                 <div className="user-order-header">
                   <div className="user-order-id">
-                    <strong>Pedido #{order.id || order.idOrder}</strong>
+                    <strong>{t('orders.orderId')} #{order.id || order.idOrder}</strong>
                     <span className="user-order-date">{formatDateTime(order.date)}</span>
                   </div>
                   <span
                     className={`user-order-status ${statusBadgeClass[order.status] || 'neutral'}`}
                   >
-                    {statusLabels[order.status] || order.status}
+                    {statusMap[order.status] || order.status}
                   </span>
                 </div>
                 
                 {order.items && order.items.length > 0 ? (
                   <div className="user-order-items">
-                    <strong>Platos:</strong>
+                    <strong>{t('orders.dishes')}</strong>
                     <ul>
                       {order.items.map((item, index) => {
                         const itemPrice = Number(item.price) || 0;
@@ -335,37 +340,37 @@ const UserOrders = ({ user }) => {
                         const itemTotal = itemPrice * itemQuantity;
                         return (
                           <li key={index}>
-                            {item.dishName || `Plato #${getDishIdFromUri(item.dish)}`} · {itemQuantity} {itemQuantity === 1 ? 'porción' : 'porciones'} · {formatCurrency(itemTotal)}
+                            {item.dishName || `${t('common.dish')} #${getDishIdFromUri(item.dish)}`} · {itemQuantity} {itemQuantity === 1 ? t('orders.portion') : t('orders.portions')} · {formatCurrency(itemTotal)}
                           </li>
                         );
                       })}
                     </ul>
                     <div className="user-order-total">
-                      <strong>Total: {formatCurrency(getOrderTotal(order))}</strong>
+                      <strong>{t('common.total')}: {formatCurrency(getOrderTotal(order))}</strong>
                     </div>
                   </div>
                 ) : (
                   <div className="user-order-items">
-                    <p style={{ color: '#999', fontStyle: 'italic' }}>No hay detalles disponibles para este pedido</p>
+                    <p style={{ color: '#999', fontStyle: 'italic' }}>{t('orders.noDetails')}</p>
                   </div>
                 )}
 
                 {order.chefName && (
                   <div className="user-order-chef">
-                    <strong>Chef:</strong> {order.chefName}
+                    <strong>{t('orders.chef')}:</strong> {order.chefName}
                   </div>
                 )}
 
                 <div className="user-order-footer">
                   <div className="user-order-payment-info">
                     <span className={`payment-badge ${order.paid ? 'success' : 'warning'}`}>
-                      {order.paid ? '✅ Pago acreditado' : '⏳ Pendiente de pago'}
+                      {order.paid ? `✅ ${t('orders.paymentConfirmed')}` : `⏳ ${t('orders.paymentPending')}`}
                     </span>
                     {order.confirmed && (
-                      <span className="confirmed-badge">✓ Confirmado</span>
+                      <span className="confirmed-badge">✓ {t('orders.confirmed')}</span>
                     )}
                     {!order.confirmed && (
-                      <span className="pending-badge">⏳ Esperando confirmación del chef</span>
+                      <span className="pending-badge">⏳ {t('orders.awaitingChefConfirmation')}</span>
                     )}
                   </div>
                   
@@ -426,12 +431,12 @@ const UserOrders = ({ user }) => {
                                 </div>
                                 <div className={`image-preview ${imagePreview[order.id || order.idOrder] ? '' : 'empty'}`}>
                                   <div className="image-preview-header">
-                                    <span>Vista previa</span>
+                                    <span>{t('orders.preview')}</span>
                                   </div>
                                   {imagePreview[order.id || order.idOrder] ? (
                                     <img src={imagePreview[order.id || order.idOrder]} alt="Vista previa del comprobante" />
                                   ) : (
-                                    <div className="image-placeholder">No seleccionaste un comprobante</div>
+                                    <div className="image-placeholder">{t('orders.noReceipt')}</div>
                                   )}
                                   <button
                                     type="button"
@@ -456,7 +461,7 @@ const UserOrders = ({ user }) => {
                                     >
                                       {uploadingReceipt[order.id || order.idOrder] 
                                         ? 'Subiendo...' 
-                                        : 'Subir comprobante'}
+                                        : t('orders.uploadReceipt')}
                                     </button>
                                   )}
                                 </div>
@@ -475,7 +480,7 @@ const UserOrders = ({ user }) => {
                                   setViewingReceipt(imageUrl);
                                 }}
                               >
-                                Ver comprobante
+                                {t('orders.viewReceipt')}
                               </button>
                             </div>
                           )}
@@ -510,7 +515,7 @@ const UserOrders = ({ user }) => {
                 ← Anterior
               </button>
               <span>
-                Página {page} de {totalPages} ({totalCount} pedidos)
+                {t('common.page')} {page} {t('common.of')} {totalPages} ({totalCount} {t('orders.orders')})
               </span>
               <button
                 className="pagination-btn"

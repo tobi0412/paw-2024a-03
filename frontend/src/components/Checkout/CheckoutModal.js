@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import './CheckoutModal.css';
 import { apiService } from '../../services/apiService';
 
@@ -9,6 +10,7 @@ const CheckoutModal = ({
   chefId, 
   onConfirmOrder 
 }) => {
+  const { t } = useTranslation();
   const [chef, setChef] = useState(null);
   const [loadingChef, setLoadingChef] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
@@ -66,29 +68,29 @@ const CheckoutModal = ({
   if (!isOpen) return null;
 
   const availablePaymentMethods = [];
-  if (chef?.cash) availablePaymentMethods.push({ code: 'CASH', name: 'Efectivo', label: 'Efectivo' });
-  if (chef?.transfer) availablePaymentMethods.push({ code: 'TRANSFER', name: 'Transferencia bancaria', label: 'Transferencia bancaria' });
+  if (chef?.cash) availablePaymentMethods.push({ code: 'CASH', name: t('checkout.cash'), label: t('checkout.cash') });
+  if (chef?.transfer) availablePaymentMethods.push({ code: 'TRANSFER', name: t('checkout.transfer'), label: t('checkout.transfer') });
 
   return (
     <div className="checkout-modal-overlay" onClick={onClose}>
       <div className="checkout-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="checkout-modal-header">
-          <h2>Confirmar pedido</h2>
-          <button className="checkout-modal-close" onClick={onClose} aria-label="Cerrar">
+          <h2>{t('checkout.title')}</h2>
+          <button className="checkout-modal-close" onClick={onClose} aria-label={t('common.close')}>
             ×
           </button>
         </div>
 
         <div className="checkout-modal-body">
           {loadingChef ? (
-            <div className="checkout-loading">Cargando información del chef...</div>
+            <div className="checkout-loading">{t('checkout.loadingChefInfo')}...</div>
           ) : error ? (
             <div className="checkout-error">{error}</div>
           ) : (
             <>
               {/* Resumen del pedido */}
               <div className="checkout-section">
-                <h3>Resumen del pedido</h3>
+                <h3>{t('checkout.orderSummary')}</h3>
                 <div className="checkout-items">
                   {cart.map((item) => (
                     <div key={item.dish.id} className="checkout-item">
@@ -103,33 +105,33 @@ const CheckoutModal = ({
                   ))}
                 </div>
                 <div className="checkout-total">
-                  <strong>Total: {formatPrice(getCartTotal())}</strong>
+                  <strong>{t('checkout.total')}: {formatPrice(getCartTotal())}</strong>
                 </div>
               </div>
 
               {/* Información del chef y dirección */}
               {chef && (
                 <div className="checkout-section">
-                  <h3>Dónde buscar tu pedido</h3>
+                  <h3>{t('checkout.pickupLocation')}</h3>
                   <div className="chef-pickup-info">
                     <div className="chef-name">
                       <strong>👨‍🍳 {chef.firstName} {chef.lastName}</strong>
                     </div>
                     {chef.address && (
                       <div className="chef-address">
-                        <span className="address-label">📍 Dirección:</span>
+                        <span className="address-label">📍 {t('checkout.address')}:</span>
                         <span className="address-value">{chef.address}</span>
                       </div>
                     )}
                     {chef.neighborhoodName && (
                       <div className="chef-neighborhood">
-                        <span className="neighborhood-label">🏘️ Barrio:</span>
+                        <span className="neighborhood-label">🏘️ {t('checkout.neighborhood')}:</span>
                         <span className="neighborhood-value">{chef.neighborhoodName}</span>
                       </div>
                     )}
                     {chef.phone && (
                       <div className="chef-phone">
-                        <span className="phone-label">📞 Teléfono:</span>
+                        <span className="phone-label">📞 {t('checkout.phone')}:</span>
                         <span className="phone-value">{chef.phone}</span>
                       </div>
                     )}
@@ -139,10 +141,10 @@ const CheckoutModal = ({
 
               {/* Métodos de pago */}
               <div className="checkout-section">
-                <h3>Método de pago</h3>
+                <h3>{t('checkout.paymentMethod')}</h3>
                 {availablePaymentMethods.length === 0 ? (
                   <div className="checkout-error">
-                    El chef no tiene métodos de pago configurados
+                    {t('checkout.noPaymentMethods')}
                   </div>
                 ) : (
                   <div className="payment-methods-list">
@@ -156,7 +158,7 @@ const CheckoutModal = ({
                           onChange={() => setSelectedPaymentMethod(method.code)}
                         />
                         <span className="payment-method-label">
-                          {method.label === 'Efectivo' ? '💵' : '🏦'} {method.label}
+                          {method.code === 'CASH' ? '💵' : '🏦'} {method.label}
                         </span>
                       </label>
                     ))}
@@ -181,14 +183,14 @@ const CheckoutModal = ({
 
         <div className="checkout-modal-footer">
           <button className="checkout-btn-cancel" onClick={onClose}>
-            Cancelar
+            {t('checkout.cancel')}
           </button>
           <button 
             className="checkout-btn-confirm" 
             onClick={handleConfirm}
             disabled={!selectedPaymentMethod || loadingChef || availablePaymentMethods.length === 0}
           >
-            Confirmar pedido
+            {t('checkout.confirm')}
           </button>
         </div>
       </div>

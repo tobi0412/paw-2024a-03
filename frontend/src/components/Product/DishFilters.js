@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 
 const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
+  const { t } = useTranslation();
   const [searchText, setSearchText] = useState(initialFilters.searchText || '');
   const [selectedCategories, setSelectedCategories] = useState(initialFilters.categories || []);
   const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(initialFilters.neighborhoods || []);
@@ -110,7 +112,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     <div className="dish-filters">
       <div className="filters-header">
         <div className="filters-title">
-          <h3>🔍 Filtros</h3>
+          <h3>🔍 {t('dishes.filters.title')}</h3>
           {activeFiltersCount > 0 && (
             <span className="active-filters-badge">{activeFiltersCount}</span>
           )}
@@ -119,7 +121,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           className="toggle-filters-btn"
           onClick={() => setShowFilters(!showFilters)}
         >
-          {showFilters ? '▲ Ocultar' : '▼ Mostrar'} Filtros
+          {showFilters ? `▲ ${t('dishes.filters.hide')}` : `▼ ${t('dishes.filters.show')}`}
         </button>
       </div>
 
@@ -129,12 +131,11 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           <div className="filter-group filter-group-full">
             <label className="filter-label">
               <span className="filter-icon">📝</span>
-              Buscar por nombre
+              {t('dishes.filters.searchByName')}
             </label>
             <input
               type="text"
               className="filter-input"
-              placeholder="Ej: Empanadas, Pizza, Milanesa..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               onKeyPress={(e) => {
@@ -149,16 +150,16 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           <div className="filter-group">
             <label className="filter-label">
               <span className="filter-icon">↕️</span>
-              Ordenar por
+              {t('dishes.filters.sortBy')}
             </label>
             <select
               className="filter-select"
               value={orderBy}
               onChange={(e) => setOrderBy(e.target.value)}
             >
-              <option value="0">Sin ordenar</option>
-              <option value="1">Precio: Menor a Mayor</option>
-              <option value="-1">Precio: Mayor a Menor</option>
+              <option value="0">{t('dishes.filters.sortOptions.none')}</option>
+              <option value="1">{t('dishes.filters.sortOptions.priceLowToHigh')}</option>
+              <option value="-1">{t('dishes.filters.sortOptions.priceHighToLow')}</option>
             </select>
           </div>
 
@@ -166,13 +167,12 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           <div className="filter-group">
             <label className="filter-label">
               <span className="filter-icon">💰</span>
-              Rango de precio
+              {t('dishes.filters.priceRange')}
             </label>
             <div className="price-range-inputs">
               <input
                 type="number"
                 className="filter-input price-input"
-                placeholder="Mínimo"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
                 min="0"
@@ -181,7 +181,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
               <input
                 type="number"
                 className="filter-input price-input"
-                placeholder="Maximo"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
                 min="0"
@@ -193,13 +192,13 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           <div className="filter-group">
             <label className="filter-label">
               <span className="filter-icon">🍽️</span>
-              Categorías
+              {t('dishes.filters.categories')}
               {selectedCategories.length > 0 && (
                 <span className="selection-count">({selectedCategories.length})</span>
               )}
             </label>
             {loadingFilters ? (
-              <div className="filter-loading">Cargando categorías...</div>
+              <div className="filter-loading">{t('common.loading')}...</div>
             ) : (
               <div className="filter-options">
                 {categories.map(category => (
@@ -220,13 +219,13 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           <div className="filter-group">
             <label className="filter-label">
               <span className="filter-icon">📍</span>
-              Barrios
+              {t('dishes.filters.neighborhoods')}
               {selectedNeighborhoods.length > 0 && (
                 <span className="selection-count">({selectedNeighborhoods.length})</span>
               )}
             </label>
             {loadingFilters ? (
-              <div className="filter-loading">Cargando barrios...</div>
+              <div className="filter-loading">{t('common.loading')}...</div>
             ) : (
               <div className="filter-options scrollable">
                 {neighborhoods.map(neighborhood => (
@@ -249,13 +248,13 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
               className="btn-apply-filters"
               onClick={handleApplyFilters}
             >
-              Aplicar Filtros
+              {t('dishes.filters.apply')}
             </button>
             <button
               className="btn-clear-filters"
               onClick={handleClearFilters}
             >
-              Limpiar Todo
+              {t('dishes.filters.clearAll')}
             </button>
           </div>
         </div>

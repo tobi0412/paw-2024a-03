@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ProductImage from './ProductImage';
 import ProductInfo from './ProductInfo';
 import QuantitySelector from './QuantitySelector';
@@ -8,6 +9,7 @@ import StockIndicator from './StockIndicator';
 import LocationTag from './LocationTag';
 
 const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDishes, onAddAndGoToChef }) => {
+  const { t } = useTranslation();
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showShareNotification, setShowShareNotification] = useState(false);
@@ -95,7 +97,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
             {/* Chef Information */}
             {dish.chef && (
               <div className="product-chef-section">
-                <h3>Preparado por:</h3>
+                <h3>{t('dishDetail.preparedBy')}</h3>
                 <ChefInfoLink
                   chef={dish.chef}
                   onChefClick={handleSeeMoreDishes}
@@ -116,7 +118,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
 
             {/* Order Section */}
             <div className="product-order-section">
-              <h3>Seleccionar cantidad:</h3>
+              <h3>{t('dishDetail.selectQuantity')}</h3>
               <div className="product-order-controls">
                 <QuantitySelector
                   quantity={quantity}
@@ -142,19 +144,19 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
             className="product-action-btn"
             onClick={handleGoHome}
           >
-            ← Volver al inicio
+            ← {t('dishDetail.backToHome')}
           </button>
           <button
             className="product-action-btn"
             onClick={handleShare}
           >
-            📤 Compartir
+            📤 {t('dishDetail.share')}
           </button>
           <button
             className="product-action-btn"
             onClick={handleSeeMoreDishes}
           >
-            👨‍🍳 Ver más platos del chef
+            👨‍🍳 {t('dishDetail.seeMoreFromChef')}
           </button>
         </div>
       </div>
@@ -164,7 +166,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
         <div className="share-notification">
           <div className="share-notification-content">
             <span className="share-notification-icon">✅</span>
-            <span className="share-notification-text">¡URL copiada al portapapeles!</span>
+            <span className="share-notification-text">{t('dishDetail.urlCopied')}</span>
           </div>
         </div>
       )}

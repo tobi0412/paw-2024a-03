@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 
 const Reviews = ({ chefId, chefName, onClose }) => {
+  const { t } = useTranslation();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -128,10 +130,10 @@ const Reviews = ({ chefId, chefName, onClose }) => {
 
   const getOrderByLabel = (value) => {
     switch (value) {
-      case -1: return 'Calificación: Menor a Mayor';
-      case 1: return 'Calificación: Mayor a Menor';
-      case 2: return 'Más Recientes';
-      default: return 'Orden por defecto';
+      case -1: return t('reviews.sortOptions.ratingLowToHigh');
+      case 1: return t('reviews.sortOptions.ratingHighToLow');
+      case 2: return t('reviews.sortOptions.mostRecent');
+      default: return t('reviews.sortOptions.default');
     }
   };
 
@@ -139,14 +141,14 @@ const Reviews = ({ chefId, chefName, onClose }) => {
     <div className="reviews-page">
       <div className="reviews-container">
         <div className="reviews-header">
-          <button className="reviews-back-btn" onClick={onClose} aria-label="Volver">
-            ← Volver
+          <button className="reviews-back-btn" onClick={onClose} aria-label={t('common.back')}>
+            ← {t('common.back')}
           </button>
-          <h2>Reseñas de {chefName}</h2>
+          <h2>{t('reviews.title', { chef: chefName })}</h2>
         </div>
 
         {loading ? (
-          <div className="reviews-loading">Cargando reseñas...</div>
+          <div className="reviews-loading">{t('common.loading')}...</div>
         ) : error ? (
           <div className="reviews-error">{error}</div>
         ) : (
@@ -154,11 +156,11 @@ const Reviews = ({ chefId, chefName, onClose }) => {
             <div className="reviews-controls">
               <div className="reviews-stats">
                 <span className="reviews-count">
-                  {totalCount} {totalCount === 1 ? 'reseña' : 'reseñas'}
+                  {totalCount} {totalCount === 1 ? t('reviews.reviewSingular') : t('reviews.reviewPlural')}
                 </span>
               </div>
               <div className="reviews-sort">
-                <label htmlFor="sort-select">Ordenar por:</label>
+                <label htmlFor="sort-select">{t('reviews.sortBy')}:</label>
                 <select
                   id="sort-select"
                   value={orderBy}
@@ -168,10 +170,10 @@ const Reviews = ({ chefId, chefName, onClose }) => {
                   }}
                   className="sort-select"
                 >
-                  <option value={0}>Orden por defecto</option>
-                  <option value={2}>Más Recientes</option>
-                  <option value={1}>Calificación: Mayor a Menor</option>
-                  <option value={-1}>Calificación: Menor a Mayor</option>
+                  <option value={0}>{t('reviews.sortOptions.default')}</option>
+                  <option value={2}>{t('reviews.sortOptions.mostRecent')}</option>
+                  <option value={1}>{t('reviews.sortOptions.ratingHighToLow')}</option>
+                  <option value={-1}>{t('reviews.sortOptions.ratingLowToHigh')}</option>
                 </select>
               </div>
             </div>
@@ -179,7 +181,7 @@ const Reviews = ({ chefId, chefName, onClose }) => {
             <div className="reviews-list">
               {reviews.length === 0 ? (
                 <div className="no-reviews">
-                  <p>No hay reseñas disponibles para este chef.</p>
+                  <p>{t('reviews.noReviews')}</p>
                 </div>
               ) : (
                 reviews.map((review) => (

@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import ChefImage from './ChefImage';
 import { fixEncoding } from '../../utils/encodingUtils';
 
 const ChefInfoLink = ({ chef, onChefClick }) => {
+  const { t } = useTranslation();
   console.log('ChefInfoLink - Chef recibido:', chef);
 
   const handleClick = () => {
@@ -16,7 +18,7 @@ const ChefInfoLink = ({ chef, onChefClick }) => {
   // Función para renderizar estrellas basadas en el rating
   const renderStars = (rating) => {
     if (!rating || rating === 0) {
-      return <span className="chef-no-rating">Sin calificaciones</span>;
+      return <span className="chef-no-rating">{t('chefs.noRating')}</span>;
     }
 
     const stars = [];

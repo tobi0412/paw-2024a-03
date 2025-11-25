@@ -1,11 +1,14 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import ChefCard from './ChefCard';
 
 const ChefList = ({ chefs, onChefClick }) => {
+  const { t } = useTranslation();
+  
   if (!chefs || chefs.length === 0) {
     return (
       <div className="no-chefs">
-        <h3>No hay chefs disponibles</h3>
+        <h3>{t('chefs.noResults')}</h3>
       </div>
     );
   }

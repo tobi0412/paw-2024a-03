@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
+  const { t } = useTranslation();
   const isLowStock = stock <= lowStockThreshold;
   const isOutOfStock = stock === 0;
 
@@ -8,7 +10,7 @@ const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
     return (
       <div className="stock-indicator stock-indicator--out">
         <span className="stock-icon">❌</span>
-        <span className="stock-text">Sin stock</span>
+        <span className="stock-text">{t('dishDetail.stock.outOfStock')}</span>
       </div>
     );
   }
@@ -17,7 +19,7 @@ const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
     return (
       <div className="stock-indicator stock-indicator--low">
         <span className="stock-icon">⚠️</span>
-        <span className="stock-text">¡Solo quedan {stock}!</span>
+        <span className="stock-text">{t('dishDetail.stock.lowStock', { count: stock })}</span>
       </div>
     );
   }
@@ -25,7 +27,7 @@ const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
   return (
     <div className="stock-indicator stock-indicator--available">
       <span className="stock-icon">✅</span>
-      <span className="stock-text">Disponible ({stock} unidades)</span>
+      <span className="stock-text">{t('dishDetail.stock.available', { count: stock })}</span>
     </div>
   );
 };

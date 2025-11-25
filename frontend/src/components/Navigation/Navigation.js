@@ -1,7 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import authService from '../../services/authService';
 
 const Navigation = ({ currentView }) => {
+  const { t } = useTranslation();
   const user = authService.getCurrentUser();
   const isAuthenticated = authService.isAuthenticated();
 
@@ -20,7 +22,7 @@ const Navigation = ({ currentView }) => {
           }}
         >
           <span className="tab-icon">🍳</span>
-          <span className="tab-text">Chefs</span>
+          <span className="tab-text">{t('nav.chefs')}</span>
         </button>
         <button 
           className={`tab-btn ${currentView === 'dishes' ? 'active' : ''}`} 
@@ -29,7 +31,7 @@ const Navigation = ({ currentView }) => {
           }}
         >
           <span className="tab-icon">🍽️</span>
-          <span className="tab-text">Platos</span>
+          <span className="tab-text">{t('nav.dishes')}</span>
         </button>
       </div>
     </div>

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import './Login.css';
 
 const ResetPassword = () => {
+    const { t } = useTranslation();
     const [password, setPassword] = useState('');
     const [repeatPassword, setRepeatPassword] = useState('');
     const [token, setToken] = useState('');
@@ -20,7 +22,7 @@ const ResetPassword = () => {
             const tokenParam = urlParams.get('token');
 
             if (!tokenParam) {
-                setError('Token inválido o faltante.');
+                setError(t('auth.resetPassword.errors.invalidToken'));
                 setValidatingToken(false);
                 return;
             }
@@ -41,11 +43,11 @@ const ResetPassword = () => {
                     setUserId(response.data.userId);
                     setIsTokenValid(true);
                 } else {
-                    setError('El enlace de recuperación es inválido o ha expirado.');
+                    setError(t('auth.resetPassword.errors.invalidToken'));
                     setIsTokenValid(false);
                 }
             } catch (err) {
-                setError('El enlace de recuperación es inválido o ha expirado.');
+                setError(t('auth.resetPassword.errors.invalidToken'));
                 setIsTokenValid(false);
             } finally {
                 setValidatingToken(false);
@@ -58,7 +60,7 @@ const ResetPassword = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (password !== repeatPassword) {
-            setError('Las contraseñas no coinciden.');
+            setError(t('auth.resetPassword.errors.passwordMismatch'));
             return;
         }
 
@@ -76,12 +78,12 @@ const ResetPassword = () => {
                     'Content-Type': 'application/vnd.lunchbox.users.password.reset.v1+json'
                 }
             });
-            setMessage('Contraseña restablecida con éxito. Redirigiendo al login...');
+            setMessage(t('auth.resetPassword.successMessage'));
             setTimeout(() => {
                 window.location.hash = '#/login';
             }, 3000);
         } catch (err) {
-            setError(err.response?.data?.error || err.response?.data || 'Ocurrió un error. Por favor intenta nuevamente.');
+            setError(err.response?.data?.error || err.response?.data || t('auth.resetPassword.errors.resetFailed'));
         } finally {
             setLoading(false);
         }
@@ -92,7 +94,7 @@ const ResetPassword = () => {
             <div className="auth-container">
                 <div className="auth-card">
                     <div className="auth-header">
-                        <h1>Validando...</h1>
+                        <h1>{t('auth.resetPassword.validating')}</h1>
                         <div className="button-spinner" style={{ margin: '20px auto' }}></div>
                     </div>
                 </div>
@@ -108,7 +110,7 @@ const ResetPassword = () => {
                     <div className="auth-footer">
                         <p>
                             <a href="#/login" className="link-button" style={{ textDecoration: 'none' }}>
-                                Volver al Login
+                                {t('auth.resetPassword.backToLogin')}
                             </a>
                         </p>
                     </div>
@@ -121,8 +123,8 @@ const ResetPassword = () => {
         <div className="auth-container">
             <div className="auth-card">
                 <div className="auth-header">
-                    <h1>Restablecer Contraseña</h1>
-                    <p>Ingresa tu nueva contraseña.</p>
+                    <h1>{t('auth.resetPassword.title')}</h1>
+                    <p>{t('auth.resetPassword.subtitle')}</p>
                 </div>
 
                 {message && (
@@ -146,7 +148,7 @@ const ResetPassword = () => {
 
                 <form onSubmit={handleSubmit} className="auth-form">
                     <div className="form-group">
-                        <label htmlFor="password">Nueva Contraseña</label>
+                        <label htmlFor="password">{t('auth.resetPassword.newPassword')}</label>
                         <div className="password-input-container">
                             <input
                                 type={showPassword ? "text" : "password"}
@@ -156,7 +158,6 @@ const ResetPassword = () => {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                                 minLength={8}
-                                placeholder="Mínimo 8 caracteres"
                                 disabled={loading}
                             />
                             {password && (
@@ -166,13 +167,13 @@ const ResetPassword = () => {
                                     onClick={() => setShowPassword(!showPassword)}
                                     disabled={loading}
                                 >
-                                    {showPassword ? 'Ocultar' : 'Mostrar'}
+                                    {showPassword ? t('auth.resetPassword.hidePassword') : t('auth.resetPassword.showPassword')}
                                 </button>
                             )}
                         </div>
                     </div>
                     <div className="form-group">
-                        <label htmlFor="repeatPassword">Repetir Contraseña</label>
+                        <label htmlFor="repeatPassword">{t('auth.resetPassword.repeatPassword')}</label>
                         <div className="password-input-container">
                             <input
                                 type={showPassword ? "text" : "password"}
@@ -182,7 +183,6 @@ const ResetPassword = () => {
                                 onChange={(e) => setRepeatPassword(e.target.value)}
                                 required
                                 minLength={8}
-                                placeholder="Repite tu contraseña"
                                 disabled={loading}
                             />
                         </div>
@@ -191,10 +191,10 @@ const ResetPassword = () => {
                         {loading ? (
                             <>
                                 <div className="button-spinner"></div>
-                                Restableciendo...
+                                {t('auth.resetPassword.loading')}
                             </>
                         ) : (
-                            'Restablecer Contraseña'
+                            t('auth.resetPassword.submit')
                         )}
                     </button>
                 </form>
