@@ -13,7 +13,6 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
-import ar.edu.itba.paw.webapp.form.UserCreateForm;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +20,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
@@ -96,6 +94,7 @@ public class UserResource {
             this.valid = valid;
         }
     }
+
 
     private final UserService userService;
     private final OrderService orderService;
@@ -206,6 +205,53 @@ public class UserResource {
         }
     }
 
+    // POST /api/users - Crear nuevo usuario (registro)
+    @POST
+    @Path("/")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response create(@FormDataParam("firstName") String firstName,
+            @FormDataParam("lastName") String lastName,
+            @FormDataParam("email") String email,
+            @FormDataParam("password") String password,
+            @FormDataParam("repeatPassword") String repeatPassword,
+            @FormDataParam("phone") String phone) {
+
+        if (!userService.mailAvailable(email)) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity("{\"error\": \"Email is already taken\"}")
+                    .build();
+        }
+
+        if (!password.equals(repeatPassword)) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Password and repeat password do not match")
+                    .build();
+        }
+
+        try {
+            // Create the user
+            User newUser = userService.register(
+                    firstName, lastName, email, password, phone);
+
+            // Create the URI for the created resource
+            URI location = uriInfo.getAbsolutePathBuilder()
+                    .path(String.valueOf(newUser.getId()))
+                    .build();
+
+            // Return the created user with location header
+            return Response.status(Response.Status.CREATED)
+                    .entity(UserDto.fromUser(uriInfo, newUser))
+                    .location(location)
+                    .build();
+
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("Error creating user: " + e.getMessage())
+                    .build();
+        }
+    }
+
     // PATCH /api/users/{userId} - Resetear contraseña usando token
     @PATCH
     @Path("/{userId}")
@@ -258,53 +304,6 @@ public class UserResource {
         } catch (Exception e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Error resetting password: " + e.getMessage() + "\"}")
-                    .build();
-        }
-    }
-
-    // POST /api/users - Crear nuevo usuario (registro)
-    @POST
-    @Path("/")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response create(@FormDataParam("firstName") String firstName,
-            @FormDataParam("lastName") String lastName,
-            @FormDataParam("email") String email,
-            @FormDataParam("password") String password,
-            @FormDataParam("repeatPassword") String repeatPassword,
-            @FormDataParam("phone") String phone) {
-
-        if (!userService.mailAvailable(email)) {
-            return Response.status(Response.Status.CONFLICT)
-                    .entity("{\"error\": \"Email is already taken\"}")
-                    .build();
-        }
-
-        if (!password.equals(repeatPassword)) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Password and repeat password do not match")
-                    .build();
-        }
-
-        try {
-            // Create the user
-            User newUser = userService.register(
-                    firstName, lastName, email, password, phone);
-
-            // Create the URI for the created resource
-            URI location = uriInfo.getAbsolutePathBuilder()
-                    .path(String.valueOf(newUser.getId()))
-                    .build();
-
-            // Return the created user with location header
-            return Response.status(Response.Status.CREATED)
-                    .entity(UserDto.fromUser(uriInfo, newUser))
-                    .location(location)
-                    .build();
-
-        } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("Error creating user: " + e.getMessage())
                     .build();
         }
     }
