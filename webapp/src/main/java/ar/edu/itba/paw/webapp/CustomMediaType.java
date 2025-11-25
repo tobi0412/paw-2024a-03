@@ -31,6 +31,7 @@ public class CustomMediaType {
     public static final String APPLICATION_ORDERS_UPLOAD_PAYMENT = "application/vnd.lunchbox.orders.upload.payment.v1+json";
     public static final String APPLICATION_ORDERS_UPLOAD_RECEIPT = "application/vnd.lunchbox.orders.upload.receipt.v1+json";
     public static final String APPLICATION_ORDERS_UPDATE_STATUS = "application/vnd.lunchbox.orders.update.status.v1+json";
+    public static final String APPLICATION_ORDERS_REJECT_PAYMENT = "application/vnd.lunchbox.orders.reject.payment.v1+json";
 
     private CustomMediaType() {
         throw new AssertionError();

@@ -496,7 +496,15 @@ export const apiService = {
 
   // Método para rechazar el pago (resetea el comprobante)
   async rejectPayment(orderId) {
-    const response = await apiClient.post(`/orders/${orderId}/reject-payment`);
+    const response = await apiClient.post(
+      `/orders/${orderId}`,
+      {},
+      {
+        headers: {
+          'Content-Type': 'application/vnd.lunchbox.orders.reject.payment.v1+json'
+        }
+      }
+    );
     return response.data;
   },
 

@@ -90,39 +90,22 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/steps/**").permitAll()
 
                 // ========== CHEFS ENDPOINTS ==========
-                // Rutas específicas primero (múltiples segmentos)
-                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/sales").access("@accessValidator.userBelongs(#chefId)") // solo el chef puede ver sus ventas
-                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/reviews").permitAll() // todos pueden ver las reviews
-                // Rutas con chefId y métodos que modifican
                 .antMatchers(HttpMethod.POST, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // registrarse como chef
                 .antMatchers(HttpMethod.PUT, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // editar chef
-                // Rutas genéricas GET al final
-                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}").permitAll() // ver perfil del chef
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}").permitAll() // ver perfil del chef (incluye sales, reviews y dishes con MediaType)
                 .antMatchers(HttpMethod.GET, "/api/chefs/").permitAll() // listar chefs
                 
                 // ========== DISHES ENDPOINTS ==========
-                // Rutas específicas con path más largo primero
-                .antMatchers(HttpMethod.PATCH, "/api/dishes/stock/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // actualizar stock
-                .antMatchers(HttpMethod.PATCH, "/api/dishes/availability/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // actualizar disponibilidad
-                // Rutas con dishId
-                .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // editar plato completo
+                .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // editar plato (incluye stock y availability con MediaType)
                 .antMatchers(HttpMethod.GET, "/api/dishes/{dishId}").permitAll() // ver plato específico
-                // Rutas sin parámetros
                 .antMatchers(HttpMethod.POST, "/api/dishes/").authenticated() // crear plato (requiere ser chef)
                 .antMatchers(HttpMethod.GET, "/api/dishes/").permitAll() // listar platos
                 
                 // ========== ORDERS ENDPOINTS ==========
-                // Rutas específicas POST con múltiples segmentos primero
-                .antMatchers(HttpMethod.POST, "/api/orders/payment/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // subir comprobante de pago
-                .antMatchers(HttpMethod.POST, "/api/orders/review/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // calificar orden
-                .antMatchers(HttpMethod.POST, "/api/orders/receipt/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // subir recibo
-                // PATCH para actualizar estado (solo chef)
-                .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}/status").access("@accessValidator.saleBelongs(#orderId)") // actualizar estado del pedido (solo chef)
-                // POST para crear órdenes
+                .antMatchers(HttpMethod.POST, "/api/orders/{orderId}").access("@accessValidator.orderBelongs(#orderId) or @accessValidator.saleBelongs(#orderId)") // permite comprador (pago/calificar) y chef (rechazar pago)
+                .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}").access("@accessValidator.saleBelongs(#orderId)") // actualizar estado del pedido (solo chef, con MediaType)
                 .antMatchers(HttpMethod.POST, "/api/orders").authenticated() // crear orden (requiere autenticación)
-                // GET de órdenes
                 .antMatchers(HttpMethod.GET, "/api/orders/{orderId}").access("@accessValidator.orderBelongs(#orderId)") // ver orden específica
-                .antMatchers(HttpMethod.GET, "/api/sales/{saleId}").access("@accessValidator.orderOrSaleBelongs(#saleId)") // ver venta (permite al comprador o al chef)
 
                 // ========== USERS ENDPOINTS ==========
                 // Rutas específicas con múltiples segmentos primero

@@ -222,7 +222,8 @@ public class OrderResource {
     }
 
     @POST
-    @Path("/orders/{orderId}/reject-payment")
+    @Path("/orders/{orderId}")
+    @Consumes(CustomMediaType.APPLICATION_ORDERS_REJECT_PAYMENT)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rejectPayment(@PathParam("orderId") int orderId, @Context UriInfo uriInfo) {
         User user = SecurityUtils.getCurrentUser(userService);
