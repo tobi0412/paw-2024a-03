@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './UserOrders.css';
 import { apiService } from '../../services/apiService';
 
@@ -111,11 +111,15 @@ const UserOrders = ({ user }) => {
   const [totalCount, setTotalCount] = useState(0);
   const [uploadingReceipt, setUploadingReceipt] = useState({});
   const [selectedFile, setSelectedFile] = useState({});
+  const [imagePreview, setImagePreview] = useState({});
+  const [viewingReceipt, setViewingReceipt] = useState(null);
+  const fileInputRefs = useRef({});
 
   useEffect(() => {
     if (user && user.id) {
       fetchOrders();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, page]);
 
   const fetchOrders = async () => {
@@ -124,7 +128,23 @@ const UserOrders = ({ user }) => {
     setError(null);
     try {
       const response = await apiService.getUserOrders(user.id, page, 10);
-      const data = Array.isArray(response.data) ? response.data : [];
+      console.log('Orders response full:', response);
+      console.log('Orders response.data:', response.data);
+      console.log('Orders response.data type:', typeof response.data);
+      console.log('Orders response.data isArray:', Array.isArray(response.data));
+      
+      // Intentar diferentes formas de obtener los datos
+      let data = [];
+      if (Array.isArray(response.data)) {
+        data = response.data;
+      } else if (response.data && Array.isArray(response.data.data)) {
+        data = response.data.data;
+      } else if (response.data && typeof response.data === 'object') {
+        // Si es un objeto, intentar convertir a array
+        data = Object.values(response.data);
+      }
+      
+      console.log('Orders data final:', data);
       setOrders(data);
       
       // Parse headers for pagination
@@ -161,6 +181,12 @@ const UserOrders = ({ user }) => {
     const file = event.target.files[0];
     if (file) {
       setSelectedFile(prev => ({ ...prev, [orderId]: file }));
+      // Crear vista previa de la imagen
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(prev => ({ ...prev, [orderId]: e.target.result }));
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -177,6 +203,11 @@ const UserOrders = ({ user }) => {
       // Recargar los pedidos sin cache para obtener el estado actualizado
       await fetchOrdersWithoutCache();
       setSelectedFile(prev => {
+        const updated = { ...prev };
+        delete updated[orderId];
+        return updated;
+      });
+      setImagePreview(prev => {
         const updated = { ...prev };
         delete updated[orderId];
         return updated;
@@ -223,11 +254,33 @@ const UserOrders = ({ user }) => {
   }
 
   return (
-    <div className="user-orders-section">
-      <div className="user-orders-header">
-        <h2>📦 Mis pedidos</h2>
-        <p>Gestiona y sigue el estado de tus pedidos</p>
-      </div>
+    <>
+      {/* Modal para ver comprobante */}
+      {viewingReceipt && (
+        <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
+          <div className="receipt-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="receipt-modal-header">
+              <h3>Comprobante de pago</h3>
+              <button
+                className="receipt-modal-close"
+                onClick={() => setViewingReceipt(null)}
+                aria-label="Cerrar"
+              >
+                ×
+              </button>
+            </div>
+            <div className="receipt-modal-body">
+              <img src={viewingReceipt} alt="Comprobante de pago" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="user-orders-section">
+        <div className="user-orders-header">
+          <h2>📦 Mis pedidos</h2>
+          <p>Gestiona y sigue el estado de tus pedidos</p>
+        </div>
 
       {loading ? (
         <div className="user-orders-loading">Cargando pedidos...</div>
@@ -298,76 +351,130 @@ const UserOrders = ({ user }) => {
                     )}
                   </div>
                   
-                  {/* Mostrar CBU y upload cuando el pedido está en PENDING_PAYMENT y es TRANSFER */}
-                  {order.paymentMethod === 'TRANSFER' && 
-                   order.status === 'PENDING_PAYMENT' && 
-                   order.confirmed && 
-                   order.chef && 
-                   order.chef.cbu && (
-                    <div className="user-order-payment-section">
-                      <div className="user-order-cbu">
-                        <strong>CBU para transferencia:</strong>
-                        <span className="cbu-value">{order.chef.cbu}</span>
-                      </div>
-                      {!order.paymentImage ? (
-                        <div className="user-order-upload-section">
-                          <label className="upload-receipt-label">
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => handleFileSelect(order.id || order.idOrder, e)}
-                              style={{ display: 'none' }}
-                              disabled={uploadingReceipt[order.id || order.idOrder]}
-                            />
-                            <span className="upload-button">
-                              {selectedFile[order.id || order.idOrder] 
-                                ? `📎 ${selectedFile[order.id || order.idOrder].name}` 
-                                : '📤 Seleccionar comprobante'}
-                            </span>
-                          </label>
-                          {selectedFile[order.id || order.idOrder] && (
-                            <button
-                              className="submit-receipt-button"
-                              onClick={() => handleUploadReceipt(order.id || order.idOrder)}
-                              disabled={uploadingReceipt[order.id || order.idOrder]}
-                            >
-                              {uploadingReceipt[order.id || order.idOrder] 
-                                ? 'Subiendo...' 
-                                : 'Subir comprobante'}
-                            </button>
+                  {/* Mostrar CBU y upload cuando el pedido está en PENDING_PAYMENT */}
+                  {(() => {
+                    try {
+                      // Normalizar el estado (puede venir como string o como objeto)
+                      const orderStatus = typeof order.status === 'string' 
+                        ? order.status 
+                        : order.status?.name || String(order.status || '');
+                      const isPendingPayment = orderStatus === 'PENDING_PAYMENT';
+                      const isConfirmed = order.confirmed;
+                      const hasCbu = order.chefInfo?.cbu || order.chef?.cbu;
+                      
+                      // Solo mostrar si está en PENDING_PAYMENT, confirmado y tiene CBU
+                      if (!isPendingPayment || !isConfirmed || !hasCbu) {
+                        return null;
+                      }
+                      
+                      const cbuValue = order.chefInfo?.cbu || order.chef?.cbu;
+                      // Verificar si hay comprobante: paymentImage debe existir y no ser null, y no contener "null" en la URL
+                      const paymentImageStr = order.paymentImage ? String(order.paymentImage) : '';
+                      const hasPaymentImage = paymentImageStr && 
+                                             paymentImageStr.trim() !== '' && 
+                                             !paymentImageStr.includes('/null') &&
+                                             !paymentImageStr.includes('null');
+                      
+                      return (
+                        <div className="user-order-payment-section">
+                          {/* CBU siempre visible en PENDING_PAYMENT */}
+                          <div className="user-order-cbu">
+                            <strong>CBU para transferencia:</strong>
+                            <span className="cbu-value">{cbuValue}</span>
+                          </div>
+                          
+                          {/* Selector de comprobante solo si no hay comprobante subido */}
+                          {!hasPaymentImage ? (
+                            <div className="user-order-upload-section">
+                              <div className="form-row image-row">
+                                <div className="form-field">
+                                  <label>Comprobante de pago</label>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    ref={(el) => {
+                                      if (el) {
+                                        const orderId = order.id || order.idOrder;
+                                        fileInputRefs.current[orderId] = el;
+                                      }
+                                    }}
+                                    className="file-input-hidden"
+                                    onChange={(e) => handleFileSelect(order.id || order.idOrder, e)}
+                                    disabled={uploadingReceipt[order.id || order.idOrder]}
+                                  />
+                                  <span className="field-hint">
+                                    Recomendado: JPG o PNG, máximo 2MB.
+                                  </span>
+                                </div>
+                                <div className={`image-preview ${imagePreview[order.id || order.idOrder] ? '' : 'empty'}`}>
+                                  <div className="image-preview-header">
+                                    <span>Vista previa</span>
+                                  </div>
+                                  {imagePreview[order.id || order.idOrder] ? (
+                                    <img src={imagePreview[order.id || order.idOrder]} alt="Vista previa del comprobante" />
+                                  ) : (
+                                    <div className="image-placeholder">No seleccionaste un comprobante</div>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="panel-button secondary image-upload-trigger"
+                                    onClick={() => {
+                                      const orderId = order.id || order.idOrder;
+                                      if (fileInputRefs.current[orderId]) {
+                                        fileInputRefs.current[orderId].click();
+                                      }
+                                    }}
+                                    disabled={uploadingReceipt[order.id || order.idOrder]}
+                                  >
+                                    {imagePreview[order.id || order.idOrder] ? 'Cambiar comprobante' : 'Seleccionar comprobante'}
+                                  </button>
+                                  {selectedFile[order.id || order.idOrder] && (
+                                    <button
+                                      type="button"
+                                      className="panel-button submit-receipt-button"
+                                      onClick={() => handleUploadReceipt(order.id || order.idOrder)}
+                                      disabled={uploadingReceipt[order.id || order.idOrder]}
+                                      style={{ marginTop: '8px' }}
+                                    >
+                                      {uploadingReceipt[order.id || order.idOrder] 
+                                        ? 'Subiendo...' 
+                                        : 'Subir comprobante'}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="user-order-receipt-uploaded">
+                              <span>✅ Comprobante subido</span>
+                              <button
+                                type="button"
+                                className="view-receipt-link"
+                                onClick={() => {
+                                  const imageUrl = typeof order.paymentImage === 'string' 
+                                    ? order.paymentImage 
+                                    : order.paymentImage?.toString() || '';
+                                  setViewingReceipt(imageUrl);
+                                }}
+                              >
+                                Ver comprobante
+                              </button>
+                            </div>
                           )}
                         </div>
-                      ) : (
-                        <div className="user-order-receipt-uploaded">
-                          <span>✅ Comprobante subido</span>
-                          <a 
-                            href={order.paymentImage} 
-                            target="_blank" 
-                            rel="noreferrer"
-                            className="view-receipt-link"
-                          >
-                            Ver comprobante
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  {/* Mostrar CBU si ya está pagado (para referencia) */}
-                  {order.paymentMethod === 'TRANSFER' && 
-                   order.status !== 'PENDING_PAYMENT' && 
-                   order.confirmed && 
-                   order.chef && 
-                   order.chef.cbu && (
-                    <div className="user-order-cbu">
-                      <strong>CBU para transferencia:</strong>
-                      <span className="cbu-value">{order.chef.cbu}</span>
-                    </div>
-                  )}
-                  {order.confirmed && order.chef && (
+                      );
+                    } catch (err) {
+                      console.error('Error rendering payment section:', err);
+                      return null;
+                    }
+                  })()}
+                  {order.confirmed && (order.chefInfo || order.chef) && (
                     <div className="user-order-pickup-info">
                       <strong>Retirar en:</strong>
-                      <span>{order.chef.address}</span>
-                      {order.chef.phone && <span>Tel: {order.chef.phone}</span>}
+                      <span>{order.chefInfo?.address || order.chef?.address || 'Dirección no disponible'}</span>
+                      {(order.chefInfo?.phone || order.chef?.phone) && (
+                        <span>Tel: {order.chefInfo?.phone || order.chef?.phone}</span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -398,7 +505,8 @@ const UserOrders = ({ user }) => {
           )}
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 };
 

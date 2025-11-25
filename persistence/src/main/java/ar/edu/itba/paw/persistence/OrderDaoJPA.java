@@ -223,6 +223,7 @@ public class OrderDaoJPA implements OrderDao {
         if(o!=null){
             o.setPaid(false);
             o.setStatus(OrderStatus.PENDING_PAYMENT);
+            o.setFkImagePayment(null);
         }
     }
 
