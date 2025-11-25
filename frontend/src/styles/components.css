@@ -843,6 +843,7 @@
 .filter-select {
   width: 100%;
   padding: var(--space-3) var(--space-4);
+  box-sizing: border-box; 
   border: 2px solid var(--color-border);
   border-radius: var(--border-radius-lg);
   font-family: var(--font-family-primary);
