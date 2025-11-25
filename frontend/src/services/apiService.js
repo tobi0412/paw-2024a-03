@@ -212,12 +212,19 @@ export const apiService = {
     return response;
   },
 
-  async getChefSales(chefId, status, page = 1, size = 10) {
-    return await apiClient.get(`/chefs/${chefId}?status=${status}&page=${page}&size=${size}`, {
+  async getChefSales(chefId, status, page = 1, size = 10, noCache = false) {
+    const url = `/chefs/${chefId}?status=${status}&page=${page}&size=${size}`;
+    const config = {
       headers: {
-        'Accept': 'application/vnd.lunchbox.chefs.sales.v1+json'
+        'Accept': 'application/vnd.lunchbox.chefs.sales.v1+json',
+        ...(noCache ? {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        } : {})
       }
-    });
+    };
+    return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
   },
 
   async getChefSalesCounts(chefId) {
@@ -442,7 +449,7 @@ export const apiService = {
 
   // Método para obtener pedidos del usuario
   async getUserOrders(userId, page = 1, size = 10, noCache = false) {
-    const url = `/users/${userId}?page=${page}&size=${size}`;
+    const url = `/users/${userId}/orders?page=${page}&size=${size}`;
     const config = {
       headers: {
         'Accept': 'application/vnd.lunchbox.users.orders.v1+json',
@@ -484,6 +491,12 @@ export const apiService = {
         }
       }
     );
+    return response.data;
+  },
+
+  // Método para rechazar el pago (resetea el comprobante)
+  async rejectPayment(orderId) {
+    const response = await apiClient.post(`/orders/${orderId}/reject-payment`);
     return response.data;
   },
 

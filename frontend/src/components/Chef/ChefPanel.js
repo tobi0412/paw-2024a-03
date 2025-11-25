@@ -274,6 +274,7 @@ const ChefPanel = ({ user, onBack }) => {
     pageSize: 10
   });
   const [statusTotals, setStatusTotals] = useState({});
+  const [viewingReceipt, setViewingReceipt] = useState(null);
   
   // Estados para pedidos entregados
   const [deliveredOrders, setDeliveredOrders] = useState([]);
@@ -311,7 +312,7 @@ const ChefPanel = ({ user, onBack }) => {
   }, [chefId]);
 
   const fetchSales = useCallback(
-    async (statusParam, pageParam) => {
+    async (statusParam, pageParam, noCache = false) => {
       if (!chefId) return;
       setSalesLoading(true);
       setSalesError(null);
@@ -320,7 +321,8 @@ const ChefPanel = ({ user, onBack }) => {
           chefId,
           statusParam,
           pageParam,
-          10
+          10,
+          noCache
         );
         const data = Array.isArray(response.data) ? response.data : [];
         const totalPages =
@@ -651,9 +653,24 @@ const ChefPanel = ({ user, onBack }) => {
       await apiService.updateOrderStatus(orderId, newStatus);
       // Recargar las ventas después de actualizar el estado
       fetchSales(salesStatus, salesPage);
+      // Refrescar los contadores de estado
+      fetchSalesCounts();
     } catch (error) {
       console.error('Error actualizando estado del pedido:', error);
       setSalesError('No pudimos actualizar el estado del pedido. Intenta nuevamente.');
+    }
+  };
+
+  const handleRejectPayment = async (orderId) => {
+    try {
+      await apiService.rejectPayment(orderId);
+      // Recargar las ventas después de rechazar el pago (sin caché para evitar imagen vieja)
+      fetchSales(salesStatus, salesPage, true);
+      // Refrescar los contadores de estado
+      fetchSalesCounts();
+    } catch (error) {
+      console.error('Error rechazando el pago:', error);
+      setSalesError('No pudimos rechazar el pago. Intenta nuevamente.');
     }
   };
 
@@ -851,9 +868,18 @@ const ChefPanel = ({ user, onBack }) => {
                         }
                       />
                       <button
-                        className="panel-button secondary"
+                        className={
+                          stockDrafts[dish.id] !== undefined &&
+                          String(stockDrafts[dish.id]) !== String(dish.stock)
+                            ? "panel-button"
+                            : "panel-button secondary"
+                        }
                         onClick={() => handleUpdateStock(dish)}
-                        disabled={updatingStockId === dish.id}
+                        disabled={
+                          updatingStockId === dish.id ||
+                          (stockDrafts[dish.id] === undefined ||
+                           String(stockDrafts[dish.id]) === String(dish.stock))
+                        }
                       >
                         {updatingStockId === dish.id ? 'Guardando...' : 'Actualizar'}
                       </button>
@@ -1136,7 +1162,7 @@ const ChefPanel = ({ user, onBack }) => {
                     </div>
                   </td>
                   <td>
-                    <div className="actions-column">
+                    <div className="actions-column sales-actions">
                       {(() => {
                         const orderStatus = getOrderStatus(sale.status);
                         // Debug para ver qué está pasando
@@ -1151,46 +1177,62 @@ const ChefPanel = ({ user, onBack }) => {
                         }
                         return (
                           <>
-                            {sale.paymentImage && (
-                              <a
-                                className="panel-button secondary"
-                                href={sale.paymentImage}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                Ver comprobante
-                              </a>
-                            )}
                             {/* Mostrar botones de aceptar/rechazar si:
                                 1. El estado normalizado es PENDING_CONFIRMATION, O
                                 2. Estamos en la pestaña "Por confirmar" (status=1) - incluso si el backend devuelve estados incorrectos */}
                             {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === 1) && (
                               <>
                                 <button
-                                  className="panel-button"
+                                  className="panel-button secondary"
                                   onClick={() => handleUpdateOrderStatus(sale.id, 'PENDING_PAYMENT')}
                                 >
                                   Aceptar
                                 </button>
                                 <button
-                                  className="panel-button danger"
+                                  className="panel-button secondary"
                                   onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
                                 >
                                   Rechazar
                                 </button>
                               </>
                             )}
-                            {orderStatus === 'PENDING_PAYMENT' && sale.paymentImage && (
-                              <button
-                                className="panel-button"
-                                onClick={() => handleUpdateOrderStatus(sale.id, 'PAYMENT_MADE')}
-                              >
-                                Aceptar pago
-                              </button>
+                            {orderStatus === 'PENDING_PAYMENT' && (
+                              <>
+                                {sale.paymentImage && (
+                                  <button
+                                    type="button"
+                                    className="panel-button secondary"
+                                    onClick={() => {
+                                      const imageUrl = typeof sale.paymentImage === 'string' 
+                                        ? sale.paymentImage 
+                                        : sale.paymentImage?.toString() || '';
+                                      setViewingReceipt(imageUrl);
+                                    }}
+                                  >
+                                    Ver comprobante
+                                  </button>
+                                )}
+                                {sale.paymentImage && (
+                                  <>
+                                    <button
+                                      className="panel-button secondary"
+                                      onClick={() => handleUpdateOrderStatus(sale.id, 'PAYMENT_MADE')}
+                                    >
+                                      Aceptar pago
+                                    </button>
+                                    <button
+                                      className="panel-button secondary"
+                                      onClick={() => handleRejectPayment(sale.id)}
+                                    >
+                                      Rechazar pago
+                                    </button>
+                                  </>
+                                )}
+                              </>
                             )}
                             {orderStatus === 'PAYMENT_MADE' && (
                               <button
-                                className="panel-button"
+                                className="panel-button secondary"
                                 onClick={() => handleUpdateOrderStatus(sale.id, 'READY_FOR_PICKUP')}
                               >
                                 Marcar como listo
@@ -1198,7 +1240,7 @@ const ChefPanel = ({ user, onBack }) => {
                             )}
                             {orderStatus === 'READY_FOR_PICKUP' && (
                               <button
-                                className="panel-button success"
+                                className="panel-button secondary"
                                 onClick={() => handleUpdateOrderStatus(sale.id, 'DELIVERED')}
                               >
                                 Entregado
@@ -1360,14 +1402,36 @@ const ChefPanel = ({ user, onBack }) => {
   }
 
   return (
-    <div className="chef-panel-wrapper">
-    <div className="chef-panel-container">
-      <div className="chef-panel-header">
-        <h1>👨‍🍳 Panel de Chef</h1>
-            <p>
-              Hola {user?.firstName || user?.name || 'chef'}, gestioná tus platos y pedidos desde un solo lugar.
-            </p>
-      </div>
+    <>
+      {/* Modal para ver comprobante */}
+      {viewingReceipt && (
+        <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
+          <div className="receipt-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="receipt-modal-header">
+              <h3>Comprobante de pago</h3>
+              <button
+                className="receipt-modal-close"
+                onClick={() => setViewingReceipt(null)}
+                aria-label="Cerrar"
+              >
+                ×
+              </button>
+            </div>
+            <div className="receipt-modal-body">
+              <img src={viewingReceipt} alt="Comprobante de pago" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="chef-panel-wrapper">
+      <div className="chef-panel-container">
+        <div className="chef-panel-header">
+          <h1>👨‍🍳 Panel de Chef</h1>
+              <p>
+                Hola {user?.firstName || user?.name || 'chef'}, gestioná tus platos y pedidos desde un solo lugar.
+              </p>
+        </div>
 
       <div className="chef-panel-tabs">
         <button
@@ -1400,7 +1464,8 @@ const ChefPanel = ({ user, onBack }) => {
           {activeTab === 'delivered' && renderDeliveredTab()}
           </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

@@ -85,8 +85,13 @@ public class OrderDto {
                 o.getStatus() == OrderStatus.DELIVERED;
 
         dto.confirmed = isEffectivelyConfirmed;
-        dto.paymentImage = uriInfo.getBaseUriBuilder()
-                .path("api/images").path(String.valueOf(o.getFkImagePayment())).build();
+        // Solo crear URI de imagen de pago si existe
+        if (o.getFkImagePayment() != null && o.getFkImagePayment() > 0) {
+            dto.paymentImage = uriInfo.getBaseUriBuilder()
+                    .path("api/images").path(String.valueOf(o.getFkImagePayment())).build();
+        } else {
+            dto.paymentImage = null;
+        }
         dto.rated = o.isRated();
         if (o.getDetails() != null) {
             dto.items = o.getDetails().stream().map(od -> OrderDetailsDto.fromOrderDetails(uriInfo, od))
@@ -110,8 +115,9 @@ public class OrderDto {
         if (o.getChef() != null) {
             dto.chefName = o.getChef().getFirstName() + " " + o.getChef().getLastName();
             
-            // Solo incluir información completa del chef (incluyendo CBU) si el pedido está confirmado
-            if (o.isConfirmed()) {
+            // Incluir información completa del chef (incluyendo CBU) si el pedido está confirmado
+            // o en estados que requieren información de pago (PENDING_PAYMENT, PAYMENT_MADE, etc.)
+            if (isEffectivelyConfirmed) {
                 dto.chefInfo = new ChefInfo(
                     o.getChef().getCbu(),
                     o.getChef().getAddress(),

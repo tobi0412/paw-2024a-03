@@ -221,6 +221,47 @@ public class OrderResource {
                 .build();
     }
 
+    @POST
+    @Path("/orders/{orderId}/reject-payment")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response rejectPayment(@PathParam("orderId") int orderId, @Context UriInfo uriInfo) {
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity("{\"error\": \"User not authenticated\"}")
+                    .build();
+        }
+
+        Order order = orderService.getOrderById(orderId).orElse(null);
+        if (order == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\": \"Order not found\"}")
+                    .build();
+        }
+
+        // Verificar que el usuario sea el chef del pedido
+        if (order.getChef().getId() != user.getId()) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\": \"Only the chef can reject payment\"}")
+                    .build();
+        }
+
+        // Rechazar el pago (resetea el comprobante y mantiene PENDING_PAYMENT)
+        orderService.rejectPayment(orderId, uriInfo.getBaseUri().toString(), null);
+
+        // Retornar la orden actualizada sin cache
+        Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
+        if (updatedOrder == null) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Error rejecting payment\"}")
+                    .build();
+        }
+        updatedOrder.setDetails(orderDetailsService.getOrderDetails(orderId));
+        return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
+                .build();
+    }
+
     public static class UpdateStatusRequest {
         public String status;
     }

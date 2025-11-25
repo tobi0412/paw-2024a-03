@@ -218,7 +218,7 @@ public class UserResource {
 
     // orders
     @GET
-    @Path("/{userId}")
+    @Path("/{userId}/orders")
     @Produces(CustomMediaType.APPLICATION_USERS_ORDERS)
     public Response listByUser(@PathParam("userId") int userId,
             @QueryParam("page") @DefaultValue("1") int page,
