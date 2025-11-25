@@ -89,8 +89,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
 
             {showFilters && (
                 <div className="filters-content">
-                    {/* Buscador por texto - Ocupa todo el ancho */}
-                    <div className="filter-group filter-group-full">
+                    <div className="filter-group">
                         <label className="filter-label">
                             <span className="filter-icon">📝</span>
                             Buscar por nombre
