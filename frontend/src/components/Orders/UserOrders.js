@@ -113,6 +113,7 @@ const UserOrders = ({ user }) => {
   const [selectedFile, setSelectedFile] = useState({});
   const [imagePreview, setImagePreview] = useState({});
   const [viewingReceipt, setViewingReceipt] = useState(null);
+  const [uploadMessage, setUploadMessage] = useState({ show: false, type: '', text: '' });
   const fileInputRefs = useRef({});
 
   useEffect(() => {
@@ -193,7 +194,8 @@ const UserOrders = ({ user }) => {
   const handleUploadReceipt = async (orderId) => {
     const file = selectedFile[orderId];
     if (!file) {
-      alert('Por favor selecciona un archivo');
+      setUploadMessage({ show: true, type: 'error', text: 'Por favor selecciona un archivo' });
+      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
       return;
     }
 
@@ -212,10 +214,12 @@ const UserOrders = ({ user }) => {
         delete updated[orderId];
         return updated;
       });
-      alert('Comprobante subido correctamente');
+      setUploadMessage({ show: true, type: 'success', text: 'Comprobante subido correctamente' });
+      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
     } catch (err) {
       console.error('Error subiendo comprobante:', err);
-      alert('Error al subir el comprobante. Intenta nuevamente.');
+      setUploadMessage({ show: true, type: 'error', text: 'Error al subir el comprobante. Intenta nuevamente.' });
+      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 5000);
     } finally {
       setUploadingReceipt(prev => ({ ...prev, [orderId]: false }));
     }
@@ -255,6 +259,20 @@ const UserOrders = ({ user }) => {
 
   return (
     <>
+      {/* Notificación de subida de comprobante */}
+      {uploadMessage.show && (
+        <div className={`upload-notification ${uploadMessage.type}`}>
+          <span>{uploadMessage.text}</span>
+          <button
+            className="upload-notification-close"
+            onClick={() => setUploadMessage({ show: false, type: '', text: '' })}
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       {/* Modal para ver comprobante */}
       {viewingReceipt && (
         <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
