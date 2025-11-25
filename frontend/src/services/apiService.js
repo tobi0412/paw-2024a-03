@@ -118,7 +118,11 @@ export const apiService = {
   },
 
   async getDishesByChef(chefId) {
-    const response = await apiClient.get(`/chefs/${chefId}/dishes`);
+    const response = await apiClient.get(`/chefs/${chefId}`, {
+      headers: {
+        'Accept': 'application/vnd.lunchbox.chefs.dishes.v1+json'
+      }
+    });
     return response.data;
   },
 
@@ -141,7 +145,7 @@ export const apiService = {
 
   async updateDishStock(dishId, stock) {
     return await apiClient.patch(
-      `/dishes/stock/${dishId}`,
+      `/dishes/${dishId}`,
       { stock },
       {
         headers: {
@@ -153,7 +157,7 @@ export const apiService = {
 
   async updateDishAvailability(dishId, available) {
     return await apiClient.patch(
-      `/dishes/availability/${dishId}`,
+      `/dishes/${dishId}`,
       { available },
       {
         headers: {
@@ -209,11 +213,19 @@ export const apiService = {
   },
 
   async getChefSales(chefId, status, page = 1, size = 10) {
-    return await apiClient.get(`/chefs/${chefId}/sales?status=${status}&page=${page}&size=${size}`);
+    return await apiClient.get(`/chefs/${chefId}?status=${status}&page=${page}&size=${size}`, {
+      headers: {
+        'Accept': 'application/vnd.lunchbox.chefs.sales.v1+json'
+      }
+    });
   },
 
   async getChefSalesCounts(chefId) {
-    return await apiClient.get(`/chefs/${chefId}/sales/counts`);
+    return await apiClient.get(`/chefs/${chefId}`, {
+      headers: {
+        'Accept': 'application/vnd.lunchbox.chefs.sales.counts.v1+json'
+      }
+    });
   },
 
   // Métodos para barrios (requieren autenticación)
@@ -430,25 +442,28 @@ export const apiService = {
 
   // Método para obtener pedidos del usuario
   async getUserOrders(userId, page = 1, size = 10, noCache = false) {
-    const url = `/users/${userId}/orders?page=${page}&size=${size}`;
-    const config = noCache ? {
+    const url = `/users/${userId}?page=${page}&size=${size}`;
+    const config = {
       headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0'
+        'Accept': 'application/vnd.lunchbox.users.orders.v1+json',
+        ...(noCache ? {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        } : {})
       }
-    } : {};
+    };
     return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
   },
 
   // Método para actualizar el estado de un pedido (solo chef)
   async updateOrderStatus(orderId, status) {
     const response = await apiClient.patch(
-      `/orders/${orderId}/status`,
+      `/orders/${orderId}`,
       { status },
       {
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/vnd.lunchbox.orders.update.status.v1+json'
         }
       }
     );
@@ -461,7 +476,7 @@ export const apiService = {
     formData.append('image', imageFile);
 
     const response = await apiClient.post(
-      `/orders/receipt/${orderId}`,
+      `/orders/${orderId}`,
       formData,
       {
         headers: {

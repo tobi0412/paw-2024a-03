@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.*;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
 @Path("/api/chefs")
 public class ChefResource {
 
-    private static final int CACHE_MAX_AGE = 300; // 5 minutos para listas y detalles
+    private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final ChefService chefService;
     private final OrderService orderService;
@@ -195,8 +196,8 @@ public class ChefResource {
     }
 
     @GET
-    @Path("/{chefId}/dishes")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{chefId}")
+    @Produces(CustomMediaType.APPLICATION_CHEFS_DISHES)
     public Response getChefDishes(@PathParam("chefId") int chefId) {
         User currentUser = SecurityUtils.getCurrentUser(userService);
         if (currentUser == null || currentUser.getId() != chefId) {
@@ -210,7 +211,8 @@ public class ChefResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        List<DishDto> dishes = dishService.getDishByUser(chef, null).stream()
+        // Usar getDishByUserWithoutStatus para mostrar TODOS los platos del chef (incluyendo pausados)
+        List<DishDto> dishes = dishService.getDishByUserWithoutStatus(chef).stream()
                 .map(d -> DishDto.fromDish(uriInfo, d))
                 .collect(Collectors.toList());
 
@@ -220,8 +222,8 @@ public class ChefResource {
 
     // Sales
     @GET
-    @Path("/{chefId}/sales")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{chefId}")
+    @Produces(CustomMediaType.APPLICATION_CHEFS_SALES)
     public Response listByUser(@PathParam("chefId") int chefId,
             @QueryParam("status") int status,
             @QueryParam("page") @DefaultValue("1") int page,
@@ -313,8 +315,8 @@ public class ChefResource {
     }
 
     @GET
-    @Path("/{chefId}/sales/counts")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{chefId}")
+    @Produces(CustomMediaType.APPLICATION_CHEFS_SALES_COUNTS)
     public Response getSalesCounts(@PathParam("chefId") int chefId) {
         User user = SecurityUtils.getCurrentUser(userService);
         if (user == null || user.getId() != chefId) {
@@ -361,8 +363,8 @@ public class ChefResource {
 
     // reviews
     @GET
-    @Path("/{chefId}/reviews")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{chefId}")
+    @Produces(CustomMediaType.APPLICATION_CHEFS_REVIEWS)
     public Response chefRating(@PathParam("chefId") int chefId,
             @QueryParam("orderBy") @DefaultValue("0") int orderBy,
             @QueryParam("page") @DefaultValue("1") int page,

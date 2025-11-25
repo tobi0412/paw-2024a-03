@@ -24,4 +24,4 @@ public class SpaFallbackServlet extends HttpServlet {
             }
         }
     }
-}
+} 

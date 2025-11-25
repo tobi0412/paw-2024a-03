@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.CategoryService;
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CategoryDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,8 @@ import java.util.stream.Collectors;
 @Path("/api/categories")
 @Produces(MediaType.APPLICATION_JSON)
 public class CategoryResource {
+
+    private static final int CACHE_MAX_AGE = 3600; // 1 hora para categorías (cambian raramente)
 
     private final CategoryService categoryService;
     private final ChefService chefService;
@@ -35,21 +38,34 @@ public class CategoryResource {
         System.out.println("Listing categories");
         List<CategoryDto> categories = categoryService.getCategories()
                 .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
-        return Response.ok(categories).build();
+        
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
+        return Response.ok(categories)
+                .cacheControl(cacheControl)
+                .build();
     }
 
     @GET
-    @Path("/quantity")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_CATEGORIES_QUANTITY)
     public Response listQuantity() {
         List<CategoryDto> categories = categoryService.getCategoriesAndCant(null)
                 .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
-        return Response.ok(categories).build();
+        
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
+        return Response.ok(categories)
+                .cacheControl(cacheControl)
+                .build();
     }
 
     @GET
-    @Path("/quantity/{chefId}")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{chefId}")
+    @Produces(CustomMediaType.APPLICATION_CATEGORIES_QUANTITY)
     public Response listQuantityChef(@PathParam("chefId") int chefId) {
         Chef chef = chefService.findChefById(chefId).orElse(null);
         if(chef == null) {
@@ -57,15 +73,28 @@ public class CategoryResource {
         }
         List<CategoryDto> categories = categoryService.getCategoriesAndCantFromChef(chef)
                 .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
-        return Response.ok(categories).build();
+        
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
+        return Response.ok(categories)
+                .cacheControl(cacheControl)
+                .build();
     }
 
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
         return categoryService.getCategory(id)
-                .map(c -> Response.ok(CategoryDto.fromCategory(uriInfo, c)).build())
+                .map(c -> Response.ok(CategoryDto.fromCategory(uriInfo, c))
+                        .cacheControl(cacheControl)
+                        .build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

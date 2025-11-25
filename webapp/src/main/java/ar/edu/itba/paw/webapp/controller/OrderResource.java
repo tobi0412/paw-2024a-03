@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 @Path("/api")
 public class OrderResource {
 
-    private static final int CACHE_MAX_AGE = 30; // 30 segundos para órdenes (cambian frecuentemente)
+    private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
     
     private final OrderService orderService;
     private final UserService userService;
@@ -89,7 +89,7 @@ public class OrderResource {
 
 
    @POST
-   @Path("/orders/payment/{orderId}")
+   @Path("/orders/{orderId}")
    @Consumes(CustomMediaType.APPLICATION_ORDERS_UPLOAD_PAYMENT)
    @Produces(MediaType.APPLICATION_JSON)
    public Response updatePayment(@PathParam("orderId") int orderId,@Valid @NotNull UploadPaymentForm uploadPaymentForm) throws IOException {
@@ -105,7 +105,7 @@ public class OrderResource {
 
     //reviews
     @POST
-    @Path("/orders/review/{orderId}")
+    @Path("/orders/{orderId}")
     @Consumes(CustomMediaType.APPLICATION_ORDERS_RATE)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rateOrder(@PathParam("orderId") int orderId, @Valid @NotNull RatingForm ratingForm) {
@@ -129,7 +129,7 @@ public class OrderResource {
     }
 
     @POST
-    @Path("/orders/receipt/{orderId}")
+    @Path("/orders/{orderId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response uploadPayment(@PathParam("orderId") int orderId,
@@ -157,17 +157,9 @@ public class OrderResource {
     }
 
 
-    //todo: check si esto esta bien
-    @GET
-    @Path("/sales/{saleId}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getSaleById(@PathParam("saleId") int saleId, @Context Request request) {
-        return getOrderById(saleId, request);
-    }
-
     @PATCH
-    @Path("/orders/{orderId}/status")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Path("/orders/{orderId}")
+    @Consumes(CustomMediaType.APPLICATION_ORDERS_UPDATE_STATUS)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateOrderStatus(@PathParam("orderId") int orderId, UpdateStatusRequest request) {
         User user = SecurityUtils.getCurrentUser(userService);

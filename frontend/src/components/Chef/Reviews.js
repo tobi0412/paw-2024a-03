@@ -28,7 +28,10 @@ const Reviews = ({ chefId, chefName, onClose }) => {
       
       const response = await apiService.request({
         method: 'GET',
-        url: `/chefs/${chefId}/reviews?orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`
+        url: `/chefs/${chefId}?orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`,
+        headers: {
+          'Accept': 'application/vnd.lunchbox.chefs.reviews.v1+json'
+        }
       });
 
       // El backend devuelve un array directamente

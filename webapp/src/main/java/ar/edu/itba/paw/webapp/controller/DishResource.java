@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 public class DishResource {
 
     private static final Logger log = LoggerFactory.getLogger(DishResource.class);
-    private static final int CACHE_MAX_AGE = 300; // 5 minutos para listas y detalles
+    private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final DishService dishService;
     private final CategoryService categoryService;
@@ -359,7 +359,7 @@ public class DishResource {
     }
 
     @PATCH
-    @Path("/stock/{id}")
+    @Path("/{id}")
     @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_STOCK)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateDishStock(@PathParam("id") int dishId, @Valid @NotNull StockUpdateForm stockForm) {
@@ -391,7 +391,7 @@ public class DishResource {
     }
 
     @PATCH
-    @Path("/availability/{id}")
+    @Path("/{id}")
     @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_AVAILABILITY)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateDishAvailability(@PathParam("id") int dishId, @Valid @NotNull AvailabilityUpdateForm availabilityForm) {

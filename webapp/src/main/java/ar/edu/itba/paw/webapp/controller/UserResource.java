@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.OrderDetailsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
 @Path("/api/users")
 public class UserResource {
 
-    private static final int CACHE_MAX_AGE = 180; // 3 minutos para datos de usuario
+    private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     public static class EditUserRequest {
         private String firstName;
@@ -217,8 +218,8 @@ public class UserResource {
 
     // orders
     @GET
-    @Path("/{userId}/orders")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{userId}")
+    @Produces(CustomMediaType.APPLICATION_USERS_ORDERS)
     public Response listByUser(@PathParam("userId") int userId,
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") final int size,

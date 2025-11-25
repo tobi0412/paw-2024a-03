@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.NeighborhoodDto;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,8 @@ import java.util.stream.Collectors;
 @Path("/api/neighborhoods")
 @Produces(MediaType.APPLICATION_JSON)
 public class NeighborhoodResource {
+
+    private static final int CACHE_MAX_AGE = 3600; // 1 hora para neighborhoods (cambian raramente)
 
     private final NeighborhoodService neighborhoodService;
     private final ChefService chefService;
@@ -34,22 +37,33 @@ public class NeighborhoodResource {
     public Response list() {
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoods()
                 .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
+        
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(neighborhoods) {});
-        return r.build();
+        return r.cacheControl(cacheControl).build();
     }
 
     @GET
-    @Path("/quantity")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_NEIGHBORHOODS_QUANTITY)
     public Response listQuantity() {
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(null)
                 .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
-        return Response.ok(neighborhoods).build();
+        
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
+        return Response.ok(neighborhoods)
+                .cacheControl(cacheControl)
+                .build();
     }
 
     @GET
-    @Path("/quantity/{chefId}")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Path("/{chefId}")
+    @Produces(CustomMediaType.APPLICATION_NEIGHBORHOODS_QUANTITY)
     public Response listQuantityChef(@PathParam("chefId") int chefId) {
         Chef chef = chefService.findChefById(chefId).orElse(null);
         if(chef == null) {
@@ -57,15 +71,28 @@ public class NeighborhoodResource {
         }
         List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCantChef(chef)
                 .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
-        return Response.ok(neighborhoods).build();
+        
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
+        return Response.ok(neighborhoods)
+                .cacheControl(cacheControl)
+                .build();
     }
 
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id) {
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(CACHE_MAX_AGE);
+        cacheControl.setPrivate(false);
+        
         return neighborhoodService.getNeighborhood(id)
-                .map(n -> Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n)).build())
+                .map(n -> Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n))
+                        .cacheControl(cacheControl)
+                        .build())
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }
