@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.EmailService;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.OrderDetailsService;
+import ar.edu.itba.paw.interfaces.PasswordResetTokenService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.PasswordResetToken;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
@@ -23,6 +26,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Component
@@ -65,21 +69,53 @@ public class UserResource {
         }
     }
 
+    public static class PasswordResetRequest {
+        public String token;
+        public String password;
+        public String repeatPassword;
+
+        public PasswordResetRequest() {
+            // Constructor por defecto necesario para deserialización JSON
+        }
+    }
+
+    public static class PasswordResetTokenRequest {
+        public String email;
+
+        public PasswordResetTokenRequest() {
+            // Constructor por defecto necesario para deserialización JSON
+        }
+    }
+
+    public static class TokenValidationResponse {
+        public int userId;
+        public boolean valid;
+
+        public TokenValidationResponse(int userId, boolean valid) {
+            this.userId = userId;
+            this.valid = valid;
+        }
+    }
+
     private final UserService userService;
     private final OrderService orderService;
     private final OrderDetailsService orderDetailsService;
     private final ChefService chefService;
+    private final PasswordResetTokenService passwordResetTokenService;
+    private final EmailService emailService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
     public UserResource(UserService userService, OrderService orderService, OrderDetailsService orderDetailsService,
-            ChefService chefService) {
+            ChefService chefService, PasswordResetTokenService passwordResetTokenService, EmailService emailService) {
         this.userService = userService;
         this.orderService = orderService;
         this.orderDetailsService = orderDetailsService;
         this.chefService = chefService;
+        this.passwordResetTokenService = passwordResetTokenService;
+        this.emailService = emailService;
     }
 
     // @GET
@@ -170,6 +206,63 @@ public class UserResource {
         }
     }
 
+    // PATCH /api/users/{userId} - Resetear contraseña usando token
+    @PATCH
+    @Path("/{userId}")
+    @Consumes(CustomMediaType.APPLICATION_USERS_PASSWORD_RESET)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response resetPassword(@PathParam("userId") int userId, PasswordResetRequest req) {
+        if (req == null || req.token == null || req.password == null || req.repeatPassword == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Missing required fields: token, password, repeatPassword\"}")
+                    .build();
+        }
+
+        if (!req.password.equals(req.repeatPassword)) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Passwords do not match\"}")
+                    .build();
+        }
+
+        // Validar token
+        if (!passwordResetTokenService.isValidToken(req.token)) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid or expired token\"}")
+                    .build();
+        }
+
+        // Obtener el token y verificar que pertenece al usuario
+        java.util.Optional<PasswordResetToken> tokenOpt = passwordResetTokenService.findByToken(req.token);
+        if (tokenOpt.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid token\"}")
+                    .build();
+        }
+
+        PasswordResetToken token = tokenOpt.get();
+        if (token.getUser().getId() != userId) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Token does not belong to this user\"}")
+                    .build();
+        }
+
+        // Cambiar la contraseña
+        try {
+            User user = token.getUser();
+            userService.changePassword(user.getEmail(), req.password);
+            passwordResetTokenService.deleteToken(req.token);
+            
+            return Response.ok()
+                    .entity("{\"message\": \"Password reset successfully\"}")
+                    .build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Error resetting password: " + e.getMessage() + "\"}")
+                    .build();
+        }
+    }
+
+    // POST /api/users - Crear nuevo usuario (registro)
     @POST
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -214,6 +307,59 @@ public class UserResource {
                     .entity("Error creating user: " + e.getMessage())
                     .build();
         }
+    }
+
+    // POST /api/users - Solicitar reset de contraseña (forgot password)
+    @POST
+    @Path("/")
+    @Consumes(CustomMediaType.APPLICATION_USERS_PASSWORD_RESET_REQUEST)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response requestPasswordReset(PasswordResetTokenRequest req) {
+        if (req == null || req.email == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Email is required\"}")
+                    .build();
+        }
+
+        java.util.Optional<User> user = userService.findByMail(req.email);
+        if (user.isPresent()) {
+            PasswordResetToken token = passwordResetTokenService.createToken(user.get());
+            emailService.sendPasswordResetEmail(user.get().getEmail(), token.getToken(), Locale.getDefault());
+        }
+
+        // Always return OK to prevent email enumeration
+        return Response.ok()
+                .entity("{\"message\": \"If the email exists, a reset link will be sent\"}")
+                .build();
+    }
+
+    // GET /api/users?token=xxx - Validar token y obtener userId
+    @GET
+    @Path("/")
+    @Produces(CustomMediaType.APPLICATION_USERS_TOKEN_VALIDATION)
+    public Response validatePasswordResetToken(@QueryParam("token") String token) {
+        if (token == null || token.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Token is required\", \"valid\": false}")
+                    .build();
+        }
+
+        if (!passwordResetTokenService.isValidToken(token)) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid or expired token\", \"valid\": false}")
+                    .build();
+        }
+
+        java.util.Optional<PasswordResetToken> passwordResetToken = passwordResetTokenService.findByToken(token);
+        if (passwordResetToken.isPresent()) {
+            int userId = passwordResetToken.get().getUser().getId();
+            TokenValidationResponse response = new TokenValidationResponse(userId, true);
+            return Response.ok(response).build();
+        }
+
+        return Response.status(Response.Status.BAD_REQUEST)
+                .entity("{\"error\": \"Invalid token\", \"valid\": false}")
+                .build();
     }
 
     // orders

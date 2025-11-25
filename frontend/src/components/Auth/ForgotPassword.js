@@ -17,8 +17,11 @@ const ForgotPassword = () => {
         try {
             await apiService.request({
                 method: 'POST',
-                url: '/auth/forgot-password',
-                data: { email }
+                url: '/users/',
+                data: { email },
+                headers: {
+                    'Content-Type': 'application/vnd.lunchbox.users.password.reset.request.v1+json'
+                }
             });
             setMessage('Recibirás un correo con instrucciones para restablecer tu contraseña.');
         } catch (err) {

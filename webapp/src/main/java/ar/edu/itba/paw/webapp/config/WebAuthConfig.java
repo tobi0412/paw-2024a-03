@@ -129,9 +129,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/users/{userId}/orders").access("@accessValidator.userBelongs(#userId)") // ver órdenes del usuario
                 // Rutas con userId
                 .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)") // editar usuario
+                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").permitAll() // reset password con token (validado en el controller)
                 .antMatchers(HttpMethod.GET, "/api/users/{userId}").authenticated() // ver usuario específico
-                // Rutas sin parámetros
-                .antMatchers(HttpMethod.POST, "/api/users/").permitAll() // registro de usuario
+                // Rutas sin parámetros - POST y GET con diferentes mime types
+                .antMatchers(HttpMethod.POST, "/api/users/").permitAll() // registro de usuario + solicitar password reset (diferenciado por mime type)
+                .antMatchers(HttpMethod.GET, "/api/users/").permitAll() // validar token de reset (diferenciado por mime type y query param)
                 
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())

@@ -6,6 +6,7 @@ const ResetPassword = () => {
     const [password, setPassword] = useState('');
     const [repeatPassword, setRepeatPassword] = useState('');
     const [token, setToken] = useState('');
+    const [userId, setUserId] = useState(null);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -27,11 +28,22 @@ const ResetPassword = () => {
             setToken(tokenParam);
 
             try {
-                await apiService.request({
+                const response = await apiService.request({
                     method: 'GET',
-                    url: `/auth/validate-token?token=${tokenParam}`
+                    url: `/users/?token=${tokenParam}`,
+                    headers: {
+                        'Accept': 'application/vnd.lunchbox.users.token.validation.v1+json'
+                    }
                 });
-                setIsTokenValid(true);
+                
+                // El endpoint ahora devuelve { userId, valid }
+                if (response.data && response.data.valid && response.data.userId) {
+                    setUserId(response.data.userId);
+                    setIsTokenValid(true);
+                } else {
+                    setError('El enlace de recuperación es inválido o ha expirado.');
+                    setIsTokenValid(false);
+                }
             } catch (err) {
                 setError('El enlace de recuperación es inválido o ha expirado.');
                 setIsTokenValid(false);
@@ -55,17 +67,21 @@ const ResetPassword = () => {
         setMessage('');
 
         try {
+            // Usar PATCH con el mime type específico para resetear la contraseña
             await apiService.request({
-                method: 'POST',
-                url: '/auth/reset-password',
-                data: { token, password, repeatPassword }
+                method: 'PATCH',
+                url: `/users/${userId}`,
+                data: { token, password, repeatPassword },
+                headers: {
+                    'Content-Type': 'application/vnd.lunchbox.users.password.reset.v1+json'
+                }
             });
             setMessage('Contraseña restablecida con éxito. Redirigiendo al login...');
             setTimeout(() => {
                 window.location.hash = '#/login';
             }, 3000);
         } catch (err) {
-            setError(err.response?.data || 'Ocurrió un error. Por favor intenta nuevamente.');
+            setError(err.response?.data?.error || err.response?.data || 'Ocurrió un error. Por favor intenta nuevamente.');
         } finally {
             setLoading(false);
         }

@@ -22,6 +22,9 @@ public class CustomMediaType {
 
     //USERS
     public static final String APPLICATION_USERS_ORDERS = "application/vnd.lunchbox.users.orders.v1+json";
+    public static final String APPLICATION_USERS_PASSWORD_RESET_REQUEST = "application/vnd.lunchbox.users.password.reset.request.v1+json";
+    public static final String APPLICATION_USERS_PASSWORD_RESET = "application/vnd.lunchbox.users.password.reset.v1+json";
+    public static final String APPLICATION_USERS_TOKEN_VALIDATION = "application/vnd.lunchbox.users.token.validation.v1+json";
 
     //ORDERS
     public static final String APPLICATION_ORDERS_RATE = "application/vnd.lunchbox.orders.rate.v1+json";
