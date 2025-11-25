@@ -44,6 +44,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 handleBasicAuth(authHeader, response);
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
+                // Retornar 401 cuando las credenciales Basic Auth son inválidas
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"error\": \"Invalid credentials\"}");
+                return;
             }
         }
 

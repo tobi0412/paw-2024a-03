@@ -176,6 +176,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 "authorization",
                 "access-token",
                 "refresh-token",
+                "x-user-id",
+                "X-User-Id",
                 "link",
                 "Content-Disposition",
                 "Content-Language",
