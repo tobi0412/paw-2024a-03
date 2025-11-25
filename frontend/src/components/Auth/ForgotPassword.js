@@ -20,7 +20,7 @@ const ForgotPassword = () => {
                 url: '/auth/forgot-password',
                 data: { email }
             });
-            setMessage('Si el email existe, recibirás un correo con instrucciones para restablecer tu contraseña.');
+            setMessage('Recibirás un correo con instrucciones para restablecer tu contraseña.');
         } catch (err) {
             setError('Ocurrió un error. Por favor intenta nuevamente.');
         } finally {

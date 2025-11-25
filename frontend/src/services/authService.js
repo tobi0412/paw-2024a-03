@@ -261,7 +261,7 @@ class AuthService {
                 throw new Error('Error al obtener información del usuario');
               }
             } else {
-              throw new Error('No se pudo obtener el ID del usuario');
+              throw new Error('Credenciales inválidas');
             }
           }
         }
