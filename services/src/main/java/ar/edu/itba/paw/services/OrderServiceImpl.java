@@ -126,14 +126,38 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = false)
     @Override
     public void rejectPayment(int idOrder, String baseUrl,Locale locale){
+        // Obtener el pedido antes de actualizar para verificar si ya tenía stock restado
+        Order order = this.getOrderById(idOrder).orElse(null);
+        if (order == null) {
+            return;
+        }
+        
+        OrderStatus oldStatus = order.getStatus();
+        
+        // Actualizar el estado
         orderDao.rejectPayment(idOrder);
+        
+        // Si el pedido ya estaba confirmado (estado posterior a PENDING_CONFIRMATION),
+        // devolver el stock ya que se estaba esperando el comprobante
+        if (oldStatus != OrderStatus.PENDING_CONFIRMATION) {
+            List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
+            for (OrderDetails od : list) {
+                dishService.increaseStock(od.getDish().getId(), od.getQuantity());
+            }
+        }
+        
+        // Obtener los detalles para el email
         List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
         List<String> detailsList= new ArrayList<>();
         for(OrderDetails od : list){
             detailsList.add(od.toString());
         }
-        Order order = this.getOrderById(idOrder).orElse(null);
-        emailService.sendUserRejectedPaymentEmail(order.getUser().getEmail(),locale,order.getChef(),order.getUser(),baseUrl,detailsList,idOrder,order.getPaymentMethod());
+        
+        // Obtener el pedido actualizado
+        order = this.getOrderById(idOrder).orElse(null);
+        if (order != null) {
+            emailService.sendUserRejectedPaymentEmail(order.getUser().getEmail(),locale,order.getChef(),order.getUser(),baseUrl,detailsList,idOrder,order.getPaymentMethod());
+        }
     }
 
     @Transactional(readOnly = true)
@@ -225,17 +249,40 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(idOrder)
                 .addArgument(newStatus)
                 .log();
-        orderDao.updatePaymentStatus(idOrder, newStatus);
-        Order order = this.getOrderById(idOrder).orElse(null);
         
-        // Si se rechaza, devolver el stock
-        if(newStatus == OrderStatus.REJECTED){
-            List<OrderDetails> list= orderDetailsService.getOrderDetails(idOrder);
-            for(OrderDetails od : list){
-                dishService.increaseStock(od.getDish().getId(),od.getQuantity());
+        // Obtener el pedido antes de actualizar para conocer el estado anterior
+        Order order = this.getOrderById(idOrder).orElse(null);
+        if (order == null) {
+            return;
+        }
+        
+        OrderStatus oldStatus = order.getStatus();
+        
+        // Si se está aceptando el pedido (pasando de PENDING_CONFIRMATION a PENDING_PAYMENT o PAYMENT_MADE),
+        // restar el stock de cada plato
+        if (oldStatus == OrderStatus.PENDING_CONFIRMATION && 
+            (newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.PAYMENT_MADE)) {
+            List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
+            for (OrderDetails od : list) {
+                dishService.decreaseStock(od.getDish().getId(), od.getQuantity());
+            }
+        }
+        
+        // Actualizar el estado
+        orderDao.updatePaymentStatus(idOrder, newStatus);
+        
+        // Si se rechaza o cancela, devolver el stock solo si el pedido ya estaba confirmado
+        // (es decir, si el estado anterior era posterior a PENDING_CONFIRMATION)
+        if (newStatus == OrderStatus.REJECTED && oldStatus != OrderStatus.PENDING_CONFIRMATION) {
+            List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
+            for (OrderDetails od : list) {
+                dishService.increaseStock(od.getDish().getId(), od.getQuantity());
             }
         }
 
+        // Actualizar la referencia del order después de cambiar el estado
+        order = this.getOrderById(idOrder).orElse(null);
+        
         if(order != null) {
             List<OrderDetails> list = orderDetailsService.getOrderDetails(order.getIdOrder());
             List<String> detailsList= new ArrayList<>();
