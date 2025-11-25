@@ -391,10 +391,6 @@
   "chefPanel": {
     "title": "Panel de Chef",
     "welcome": "Hola {{name}}, gestioná tus platos y pedidos desde un solo lugar.",
-    "tabs": {
-      "dishes": "Mis platos",
-      "sales": "Mis ventas"
-    },
     "table": {
       "dish": "Plato",
       "categoryAndStep": "Categoría y etapa",
@@ -482,14 +478,20 @@
     "needsRegistration": "Necesitás completar el registro de chef para acceder a estas herramientas.",
     "registerAsChef": "Registrarme como chef",
     "tabs": {
-      "myDishes": "Mis platos",
-      "createDish": "Crear plato",
-      "mySales": "Mis ventas"
+      "dishes": "Mis platos",
+      "sales": "Mis ventas"
     },
     "dishes": {
       "title": "Mis platos",
+      "create":"Crear plato",
+      "update":"Actualizar stock",
+      "published":"Publicado",
+      "paused":"Pausado",
+      "pause":"Pausar",
+      "publish":"Publicar plato",
       "subtitle": "Gestioná el stock y la disponibilidad de todas tus preparaciones.",
       "createNew": "Crear nuevo plato",
+      "myDishes": "Mis platos",
       "metrics": {
         "totalDishes": "Platos totales",
         "active": "Activos",

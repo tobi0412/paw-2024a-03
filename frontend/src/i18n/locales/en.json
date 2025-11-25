@@ -482,13 +482,19 @@
     "needsRegistration": "You need to complete chef registration to access these tools.",
     "registerAsChef": "Register as chef",
     "tabs": {
-      "myDishes": "My dishes",
-      "createDish": "Create dish",
-      "mySales": "My sales"
+      "dishes": "My dishes",
+      "sales": "My sales"
     },
     "dishes": {
       "title": "My dishes",
+      "create":"Create dish",
+      "update":"Update stock",
+      "published":"Published",
+      "paused":"Paused",
+      "pause":"Pause",
+      "publish":"Publish dish",
       "subtitle": "Manage the stock and availability of all your preparations.",
+      "myDishes": "My dishes",
       "createNew": "Create new dish",
       "metrics": {
         "totalDishes": "Total dishes",
