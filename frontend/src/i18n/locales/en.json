@@ -282,7 +282,18 @@
     "cancelling": "Cancelling...",
     "loadingError": "Failed to load orders. Please try again.",
     "cancelSuccess": "Order cancelled successfully",
-    "cancelError": "Failed to cancel order"
+    "cancelError": "Failed to cancel order",
+    "rateOrder": "Rate order",
+    "leaveReview": "Leave review",
+    "alreadyRated": "You already rated this order",
+    "rating": "Rating",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "Write your opinion about the order...",
+    "submitReview": "Submit review",
+    "submittingReview": "Submitting...",
+    "reviewSuccess": "Review submitted successfully!",
+    "reviewError": "Error submitting review. Please try again.",
+    "ratingRequired": "Please select a rating"
   },
   "profile": {
     "title": "My Profile",

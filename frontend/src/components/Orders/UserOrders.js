@@ -110,6 +110,10 @@ const UserOrders = ({ user }) => {
   const [imagePreview, setImagePreview] = useState({});
   const [viewingReceipt, setViewingReceipt] = useState(null);
   const [uploadMessage, setUploadMessage] = useState({ show: false, type: '', text: '' });
+  const [reviewModal, setReviewModal] = useState({ open: false, orderId: null, chefName: '' });
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
   const fileInputRefs = useRef({});
   
   const statusMap = {
@@ -294,6 +298,103 @@ const UserOrders = ({ user }) => {
             </div>
             <div className="receipt-modal-body">
               <img src={viewingReceipt} alt="Comprobante de pago" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal para dejar review */}
+      {reviewModal.open && (
+        <div className="review-modal-overlay" onClick={() => !submittingReview && setReviewModal({ open: false, orderId: null, chefName: '' })}>
+          <div className="review-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="review-modal-header">
+              <h3>{t('orders.leaveReview')}</h3>
+              <button
+                className="review-modal-close"
+                onClick={() => !submittingReview && setReviewModal({ open: false, orderId: null, chefName: '' })}
+                aria-label="Cerrar"
+                disabled={submittingReview}
+              >
+                ×
+              </button>
+            </div>
+            <div className="review-modal-body">
+              <p className="review-modal-subtitle">
+                {t('orders.rating')} {reviewModal.chefName && `- ${reviewModal.chefName}`}
+              </p>
+              
+              <div className="review-rating-stars">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    className={`star-button ${reviewRating >= star ? 'active' : ''}`}
+                    onClick={() => setReviewRating(star)}
+                    disabled={submittingReview}
+                    aria-label={`${star} estrella${star !== 1 ? 's' : ''}`}
+                  >
+                    ⭐
+                  </button>
+                ))}
+                {reviewRating > 0 && (
+                  <span className="rating-value">{reviewRating}/5</span>
+                )}
+              </div>
+
+              <div className="review-comment-field">
+                <label htmlFor="review-comment">{t('orders.comment')}</label>
+                <textarea
+                  id="review-comment"
+                  className="review-comment-textarea"
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder={t('orders.commentPlaceholder')}
+                  rows="4"
+                  disabled={submittingReview}
+                />
+              </div>
+
+              <div className="review-modal-actions">
+                <button
+                  type="button"
+                  className="review-submit-button"
+                  onClick={async () => {
+                    if (reviewRating === 0) {
+                      alert(t('orders.ratingRequired'));
+                      return;
+                    }
+                    
+                    setSubmittingReview(true);
+                    try {
+                      await apiService.rateOrder(reviewModal.orderId, reviewRating, reviewComment);
+                      setReviewModal({ open: false, orderId: null, chefName: '' });
+                      setReviewRating(0);
+                      setReviewComment('');
+                      setUploadMessage({ show: true, type: 'success', text: t('orders.reviewSuccess') });
+                      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
+                      // Recargar los pedidos para actualizar el estado
+                      await fetchOrdersWithoutCache();
+                    } catch (err) {
+                      console.error('Error submitting review:', err);
+                      setUploadMessage({ show: true, type: 'error', text: t('orders.reviewError') });
+                      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 5000);
+                    } finally {
+                      setSubmittingReview(false);
+                    }
+                  }}
+                  disabled={submittingReview || reviewRating === 0}
+                >
+                  {submittingReview ? t('orders.submittingReview') : t('orders.submitReview')}
+                </button>
+                <button
+                  type="button"
+                  className="review-cancel-button"
+                  onClick={() => setReviewModal({ open: false, orderId: null, chefName: '' })}
+                  disabled={submittingReview}
+                >
+                  {t('orders.cancel')}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -500,6 +601,42 @@ const UserOrders = ({ user }) => {
                       )}
                     </div>
                   )}
+                  
+                  {/* Botón para dejar review - solo para órdenes completadas y no calificadas */}
+                  {(() => {
+                    const orderStatus = typeof order.status === 'string' 
+                      ? order.status 
+                      : order.status?.name || String(order.status || '');
+                    const canRate = (orderStatus === 'READY_FOR_PICKUP' || orderStatus === 'DELIVERED') && !order.rated;
+                    
+                    if (!canRate) return null;
+                    
+                    const chefName = order.chefName || order.chefInfo?.firstName || order.chef?.firstName || t('orders.chef');
+                    
+                    return (
+                      <div className="user-order-review-section">
+                        {order.rated ? (
+                          <span className="rated-badge">✅ {t('orders.alreadyRated')}</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="rate-order-button"
+                            onClick={() => {
+                              setReviewModal({ 
+                                open: true, 
+                                orderId: order.id || order.idOrder,
+                                chefName: chefName
+                              });
+                              setReviewRating(0);
+                              setReviewComment('');
+                            }}
+                          >
+                            ⭐ {t('orders.leaveReview')}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             ))}

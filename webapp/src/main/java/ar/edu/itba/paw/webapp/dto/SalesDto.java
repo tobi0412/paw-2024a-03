@@ -47,10 +47,14 @@ public class SalesDto {
         }
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/sales").path(String.valueOf(dto.id)).build();
-        dto.chef = uriInfo.getBaseUriBuilder()
-                .path("api/chef").path(String.valueOf(s.getChef().getId())).build();
-        dto.user = uriInfo.getBaseUriBuilder()
-                .path("api/user").path(String.valueOf(s.getUser().getId())).build();
+        if (s.getChef() != null) {
+            dto.chef = uriInfo.getBaseUriBuilder()
+                    .path("api/chef").path(String.valueOf(s.getChef().getId())).build();
+        }
+        if (s.getUser() != null) {
+            dto.user = uriInfo.getBaseUriBuilder()
+                    .path("api/user").path(String.valueOf(s.getUser().getId())).build();
+        }
         return dto;
     }
 

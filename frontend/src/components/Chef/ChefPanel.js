@@ -1139,7 +1139,7 @@ const ChefPanel = ({ user, onBack }) => {
         </div>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <div className="sales-summary">
-            <span>{t('chefPanel.sales.totalOrders')}: {salesPagination.totalCount}</span>
+            <span>{t('chefPanel.sales.totalOrders', { count: salesPagination.totalCount })}</span>
             <span>
               {t('common.page')} {salesPage} {t('common.of')} {salesPagination.totalPages}
             </span>

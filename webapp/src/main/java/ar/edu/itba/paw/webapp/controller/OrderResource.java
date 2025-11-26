@@ -11,7 +11,6 @@ import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.dto.OrderDetailsDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
-import ar.edu.itba.paw.webapp.form.RatingForm;
 import ar.edu.itba.paw.webapp.form.UploadPaymentForm;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
@@ -42,14 +41,12 @@ public class OrderResource {
     
     private final OrderService orderService;
     private final UserService userService;
-    private final ChefService chefService;
     private final OrderDetailsService orderDetailsService;
 
     @Autowired
-    public OrderResource(OrderService orderService, UserService userService, ChefService chefService, OrderDetailsService orderDetailsService) {
+    public OrderResource(OrderService orderService, UserService userService, OrderDetailsService orderDetailsService) {
         this.orderService = orderService;
         this.userService = userService;
-        this.chefService = chefService;
         this.orderDetailsService = orderDetailsService;
     }
 
@@ -101,32 +98,6 @@ public class OrderResource {
        orderService.uploadPaymentReceipt(orderId, uploadPaymentForm.getImage(),null, null);
        return Response.noContent().build();
    }
-
-
-    //reviews
-    @POST
-    @Path("/orders/{orderId}")
-    @Consumes(CustomMediaType.APPLICATION_ORDERS_RATE)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response rateOrder(@PathParam("orderId") int orderId, @Valid @NotNull RatingForm ratingForm) {
-        if(ratingForm.getRating() < 1 || ratingForm.getRating() > 5) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Rate must be between 1 and 5").build();
-        }
-
-        User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
-        }
-
-
-        Order order = orderService.getOrderById(orderId).orElse(null);
-        if(order == null) return Response.status(Response.Status.NOT_FOUND).build();
-
-        chefService.rateChef(order.getChef(),ratingForm.getRating(), ratingForm.getComment(), user);
-        orderService.setRated(order);
-
-        return Response.noContent().build();
-    }
 
     @POST
     @Path("/orders/{orderId}")

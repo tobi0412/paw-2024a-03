@@ -508,6 +508,23 @@ export const apiService = {
     return response.data;
   },
 
+  // Método para calificar una orden (dejar review)
+  async rateOrder(orderId, rating, comment) {
+    const response = await apiClient.post(
+      `/reviews/orders/${orderId}`,
+      {
+        rating: rating,
+        comment: comment || ''
+      },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.lunchbox.orders.rate.v1+json'
+        }
+      }
+    );
+    return response.data;
+  },
+
   // Método genérico para peticiones personalizadas
   async request(config) {
     return await apiClient(config);

@@ -282,7 +282,18 @@
     "cancelling": "Cancelando...",
     "loadingError": "Error al cargar los pedidos. Intenta nuevamente.",
     "cancelSuccess": "Pedido cancelado exitosamente",
-    "cancelError": "Error al cancelar el pedido"
+    "cancelError": "Error al cancelar el pedido",
+    "rateOrder": "Calificar pedido",
+    "leaveReview": "Dejar reseña",
+    "alreadyRated": "Ya calificaste este pedido",
+    "rating": "Calificación",
+    "comment": "Comentario (opcional)",
+    "commentPlaceholder": "Escribe tu opinión sobre el pedido...",
+    "submitReview": "Enviar reseña",
+    "submittingReview": "Enviando...",
+    "reviewSuccess": "¡Reseña enviada exitosamente!",
+    "reviewError": "Error al enviar la reseña. Intenta nuevamente.",
+    "ratingRequired": "Por favor selecciona una calificación"
   },
   "profile": {
     "title": "Mi Perfil",
