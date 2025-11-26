@@ -345,11 +345,21 @@
   "chefDetail": {
     "viewReviews": "Ver reseñas",
     "share": "Compartir chef",
+    "urlCopied": "¡URL copiada al portapapeles!",
     "allCategories": "Todas",
+    "showing": "Mostrando",
     "steps": {
       "starters": "Entradas",
       "mains": "Platos Principales",
       "desserts": "Postres"
+    },
+    "noDishes": {
+      "entrada": "No hay entradas disponibles",
+      "principal": "No hay platos principales disponibles",
+      "postre": "No hay postres disponibles",
+      "entradaWithCategory": "No hay platos de {{category}} en entradas",
+      "principalWithCategory": "No hay platos de {{category}} en platos principales",
+      "postreWithCategory": "No hay platos de {{category}} en postres"
     }
   },
   "reviews": {
@@ -415,6 +425,10 @@
     },
     "dishForm": {
       "name": "Nombre del plato",
+      "price": "Precio",
+      "description": "Descripción",
+      "image": "Imagen (opcional)",
+      "imageHint": "Recomendado: JPG o PNG, máximo 2MB.",
       "step": "Etapa del menú",
       "category": "Categoría",
       "status": "Estado",
@@ -438,22 +452,6 @@
         "priceRequired": "Ingresa un precio mayor a 0",
         "stockInvalid": "El stock no puede ser negativo"
       }
-    },
-    "dishes": {
-      "myDishes": "Mis platos",
-      "subtitle": "Gestioná el stock y la disponibilidad de todas tus preparaciones.",
-      "create": "Crear plato",
-      "createNew": "Crear nuevo plato",
-      "createSubtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
-      "createSuccess": "Plato creado correctamente. Ya aparece en tu listado.",
-      "updateStockError": "No pudimos actualizar el stock. Intenta nuevamente.",
-      "filterHint": "Filtra por nombre o descripción",
-      "update": "Actualizar",
-      "saving": "Guardando...",
-      "published": "Publicado",
-      "paused": "Pausado",
-      "pause": "Pausar",
-      "publish": "Publicar plato"
     },
     "sales": {
       "subtitle": "Seguimiento en tiempo real de tus pedidos y su estado.",
@@ -500,6 +498,11 @@
       "publish":"Publicar plato",
       "subtitle": "Gestioná el stock y la disponibilidad de todas tus preparaciones.",
       "createNew": "Crear nuevo plato",
+      "createSubtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
+      "backToList": "Volver al listado",
+      "createSuccess": "Plato creado correctamente. Ya aparece en tu listado.",
+      "saving": "Guardando...",
+      "filterHint": "Filtra por nombre o descripción",
       "myDishes": "Mis platos",
       "metrics": {
         "totalDishes": "Platos totales",
@@ -630,6 +633,26 @@
   "paymentMethods": {
     "cash": "Efectivo",
     "transfer": "Transferencia"
+  },
+  "categories": {
+    "Carne": "Carne",
+    "Milanesas": "Milanesas",
+    "Sandwich": "Sandwich",
+    "Pastas": "Pastas",
+    "Pizza": "Pizza",
+    "Sushi": "Sushi",
+    "Tarta": "Tarta",
+    "Empanadas": "Empanadas",
+    "Carnes": "Carnes",
+    "Ensaladas": "Ensaladas",
+    "Pescados": "Pescados",
+    "Sopas": "Sopas",
+    "Pollo": "Pollo",
+    "Vegetariano": "Vegetariano",
+    "Celíaco": "Celíaco",
+    "Mexicana": "Mexicana",
+    "Asiática": "Asiática",
+    "Otros": "Otros"
   }
 }
 

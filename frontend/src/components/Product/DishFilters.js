@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
+import { translateCategory } from '../../utils/categoryUtils';
 
 const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
   const { t } = useTranslation();
@@ -174,7 +175,18 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
                 type="number"
                 className="filter-input price-input"
                 value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === '' || parseInt(value) >= 0) {
+                    setMinPrice(value);
+                  }
+                }}
+                onBlur={(e) => {
+                  const value = parseInt(e.target.value);
+                  if (isNaN(value) || value < 0) {
+                    setMinPrice('');
+                  }
+                }}
                 min="0"
               />
               <span className="price-separator">-</span>
@@ -182,7 +194,18 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
                 type="number"
                 className="filter-input price-input"
                 value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === '' || parseInt(value) >= 0) {
+                    setMaxPrice(value);
+                  }
+                }}
+                onBlur={(e) => {
+                  const value = parseInt(e.target.value);
+                  if (isNaN(value) || value < 0) {
+                    setMaxPrice('');
+                  }
+                }}
                 min="0"
               />
             </div>
@@ -208,7 +231,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
                       checked={selectedCategories.includes(category.id)}
                       onChange={() => handleCategoryToggle(category.id)}
                     />
-                    <span>{fixEncoding(category.name)}</span>
+                    <span>{translateCategory(fixEncoding(category.name), t)}</span>
                   </label>
                 ))}
               </div>

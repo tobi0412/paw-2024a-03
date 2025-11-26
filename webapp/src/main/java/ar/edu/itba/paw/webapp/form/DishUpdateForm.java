@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.form;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 import javax.validation.constraints.Size;
 
 public class DishUpdateForm {
@@ -14,7 +15,6 @@ public class DishUpdateForm {
     private String description;
     
     @NotNull(message = "Price is required")
-    @Min(value = 0, message = "Price cannot be negative")
     private Double price;
     
     @NotNull(message = "Stock is required")

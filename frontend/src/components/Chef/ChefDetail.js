@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
+import { translateCategory } from '../../utils/categoryUtils';
 
 const ChefDetail = ({
   selectedChef,
@@ -211,7 +212,7 @@ const ChefDetail = ({
                     className={`category-filter ${selectedCategory === category ? 'active' : ''}`}
                     onClick={() => setSelectedCategory(category)}
                   >
-                    {getCategoryEmoji(category)} {category}
+                    {getCategoryEmoji(category)} {translateCategory(category, t)}
                   </button>
                 ))}
               </div>
@@ -222,7 +223,7 @@ const ChefDetail = ({
               <h3>{getStepEmoji(activeStep)} {getStepTitle(activeStep)}</h3>
               {selectedCategory !== 'all' && (
                 <p className="filter-indicator">
-                  Mostrando: {getCategoryEmoji(selectedCategory)} {selectedCategory}
+                  {t('chefDetail.showing')}: {getCategoryEmoji(selectedCategory)} {translateCategory(selectedCategory, t)}
                 </p>
               )}
               <div className="dishes-grid">
@@ -237,8 +238,8 @@ const ChefDetail = ({
                 ) : (
                   <p className="no-dishes">
                     {selectedCategory === 'all' 
-                      ? `No hay ${getStepTitle(activeStep).toLowerCase()} disponibles`
-                      : `No hay platos de ${selectedCategory} en ${getStepTitle(activeStep).toLowerCase()}`
+                      ? t(`chefDetail.noDishes.${activeStep}`)
+                      : t(`chefDetail.noDishes.${activeStep}WithCategory`, { category: translateCategory(selectedCategory, t) })
                     }
                   </p>
                 )}
@@ -264,7 +265,7 @@ const ChefDetail = ({
         <div className="share-notification">
           <div className="share-notification-content">
             <span className="share-notification-icon">✅</span>
-            <span className="share-notification-text">¡URL copiada al portapapeles!</span>
+            <span className="share-notification-text">{t('chefDetail.urlCopied')}</span>
           </div>
         </div>
       )}

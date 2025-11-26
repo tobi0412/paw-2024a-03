@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import './ChefPanel.css';
 import { apiService } from '../../services/apiService';
+import { translateCategory } from '../../utils/categoryUtils';
 
 // These will be populated using t() inside the component
 
@@ -532,7 +533,9 @@ const ChefPanel = ({ user, onBack }) => {
       return;
     }
 
-    if (/^\d+$/.test(value)) {
+    // Solo permitir números positivos (incluye 0)
+    const numValue = parseInt(value);
+    if (/^\d+$/.test(value) && numValue >= 0) {
       setStockDrafts((prev) => ({
         ...prev,
         [dishId]: value
@@ -877,7 +880,7 @@ const ChefPanel = ({ user, onBack }) => {
                         </span>
                       )}
                       <span className={`tag category ${getCategoryClass(dish.categoryId)}`}>
-                        {dish.categoryName || 'Sin categoría'}
+                        {dish.categoryName ? translateCategory(dish.categoryName, t) : t('chefPanel.dishes.table.noCategory')}
                       </span>
                     </div>
                   </td>
@@ -895,6 +898,17 @@ const ChefPanel = ({ user, onBack }) => {
                         onChange={(e) =>
                           handleStockDraftChange(dish.id, e.target.value)
                         }
+                        onKeyDown={(e) => {
+                          if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                            e.preventDefault();
+                          }
+                        }}
+                        onBlur={(e) => {
+                          const value = parseInt(e.target.value);
+                          if (isNaN(value) || value < 0) {
+                            handleStockDraftChange(dish.id, String(dish.stock));
+                          }
+                        }}
                       />
                       <button
                         className={
@@ -953,7 +967,7 @@ const ChefPanel = ({ user, onBack }) => {
           <p>{t('chefPanel.dishes.createSubtitle')}</p>
         </div>
         <button className="panel-button ghost" onClick={() => setActiveTab('dishes')}>
-          ← Volver al listado
+          ← {t('chefPanel.dishes.backToList')}
         </button>
       </div>
 
@@ -975,13 +989,24 @@ const ChefPanel = ({ user, onBack }) => {
             {createErrors.name && <span className="field-error">{createErrors.name}</span>}
           </div>
           <div className="form-field price-field">
-            <label>Precio</label>
+            <label>{t('chefPanel.dishForm.price')}</label>
             <input
               type="number"
               min="0"
               step="50"
               value={createForm.price}
               onChange={(e) => handleCreateInputChange('price', e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                  e.preventDefault();
+                }
+              }}
+              onBlur={(e) => {
+                const value = parseFloat(e.target.value);
+                if (isNaN(value) || value < 0) {
+                  handleCreateInputChange('price', '0');
+                }
+              }}
             />
             {createErrors.price && <span className="field-error">{createErrors.price}</span>}
           </div>
@@ -995,11 +1020,22 @@ const ChefPanel = ({ user, onBack }) => {
               min="0"
               value={createForm.stock}
               onChange={(e) => handleCreateInputChange('stock', e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '.') {
+                  e.preventDefault();
+                }
+              }}
+              onBlur={(e) => {
+                const value = parseInt(e.target.value);
+                if (isNaN(value) || value < 0) {
+                  handleCreateInputChange('stock', '0');
+                }
+              }}
             />
             {createErrors.stock && <span className="field-error">{createErrors.stock}</span>}
           </div>
           <div className="form-field">
-            <label>Categoría</label>
+            <label>{t('chefPanel.dishForm.category')}</label>
             <select
               value={createForm.category}
               onChange={(e) => handleCreateInputChange('category', e.target.value)}
@@ -1036,7 +1072,7 @@ const ChefPanel = ({ user, onBack }) => {
 
         <div className="form-row single">
           <div className="form-field full-width">
-            <label>Descripción</label>
+            <label>{t('chefPanel.dishForm.description')}</label>
             <textarea
               value={createForm.description}
               onChange={(e) => handleCreateInputChange('description', e.target.value)}
@@ -1050,7 +1086,7 @@ const ChefPanel = ({ user, onBack }) => {
 
         <div className="form-row image-row">
           <div className="form-field">
-            <label>Imagen (opcional)</label>
+            <label>{t('chefPanel.dishForm.image')}</label>
             <input
               type="file"
               accept="image/*"
@@ -1059,7 +1095,7 @@ const ChefPanel = ({ user, onBack }) => {
               onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
             />
             <span className="field-hint">
-              Recomendado: JPG o PNG, máximo 2MB.
+              {t('chefPanel.dishForm.imageHint')}
             </span>
           </div>
           <div className={`image-preview ${imagePreview ? '' : 'empty'}`}>
@@ -1313,17 +1349,17 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={salesPage === 1}
             onClick={() => handleChangeSalesPage('prev')}
           >
-            ← Anterior
+            ← {t('common.previous')}
           </button>
           <span>
-            Página {salesPage} de {salesPagination.totalPages}
+            {t('common.page')} {salesPage} {t('common.of')} {salesPagination.totalPages}
           </span>
           <button
             className="panel-button ghost"
             disabled={salesPage === salesPagination.totalPages}
             onClick={() => handleChangeSalesPage('next')}
           >
-            Siguiente →
+            {t('common.next')} →
           </button>
         </div>
       )}

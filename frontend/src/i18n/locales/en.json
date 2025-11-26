@@ -345,11 +345,21 @@
   "chefDetail": {
     "viewReviews": "View reviews",
     "share": "Share chef",
+    "urlCopied": "URL copied to clipboard!",
     "allCategories": "All",
+    "showing": "Showing",
     "steps": {
       "starters": "Starters",
       "mains": "Main Courses",
       "desserts": "Desserts"
+    },
+    "noDishes": {
+      "entrada": "No starters available",
+      "principal": "No main courses available",
+      "postre": "No desserts available",
+      "entradaWithCategory": "No {{category}} dishes in starters",
+      "principalWithCategory": "No {{category}} dishes in main courses",
+      "postreWithCategory": "No {{category}} dishes in desserts"
     }
   },
   "reviews": {
@@ -419,6 +429,10 @@
     },
     "dishForm": {
       "name": "Dish name",
+      "price": "Price",
+      "description": "Description",
+      "image": "Image (optional)",
+      "imageHint": "Recommended: JPG or PNG, maximum 2MB.",
       "step": "Menu stage",
       "category": "Category",
       "status": "Status",
@@ -449,6 +463,7 @@
       "create": "Create dish",
       "createNew": "Create new dish",
       "createSubtitle": "Fill in the fields to add a new dish to your menu.",
+      "backToList": "Back to list",
       "createSuccess": "Dish created successfully. It now appears in your list.",
       "updateStockError": "We couldn't update the stock. Please try again.",
       "filterHint": "Filter by name or description",
@@ -490,10 +505,6 @@
     "greeting": "Hello {{name}}, manage your dishes and orders from one place.",
     "needsRegistration": "You need to complete chef registration to access these tools.",
     "registerAsChef": "Register as chef",
-    "tabs": {
-      "dishes": "My dishes",
-      "sales": "My sales"
-    },
     "dishes": {
       "title": "My dishes",
       "create":"Create dish",
@@ -634,6 +645,26 @@
   "paymentMethods": {
     "cash": "Cash",
     "transfer": "Transfer"
+  },
+  "categories": {
+    "Carne": "Meat",
+    "Milanesas": "Breaded Cutlets",
+    "Sandwich": "Sandwich",
+    "Pastas": "Pasta",
+    "Pizza": "Pizza",
+    "Sushi": "Sushi",
+    "Tarta": "Pie",
+    "Empanadas": "Empanadas",
+    "Carnes": "Meats",
+    "Ensaladas": "Salads",
+    "Pescados": "Fish",
+    "Sopas": "Soups",
+    "Pollo": "Chicken",
+    "Vegetariano": "Vegetarian",
+    "Celiaco": "Gluten-Free",
+    "Mexicana": "Mexican",
+    "Asiatica": "Asian",
+    "Otros": "Others"
   }
 }
 

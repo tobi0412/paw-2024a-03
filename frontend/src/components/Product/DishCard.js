@@ -1,10 +1,22 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { translateCategory } from '../../utils/categoryUtils';
 
 const DishCard = ({ dish, onAddToCart }) => {
   const { t } = useTranslation();
   const handleAddToCart = () => {
-    const quantity = parseInt(document.getElementById(`quantity-${dish.id}`).value) || 1;
+    const input = document.getElementById(`quantity-${dish.id}`);
+    let quantity = parseInt(input.value);
+    
+    // Validar cantidad
+    if (isNaN(quantity) || quantity < 1) {
+      quantity = 1;
+      input.value = 1;
+    } else if (quantity > dish.stock) {
+      quantity = dish.stock;
+      input.value = dish.stock;
+    }
+    
     onAddToCart(dish, quantity);
   };
 
@@ -29,7 +41,7 @@ const DishCard = ({ dish, onAddToCart }) => {
         />
         {dish.categoryName && (
           <span className="dish-category-badge">
-            {dish.categoryName}
+            {translateCategory(dish.categoryName, t)}
           </span>
         )}
       </div>
@@ -44,6 +56,19 @@ const DishCard = ({ dish, onAddToCart }) => {
             defaultValue="1"
             className="quantity-input"
             id={`quantity-${dish.id}`}
+            onInput={(e) => {
+              const value = parseInt(e.target.value);
+              if (value < 1) e.target.value = 1;
+              if (value > dish.stock) e.target.value = dish.stock;
+            }}
+            onBlur={(e) => {
+              const value = parseInt(e.target.value);
+              if (isNaN(value) || value < 1) {
+                e.target.value = 1;
+              } else if (value > dish.stock) {
+                e.target.value = dish.stock;
+              }
+            }}
           />
           <button 
             className="add-btn"
