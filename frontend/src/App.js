@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react'; // 👈 agregado useRef
 import './styles/base.css';
 import './styles/navbar.css';
 import './styles/components.css';
@@ -68,6 +68,8 @@ const App = () => {
     neighborhoods: []
   });
 
+  //Guarda la última combinación de request para evitar duplicados
+  const lastRequestKeyRef = useRef(null);
 
   const fetchDishes = async (page = 1, appliedFilters = filters) => {
     try {
@@ -345,11 +347,9 @@ const App = () => {
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       setCurrentPage(1);
-      fetchChefs(1, chefFilters);
     } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
       setCurrentView('dishes');
       setCurrentPage(1);
-      fetchDishes(1, filters);
     } else if (hash === '#/login') {
       setCurrentView('login');
     } else if (hash === '#/signup') {
@@ -440,28 +440,44 @@ const App = () => {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  // 👇 useEffect corregido para no repetir el mismo GET
   useEffect(() => {
+    let requestKey = null;
+
+    if (currentView === 'dishes') {
+      requestKey = `dishes|page=${currentPage}|filters=${JSON.stringify(filters)}`;
+    } else if (currentView === 'chefs') {
+      requestKey = `chefs|page=${currentPage}|filters=${JSON.stringify(chefFilters)}`;
+    }
+
+    if (!requestKey) return;
+
+    if (lastRequestKeyRef.current === requestKey) {
+      // misma request que la anterior -> no volver a llamar al backend
+      return;
+    }
+
+    lastRequestKeyRef.current = requestKey;
+
     if (currentView === 'dishes') {
       fetchDishes(currentPage, filters);
     } else if (currentView === 'chefs') {
       fetchChefs(currentPage, chefFilters);
     }
-  }, [currentPage, currentView]);
+  }, [currentPage, currentView, filters, chefFilters]);
 
   // Manejador para cambios en los filtros de platos
   const handleFilterChange = (newFilters) => {
     console.log('handleFilterChange - Nuevos filtros recibidos:', newFilters);
     setFilters(newFilters);
-    setCurrentPage(1); // Reset a la primera página cuando cambian los filtros
-    fetchDishes(1, newFilters);
+    setCurrentPage(1);
   };
 
   // Manejador para cambios en los filtros de chefs
   const handleChefFilterChange = (newFilters) => {
     console.log('handleChefFilterChange - Nuevos filtros recibidos:', newFilters);
     setChefFilters(newFilters);
-    setCurrentPage(1); // Reset a la primera página cuando cambian los filtros
-    fetchChefs(1, newFilters);
+    setCurrentPage(1);
   };
 
   const goToPage = (page) => {
@@ -756,13 +772,13 @@ const App = () => {
             </div>
           </div>
         </nav>
-          <div className="loading-content">
-            <div className="loading-full">
-              <div className="loading-spinner-large"></div>
-              <h2>{t('common.loading')}...</h2>
-              <p>{t ? t('common.loading') : 'Loading'}...</p>
-            </div>
+        <div className="loading-content">
+          <div className="loading-full">
+            <div className="loading-spinner-large"></div>
+            <h2>{t('common.loading')}...</h2>
+            <p>{t ? t('common.loading') : 'Loading'}...</p>
           </div>
+        </div>
       </div>
     );
   }
@@ -1011,20 +1027,26 @@ const App = () => {
           );
         })()}
 
-        {currentView !== 'dish-detail' && currentView !== 'chef-detail' && currentView !== 'reviews' && currentView !== 'login' && currentView !== 'signup' && currentView !== 'become-chef' && currentView !== 'profile' && currentView !== 'chef-panel' && (
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onGoToPage={goToPage}
-            onGoToFirst={goToFirst}
-            onGoToPrev={goToPrev}
-            onGoToNext={goToNext}
-            onGoToLast={goToLast}
-          />
-        )}
+        {currentView !== 'dish-detail' &&
+          currentView !== 'chef-detail' &&
+          currentView !== 'reviews' &&
+          currentView !== 'login' &&
+          currentView !== 'signup' &&
+          currentView !== 'become-chef' &&
+          currentView !== 'profile' &&
+          currentView !== 'chef-panel' && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onGoToPage={goToPage}
+              onGoToFirst={goToFirst}
+              onGoToPrev={goToPrev}
+              onGoToNext={goToNext}
+              onGoToLast={goToLast}
+            />
+          )}
       </main>
 
-      {/* Modal de checkout */}
       <CheckoutModal
         isOpen={showCheckoutModal}
         onClose={() => setShowCheckoutModal(false)}
