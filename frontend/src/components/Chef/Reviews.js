@@ -30,7 +30,7 @@ const Reviews = ({ chefId, chefName, onClose }) => {
       
       const response = await apiService.request({
         method: 'GET',
-        url: `/chefs/${chefId}?orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`,
+        url: `/reviews?chefId=${chefId}&orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`,
         headers: {
           'Accept': 'application/vnd.lunchbox.chefs.reviews.v1+json'
         }
