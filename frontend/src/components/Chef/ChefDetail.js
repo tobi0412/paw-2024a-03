@@ -11,7 +11,8 @@ const ChefDetail = ({
   onAddToCart,
   onRemoveFromCart,
   onOrder,
-  cartOpenTrigger
+  cartOpenTrigger,
+  shouldCloseCart = false
 }) => {
   const { t } = useTranslation();
   const [activeStep, setActiveStep] = useState('entrada');
@@ -250,6 +251,7 @@ const ChefDetail = ({
               onRemoveFromCart={onRemoveFromCart}
               onOrder={onOrder}
               openTrigger={cartOpenTrigger}
+              shouldClose={shouldCloseCart}
             />
           </div>
         </>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
+const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0, shouldClose = false }) => {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -29,6 +29,12 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0 }) => {
       setIsExpanded(false);
     }
   }, [cart.length]);
+
+  useEffect(() => {
+    if (shouldClose) {
+      setIsExpanded(false);
+    }
+  }, [shouldClose]);
 
   if (cart.length === 0) {
     return null;

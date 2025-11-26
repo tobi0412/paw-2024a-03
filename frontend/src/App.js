@@ -30,6 +30,7 @@ import CheckoutModal from './components/Checkout/CheckoutModal';
 import UserOrders from './components/Orders/UserOrders';
 import OrdersNotification from './components/Orders/OrdersNotification';
 import LanguageSelector from './components/UI/LanguageSelector';
+import Toast from './components/UI/Toast';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,7 @@ const App = () => {
   const [chefMenu, setChefMenu] = useState({ entrada: [], principal: [], postre: [] });
   const [cart, setCart] = useState([]);
   const [cartOpenTrigger, setCartOpenTrigger] = useState(0);
+  const [shouldCloseCart, setShouldCloseCart] = useState(false);
   const [dishes, setDishes] = useState([]);
   const [chefs, setChefs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,6 +69,7 @@ const App = () => {
     searchText: '',
     neighborhoods: []
   });
+  const [toast, setToast] = useState(null);
 
   //Guarda la última combinación de request para evitar duplicados
   const lastRequestKeyRef = useRef(null);
@@ -506,6 +509,10 @@ const App = () => {
     }
   };
 
+  // Función para mostrar notificaciones toast
+  const showToast = (message, type = 'info') => {
+    setToast({ message, type });
+  };
 
   // Funciones para manejar el carrito
   const addDishToCart = (dish, quantity) => {
@@ -514,11 +521,36 @@ const App = () => {
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.dish.id === dish.id);
       if (existingItem) {
+        const newQuantity = existingItem.quantity + quantity;
+        // Validar que la cantidad total no exceda el stock disponible
+        if (newQuantity > dish.stock) {
+          showToast(t('cart.stockExceeded', { 
+            dishName: dish.name, 
+            available: dish.stock,
+            requested: newQuantity 
+          }) || `No se pueden agregar ${newQuantity} unidades de ${dish.name}. Solo hay ${dish.stock} disponibles.`, 'error');
+          // Limitar la cantidad al stock disponible
+          return prevCart.map((item) =>
+            item.dish.id === dish.id
+              ? { ...item, quantity: dish.stock }
+              : item
+          );
+        }
         return prevCart.map((item) =>
           item.dish.id === dish.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: newQuantity }
             : item
         );
+      }
+      // Validar que la cantidad no exceda el stock disponible
+      if (quantity > dish.stock) {
+        showToast(t('cart.stockExceeded', { 
+          dishName: dish.name, 
+          available: dish.stock,
+          requested: quantity 
+        }) || `No se pueden agregar ${quantity} unidades de ${dish.name}. Solo hay ${dish.stock} disponibles.`, 'error');
+        // Agregar solo la cantidad disponible
+        return [...prevCart, { dish, quantity: dish.stock }];
       }
       return [...prevCart, { dish, quantity }];
     });
@@ -536,13 +568,31 @@ const App = () => {
     if (quantity <= 0) {
       removeFromCart(dishId);
     } else {
-      setCart((prevCart) =>
-        prevCart.map((item) =>
-          item.dish.id === dishId
-            ? { ...item, quantity }
-            : item
-        )
-      );
+      setCart((prevCart) => {
+        const item = prevCart.find((item) => item.dish.id === dishId);
+        if (item) {
+          // Validar que la cantidad no exceda el stock disponible
+          if (quantity > item.dish.stock) {
+            showToast(t('cart.stockExceeded', { 
+              dishName: item.dish.name, 
+              available: item.dish.stock,
+              requested: quantity 
+            }) || `No se pueden agregar ${quantity} unidades de ${item.dish.name}. Solo hay ${item.dish.stock} disponibles.`, 'error');
+            // Limitar la cantidad al stock disponible
+            return prevCart.map((cartItem) =>
+              cartItem.dish.id === dishId
+                ? { ...cartItem, quantity: item.dish.stock }
+                : cartItem
+            );
+          }
+          return prevCart.map((cartItem) =>
+            cartItem.dish.id === dishId
+              ? { ...cartItem, quantity }
+              : cartItem
+          );
+        }
+        return prevCart;
+      });
     }
   };
 
@@ -602,9 +652,12 @@ const App = () => {
       return;
     }
 
-    // Abrir el modal de checkout
+    // Cerrar el carrito y abrir el modal de checkout
+    setShouldCloseCart(true);
     setCheckoutChefId(chefId);
     setShowCheckoutModal(true);
+    // Resetear el flag después de un breve delay para que el efecto se ejecute
+    setTimeout(() => setShouldCloseCart(false), 100);
   };
 
   const handleConfirmOrder = async (paymentMethod) => {
@@ -931,6 +984,7 @@ const App = () => {
             onRemoveFromCart={removeFromCart}
             onOrder={handleOrder}
             cartOpenTrigger={cartOpenTrigger}
+            shouldCloseCart={shouldCloseCart}
           />
         )}
 
@@ -1054,6 +1108,14 @@ const App = () => {
         chefId={checkoutChefId}
         onConfirmOrder={handleConfirmOrder}
       />
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   );
 };

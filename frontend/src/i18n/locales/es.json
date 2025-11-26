@@ -204,7 +204,8 @@
     "checkout": "Proceder al pago",
     "subtotal": "Subtotal",
     "remove": "Eliminar",
-    "quantityLabel": "Cantidad"
+    "quantityLabel": "Cantidad",
+    "stockExceeded": "No se pueden agregar {{requested}} unidades de {{dishName}}. Solo hay {{available}} disponibles."
   },
   "checkout": {
     "title": "Finalizar Pedido",

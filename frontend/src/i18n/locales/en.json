@@ -204,7 +204,8 @@
     "checkout": "Proceed to checkout",
     "subtotal": "Subtotal",
     "remove": "Remove",
-    "quantityLabel": "Quantity"
+    "quantityLabel": "Quantity",
+    "stockExceeded": "Cannot add {{requested}} units of {{dishName}}. Only {{available}} available."
   },
   "checkout": {
     "title": "Checkout",
