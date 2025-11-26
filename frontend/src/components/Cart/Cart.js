@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0, shouldClose = false }) => {
+const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger = 0, shouldClose = false }) => {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -86,15 +86,43 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, openTrigger = 0, shouldClose = 
             <div key={item.dish.id} className="cart-item">
               <div className="cart-item-info">
                 <div className="cart-item-name">{item.dish.name}</div>
-                <div className="cart-item-quantity">{t('cart.quantityLabel')}: {item.quantity}</div>
+                <div className="cart-item-price-unit">{formatPrice(item.dish.price)} c/u</div>
               </div>
-              <div className="cart-item-price">
-                {formatPrice(item.dish.price * item.quantity)}
+              <div className="cart-item-controls">
+                <div className="cart-item-quantity-controls">
+                  <button
+                    className="cart-quantity-btn cart-quantity-btn--decrement"
+                    onClick={() => {
+                      const newQuantity = item.quantity - 1;
+                      if (newQuantity <= 0) {
+                        onRemoveFromCart(item.dish.id);
+                      } else {
+                        onUpdateQuantity(item.dish.id, newQuantity);
+                      }
+                    }}
+                    aria-label="Disminuir cantidad"
+                  >
+                    −
+                  </button>
+                  <span className="cart-item-quantity-display">{item.quantity}</span>
+                  <button
+                    className="cart-quantity-btn cart-quantity-btn--increment"
+                    onClick={() => onUpdateQuantity(item.dish.id, item.quantity + 1)}
+                    disabled={item.quantity >= item.dish.stock}
+                    aria-label="Aumentar cantidad"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="cart-item-price-total">
+                  {formatPrice(item.dish.price * item.quantity)}
+                </div>
               </div>
               <button 
                 className="cart-item-remove"
                 onClick={() => onRemoveFromCart(item.dish.id)}
                 aria-label="Eliminar del carrito"
+                title={t('cart.remove')}
               >
                 ×
               </button>

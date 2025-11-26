@@ -205,7 +205,8 @@
     "subtotal": "Subtotal",
     "remove": "Eliminar",
     "quantityLabel": "Cantidad",
-    "stockExceeded": "No se pueden agregar {{requested}} unidades de {{dishName}}. Solo hay {{available}} disponibles."
+    "stockExceeded": "No se pueden agregar {{requested}} unidades de {{dishName}}. Solo hay {{available}} disponibles.",
+    "differentChef": "No se pueden agregar platos de chefs diferentes al carrito. Por favor, realiza pedidos separados para diferentes chefs."
   },
   "checkout": {
     "title": "Finalizar Pedido",

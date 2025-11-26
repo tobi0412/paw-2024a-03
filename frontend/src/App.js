@@ -516,9 +516,23 @@ const App = () => {
 
   // Funciones para manejar el carrito
   const addDishToCart = (dish, quantity) => {
-    if (!dish || quantity <= 0) return;
+    if (!dish || quantity <= 0) return false;
 
+    // Validar antes de actualizar el estado usando el estado actual del carrito
+    if (cart.length > 0) {
+      const firstDish = cart[0].dish;
+      const firstChefId = firstDish.chefId || firstDish.chef?.id;
+      const newDishChefId = dish.chefId || dish.chef?.id;
+      
+      if (firstChefId && newDishChefId && firstChefId !== newDishChefId) {
+        showToast(t('cart.differentChef') || 'No se pueden agregar platos de chefs diferentes al carrito. Por favor, realiza pedidos separados para diferentes chefs.', 'error');
+        return false; // No se puede agregar
+      }
+    }
+
+    // Si pasó la validación, actualizar el carrito
     setCart((prevCart) => {
+
       const existingItem = prevCart.find((item) => item.dish.id === dish.id);
       if (existingItem) {
         const newQuantity = existingItem.quantity + quantity;
@@ -530,6 +544,8 @@ const App = () => {
             requested: newQuantity 
           }) || `No se pueden agregar ${newQuantity} unidades de ${dish.name}. Solo hay ${dish.stock} disponibles.`, 'error');
           // Limitar la cantidad al stock disponible
+          shouldLimitQuantity = true;
+          limitedQuantity = dish.stock;
           return prevCart.map((item) =>
             item.dish.id === dish.id
               ? { ...item, quantity: dish.stock }
@@ -550,10 +566,14 @@ const App = () => {
           requested: quantity 
         }) || `No se pueden agregar ${quantity} unidades de ${dish.name}. Solo hay ${dish.stock} disponibles.`, 'error');
         // Agregar solo la cantidad disponible
+        shouldLimitQuantity = true;
+        limitedQuantity = dish.stock;
         return [...prevCart, { dish, quantity: dish.stock }];
       }
       return [...prevCart, { dish, quantity }];
     });
+    
+    return true; // Se agregó exitosamente
   };
 
   const addToCart = (dish, quantity) => {
@@ -598,10 +618,13 @@ const App = () => {
 
   const handleAddToCartAndGoToChef = (dish, quantity) => {
     if (!dish) return;
-    addDishToCart(dish, quantity);
-    setCartOpenTrigger((prev) => prev + 1);
-    if (dish.chefId) {
-      window.location.hash = `#/chef/${dish.chefId}`;
+    const wasAdded = addDishToCart(dish, quantity);
+    // Solo navegar al chef si el plato se agregó exitosamente
+    if (wasAdded) {
+      setCartOpenTrigger((prev) => prev + 1);
+      if (dish.chefId) {
+        window.location.hash = `#/chef/${dish.chefId}`;
+      }
     }
   };
 
@@ -982,6 +1005,7 @@ const App = () => {
             cart={cart}
             onAddToCart={addToCart}
             onRemoveFromCart={removeFromCart}
+            onUpdateQuantity={updateCartQuantity}
             onOrder={handleOrder}
             cartOpenTrigger={cartOpenTrigger}
             shouldCloseCart={shouldCloseCart}

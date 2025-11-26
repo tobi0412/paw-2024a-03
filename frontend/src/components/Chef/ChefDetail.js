@@ -10,6 +10,7 @@ const ChefDetail = ({
   cart,
   onAddToCart,
   onRemoveFromCart,
+  onUpdateQuantity,
   onOrder,
   cartOpenTrigger,
   shouldCloseCart = false
@@ -249,6 +250,7 @@ const ChefDetail = ({
             <Cart 
               cart={cart}
               onRemoveFromCart={onRemoveFromCart}
+              onUpdateQuantity={onUpdateQuantity}
               onOrder={onOrder}
               openTrigger={cartOpenTrigger}
               shouldClose={shouldCloseCart}

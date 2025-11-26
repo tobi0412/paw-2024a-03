@@ -205,7 +205,8 @@
     "subtotal": "Subtotal",
     "remove": "Remove",
     "quantityLabel": "Quantity",
-    "stockExceeded": "Cannot add {{requested}} units of {{dishName}}. Only {{available}} available."
+    "stockExceeded": "Cannot add {{requested}} units of {{dishName}}. Only {{available}} available.",
+    "differentChef": "Cannot add dishes from different chefs to the cart. Please make separate orders for different chefs."
   },
   "checkout": {
     "title": "Checkout",
