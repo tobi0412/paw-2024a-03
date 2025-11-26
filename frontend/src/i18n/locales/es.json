@@ -51,6 +51,13 @@
     "chefPanel": "Panel de Chef",
     "settings": "Configuración"
   },
+  "settings": {
+    "title": "Configuración",
+    "language": {
+      "title": "Idioma",
+      "description": "Selecciona tu idioma preferido para la interfaz."
+    }
+  },
   "auth": {
     "login": {
       "title": "Iniciar Sesión",

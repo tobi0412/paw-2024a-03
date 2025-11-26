@@ -29,7 +29,7 @@ import ChefPanel from './components/Chef/ChefPanel';
 import CheckoutModal from './components/Checkout/CheckoutModal';
 import UserOrders from './components/Orders/UserOrders';
 import OrdersNotification from './components/Orders/OrdersNotification';
-import LanguageSelector from './components/UI/LanguageSelector';
+import Settings from './components/Settings/Settings';
 import Toast from './components/UI/Toast';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
@@ -396,17 +396,27 @@ const App = () => {
         // Redirigir a inicio si no es chef
         window.location.hash = '#/';
       }
-    } else if (hash === '#/orders') {
-      // Solo usuarios autenticados pueden acceder a sus pedidos
-      const currentUser = authService.getCurrentUser();
+     } else if (hash === '#/orders') {
+       // Solo usuarios autenticados pueden acceder a sus pedidos
+       const currentUser = authService.getCurrentUser();
 
-      if (user || currentUser) {
-        setCurrentView('orders');
-      } else {
-        // Redirigir a login si no está autenticado
-        window.location.hash = '#/login';
-      }
-    }
+       if (user || currentUser) {
+         setCurrentView('orders');
+       } else {
+         // Redirigir a login si no está autenticado
+         window.location.hash = '#/login';
+       }
+     } else if (hash === '#/settings') {
+       // Solo usuarios autenticados pueden acceder a configuración
+       const currentUser = authService.getCurrentUser();
+
+       if (user || currentUser) {
+         setCurrentView('settings');
+       } else {
+         // Redirigir a login si no está autenticado
+         window.location.hash = '#/login';
+       }
+     }
   };
 
   useEffect(() => {
@@ -939,7 +949,6 @@ const App = () => {
             <strong>LUNCHBOX</strong>
           </a>
           <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <LanguageSelector />
             {user && (user.chef || user.isChef) && <ChefPanelButton user={user} />}
             {user && !(user.chef || user.isChef) && <CookButton user={user} />}
             <ul className="navbar-nav" style={{ display: 'flex', alignItems: 'center', margin: 0, padding: 0 }}>
@@ -1076,6 +1085,10 @@ const App = () => {
           <ChefPanel user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
         )}
 
+        {currentView === 'settings' && (user || authService.getCurrentUser()) && (
+          <Settings onBack={() => window.location.hash = '#/'} />
+        )}
+
         {currentView === 'reviews' && (() => {
           // Obtener chefId de la URL si selectedChef no está disponible
           const hash = window.location.hash;
@@ -1112,7 +1125,8 @@ const App = () => {
           currentView !== 'signup' &&
           currentView !== 'become-chef' &&
           currentView !== 'profile' &&
-          currentView !== 'chef-panel' && (
+          currentView !== 'chef-panel' &&
+          currentView !== 'settings' && (
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

@@ -51,6 +51,13 @@
     "becomeChef": "Become a Chef",
     "chefPanel": "Chef Panel"
   },
+  "settings": {
+    "title": "Settings",
+    "language": {
+      "title": "Language",
+      "description": "Select your preferred language for the interface."
+    }
+  },
   "auth": {
     "login": {
       "title": "Login",

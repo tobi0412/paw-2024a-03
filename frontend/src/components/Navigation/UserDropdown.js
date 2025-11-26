@@ -55,8 +55,7 @@ const UserDropdown = ({ user, onLogout }) => {
 
   const handleSettingsClick = () => {
     setIsOpen(false);
-    // TODO: Navegar a configuración
-    console.log('Ir a configuración');
+    window.location.hash = '#/settings';
   };
 
   return (
