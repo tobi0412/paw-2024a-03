@@ -3,6 +3,16 @@ import { useTranslation } from 'react-i18next';
 import './ChefPanel.css';
 import { apiService } from '../../services/apiService';
 import { translateCategory } from '../../utils/categoryUtils';
+import {
+  getChefIdFromUri,
+  getDishIdFromUri,
+  extractIdFromUri,
+  getResourceUri,
+  getOrderNumber,
+  ensureChefUri,
+  resolveUserId,
+  resolveDishId
+} from '../../utils/resourceHelpers';
 
 // These will be populated using t() inside the component
 
@@ -28,6 +38,37 @@ const stepColorClasses = {
   Entrada: 'step-entrada',
   'Plato principal': 'step-principal',
   Postre: 'step-postre'
+};
+
+const getDishKey = (dish) => getResourceUri(dish) || dish?.name || Math.random().toString(36);
+const getSaleKey = (sale) => getResourceUri(sale) || sale?.order || Math.random().toString(36);
+const getCategoryIdFromEntity = (category) =>
+  extractIdFromUri(getResourceUri(category), 'categories');
+
+const getSaleOrderUri = (sale) => {
+  if (!sale) return null;
+  // OrderDto tiene self apuntando directamente a /api/orders/{id}
+  const orderUri = getResourceUri(sale);
+  if (orderUri) {
+    // Si ya es una URI de orders, usarla directamente
+    if (orderUri.includes('/orders/')) {
+      return orderUri;
+    }
+    // Si es una URI de sales (compatibilidad hacia atrás), convertirla
+    if (orderUri.includes('/sales/')) {
+      return orderUri.replace('/sales/', '/orders/');
+    }
+    // Si no tiene /sales/ ni /orders/, asumir que es de orders
+    return orderUri;
+  }
+  // Compatibilidad: si tiene sale.order (para compatibilidad hacia atrás)
+  if (sale.order) return sale.order;
+  return null;
+};
+
+const getSaleOrderNumber = (sale) => {
+  const orderUri = getSaleOrderUri(sale);
+  return orderUri ? getOrderNumber({ self: orderUri }) : null;
 };
 
 const formatCurrency = (value) => {
@@ -112,12 +153,6 @@ const formatDateTime = (dateValue) => {
     console.error('Error parsing date:', dateValue, error);
     return String(dateValue);
   }
-};
-
-const getDishIdFromUri = (uri) => {
-  if (!uri) return null;
-  const parts = uri.split('/');
-  return parts[parts.length - 1] || null;
 };
 
 const getPaymentMethodLabel = (paymentMethod) => {
@@ -225,13 +260,34 @@ const getOrderStatus = (status) => {
 const ChefPanel = ({ user, onBack }) => {
   const { t } = useTranslation();
   
-  const chefId =
-    user?.chefId ||
-    user?.id ||
-    user?.chef?.id ||
-    user?.chef?.userId ||
-    null;
+  // El UserDto tiene 'chef' como boolean, no como URI
+  // Si el usuario es chef, construimos la URI del chef usando su ID
+  const isChef = user?.chef === true || user?.isChef === true;
+  const [chefData, setChefData] = useState(null);
+  let chefResource = null;
+  
+  if (isChef) {
+    // Obtener el ID del usuario desde su URI
+    const userId = resolveUserId(user);
+    if (userId) {
+      // Construir la URI del chef (el chef tiene el mismo ID que el usuario)
+      chefResource = ensureChefUri(userId);
+    }
+  }
 
+  // Obtener los datos completos del chef para acceder a la URI de sales
+  useEffect(() => {
+    const fetchChefData = async () => {
+      if (!chefResource) return;
+      try {
+        const chef = await apiService.getCurrentChef();
+        setChefData(chef);
+      } catch (error) {
+        console.error('Error fetching chef data:', error);
+      }
+    };
+    fetchChefData();
+  }, [chefResource]);
   const stepOptions = [
     { value: '1', label: t('chefPanel.dishForm.stepOptions.starter') },
     { value: '2', label: t('chefPanel.dishForm.stepOptions.main') },
@@ -306,6 +362,8 @@ const ChefPanel = ({ user, onBack }) => {
   });
   const [statusTotals, setStatusTotals] = useState({});
   const [viewingReceipt, setViewingReceipt] = useState(null);
+  const [dishNames, setDishNames] = useState({});
+  const dishFetchTracker = useRef({});
   
   // Estados para pedidos entregados
   const [deliveredOrders, setDeliveredOrders] = useState([]);
@@ -328,11 +386,11 @@ const ChefPanel = ({ user, onBack }) => {
   }, []);
 
   const fetchDishes = useCallback(async () => {
-    if (!chefId) return;
+    if (!chefResource) return;
     setDishesLoading(true);
     setDishesError(null);
     try {
-      const data = await apiService.getDishesByChef(chefId);
+      const data = await apiService.getDishesByChef(chefResource);
       setDishes(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
@@ -340,16 +398,18 @@ const ChefPanel = ({ user, onBack }) => {
     } finally {
       setDishesLoading(false);
     }
-  }, [chefId]);
+  }, [chefResource]);
 
   const fetchSales = useCallback(
     async (statusParam, pageParam, noCache = false) => {
-      if (!chefId) return;
+      // Usar la URI de sales del chef si está disponible, sino usar chefResource
+      const salesEndpoint = chefData?.sales || chefResource;
+      if (!salesEndpoint) return;
       setSalesLoading(true);
       setSalesError(null);
       try {
         const response = await apiService.getChefSales(
-          chefId,
+          salesEndpoint,
           statusParam,
           pageParam,
           10,
@@ -368,12 +428,14 @@ const ChefPanel = ({ user, onBack }) => {
         console.log('Sales data received:', {
           statusParam,
           dataLength: data.length,
-          firstSale: data[0] ? {
-            id: data[0].id,
-            status: data[0].status,
-            statusType: typeof data[0].status,
-            normalizedStatus: data[0] ? getOrderStatus(data[0].status) : null
-          } : null
+          firstSale: data[0]
+            ? {
+                order: getSaleOrderNumber(data[0]),
+                status: data[0].status,
+                statusType: typeof data[0].status,
+                normalizedStatus: data[0] ? getOrderStatus(data[0].status) : null
+              }
+            : null
         });
         
         setSales(data);
@@ -394,7 +456,7 @@ const ChefPanel = ({ user, onBack }) => {
         setSalesLoading(false);
       }
     },
-    [chefId]
+    [chefResource]
   );
 
   useEffect(() => {
@@ -408,9 +470,11 @@ const ChefPanel = ({ user, onBack }) => {
   }, [activeTab, fetchDishes]);
 
   const fetchSalesCounts = useCallback(async () => {
-    if (!chefId) return;
+    // Usar la URI de sales del chef si está disponible, sino usar chefResource
+    const salesEndpoint = chefData?.sales || chefResource;
+    if (!salesEndpoint) return;
     try {
-      const response = await apiService.getChefSalesCounts(chefId);
+      const response = await apiService.getChefSalesCounts(salesEndpoint);
       const counts = response.data || {};
       // Mapear los totales recibidos del backend
       setStatusTotals({
@@ -423,7 +487,7 @@ const ChefPanel = ({ user, onBack }) => {
     } catch (error) {
       console.error('Error fetching sales counts:', error);
     }
-  }, [chefId]);
+  }, [chefResource, chefData]);
 
   useEffect(() => {
     if (activeTab === 'sales') {
@@ -435,12 +499,14 @@ const ChefPanel = ({ user, onBack }) => {
 
   const fetchDeliveredOrders = useCallback(
     async (pageParam) => {
-      if (!chefId) return;
+      // Usar la URI de sales del chef si está disponible, sino usar chefResource
+      const salesEndpoint = chefData?.sales || chefResource;
+      if (!salesEndpoint) return;
       setDeliveredLoading(true);
       setDeliveredError(null);
       try {
         const response = await apiService.getChefSales(
-          chefId,
+          salesEndpoint,
           6, // Estado 6 = DELIVERED
           pageParam,
           10
@@ -468,7 +534,7 @@ const ChefPanel = ({ user, onBack }) => {
         setDeliveredLoading(false);
       }
     },
-    [chefId]
+    [chefResource, chefData]
   );
 
   useEffect(() => {
@@ -476,6 +542,43 @@ const ChefPanel = ({ user, onBack }) => {
       fetchDeliveredOrders(deliveredPage);
     }
   }, [activeTab, deliveredPage, fetchDeliveredOrders]);
+
+  // Obtener nombres de platos cuando no estén disponibles
+  useEffect(() => {
+    const allSales = [...sales, ...deliveredOrders];
+    const dishRefs = allSales
+      .flatMap((sale) => (sale.items || []).map((item) => item.dish))
+      .filter((dishRef) => dishRef != null);
+
+    const dishUrisToFetch = dishRefs
+      .map((dishRef) => {
+        const dishUri = getResourceUri(dishRef);
+        return { dishRef, dishUri };
+      })
+      .filter(({ dishUri }) => dishUri && !dishNames[dishUri] && !dishFetchTracker.current[dishUri]);
+
+    console.log('Fetching dish names:', {
+      totalSales: allSales.length,
+      totalDishRefs: dishRefs.length,
+      dishUrisToFetch: dishUrisToFetch.length,
+      dishUrisToFetch: dishUrisToFetch.map(({ dishUri }) => dishUri)
+    });
+
+    dishUrisToFetch.forEach(({ dishRef, dishUri }) => {
+      dishFetchTracker.current[dishUri] = true;
+      apiService
+        .getDishById(dishRef)
+        .then((dish) => {
+          console.log('Dish fetched successfully:', { dishUri, dishName: dish.name });
+          setDishNames((prev) => ({ ...prev, [dishUri]: dish.name }));
+        })
+        .catch((err) => {
+          console.error('Error fetching dish info:', { dishUri, error: err });
+          delete dishFetchTracker.current[dishUri];
+        });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sales, deliveredOrders]);
 
   const dishStats = useMemo(() => {
     const total = dishes.length;
@@ -491,12 +594,13 @@ const ChefPanel = ({ user, onBack }) => {
 
   const filteredDishes = useMemo(() => {
     return dishes.filter((dish) => {
+      const dishCategoryUri = dish.category ? getResourceUri(dish.category) : null;
       const matchesSearch = dishFilters.search
         ? dish.name?.toLowerCase().includes(dishFilters.search.toLowerCase())
         : true;
 
       const matchesCategory = dishFilters.category
-        ? String(dish.categoryId) === dishFilters.category
+        ? dishCategoryUri === dishFilters.category
         : true;
 
       const matchesStep = dishFilters.step
@@ -523,11 +627,11 @@ const ChefPanel = ({ user, onBack }) => {
     }));
   };
 
-  const handleStockDraftChange = (dishId, value) => {
+  const handleStockDraftChange = (dishKey, value) => {
     if (value === '') {
       setStockDrafts((prev) => {
         const updated = { ...prev };
-        delete updated[dishId];
+        delete updated[dishKey];
         return updated;
       });
       return;
@@ -538,27 +642,28 @@ const ChefPanel = ({ user, onBack }) => {
     if (/^\d+$/.test(value) && numValue >= 0) {
       setStockDrafts((prev) => ({
         ...prev,
-        [dishId]: value
+        [dishKey]: value
       }));
     }
   };
 
   const handleUpdateStock = async (dish) => {
-    const draftValue = stockDrafts[dish.id];
+    const dishKey = getDishKey(dish);
+    const draftValue = stockDrafts[dishKey];
     const newStock = draftValue !== undefined ? parseInt(draftValue, 10) : dish.stock;
     if (Number.isNaN(newStock) || newStock < 0) return;
 
-    setUpdatingStockId(dish.id);
+    setUpdatingStockId(dishKey);
     try {
-      await apiService.updateDishStock(dish.id, newStock);
+      await apiService.updateDishStock(dish.self || resolveDishId(dish) || dishKey, newStock);
       setDishes((prev) =>
         prev.map((item) =>
-          item.id === dish.id ? { ...item, stock: newStock } : item
+          getDishKey(item) === dishKey ? { ...item, stock: newStock } : item
         )
       );
       setStockDrafts((prev) => {
         const updated = { ...prev };
-        delete updated[dish.id];
+        delete updated[dishKey];
         return updated;
       });
     } catch (error) {
@@ -571,12 +676,13 @@ const ChefPanel = ({ user, onBack }) => {
 
   const handleToggleAvailability = async (dish) => {
     const newAvailability = !dish.available;
-    setUpdatingAvailabilityId(dish.id);
+    const dishKey = getDishKey(dish);
+    setUpdatingAvailabilityId(dishKey);
     try {
-      await apiService.updateDishAvailability(dish.id, newAvailability);
+      await apiService.updateDishAvailability(dish.self || resolveDishId(dish) || dishKey, newAvailability);
       setDishes((prev) =>
         prev.map((item) =>
-          item.id === dish.id ? { ...item, available: newAvailability } : item
+          getDishKey(item) === dishKey ? { ...item, available: newAvailability } : item
         )
       );
     } catch (error) {
@@ -784,11 +890,16 @@ const ChefPanel = ({ user, onBack }) => {
               onChange={(e) => handleFilterChange('category', e.target.value)}
             >
               <option value="">Todas</option>
-              {categories.map((category) => (
-                <option key={category.id} value={String(category.id)}>
-                  {category.name}
-                </option>
-              ))}
+              {categories.map((category, idx) => {
+                const categoryUri = getResourceUri(category);
+                const value = categoryUri || idx;
+                const label = translateCategory(category.name, t);
+                return (
+                  <option key={categoryUri || idx} value={value}>
+                    {label}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div className="filter-control">
@@ -855,8 +966,28 @@ const ChefPanel = ({ user, onBack }) => {
               </tr>
             </thead>
             <tbody>
-              {filteredDishes.map((dish) => (
-                <tr key={dish.id}>
+              {filteredDishes.map((dish, idx) => {
+                const dishKey = getDishKey(dish) || idx;
+                const dishCategoryId =
+                  dish.categoryId ||
+                  (dish.category ? getCategoryIdFromEntity(dish.category) : null);
+                const categoryMatch = dish.category
+                  ? categories.find(
+                      (cat) => getResourceUri(cat) === getResourceUri(dish.category)
+                    )
+                  : null;
+                const categoryLabel = dish.categoryName
+                  ? translateCategory(dish.categoryName, t)
+                  : categoryMatch
+                  ? translateCategory(categoryMatch.name, t)
+                  : t('chefPanel.dishes.table.noCategory');
+                const draftValue = stockDrafts[dishKey];
+                const displayStock = draftValue !== undefined ? draftValue : dish.stock;
+                const isUpdatingStock = updatingStockId === dishKey;
+                const isUpdatingAvailability = updatingAvailabilityId === dishKey;
+
+                return (
+                <tr key={dishKey}>
                   <td>
                     <div className="dish-info-cell">
                       <img
@@ -879,8 +1010,8 @@ const ChefPanel = ({ user, onBack }) => {
                           {dish.step}
                         </span>
                       )}
-                      <span className={`tag category ${getCategoryClass(dish.categoryId)}`}>
-                        {dish.categoryName ? translateCategory(dish.categoryName, t) : t('chefPanel.dishes.table.noCategory')}
+                      <span className={`tag category ${getCategoryClass(dishCategoryId)}`}>
+                        {categoryLabel}
                       </span>
                     </div>
                   </td>
@@ -890,13 +1021,9 @@ const ChefPanel = ({ user, onBack }) => {
                       <input
                         type="number"
                         min="0"
-                        value={
-                          stockDrafts[dish.id] !== undefined
-                            ? stockDrafts[dish.id]
-                            : dish.stock
-                        }
+                        value={displayStock}
                         onChange={(e) =>
-                          handleStockDraftChange(dish.id, e.target.value)
+                          handleStockDraftChange(dishKey, e.target.value)
                         }
                         onKeyDown={(e) => {
                           if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
@@ -906,25 +1033,25 @@ const ChefPanel = ({ user, onBack }) => {
                         onBlur={(e) => {
                           const value = parseInt(e.target.value);
                           if (isNaN(value) || value < 0) {
-                            handleStockDraftChange(dish.id, String(dish.stock));
+                            handleStockDraftChange(dishKey, String(dish.stock));
                           }
                         }}
                       />
                       <button
                         className={
-                          stockDrafts[dish.id] !== undefined &&
-                          String(stockDrafts[dish.id]) !== String(dish.stock)
-                            ? "panel-button"
-                            : "panel-button secondary"
+                          draftValue !== undefined &&
+                          String(draftValue) !== String(dish.stock)
+                            ? 'panel-button'
+                            : 'panel-button secondary'
                         }
                         onClick={() => handleUpdateStock(dish)}
                         disabled={
-                          updatingStockId === dish.id ||
-                          (stockDrafts[dish.id] === undefined ||
-                           String(stockDrafts[dish.id]) === String(dish.stock))
+                          isUpdatingStock ||
+                          draftValue === undefined ||
+                          String(draftValue) === String(dish.stock)
                         }
                       >
-                        {updatingStockId === dish.id ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.update')}
+                        {isUpdatingStock ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.update')}
                       </button>
                     </div>
                   </td>
@@ -940,9 +1067,9 @@ const ChefPanel = ({ user, onBack }) => {
                       <button
                         className="panel-button ghost"
                         onClick={() => handleToggleAvailability(dish)}
-                        disabled={updatingAvailabilityId === dish.id}
+                        disabled={isUpdatingAvailability}
                       >
-                        {updatingAvailabilityId === dish.id
+                        {isUpdatingAvailability
                           ? 'Actualizando...'
                           : dish.available
                           ? t('chefPanel.dishes.pause')
@@ -951,7 +1078,8 @@ const ChefPanel = ({ user, onBack }) => {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
             </tbody>
           </table>
         )}
@@ -1041,11 +1169,15 @@ const ChefPanel = ({ user, onBack }) => {
               onChange={(e) => handleCreateInputChange('category', e.target.value)}
             >
               <option value="">{t('chefPanel.dishForm.selectCategory')}</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
+              {categories.map((category, idx) => {
+                const categoryUri = getResourceUri(category);
+                const value = categoryUri || idx;
+                return (
+                  <option key={categoryUri || idx} value={value}>
+                    {translateCategory(category.name, t)}
+                  </option>
+                );
+              })}
             </select>
             {createErrors.category && (
               <span className="field-error">{createErrors.category}</span>
@@ -1191,152 +1323,170 @@ const ChefPanel = ({ user, onBack }) => {
               </tr>
             </thead>
             <tbody>
-              {sales.map((sale) => (
-                <tr key={sale.id}>
-                  <td>
-                    <strong>Pedido #{sale.id}</strong>
-                    <ul className="sale-items">
-                      {sale.items?.length
-                        ? sale.items.map((item, index) => (
-                            <li key={`${sale.id}-${index}`}>
-                              {item.dishName || `Plato #${getDishIdFromUri(item.dish)}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
-                            </li>
-                          ))
-                        : <li>Sin detalles disponibles</li>}
-                    </ul>
-                  </td>
-                  <td>{formatDateTime(sale.date)}</td>
-                  <td>
-                    <span
-                      className={`status-badge ${
-                        statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
-                      }`}
-                    >
-                      {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="payment-status">
-                      {sale.paymentMethod ? (
-                        <span className={`status-badge ${getPaymentMethodBadgeClass(sale.paymentMethod)}`}>
-                          {getPaymentMethodLabel(sale.paymentMethod)}
-                        </span>
-                      ) : (
-                        <span className="status-badge neutral">—</span>
-                      )}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="actions-column sales-actions">
-                      {(() => {
-                        const orderStatus = getOrderStatus(sale.status);
-                        // Debug para ver qué está pasando
-                        if (salesStatus === 1) { // Solo cuando estamos en "Por confirmar"
-                          console.log('Order action check:', {
-                            saleId: sale.id,
-                            rawStatus: sale.status,
-                            normalizedStatus: orderStatus,
-                            isPendingConfirmation: orderStatus === 'PENDING_CONFIRMATION',
-                            salesStatusFilter: salesStatus
-                          });
-                        }
-                        const paymentMethod = sale.paymentMethod;
-                        const canCancel = canCancelOrder(paymentMethod, orderStatus);
-                        
-                        return (
-                          <>
-                            {/* Mostrar botones de aceptar/rechazar si:
-                                1. El estado normalizado es PENDING_CONFIRMATION, O
-                                2. Estamos en la pestaña "Por confirmar" (status=1) - incluso si el backend devuelve estados incorrectos */}
-                            {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === 1) && (
-                              <>
+              {sales.map((sale, idx) => {
+                const saleKey = getSaleKey(sale) || idx;
+                const orderUri = getSaleOrderUri(sale);
+                const orderNumber = getSaleOrderNumber(sale) || '—';
+
+                return (
+                  <tr key={saleKey}>
+                    <td>
+                      <strong>Pedido #{orderNumber}</strong>
+                      <ul className="sale-items">
+                        {sale.items?.length
+                          ? sale.items.map((item, index) => {
+                              const dishUri = getResourceUri(item.dish);
+                              const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
+                              if (!dishName && dishUri) {
+                                console.log('ChefPanel - Rendering item without name:', {
+                                  dishUri,
+                                  itemDish: item.dish,
+                                  availableNames: Object.keys(dishNames),
+                                  dishNamesValue: dishNames[dishUri]
+                                });
+                              }
+                              return (
+                                <li key={`${saleKey}-${index}`}>
+                                  {dishName || `Plato #${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
+                                </li>
+                              );
+                            })
+                          : <li>Sin detalles disponibles</li>}
+                      </ul>
+                    </td>
+                    <td>{formatDateTime(sale.date)}</td>
+                    <td>
+                      <span
+                        className={`status-badge ${
+                          statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
+                        }`}
+                      >
+                        {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="payment-status">
+                        {sale.paymentMethod ? (
+                          <span className={`status-badge ${getPaymentMethodBadgeClass(sale.paymentMethod)}`}>
+                            {getPaymentMethodLabel(sale.paymentMethod)}
+                          </span>
+                        ) : (
+                          <span className="status-badge neutral">—</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="actions-column sales-actions">
+                        {(() => {
+                          const orderStatus = getOrderStatus(sale.status);
+                          // Debug para ver qué está pasando
+                          if (salesStatus === 1) { // Solo cuando estamos en "Por confirmar"
+                            console.log('Order action check:', {
+                              saleId: orderNumber,
+                              rawStatus: sale.status,
+                              normalizedStatus: orderStatus,
+                              isPendingConfirmation: orderStatus === 'PENDING_CONFIRMATION',
+                              salesStatusFilter: salesStatus
+                            });
+                          }
+                          const paymentMethod = sale.paymentMethod;
+                          const canCancel = canCancelOrder(paymentMethod, orderStatus);
+                          
+                          return (
+                            <>
+                              {/* Mostrar botones de aceptar/rechazar si:
+                                  1. El estado normalizado es PENDING_CONFIRMATION, O
+                                  2. Estamos en la pestaña "Por confirmar" (status=1) - incluso si el backend devuelve estados incorrectos */}
+                              {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === 1) && (
+                                <>
+                                  <button
+                                    className="panel-button secondary"
+                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'PENDING_PAYMENT')}
+                                  >
+                                    Aceptar
+                                  </button>
+                                  <button
+                                    className="panel-button secondary"
+                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'REJECTED')}
+                                  >
+                                    Rechazar
+                                  </button>
+                                </>
+                              )}
+                              {orderStatus === 'PENDING_PAYMENT' && (
+                                <>
+                                  {sale.paymentImage ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="panel-button secondary"
+                                        onClick={() => {
+                                          const imageUrl = typeof sale.paymentImage === 'string' 
+                                            ? sale.paymentImage 
+                                            : sale.paymentImage?.toString() || '';
+                                          setViewingReceipt(imageUrl);
+                                        }}
+                                      >
+                                        Ver comprobante
+                                      </button>
+                                      <button
+                                        className="panel-button secondary"
+                                        onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'PAYMENT_MADE')}
+                                      >
+                                        Aceptar pago
+                                      </button>
+                                      <button
+                                        className="panel-button secondary"
+                                        onClick={() => handleRejectPayment(orderUri || saleKey)}
+                                      >
+                                        Rechazar pago
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <span className="waiting-receipt-message">
+                                      ⏳ Esperando comprobante de pago
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                              {orderStatus === 'PAYMENT_MADE' && (
+                                <>
+                                  <button
+                                    className="panel-button secondary"
+                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'READY_FOR_PICKUP')}
+                                  >
+                                    Marcar como listo
+                                  </button>
+                                </>
+                              )}
+                              {orderStatus === 'READY_FOR_PICKUP' && (
+                                <>
+                                  <button
+                                    className="panel-button secondary"
+                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'DELIVERED')}
+                                  >
+                                    Entregado
+                                  </button>
+                                </>
+                              )}
+                              {/* Botón de cancelar pedido - visible según método de pago y estado */}
+                              {canCancel && (
                                 <button
                                   className="panel-button secondary"
-                                  onClick={() => handleUpdateOrderStatus(sale.id, 'PENDING_PAYMENT')}
+                                  onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'REJECTED')}
+                                  style={{ marginTop: '8px' }}
                                 >
-                                  Aceptar
+                                  {t('chefPanel.orders.cancel')}
                                 </button>
-                                <button
-                                  className="panel-button secondary"
-                                  onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
-                                >
-                                  Rechazar
-                                </button>
-                              </>
-                            )}
-                            {orderStatus === 'PENDING_PAYMENT' && (
-                              <>
-                                {sale.paymentImage ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      className="panel-button secondary"
-                                      onClick={() => {
-                                        const imageUrl = typeof sale.paymentImage === 'string' 
-                                          ? sale.paymentImage 
-                                          : sale.paymentImage?.toString() || '';
-                                        setViewingReceipt(imageUrl);
-                                      }}
-                                    >
-                                      Ver comprobante
-                                    </button>
-                                    <button
-                                      className="panel-button secondary"
-                                      onClick={() => handleUpdateOrderStatus(sale.id, 'PAYMENT_MADE')}
-                                    >
-                                      Aceptar pago
-                                    </button>
-                                    <button
-                                      className="panel-button secondary"
-                                      onClick={() => handleRejectPayment(sale.id)}
-                                    >
-                                      Rechazar pago
-                                    </button>
-                                  </>
-                                ) : (
-                                  <span className="waiting-receipt-message">
-                                    ⏳ Esperando comprobante de pago
-                                  </span>
-                                )}
-                              </>
-                            )}
-                            {orderStatus === 'PAYMENT_MADE' && (
-                              <>
-                                <button
-                                  className="panel-button secondary"
-                                  onClick={() => handleUpdateOrderStatus(sale.id, 'READY_FOR_PICKUP')}
-                                >
-                                  Marcar como listo
-                                </button>
-                              </>
-                            )}
-                            {orderStatus === 'READY_FOR_PICKUP' && (
-                              <>
-                                <button
-                                  className="panel-button secondary"
-                                  onClick={() => handleUpdateOrderStatus(sale.id, 'DELIVERED')}
-                                >
-                                  Entregado
-                                </button>
-                              </>
-                            )}
-                            {/* Botón de cancelar pedido - visible según método de pago y estado */}
-                            {canCancel && (
-                              <button
-                                className="panel-button secondary"
-                                onClick={() => handleUpdateOrderStatus(sale.id, 'REJECTED')}
-                                style={{ marginTop: '8px' }}
-                              >
-                                {t('chefPanel.orders.cancel')}
-                              </button>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                              )}
+                            </>
+                          );
+                        })()}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -1398,17 +1548,24 @@ const ChefPanel = ({ user, onBack }) => {
               </tr>
             </thead>
             <tbody>
-              {deliveredOrders.map((sale) => (
-                <tr key={sale.id}>
+              {deliveredOrders.map((sale, idx) => {
+                const saleKey = getSaleKey(sale) || idx;
+                const orderNumber = getSaleOrderNumber(sale) || '—';
+                return (
+                <tr key={saleKey}>
                   <td>
-                    <strong>Pedido #{sale.id}</strong>
+                    <strong>Pedido #{orderNumber}</strong>
                     <ul className="sale-items">
                       {sale.items?.length
-                        ? sale.items.map((item, index) => (
-                            <li key={`${sale.id}-${index}`}>
-                              {item.dishName || `Plato #${getDishIdFromUri(item.dish)}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
-                            </li>
-                          ))
+                        ? sale.items.map((item, index) => {
+                            const dishUri = getResourceUri(item.dish);
+                            const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
+                            return (
+                              <li key={`${saleKey}-${index}`}>
+                                {dishName || `Plato #${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
+                              </li>
+                            );
+                          })
                         : <li>Sin detalles disponibles</li>}
                     </ul>
                   </td>
@@ -1434,7 +1591,8 @@ const ChefPanel = ({ user, onBack }) => {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -1464,7 +1622,7 @@ const ChefPanel = ({ user, onBack }) => {
     </div>
   );
 
-  if (!chefId) {
+  if (!chefResource) {
     return (
       <div className="chef-panel-wrapper">
         <div className="chef-panel-container">

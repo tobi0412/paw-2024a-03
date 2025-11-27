@@ -6,7 +6,6 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 
 public class DishDto {
-    private int id;
     private String name;
     private String description;
     private int stock;
@@ -20,14 +19,13 @@ public class DishDto {
 
     public static DishDto fromDish(UriInfo uriInfo, Dish dish) {
         DishDto dto = new DishDto();
-        dto.id = dish.getId();
         dto.name = dish.getName();
         dto.description = dish.getDescription();
         dto.stock = dish.getStock();
         dto.price = dish.getPrice();
         dto.available = dish.isStatus();
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("api/dishes").path(String.valueOf(dto.id)).build();
+                .path("api/dishes").path(String.valueOf(dish.getId())).build();
         
         // Add image URI if image exists
         if (dish.getFkImage() > 0) {
@@ -55,7 +53,6 @@ public class DishDto {
         return dto;
     }
 
-    public int getId() { return id; }
     public String getName() { return name; }
     public String getDescription() { return description; }
     public int getStock() { return stock; }

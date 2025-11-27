@@ -2,16 +2,19 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ChefImage from './ChefImage';
 import { fixEncoding } from '../../utils/encodingUtils';
+import { ensureChefUri } from '../../utils/resourceHelpers';
 
 const ChefInfoLink = ({ chef, onChefClick }) => {
   const { t } = useTranslation();
   console.log('ChefInfoLink - Chef recibido:', chef);
 
   const handleClick = () => {
+    const chefRef = ensureChefUri(chef);
+    if (!chefRef) return;
     if (onChefClick) {
-      onChefClick(chef.id);
+      onChefClick(chefRef);
     } else {
-      window.location.hash = `#/chef/${chef.id}`;
+      window.location.hash = `#/chef/${encodeURIComponent(chefRef)}`;
     }
   };
 

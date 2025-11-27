@@ -121,9 +121,10 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
       if (result.success) {
         // Notificar al componente padre sobre el signup exitoso
         onSignup({
-          id: result.user.id,
-          name: result.user.firstName,
-          email: result.user.email
+          self: result.user?.self || null,
+          name: result.user?.firstName || '',
+          email: result.user?.email || '',
+          isChef: result.user?.chef || result.user?.isChef || false
         });
       } else {
         setErrors({ general: result.error || t('auth.signup.errors.signupFailed') });

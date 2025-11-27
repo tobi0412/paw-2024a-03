@@ -265,7 +265,7 @@ public class ChefResource {
 
         listSales = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
 
-        List<SalesDto> sales = listSales.stream().map(s -> SalesDto.fromSale(uriInfo, s)).collect(Collectors.toList());
+        List<OrderDto> sales = listSales.stream().map(s -> OrderDto.fromOrder(uriInfo, s)).collect(Collectors.toList());
 
         // Get total count for pagination metadata - contar solo las ventas del estado
         // específico
@@ -287,7 +287,7 @@ public class ChefResource {
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
 
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<SalesDto>>(sales) {
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(sales) {
         })
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)

@@ -34,6 +34,14 @@ import Toast from './components/UI/Toast';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
 import { useTranslation } from 'react-i18next';
+import {
+  getOrderNumber,
+  getResourceUri,
+  ensureChefUri,
+  ensureDishUri,
+  ensureUserUri,
+  resolveDishId
+} from './utils/resourceHelpers';
 
 const App = () => {
   const { t } = useTranslation();
@@ -55,7 +63,6 @@ const App = () => {
   const [links, setLinks] = useState({});
   const [user, setUser] = useState(null);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-  const [checkoutChefId, setCheckoutChefId] = useState(null);
   const [filters, setFilters] = useState({
     searchText: '',
     categories: [],
@@ -70,6 +77,46 @@ const App = () => {
     neighborhoods: []
   });
   const [toast, setToast] = useState(null);
+  const [checkoutChefRef, setCheckoutChefRef] = useState(null);
+
+  const encodeHashSegment = (value) => encodeURIComponent(value);
+  const decodeHashSegment = (segment) => {
+    if (!segment) return null;
+    try {
+      return decodeURIComponent(segment);
+    } catch {
+      return segment;
+    }
+  };
+
+  const getChefRef = (chefRef) => ensureChefUri(chefRef);
+  const getDishRef = (dishRef) => ensureDishUri(dishRef);
+  const getUserRef = (userRef) => ensureUserUri(userRef);
+
+  const getChefRefFromDish = (dish) => {
+    if (!dish) return null;
+    if (dish.chef) {
+      return getChefRef(dish.chef);
+    }
+    if (dish.chefUri) {
+      return getChefRef(dish.chefUri);
+    }
+    return null;
+  };
+
+  const getDishComparisonRef = (dish) => getDishRef(dish) || resolveDishId(dish);
+
+  const navigateToChef = (chefRef) => {
+    const uri = getChefRef(chefRef);
+    if (!uri) return;
+    window.location.hash = `#/chef/${encodeHashSegment(uri)}`;
+  };
+
+  const navigateToDish = (dishRef) => {
+    const uri = getDishRef(dishRef);
+    if (!uri) return;
+    window.location.hash = `#/dish/${encodeHashSegment(uri)}`;
+  };
 
   //Guarda la última combinación de request para evitar duplicados
   const lastRequestKeyRef = useRef(null);
@@ -237,15 +284,19 @@ const App = () => {
     }
   };
 
-  const fetchChefDetail = async (chefId) => {
+  const fetchChefDetail = async (chefRef) => {
     try {
       setLoading(true);
+      const chefResource = getChefRef(chefRef);
+      if (!chefResource) {
+        throw new Error('Chef reference is missing');
+      }
       // Obtener información del chef
-      const chefData = await apiService.getChefById(chefId);
+      const chefData = await apiService.getChefById(chefResource);
       setSelectedChef(chefData);
 
       // Obtener platos disponibles del chef (solo los publicados y con stock)
-      const dishes = await apiService.getAvailableDishesByChef(chefId, 1, 200);
+      const dishes = await apiService.getAvailableDishesByChef(chefResource, 1, 200);
 
       const availableDishes = Array.isArray(dishes) ? dishes : [];
 
@@ -266,49 +317,29 @@ const App = () => {
     }
   };
 
-  const fetchDishDetail = async (dishId) => {
+  const fetchDishDetail = async (dishRef) => {
     try {
       setLoading(true);
-      const dishData = await apiService.getDishById(dishId);
+      const dishResource = getDishRef(dishRef);
+      if (!dishResource) {
+        throw new Error('Dish reference is missing');
+      }
+      const dishData = await apiService.getDishById(dishResource);
       console.log('Plato obtenido del backend:', dishData);
       console.log('dishData.chef:', dishData.chef);
       console.log('Tipo de dishData.chef:', typeof dishData.chef);
 
-      // Si el plato tiene URI del chef, hacer fetch de la información completa del chef
-      if (dishData.chef && dishData.chef.uri) {
-        console.log('El chef tiene URI:', dishData.chef.uri);
+      const chefRef = getChefRef(dishData.chef);
+      if (chefRef) {
         try {
-          // Extraer el ID del chef de la URI
-          const chefIdMatch = dishData.chef.uri.match(/\/chefs\/(\d+)/);
-          if (chefIdMatch) {
-            const chefId = parseInt(chefIdMatch[1]);
-            console.log('ID del chef extraído:', chefId);
-            const chefData = await apiService.getChefById(chefId);
-            console.log('Datos del chef obtenidos:', chefData);
-            // Combinar la información del chef con el plato
-            dishData.chef = {
-              ...dishData.chef,
-              ...chefData
-            };
-            console.log('Chef combinado:', dishData.chef);
-          }
-        } catch (chefErr) {
-          console.error('Error fetching chef details:', chefErr);
-          // Continuar aunque falle el fetch del chef
-        }
-      } else if (typeof dishData.chef === 'string') {
-        // Si chef es solo un string (URI), hacer fetch directamente
-        console.log('Chef es un string (URI):', dishData.chef);
-        try {
-          const chefIdMatch = dishData.chef.match(/\/chefs\/(\d+)/);
-          if (chefIdMatch) {
-            const chefId = parseInt(chefIdMatch[1]);
-            console.log('ID del chef extraído de string:', chefId);
-            const chefData = await apiService.getChefById(chefId);
-            console.log('Datos del chef obtenidos:', chefData);
-            dishData.chef = chefData;
-            console.log('Chef asignado:', dishData.chef);
-          }
+          const chefData = await apiService.getChefById(chefRef);
+          dishData.chef =
+            typeof dishData.chef === 'object'
+              ? {
+                  ...dishData.chef,
+                  ...chefData
+                }
+              : chefData;
         } catch (chefErr) {
           console.error('Error fetching chef details:', chefErr);
         }
@@ -327,26 +358,30 @@ const App = () => {
 
   // Función para manejar el routing basado en hash
   const handleHashChange = () => {
-    const hash = window.location.hash;
-    if (hash.startsWith('#/chef/') && hash.includes('/reviews')) {
-      const parts = hash.split('/');
-      const chefId = parseInt(parts[2]);
-      setCurrentView('reviews');
-      // Cargar datos del chef si no están disponibles
-      if (!selectedChef || selectedChef.id !== chefId) {
-        fetchChefDetail(chefId);
-      } else {
-        // Asegurar que selectedChef tenga el id correcto
-        setSelectedChef({ ...selectedChef, id: chefId });
+    const hash = window.location.hash || '#/';
+    if (hash.startsWith('#/chef/')) {
+      const [, , ...parts] = hash.split('/');
+      const chefSegment = parts[0] || '';
+      const extraSegment = parts[1] || null;
+      const chefRef = decodeHashSegment(chefSegment);
+      if (!chefRef) {
+        setCurrentView('chefs');
+        return;
       }
-    } else if (hash.startsWith('#/chef/')) {
-      const chefId = parseInt(hash.split('/')[2]);
-      setCurrentView('chef-detail');
-      fetchChefDetail(chefId);
+      if (extraSegment === 'reviews') {
+        setCurrentView('reviews');
+      } else {
+        setCurrentView('chef-detail');
+      }
+      const currentChefUri = getChefRef(selectedChef);
+      if (!currentChefUri || chefRef !== currentChefUri) {
+        fetchChefDetail(chefRef);
+      }
     } else if (hash.startsWith('#/dish/')) {
-      const dishId = parseInt(hash.split('/')[2]);
+      const dishSegment = hash.replace('#/dish/', '').split('/')[0];
+      const dishRef = decodeHashSegment(dishSegment);
       setCurrentView('dish-detail');
-      fetchDishDetail(dishId);
+      fetchDishDetail(dishRef);
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       setCurrentPage(1);
@@ -528,13 +563,14 @@ const App = () => {
   const addDishToCart = (dish, quantity) => {
     if (!dish || quantity <= 0) return false;
 
+    const newDishChefRef = getChefRefFromDish(dish);
+
     // Validar antes de actualizar el estado usando el estado actual del carrito
     if (cart.length > 0) {
       const firstDish = cart[0].dish;
-      const firstChefId = firstDish.chefId || firstDish.chef?.id;
-      const newDishChefId = dish.chefId || dish.chef?.id;
+      const firstChefRef = getChefRefFromDish(firstDish);
 
-      if (firstChefId && newDishChefId && firstChefId !== newDishChefId) {
+      if (firstChefRef && newDishChefRef && firstChefRef !== newDishChefRef) {
         showToast(t('cart.differentChef'), 'error');
         return false; // No se puede agregar
       }
@@ -542,42 +578,46 @@ const App = () => {
 
     // Si pasó la validación, actualizar el carrito
     setCart((prevCart) => {
-
-      const existingItem = prevCart.find((item) => item.dish.id === dish.id);
+      const targetDishRef = getDishComparisonRef(dish);
+      const existingItem = prevCart.find(
+        (item) => getDishComparisonRef(item.dish) === targetDishRef
+      );
       if (existingItem) {
         const newQuantity = existingItem.quantity + quantity;
         // Validar que la cantidad total no exceda el stock disponible
         if (newQuantity > dish.stock) {
-          showToast(t('cart.stockExceeded', {
-            dishName: dish.name,
-            available: dish.stock,
-            requested: newQuantity
-          }), 'error');
+          showToast(
+            t('cart.stockExceeded', {
+              dishName: dish.name,
+              available: dish.stock,
+              requested: newQuantity
+            }),
+            'error'
+          );
           // Limitar la cantidad al stock disponible
-          shouldLimitQuantity = true;
-          limitedQuantity = dish.stock;
           return prevCart.map((item) =>
-            item.dish.id === dish.id
+            getDishComparisonRef(item.dish) === targetDishRef
               ? { ...item, quantity: dish.stock }
               : item
           );
         }
         return prevCart.map((item) =>
-          item.dish.id === dish.id
+          getDishComparisonRef(item.dish) === targetDishRef
             ? { ...item, quantity: newQuantity }
             : item
         );
       }
       // Validar que la cantidad no exceda el stock disponible
       if (quantity > dish.stock) {
-        showToast(t('cart.stockExceeded', {
-          dishName: dish.name,
-          available: dish.stock,
-          requested: quantity
-        }), 'error');
+        showToast(
+          t('cart.stockExceeded', {
+            dishName: dish.name,
+            available: dish.stock,
+            requested: quantity
+          }),
+          'error'
+        );
         // Agregar solo la cantidad disponible
-        shouldLimitQuantity = true;
-        limitedQuantity = dish.stock;
         return [...prevCart, { dish, quantity: dish.stock }];
       }
       return [...prevCart, { dish, quantity }];
@@ -590,16 +630,20 @@ const App = () => {
     addDishToCart(dish, quantity);
   };
 
-  const removeFromCart = (dishId) => {
-    setCart((prevCart) => prevCart.filter((item) => item.dish.id !== dishId));
+  const removeFromCart = (dishRef) => {
+    setCart((prevCart) =>
+      prevCart.filter((item) => getDishComparisonRef(item.dish) !== dishRef)
+    );
   };
 
-  const updateCartQuantity = (dishId, quantity) => {
+  const updateCartQuantity = (dishRef, quantity) => {
     if (quantity <= 0) {
-      removeFromCart(dishId);
+      removeFromCart(dishRef);
     } else {
       setCart((prevCart) => {
-        const item = prevCart.find((item) => item.dish.id === dishId);
+        const item = prevCart.find(
+          (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
+        );
         if (item) {
           // Validar que la cantidad no exceda el stock disponible
           if (quantity > item.dish.stock) {
@@ -610,13 +654,13 @@ const App = () => {
             }), 'error');
             // Limitar la cantidad al stock disponible
             return prevCart.map((cartItem) =>
-              cartItem.dish.id === dishId
+              getDishComparisonRef(cartItem.dish) === dishRef
                 ? { ...cartItem, quantity: item.dish.stock }
                 : cartItem
             );
           }
           return prevCart.map((cartItem) =>
-            cartItem.dish.id === dishId
+            getDishComparisonRef(cartItem.dish) === dishRef
               ? { ...cartItem, quantity }
               : cartItem
           );
@@ -632,8 +676,9 @@ const App = () => {
     // Solo navegar al chef si el plato se agregó exitosamente
     if (wasAdded) {
       setCartOpenTrigger((prev) => prev + 1);
-      if (dish.chefId) {
-        window.location.hash = `#/chef/${dish.chefId}`;
+      const chefRef = getChefRefFromDish(dish);
+      if (chefRef) {
+        navigateToChef(chefRef);
       }
     }
   };
@@ -643,12 +688,12 @@ const App = () => {
   };
 
   // Funciones de manejo de eventos
-  const handleChefClick = (chefId) => {
-    window.location.hash = `#/chef/${chefId}`;
+  const handleChefClick = (chefRef) => {
+    navigateToChef(chefRef);
   };
 
-  const handleDishClick = (dishId) => {
-    window.location.hash = `#/dish/${dishId}`;
+  const handleDishClick = (dishRef) => {
+    navigateToDish(dishRef);
   };
 
   const handleOrder = () => {
@@ -665,19 +710,19 @@ const App = () => {
       return;
     }
 
-    // Obtener el chefId del primer plato y validar que todos los platos sean del mismo chef
+    // Obtener el chef del primer plato y validar que todos los platos sean del mismo chef
     const firstDish = cart[0].dish;
-    const chefId = firstDish.chefId || firstDish.chef?.id;
+    const chefRef = getChefRefFromDish(firstDish);
 
-    if (!chefId) {
+    if (!chefRef) {
       alert(t('errors.identifyChef'));
       return;
     }
 
     // Validar que todos los platos sean del mismo chef
     const allSameChef = cart.every(item => {
-      const itemChefId = item.dish.chefId || item.dish.chef?.id;
-      return itemChefId === chefId;
+      const itemChefRef = getChefRefFromDish(item.dish);
+      return itemChefRef === chefRef;
     });
 
     if (!allSameChef) {
@@ -687,7 +732,7 @@ const App = () => {
 
     // Cerrar el carrito y abrir el modal de checkout
     setShouldCloseCart(true);
-    setCheckoutChefId(chefId);
+    setCheckoutChefRef(chefRef);
     setShowCheckoutModal(true);
     // Resetear el flag después de un breve delay para que el efecto se ejecute
     setTimeout(() => setShouldCloseCart(false), 100);
@@ -701,27 +746,31 @@ const App = () => {
     }
 
     const firstDish = cart[0].dish;
-    const chefId = firstDish.chefId || firstDish.chef?.id;
+    const chefRef =
+      checkoutChefRef || getChefRefFromDish(firstDish);
 
-    if (!chefId) {
+    if (!chefRef) {
       alert(t('errors.identifyChef'));
       setShowCheckoutModal(false);
+      setCheckoutChefRef(null);
       return;
     }
 
     // Extraer dishIds y quantities
-    const dishIds = cart.map(item => item.dish.id);
+    const dishRefs = cart.map((item) => getDishComparisonRef(item.dish));
     const quantities = cart.map(item => item.quantity);
 
     try {
       // Crear la orden con el método de pago
-      const order = await apiService.createOrder(chefId, dishIds, quantities, paymentMethod);
+      const order = await apiService.createOrder(chefRef, dishRefs, quantities, paymentMethod);
 
       // Mostrar mensaje de éxito
-      alert(t('alerts.orderSuccess', { orderId: order.id || order.idOrder || 'N/A' }));
+      const orderNumber = getOrderNumber(order) || 'N/A';
+      alert(t('alerts.orderSuccess', { orderId: orderNumber }));
 
       // Cerrar el modal
       setShowCheckoutModal(false);
+      setCheckoutChefRef(null);
 
       // Limpiar el carrito
       setCart([]);
@@ -735,11 +784,18 @@ const App = () => {
         error?.message ||
         t('errors.createOrder');
       alert(`Error: ${errorMessage}`);
+      setShowCheckoutModal(false);
+      setCheckoutChefRef(null);
     }
   };
 
   const handleGoHome = () => {
     window.location.hash = '#/';
+  };
+
+  const handleCloseCheckout = () => {
+    setShowCheckoutModal(false);
+    setCheckoutChefRef(null);
   };
 
   const handleShare = (dish) => {
@@ -755,8 +811,8 @@ const App = () => {
     }
   };
 
-  const handleSeeMoreDishes = (chefId) => {
-    window.location.hash = `#/chef/${chefId}`;
+  const handleSeeMoreDishes = (chefRef) => {
+    navigateToChef(chefRef);
   };
 
   // Funciones de autenticación
@@ -786,11 +842,21 @@ const App = () => {
     window.location.hash = '#/';
   };
 
-  const handleSignup = (userData) => {
-    setUser(userData);
-    // El servicio de autenticación ya maneja el almacenamiento
-    // Redirigir a la página principal
-    window.location.hash = '#/';
+  const handleSignup = async (userData) => {
+    try {
+      const fullUser = await apiService.getCurrentUser();
+      setUser(fullUser);
+      authService.setAuthData(
+        fullUser,
+        authService.getAccessToken(),
+        authService.getRefreshToken()
+      );
+    } catch (err) {
+      console.warn('Unable to fetch current user after signup:', err);
+      setUser(userData);
+    } finally {
+      window.location.hash = '#/login';
+    }
   };
 
   const handleLogout = () => {
@@ -1089,34 +1155,38 @@ const App = () => {
           <Settings onBack={() => window.location.hash = '#/'} />
         )}
 
-        {currentView === 'reviews' && (() => {
-          // Obtener chefId de la URL si selectedChef no está disponible
-          const hash = window.location.hash;
-          let chefId = null;
-          let chefName = 'Chef';
-
-          if (hash.startsWith('#/chef/') && hash.includes('/reviews')) {
-            const parts = hash.split('/');
-            chefId = parseInt(parts[2]);
-          }
-
-          if (selectedChef) {
-            chefId = selectedChef.id;
-            if (selectedChef.firstName && selectedChef.lastName) {
-              chefName = `${selectedChef.firstName} ${selectedChef.lastName}`;
+        {currentView === 'reviews' &&
+          (() => {
+            // Obtener referencia del chef desde la URL si selectedChef no está disponible
+            const hash = window.location.hash || '';
+            let chefRefFromHash = null;
+            if (hash.startsWith('#/chef/')) {
+              const [, , ...parts] = hash.split('/');
+              if (parts[1] === 'reviews') {
+                chefRefFromHash = decodeHashSegment(parts[0]);
+              }
             }
-          }
 
-          return chefId ? (
-            <Reviews
-              chefId={chefId}
-              chefName={chefName}
-              onClose={() => window.location.hash = `#/chef/${chefId}`}
-            />
-          ) : (
-            <div className="loading">{t('chefInfo.loading')}</div>
-          );
-        })()}
+            let chefName = 'Chef';
+            let chefRef = chefRefFromHash;
+
+            if (selectedChef) {
+              chefRef = getChefRef(selectedChef);
+              if (selectedChef.firstName && selectedChef.lastName) {
+                chefName = `${selectedChef.firstName} ${selectedChef.lastName}`;
+              }
+            }
+
+            return chefRef ? (
+              <Reviews
+                chefRef={chefRef}
+                chefName={chefName}
+                onClose={() => navigateToChef(chefRef)}
+              />
+            ) : (
+              <div className="loading">{t('chefInfo.loading')}</div>
+            );
+          })()}
 
         {currentView !== 'dish-detail' &&
           currentView !== 'chef-detail' &&
@@ -1141,9 +1211,9 @@ const App = () => {
 
       <CheckoutModal
         isOpen={showCheckoutModal}
-        onClose={() => setShowCheckoutModal(false)}
+        onClose={handleCloseCheckout}
         cart={cart}
-        chefId={checkoutChefId}
+        chefRef={checkoutChefRef}
         onConfirmOrder={handleConfirmOrder}
       />
 

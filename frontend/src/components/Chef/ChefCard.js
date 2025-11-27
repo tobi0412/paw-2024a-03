@@ -2,12 +2,15 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ChefImage from './ChefImage';
 import { fixEncoding } from '../../utils/encodingUtils';
+import { resolveChefId } from '../../utils/resourceHelpers';
 
 const ChefCard = ({ chef, onChefClick }) => {
   const { t } = useTranslation();
   const handleClick = () => {
-    if (onChefClick) {
-      onChefClick(chef.id);
+    if (!onChefClick) return;
+    const chefId = resolveChefId(chef);
+    if (chefId) {
+      onChefClick(chefId);
     }
   };
 

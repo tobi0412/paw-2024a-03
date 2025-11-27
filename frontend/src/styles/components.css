@@ -337,13 +337,24 @@
   box-shadow: var(--shadow-md);
 }
 
-.no-dishes h3 {
+.no-dishes h3,
+.no-chefs h3 {
   color: var(--color-text-muted);
   margin: 0;
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-medium);
   font-style: italic;
+}
+
+.no-chefs {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin: var(--space-8) auto;
+  width: 100%;
+  display: block;
 }
 
 /* ===== PAGINACIÓN ===== */
@@ -752,7 +763,7 @@
 .filters-title h3 {
   margin: 0;
   font-family: var(--font-family-display);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
@@ -776,7 +787,7 @@
   border-radius: var(--border-radius-base);
   cursor: pointer;
   font-family: var(--font-family-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   transition: var(--transition-base);
   box-shadow: var(--shadow-sm);
@@ -1061,7 +1072,7 @@
   }
 
   .filters-title h3 {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-xl);
   }
 
   .filters-content {

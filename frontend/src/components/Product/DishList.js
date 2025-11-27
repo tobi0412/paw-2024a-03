@@ -1,5 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  getResourceKey,
+  resolveDishId,
+  getResourceUri
+} from '../../utils/resourceHelpers';
 
 const DishList = ({ dishes, onDishClick }) => {
   const { t } = useTranslation();
@@ -38,11 +43,15 @@ const DishList = ({ dishes, onDishClick }) => {
 
   return (
     <div className="dishes-grid">
-      {dishes.map((dish) => (
+      {dishes.map((dish, idx) => {
+        const dishKey = getResourceKey(dish, `dish-${idx}`);
+        const dishId = resolveDishId(dish);
+        const dishRef = getResourceUri(dish) || dishId || dishKey;
+        return (
         <div 
-          key={dish.id} 
+          key={dishKey} 
           className={`dish-card clickable-dish-card ${getStockStatus(dish.stock)}`}
-          onClick={() => onDishClick && onDishClick(dish.id)}
+          onClick={() => onDishClick && onDishClick(dishRef)}
         >
           <div className="dish-image">
             <img 
@@ -68,7 +77,8 @@ const DishList = ({ dishes, onDishClick }) => {
             </div>
           </div>
         </div>
-      ))}
+      );
+      })}
     </div>
   );
 };

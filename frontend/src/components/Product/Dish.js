@@ -7,6 +7,7 @@ import AddToCartButton from './AddToCartButton';
 import ChefInfoLink from '../Chef/ChefInfoLink';
 import StockIndicator from './StockIndicator';
 import LocationTag from './LocationTag';
+import { ensureChefUri } from '../../utils/resourceHelpers';
 
 const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDishes, onAddAndGoToChef }) => {
   const { t } = useTranslation();
@@ -14,7 +15,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showShareNotification, setShowShareNotification] = useState(false);
 
-  const handleAddToCart = async (productId, qty) => {
+  const handleAddToCart = async (_, qty) => {
     setIsAddingToCart(true);
     try {
       // Si hay función para añadir y navegar al chef, usarla (ya incluye addToCart)
@@ -70,10 +71,12 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
   };
 
   const handleSeeMoreDishes = () => {
+    const chefRef = ensureChefUri(dish.chef);
+    if (!chefRef) return;
     if (onSeeMoreDishes) {
-      onSeeMoreDishes(dish.chefId);
+      onSeeMoreDishes(chefRef);
     } else {
-      window.location.hash = `#/chef/${dish.chefId}`;
+      window.location.hash = `#/chef/${encodeURIComponent(chefRef)}`;
     }
   };
 
@@ -127,7 +130,6 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
                   disabled={dish.stock === 0}
                 />
                 <AddToCartButton
-                  productId={dish.id}
                   quantity={quantity}
                   onAddToCart={handleAddToCart}
                   disabled={dish.stock === 0 || quantity <= 0}

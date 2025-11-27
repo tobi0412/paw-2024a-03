@@ -3,12 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 import { translateCategory } from '../../utils/categoryUtils';
+import {
+  getResourceUri,
+  getCategoryIdFromEntity,
+  getNeighborhoodIdFromEntity,
+  getResourceKey
+} from '../../utils/resourceHelpers';
 
 const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
   const { t } = useTranslation();
   const [searchText, setSearchText] = useState(initialFilters.searchText || '');
-  const [selectedCategories, setSelectedCategories] = useState(initialFilters.categories || []);
-  const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(initialFilters.neighborhoods || []);
+  const normalizeSelection = (values = []) => values.map((value) => String(value));
+  const [selectedCategories, setSelectedCategories] = useState(normalizeSelection(initialFilters.categories || []));
+  const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(normalizeSelection(initialFilters.neighborhoods || []));
   const [minPrice, setMinPrice] = useState(initialFilters.minPrice || '');
   const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice || '');
   const [orderBy, setOrderBy] = useState(initialFilters.orderBy || '0');
@@ -39,6 +46,20 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
 
     loadFiltersData();
   }, []);
+
+  const getCategoryValue = (category, idx) => {
+    const id = getCategoryIdFromEntity(category);
+    return id !== null && id !== undefined
+      ? String(id)
+      : getResourceUri(category) || `category-${idx}`;
+  };
+
+  const getNeighborhoodValue = (neighborhood, idx) => {
+    const id = getNeighborhoodIdFromEntity(neighborhood);
+    return id !== null && id !== undefined
+      ? String(id)
+      : getResourceUri(neighborhood) || `neighborhood-${idx}`;
+  };
 
   // Aplicar filtros
   const handleApplyFilters = () => {
@@ -224,16 +245,19 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
               <div className="filter-loading">{t('common.loading')}...</div>
             ) : (
               <div className="filter-options">
-                {categories.map(category => (
-                  <label key={category.id} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(category.id)}
-                      onChange={() => handleCategoryToggle(category.id)}
-                    />
-                    <span>{translateCategory(fixEncoding(category.name), t)}</span>
-                  </label>
-                ))}
+                {categories.map((category, idx) => {
+                  const value = getCategoryValue(category, idx);
+                  return (
+                    <label key={getResourceKey(category, idx)} className="filter-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={selectedCategories.includes(String(value))}
+                        onChange={() => handleCategoryToggle(String(value))}
+                      />
+                      <span>{translateCategory(fixEncoding(category.name), t)}</span>
+                    </label>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -251,16 +275,19 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
               <div className="filter-loading">{t('common.loading')}...</div>
             ) : (
               <div className="filter-options scrollable">
-                {neighborhoods.map(neighborhood => (
-                  <label key={neighborhood.id} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={selectedNeighborhoods.includes(neighborhood.id)}
-                      onChange={() => handleNeighborhoodToggle(neighborhood.id)}
-                    />
-                    <span>{fixEncoding(neighborhood.name)}</span>
-                  </label>
-                ))}
+                {neighborhoods.map((neighborhood, idx) => {
+                  const value = getNeighborhoodValue(neighborhood, idx);
+                  return (
+                    <label key={getResourceKey(neighborhood, idx)} className="filter-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={selectedNeighborhoods.includes(String(value))}
+                        onChange={() => handleNeighborhoodToggle(String(value))}
+                      />
+                      <span>{fixEncoding(neighborhood.name)}</span>
+                    </label>
+                  );
+                })}
               </div>
             )}
           </div>

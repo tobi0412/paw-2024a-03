@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
+import { resolveChefId } from '../../utils/resourceHelpers';
 
-const Reviews = ({ chefId, chefName, onClose }) => {
+const Reviews = ({ chefRef, chefName, onClose }) => {
   const { t } = useTranslation();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,23 +15,28 @@ const Reviews = ({ chefId, chefName, onClose }) => {
   const pageSize = 10;
 
   useEffect(() => {
-    if (chefId) {
+    if (chefRef) {
       fetchReviews();
     } else {
-      console.error('No chefId provided to Reviews component');
-      setError('ID de chef no válido');
+      console.error('No chef reference provided to Reviews component');
+      setError('Referencia de chef no válida');
       setLoading(false);
     }
-  }, [chefId, orderBy, currentPage]);
+  }, [chefRef, orderBy, currentPage]);
 
   const fetchReviews = async () => {
     try {
       setLoading(true);
       setError(null);
       
+      const resolvedChefId = resolveChefId(chefRef);
+      if (!resolvedChefId) {
+        throw new Error('Chef identifier is invalid');
+      }
+
       const response = await apiService.request({
         method: 'GET',
-        url: `/reviews?chefId=${chefId}&orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`,
+        url: `/reviews?chefId=${resolvedChefId}&orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`,
         headers: {
           'Accept': 'application/vnd.lunchbox.chefs.reviews.v1+json'
         }
@@ -184,8 +190,11 @@ const Reviews = ({ chefId, chefName, onClose }) => {
                   <p>{t('reviews.noReviews')}</p>
                 </div>
               ) : (
-                reviews.map((review) => (
-                    <div key={review.id || review.reviewId || Math.random()} className="review-card">
+                reviews.map((review, idx) => (
+                    <div
+                      key={review.self || review.reviewId || `review-${idx}-${Math.random().toString(36).slice(2)}`}
+                      className="review-card"
+                    >
                       <div className="review-header">
                         <div className="review-rating">
                           <span className="rating-stars">

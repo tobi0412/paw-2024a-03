@@ -1,5 +1,17 @@
 import axios from 'axios';
 import authService from './authService';
+import {
+  extractIdFromUri,
+  toApiPath,
+  getChefIdFromUri,
+  getDishIdFromUri,
+  getUserIdFromUri,
+  getResourceUri,
+  resolveChefId,
+  resolveUserId,
+  resolveDishId,
+  getNeighborhoodIdFromEntity
+} from '../utils/resourceHelpers';
 
 // Crear instancia de axios con configuración base
 // En producción usa URL relativa, en desarrollo usa localhost
@@ -28,52 +40,16 @@ apiClient.interceptors.request.use(
 // Interceptor para manejar respuestas y renovación de tokens
 apiClient.interceptors.response.use(
   (response) => {
-    // Verificar si recibimos nuevos tokens en la respuesta
     const newAccessToken = response.headers['access-token'];
     const newRefreshToken = response.headers['refresh-token'];
-    const userIdFromHeader = response.headers['x-user-id'];
+    const currentUser = authService.getCurrentUser();
 
     if (newAccessToken || newRefreshToken) {
-      // Actualizar tokens en el servicio de autenticación
-      const currentUser = authService.getCurrentUser();
-
-      // Si tenemos userId en el header y el usuario no lo tiene, actualizarlo
-      if (userIdFromHeader && (!currentUser || !currentUser.id)) {
-        const userId = parseInt(userIdFromHeader);
-        if (!currentUser) {
-          // Crear objeto usuario básico con el userId
-          authService.setAuthData(
-            { id: userId, name: '', email: '' },
-            newAccessToken || authService.getAccessToken(),
-            newRefreshToken || authService.getRefreshToken()
-          );
-        } else {
-          // Actualizar el userId si no lo tiene
-          currentUser.id = userId;
-          authService.setAuthData(
-            currentUser,
-            newAccessToken || authService.getAccessToken(),
-            newRefreshToken || authService.getRefreshToken()
-          );
-        }
-      } else if (currentUser) {
-        authService.setAuthData(
-          currentUser,
-          newAccessToken || authService.getAccessToken(),
-          newRefreshToken || authService.getRefreshToken()
-        );
-      }
-    } else if (userIdFromHeader) {
-      // Si recibimos userId en el header, actualizar el usuario si no lo tiene
-      const currentUser = authService.getCurrentUser();
-      if (currentUser && !currentUser.id) {
-        currentUser.id = parseInt(userIdFromHeader);
-        authService.setAuthData(
-          currentUser,
-          authService.getAccessToken(),
-          authService.getRefreshToken()
-        );
-      }
+      authService.setAuthData(
+        currentUser,
+        newAccessToken || authService.getAccessToken(),
+        newRefreshToken || authService.getRefreshToken()
+      );
     }
 
     return response;
@@ -109,55 +85,38 @@ apiClient.interceptors.response.use(
   }
 );
 
-// Utility function to extract ID from a REST URI
-// Example: "/api/chefs/123" => 123
-function extractIdFromUri(uri) {
-  if (!uri) return null;
-  const match = String(uri).match(/\/(\d+)$/);
-  return match ? parseInt(match[1]) : null;
-}
-
-// Helper function to enrich a dish object with IDs extracted from URIs
-// This maintains backward compatibility with components expecting chefId and categoryId
-function enrichDishWithIds(dish) {
-  if (!dish) return dish;
-
-  return {
-    ...dish,
-    chefId: dish.chef ? extractIdFromUri(dish.chef) : null,
-    categoryId: dish.category ? extractIdFromUri(dish.category) : null
-  };
-}
-
-// Helper to enrich an array of dishes
-function enrichDishesWithIds(dishes) {
-  if (!Array.isArray(dishes)) return dishes;
-  return dishes.map(enrichDishWithIds);
-}
+const ensureUserId = () => {
+  const direct = authService.getCurrentUserId();
+  if (direct) return direct;
+  const token = authService.getAccessToken();
+  return token ? authService.getUserIdFromToken(token) : null;
+};
 
 // Métodos de API específicos
 export const apiService = {
   // Métodos para platos
   async getDishes(page = 1, size = 10) {
     const response = await apiClient.get(`/dishes?page=${page}&size=${size}`);
-    return enrichDishesWithIds(response.data);
+    return response.data;
   },
 
-  async getDishesByChef(chefId) {
+  async getDishesByChef(chefRef) {
+    const chefId = resolveChefId(chefRef);
     const response = await apiClient.get(`/chefs/${chefId}`, {
       headers: {
         'Accept': 'application/vnd.lunchbox.chefs.dishes.v1+json'
       }
     });
-    return enrichDishesWithIds(response.data);
+    return response.data;
   },
 
-  async getAvailableDishesByChef(chefId, page = 1, size = 50) {
+  async getAvailableDishesByChef(chefRef, page = 1, size = 50) {
+    const chefId = resolveChefId(chefRef);
     const normalizedSize = Math.min(Math.max(size, 1), 100);
     const response = await apiClient.get(
       `/dishes?chefId=${chefId}&page=${page}&size=${normalizedSize}`
     );
-    return enrichDishesWithIds(response.data);
+    return response.data;
   },
 
   async createDish(dishData) {
@@ -169,7 +128,8 @@ export const apiService = {
     return response.data;
   },
 
-  async updateDishStock(dishId, stock) {
+  async updateDishStock(dishRef, stock) {
+    const dishId = resolveDishId(dishRef);
     return await apiClient.patch(
       `/dishes/${dishId}`,
       { stock },
@@ -181,7 +141,8 @@ export const apiService = {
     );
   },
 
-  async updateDishAvailability(dishId, available) {
+  async updateDishAvailability(dishRef, available) {
+    const dishId = resolveDishId(dishRef);
     return await apiClient.patch(
       `/dishes/${dishId}`,
       { available },
@@ -193,7 +154,8 @@ export const apiService = {
     );
   },
 
-  async getDishById(dishId) {
+  async getDishById(dishRef) {
+    const dishId = resolveDishId(dishRef);
     const response = await apiClient.get(`/dishes/${dishId}`);
     return enrichDishWithIds(response.data);
   },
@@ -204,8 +166,12 @@ export const apiService = {
     return response.data;
   },
 
-  async getChefById(chefId) {
-    const response = await apiClient.get(`/chefs/${chefId}`);
+  async getChefById(chefRef) {
+    const resolvedChefId = resolveChefId(chefRef);
+    if (!resolvedChefId) {
+      throw new Error('Chef identifier is required');
+    }
+    const response = await apiClient.get(`/chefs/${resolvedChefId}`);
     return response.data;
   },
 
@@ -224,10 +190,14 @@ export const apiService = {
 
     // Agregar filtros de barrios usando 'neighborhoods' como en el backend
     if (filters.neighborhoods && filters.neighborhoods.length > 0) {
-      filters.neighborhoods.forEach(neighborhoodId => {
-        params.append('neighborhoods', neighborhoodId);
+      const resolvedNeighborhoods = filters.neighborhoods
+        .map((neighborhoodRef) => getNeighborhoodIdFromEntity(neighborhoodRef))
+        .filter((value) => value !== null && value !== undefined);
+
+      resolvedNeighborhoods.forEach((id) => {
+        params.append('neighborhoods', id);
       });
-      console.log('getFilteredChefs - Agregando barrios:', filters.neighborhoods);
+      console.log('getFilteredChefs - Agregando barrios:', resolvedNeighborhoods);
     }
 
     const finalUrl = `/chefs/?${params.toString()}`;
@@ -238,7 +208,11 @@ export const apiService = {
     return response;
   },
 
-  async getChefSales(chefId, status, page = 1, size = 10, noCache = false) {
+  async getChefSales(chefRef, status, page = 1, size = 10, noCache = false) {
+    const chefId = resolveChefId(chefRef);
+    if (!chefId) {
+      throw new Error('No se pudo obtener el ID del chef');
+    }
     const url = `/chefs/${chefId}?status=${status}&page=${page}&size=${size}`;
     const config = {
       headers: {
@@ -253,7 +227,8 @@ export const apiService = {
     return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
   },
 
-  async getChefSalesCounts(chefId) {
+  async getChefSalesCounts(chefRef) {
+    const chefId = resolveChefId(chefRef);
     return await apiClient.get(`/chefs/${chefId}`, {
       headers: {
         'Accept': 'application/vnd.lunchbox.chefs.sales.counts.v1+json'
@@ -292,55 +267,17 @@ export const apiService = {
   },
 
   async getCurrentUser() {
-    const currentUser = authService.getCurrentUser();
-    let userId = null;
-
-    // Intentar obtener userId del objeto usuario
-    if (currentUser && currentUser.id) {
-      userId = currentUser.id;
-    } else {
-      // Intentar obtener userId del token
-      const accessToken = authService.getAccessToken();
-      if (accessToken) {
-        userId = authService.getUserIdFromToken(accessToken);
-      }
-    }
-
+    const userId = ensureUserId();
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
-
     const response = await apiClient.get(`/users/${userId}`);
-
-    // Si el usuario no tenía id, actualizarlo después de obtener los datos
-    if (currentUser && !currentUser.id && response.data && response.data.id) {
-      currentUser.id = response.data.id;
-      authService.setAuthData(
-        currentUser,
-        authService.getAccessToken(),
-        authService.getRefreshToken()
-      );
-    }
-
     return response.data;
   },
 
   // Método para obtener datos completos del chef actual
   async getCurrentChef() {
-    const currentUser = authService.getCurrentUser();
-    let userId = null;
-
-    // Intentar obtener userId del objeto usuario
-    if (currentUser && currentUser.id) {
-      userId = currentUser.id;
-    } else {
-      // Intentar obtener userId del token
-      const accessToken = authService.getAccessToken();
-      if (accessToken) {
-        userId = authService.getUserIdFromToken(accessToken);
-      }
-    }
-
+    const userId = ensureUserId();
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
@@ -351,20 +288,7 @@ export const apiService = {
 
   // Método para editar perfil de usuario
   async editUser(userData) {
-    const currentUser = authService.getCurrentUser();
-    let userId = null;
-
-    // Intentar obtener userId del objeto usuario
-    if (currentUser && currentUser.id) {
-      userId = currentUser.id;
-    } else {
-      // Intentar obtener userId del token
-      const accessToken = authService.getAccessToken();
-      if (accessToken) {
-        userId = authService.getUserIdFromToken(accessToken);
-      }
-    }
-
+    const userId = ensureUserId();
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
@@ -375,20 +299,7 @@ export const apiService = {
 
   // Método para editar perfil de chef
   async editChef(chefData) {
-    const currentUser = authService.getCurrentUser();
-    let userId = null;
-
-    // Intentar obtener userId del objeto usuario
-    if (currentUser && currentUser.id) {
-      userId = currentUser.id;
-    } else {
-      // Intentar obtener userId del token
-      const accessToken = authService.getAccessToken();
-      if (accessToken) {
-        userId = authService.getUserIdFromToken(accessToken);
-      }
-    }
-
+    const userId = ensureUserId();
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
@@ -401,7 +312,12 @@ export const apiService = {
     formData.append('phone', chefData.phone);
     formData.append('address', chefData.address);
     formData.append('description', chefData.description);
-    formData.append('neighborhoodId', chefData.neighborhoodId);
+    const neighborhoodId =
+      getNeighborhoodIdFromEntity(chefData.neighborhood ?? chefData.neighborhoodId);
+    if (!neighborhoodId) {
+      throw new Error('Debe seleccionar un barrio válido');
+    }
+    formData.append('neighborhoodId', neighborhoodId);
     formData.append('cash', chefData.cash);
     formData.append('transfer', chefData.transfer);
 
@@ -424,11 +340,20 @@ export const apiService = {
   },
 
   // Método para registrar chef
-  async registerChef(userId, chefData) {
+  async registerChef(userRef, chefData) {
+    const userId = resolveUserId(userRef) || ensureUserId();
+    if (!userId) {
+      throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
+    }
     const formData = new FormData();
 
     // Agregar campos exactamente como los espera el backend
-    formData.append('neighborhoodId', chefData.neighborhoodId);
+    const neighborhoodId =
+      getNeighborhoodIdFromEntity(chefData.neighborhood ?? chefData.neighborhoodId);
+    if (!neighborhoodId) {
+      throw new Error('Debe seleccionar un barrio válido');
+    }
+    formData.append('neighborhoodId', neighborhoodId);
     formData.append('address', chefData.address);
     formData.append('description', chefData.description);
     formData.append('cash', chefData.cash);
@@ -453,7 +378,11 @@ export const apiService = {
   },
 
   // Método para crear una orden
-  async createOrder(chefId, dishIds, quantities, paymentMethod = null) {
+  async createOrder(chefRef, dishRefs, quantities, paymentMethod = null) {
+    const chefId = resolveChefId(chefRef);
+    const dishIds = Array.isArray(dishRefs)
+      ? dishRefs.map((d) => resolveDishId(d))
+      : [];
     const requestBody = {
       chefId,
       dishIds,
@@ -474,7 +403,8 @@ export const apiService = {
   },
 
   // Método para obtener pedidos del usuario
-  async getUserOrders(userId, page = 1, size = 10, noCache = false) {
+  async getUserOrders(userRef, page = 1, size = 10, noCache = false) {
+    const userId = resolveUserId(userRef) || ensureUserId();
     const url = `/users/${userId}/orders?page=${page}&size=${size}`;
     const config = {
       headers: {
@@ -490,7 +420,8 @@ export const apiService = {
   },
 
   // Método para actualizar el estado de un pedido (solo chef)
-  async updateOrderStatus(orderId, status) {
+  async updateOrderStatus(orderRef, status) {
+    const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.patch(
       `/orders/${orderId}`,
       { status },
@@ -504,7 +435,8 @@ export const apiService = {
   },
 
   // Método para subir comprobante de pago
-  async uploadPaymentReceipt(orderId, imageFile) {
+  async uploadPaymentReceipt(orderRef, imageFile) {
+    const orderId = extractIdFromUri(orderRef, 'orders');
     const formData = new FormData();
     formData.append('image', imageFile);
 
@@ -521,7 +453,8 @@ export const apiService = {
   },
 
   // Método para rechazar el pago (resetea el comprobante)
-  async rejectPayment(orderId) {
+  async rejectPayment(orderRef) {
+    const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.post(
       `/orders/${orderId}`,
       {},
@@ -535,7 +468,8 @@ export const apiService = {
   },
 
   // Método para calificar una orden (dejar review)
-  async rateOrder(orderId, rating, comment) {
+  async rateOrder(orderRef, rating, comment) {
+    const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.post(
       `/reviews/orders/${orderId}`,
       {

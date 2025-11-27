@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getResourceKey, resolveDishId } from '../../utils/resourceHelpers';
 
 const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger = 0, shouldClose = false }) => {
   const { t } = useTranslation();
@@ -82,8 +83,11 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
         
         {/* Contenido scrolleable */}
         <div className="cart-content">
-          {cart.map((item) => (
-            <div key={item.dish.id} className="cart-item">
+          {cart.map((item, idx) => {
+            const dishKey = getResourceKey(item.dish, `cart-item-${idx}`);
+            const dishRef = ensureDishUri(item.dish) || resolveDishId(item.dish) || dishKey;
+            return (
+              <div key={dishKey} className="cart-item">
               <div className="cart-item-info">
                 <div className="cart-item-name">{item.dish.name}</div>
                 <div className="cart-item-price-unit">{formatPrice(item.dish.price)} c/u</div>
@@ -95,9 +99,9 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
                     onClick={() => {
                       const newQuantity = item.quantity - 1;
                       if (newQuantity <= 0) {
-                        onRemoveFromCart(item.dish.id);
+                        onRemoveFromCart(dishRef);
                       } else {
-                        onUpdateQuantity(item.dish.id, newQuantity);
+                        onUpdateQuantity(dishRef, newQuantity);
                       }
                     }}
                     aria-label="Disminuir cantidad"
@@ -107,7 +111,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
                   <span className="cart-item-quantity-display">{item.quantity}</span>
                   <button
                     className="cart-quantity-btn cart-quantity-btn--increment"
-                    onClick={() => onUpdateQuantity(item.dish.id, item.quantity + 1)}
+                    onClick={() => onUpdateQuantity(dishRef, item.quantity + 1)}
                     disabled={item.quantity >= item.dish.stock}
                     aria-label="Aumentar cantidad"
                   >
@@ -120,14 +124,15 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
               </div>
               <button 
                 className="cart-item-remove"
-                onClick={() => onRemoveFromCart(item.dish.id)}
+                onClick={() => onRemoveFromCart(dishRef)}
                 aria-label="Eliminar del carrito"
                 title={t('cart.remove')}
               >
                 ×
-              </button>
+              </button> 
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="cart-total">

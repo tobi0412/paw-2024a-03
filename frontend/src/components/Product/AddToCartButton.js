@@ -1,12 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-const AddToCartButton = ({ productId, quantity, onAddToCart, disabled = false, loading = false }) => {
+const AddToCartButton = ({ quantity, onAddToCart, disabled = false, loading = false }) => {
   const { t } = useTranslation();
   
   const handleClick = () => {
     if (!disabled && !loading && quantity > 0) {
-      onAddToCart(productId, quantity);
+      onAddToCart(undefined, quantity);
     }
   };
 

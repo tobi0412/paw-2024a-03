@@ -4,6 +4,7 @@ import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
 import { translateCategory } from '../../utils/categoryUtils';
+import { getResourceKey, ensureChefUri } from '../../utils/resourceHelpers';
 
 const ChefDetail = ({
   selectedChef,
@@ -150,7 +151,12 @@ const ChefDetail = ({
               <div className="chef-actions">
                 <button 
                   className="reviews-btn" 
-                  onClick={() => window.location.hash = `#/chef/${selectedChef.id}/reviews`}
+                  onClick={() => {
+                    const chefRef = ensureChefUri(selectedChef);
+                    if (chefRef) {
+                      window.location.hash = `#/chef/${encodeURIComponent(chefRef)}/reviews`;
+                    }
+                  }}
                 >
                   {t('chefDetail.viewReviews')}
                 </button>
@@ -228,9 +234,9 @@ const ChefDetail = ({
               )}
               <div className="dishes-grid">
                 {filteredDishes.length > 0 ? (
-                  filteredDishes.map((dish) => (
+                  filteredDishes.map((dish, idx) => (
                     <DishCard 
-                      key={dish.id} 
+                      key={getResourceKey(dish, `chef-dish-${idx}`)} 
                       dish={dish} 
                       onAddToCart={onAddToCart}
                     />

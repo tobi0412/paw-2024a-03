@@ -2,10 +2,20 @@ import React, { useState, useEffect } from 'react';
 import './BecomeChef.css';
 import { apiService } from '../../services/apiService';
 import { fixEncodingArray } from '../../utils/encodingUtils';
+import { getResourceKey, ensureNeighborhoodUri } from '../../utils/resourceHelpers';
+
+const getNeighborhoodValue = (neighborhood, fallback = '') => {
+  if (!neighborhood && neighborhood !== 0) return fallback;
+  if (typeof neighborhood === 'string') return neighborhood;
+  if (typeof neighborhood === 'number') return String(neighborhood);
+  const uri = ensureNeighborhoodUri(neighborhood);
+  if (uri) return uri;
+  return fallback;
+};
 
 const BecomeChef = ({ user, onBack }) => {
   const [formData, setFormData] = useState({
-    neighborhoodId: '',
+    neighborhood: '',
     address: '',
     description: '',
     cash: false,
@@ -66,8 +76,8 @@ const BecomeChef = ({ user, onBack }) => {
   const validateForm = () => {
     const errors = {};
 
-    if (!formData.neighborhoodId) {
-      errors.neighborhoodId = 'Debes seleccionar un barrio';
+    if (!formData.neighborhood) {
+      errors.neighborhood = 'Debes seleccionar un barrio';
     }
 
     if (!formData.address.trim()) {
@@ -107,7 +117,8 @@ const BecomeChef = ({ user, onBack }) => {
     setError(null);
 
     try {
-      const result = await apiService.registerChef(user.id, formData);
+      const userRef = user?.self || user;
+      const result = await apiService.registerChef(userRef, formData);
       
       if (result) {
         // Mostrar mensaje de éxito
@@ -169,25 +180,30 @@ const BecomeChef = ({ user, onBack }) => {
           )}
 
           <div className="form-group">
-            <label htmlFor="neighborhoodId">Barrio</label>
+            <label htmlFor="neighborhood">Barrio</label>
             <select
-              id="neighborhoodId"
-              name="neighborhoodId"
-              value={formData.neighborhoodId}
+              id="neighborhood"
+              name="neighborhood"
+              value={formData.neighborhood}
               onChange={handleChange}
-              className={validationErrors.neighborhoodId ? 'error' : ''}
+              className={validationErrors.neighborhood ? 'error' : ''}
               disabled={isLoading || isLoadingNeighborhoods}
               required
             >
               <option value="">Selecciona un barrio</option>
-              {neighborhoods.map((neighborhood) => (
-                <option key={neighborhood.id} value={neighborhood.id}>
-                  {neighborhood.name}
-                </option>
-              ))}
+              {neighborhoods.map((neighborhood, idx) => {
+                const optionValue =
+                  ensureNeighborhoodUri(neighborhood) ||
+                  `neighborhood-${idx}`;
+                return (
+                  <option key={getResourceKey(neighborhood, idx)} value={optionValue}>
+                    {neighborhood.name}
+                  </option>
+                );
+              })}
             </select>
-            {validationErrors.neighborhoodId && (
-              <span className="field-error">{validationErrors.neighborhoodId}</span>
+            {validationErrors.neighborhood && (
+              <span className="field-error">{validationErrors.neighborhood}</span>
             )}
           </div>
 

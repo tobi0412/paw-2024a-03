@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import './OrdersNotification.css';
 import { apiService } from '../../services/apiService';
+import {
+  getOrderNumber,
+  toApiPath,
+  getResourceUri
+} from '../../utils/resourceHelpers';
 
 const formatCurrency = (value) => {
   if (value === undefined || value === null || Number.isNaN(value)) return '—';
@@ -75,18 +80,38 @@ const formatDate = (dateValue) => {
 const OrdersNotification = ({ user }) => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [chefDetails, setChefDetails] = useState({});
+  const chefFetchTracker = React.useRef({});
 
   useEffect(() => {
-    if (user && user.id) {
+    if (user && getResourceUri(user)) {
       fetchCurrentOrders();
     }
   }, [user]);
 
+  useEffect(() => {
+    const chefUris = orders
+      .map((order) => order.chef)
+      .filter((uri) => uri && !chefDetails[uri] && !chefFetchTracker.current[uri]);
+
+    chefUris.forEach((uri) => {
+      chefFetchTracker.current[uri] = true;
+      apiService
+        .request({ method: 'GET', url: toApiPath(uri) })
+        .then((res) => {
+          setChefDetails((prev) => ({ ...prev, [uri]: res.data }));
+        })
+        .catch((err) => console.error('Error fetching chef info:', err));
+    });
+  }, [orders]);
+
   const fetchCurrentOrders = async () => {
-    if (!user || !user.id) return;
+    if (!user) return;
+    const userRef = getResourceUri(user);
+    if (!userRef) return;
     setLoading(true);
     try {
-      const response = await apiService.getUserOrders(user.id, 1, 5);
+      const response = await apiService.getUserOrders(userRef, 1, 5);
       const data = Array.isArray(response.data) ? response.data : [];
       // Mostrar solo pedidos en progreso (no completados)
       setOrders(data.filter(order => 
@@ -152,13 +177,22 @@ const OrdersNotification = ({ user }) => {
       {orders.length > 0 && (
         <div className="orders-notification-tooltip">
           <div className="tooltip-header">Pedidos en progreso</div>
-          {orders.slice(0, 3).map((order) => {
+          {orders.slice(0, 3).map((order, idx) => {
             const dishCount = getDishCount(order);
+            const chefUri = order.chef;
+            const chefData = chefUri ? chefDetails[chefUri] : null;
+            const chefName = chefData
+              ? `${chefData.firstName || ''} ${chefData.lastName || ''}`.trim() || 'Chef'
+              : 'Chef';
+            const orderKey = order.self || idx;
+            const orderNumber = getOrderNumber(order) || '—';
             return (
-              <div key={order.id || order.idOrder} className="tooltip-order-item">
+              <div key={orderKey} className="tooltip-order-item">
                 <div className="tooltip-order-header">
-                  <span className="tooltip-chef-name">{order.chefName || `Chef #${order.chefId}`}</span>
-                  <span className="tooltip-order-date">{formatDate(order.date)}</span>
+                  <span className="tooltip-chef-name">{chefName}</span>
+                  <span className="tooltip-order-date">
+                    #{orderNumber} · {formatDate(order.date)}
+                  </span>
                 </div>
                 <div className="tooltip-order-info">
                   {dishCount} {dishCount === 1 ? 'plato' : 'platos'} · {formatCurrency(getOrderTotal(order))}

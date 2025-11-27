@@ -1,11 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { translateCategory } from '../../utils/categoryUtils';
+import { getResourceKey } from '../../utils/resourceHelpers';
 
 const DishCard = ({ dish, onAddToCart }) => {
   const { t } = useTranslation();
+  const dishKey = useMemo(() => getResourceKey(dish), [dish]);
+  const inputId = useMemo(
+    () => `quantity-${dishKey.replace(/[^a-zA-Z0-9_-]/g, '-')}`,
+    [dishKey]
+  );
   const handleAddToCart = () => {
-    const input = document.getElementById(`quantity-${dish.id}`);
+    const input = document.getElementById(inputId);
     let quantity = parseInt(input.value);
     
     // Validar cantidad
@@ -55,7 +61,7 @@ const DishCard = ({ dish, onAddToCart }) => {
             max={dish.stock}
             defaultValue="1"
             className="quantity-input"
-            id={`quantity-${dish.id}`}
+            id={inputId}
             onInput={(e) => {
               const value = parseInt(e.target.value);
               if (value < 1) e.target.value = 1;

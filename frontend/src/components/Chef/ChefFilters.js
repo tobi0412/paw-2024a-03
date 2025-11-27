@@ -2,11 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
+import {
+  getNeighborhoodIdFromEntity,
+  getResourceKey,
+  getResourceUri
+} from '../../utils/resourceHelpers';
 
 const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
     const { t } = useTranslation();
     const [searchText, setSearchText] = useState(initialFilters.searchText || '');
-    const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(initialFilters.neighborhoods || []);
+    const normalizeSelection = (values = []) => values.map((value) => String(value));
+    const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(normalizeSelection(initialFilters.neighborhoods || []));
 
     const [neighborhoods, setNeighborhoods] = useState([]);
     const [loadingFilters, setLoadingFilters] = useState(true);
@@ -51,6 +57,13 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
         });
     };
 
+    const getNeighborhoodValue = (neighborhood, idx) => {
+        const id = getNeighborhoodIdFromEntity(neighborhood);
+        return id !== null && id !== undefined
+            ? String(id)
+            : getResourceUri(neighborhood) || `neighborhood-${idx}`;
+    };
+
     // Toggle de barrios
     const handleNeighborhoodToggle = (neighborhoodId) => {
         setSelectedNeighborhoods(prev => {
@@ -91,7 +104,8 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
 
             {showFilters && (
                 <div className="filters-content">
-                    <div className="filter-group">
+                    {/* Buscador por texto - Ocupa todo el ancho */}
+                    <div className="filter-group filter-group-full">
                         <label className="filter-label">
                             <span className="filter-icon">📝</span>
                             {t('chefs.filters.searchByName')}
@@ -122,16 +136,19 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                             <div className="filter-loading">Cargando barrios...</div>
                         ) : (
                             <div className="filter-options scrollable">
-                                {neighborhoods.map(neighborhood => (
-                                    <label key={neighborhood.id} className="filter-checkbox">
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedNeighborhoods.includes(neighborhood.id)}
-                                            onChange={() => handleNeighborhoodToggle(neighborhood.id)}
-                                        />
-                                        <span>{fixEncoding(neighborhood.name)}</span>
-                                    </label>
-                                ))}
+                                {neighborhoods.map((neighborhood, idx) => {
+                                    const value = getNeighborhoodValue(neighborhood, idx);
+                                    return (
+                                        <label key={getResourceKey(neighborhood, idx)} className="filter-checkbox">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedNeighborhoods.includes(String(value))}
+                                                onChange={() => handleNeighborhoodToggle(String(value))}
+                                            />
+                                            <span>{fixEncoding(neighborhood.name)}</span>
+                                        </label>
+                                    );
+                                })}
                             </div>
                         )}
                     </div>

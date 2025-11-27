@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ChefCard from './ChefCard';
+import { getResourceKey } from '../../utils/resourceHelpers';
 
 const ChefList = ({ chefs, onChefClick }) => {
   const { t } = useTranslation();
@@ -15,9 +16,9 @@ const ChefList = ({ chefs, onChefClick }) => {
 
   return (
     <div className="chefs-grid">
-      {chefs.map((chef) => (
+      {chefs.map((chef, idx) => (
         <ChefCard 
-          key={chef.id} 
+          key={getResourceKey(chef, `chef-${idx}`)} 
           chef={chef} 
           onChefClick={onChefClick}
         />

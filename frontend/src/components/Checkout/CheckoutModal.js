@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import './CheckoutModal.css';
 import { apiService } from '../../services/apiService';
+import { getResourceKey } from '../../utils/resourceHelpers';
 
 const CheckoutModal = ({ 
   isOpen, 
   onClose, 
   cart, 
-  chefId, 
+  chefRef, 
   onConfirmOrder 
 }) => {
   const { t } = useTranslation();
@@ -17,17 +18,17 @@ const CheckoutModal = ({
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (isOpen && chefId) {
+    if (isOpen && chefRef) {
       loadChefData();
     }
-  }, [isOpen, chefId]);
+  }, [isOpen, chefRef]);
 
   const loadChefData = async () => {
-    if (!chefId) return;
+    if (!chefRef) return;
     setLoadingChef(true);
     setError(null);
     try {
-      const chefData = await apiService.getChefById(chefId);
+      const chefData = await apiService.getChefById(chefRef);
       setChef(chefData);
       
       // Seleccionar automáticamente el primer método de pago disponible
@@ -92,8 +93,10 @@ const CheckoutModal = ({
               <div className="checkout-section">
                 <h3>{t('checkout.orderSummary')}</h3>
                 <div className="checkout-items">
-                  {cart.map((item) => (
-                    <div key={item.dish.id} className="checkout-item">
+                  {cart.map((item, idx) => {
+                    const dishKey = getResourceKey(item.dish, `checkout-item-${idx}`);
+                    return (
+                    <div key={dishKey} className="checkout-item">
                       <div className="checkout-item-info">
                         <span className="checkout-item-name">{item.dish.name}</span>
                         <span className="checkout-item-quantity">x{item.quantity}</span>
@@ -102,7 +105,8 @@ const CheckoutModal = ({
                         {formatPrice(item.dish.price * item.quantity)}
                       </span>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
                 <div className="checkout-total">
                   <strong>{t('checkout.total')}: {formatPrice(getCartTotal())}</strong>

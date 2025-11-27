@@ -3,14 +3,17 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.NeighborhoodDto;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,65 +37,119 @@ public class NeighborhoodResource {
     }
 
     @GET
-    public Response list() {
-        List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoods()
-                .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
+    public Response list(@Context Request request) {
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
         
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
+        // Cache condicional: generar ETag basado en los neighborhoods
+        String etagValue = CacheUtils.buildEtagForList(neighborhoods,
+                Comparator.comparingInt(Neighborhood::getId),
+                "neighborhoods-list");
+        EntityTag etag = new EntityTag(etagValue);
         
-        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(neighborhoods) {});
-        return r.cacheControl(cacheControl).build();
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .build();
+        }
+        
+        List<NeighborhoodDto> dto = neighborhoods.stream()
+                .map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n))
+                .collect(Collectors.toList());
+        
+        return Response.ok(new GenericEntity<>(dto) {})
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                .build();
     }
 
     @GET
     @Produces(CustomMediaType.APPLICATION_NEIGHBORHOODS_QUANTITY)
-    public Response listQuantity() {
-        List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(null)
-                .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
+    public Response listQuantity(@Context Request request) {
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(null);
         
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
+        // Cache condicional: generar ETag basado en los neighborhoods
+        String etagValue = CacheUtils.buildEtagForList(neighborhoods,
+                Comparator.comparingInt(Neighborhood::getId),
+                "neighborhoods-quantity");
+        EntityTag etag = new EntityTag(etagValue);
         
-        return Response.ok(neighborhoods)
-                .cacheControl(cacheControl)
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .build();
+        }
+        
+        List<NeighborhoodDto> dto = neighborhoods.stream()
+                .map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n))
+                .collect(Collectors.toList());
+        
+        return Response.ok(dto)
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
                 .build();
     }
 
     @GET
     @Path("/{chefId}")
     @Produces(CustomMediaType.APPLICATION_NEIGHBORHOODS_QUANTITY)
-    public Response listQuantityChef(@PathParam("chefId") int chefId) {
+    public Response listQuantityChef(@PathParam("chefId") int chefId, @Context Request request) {
         Chef chef = chefService.findChefById(chefId).orElse(null);
         if(chef == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
         }
-        List<NeighborhoodDto> neighborhoods = neighborhoodService.getNeighborhoodsAndCantChef(chef)
-                .stream().map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n)).collect(Collectors.toList());
+        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCantChef(chef);
         
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
+        // Cache condicional: generar ETag basado en los neighborhoods del chef
+        String etagValue = CacheUtils.buildEtagForList(neighborhoods,
+                Comparator.comparingInt(Neighborhood::getId),
+                "neighborhoods-chef-" + chefId);
+        EntityTag etag = new EntityTag(etagValue);
         
-        return Response.ok(neighborhoods)
-                .cacheControl(cacheControl)
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .build();
+        }
+        
+        List<NeighborhoodDto> dto = neighborhoods.stream()
+                .map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n))
+                .collect(Collectors.toList());
+        
+        return Response.ok(dto)
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
                 .build();
     }
 
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("id") int id) {
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
-        
+    public Response getById(@PathParam("id") int id, @Context Request request) {
         return neighborhoodService.getNeighborhood(id)
-                .map(n -> Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n))
-                        .cacheControl(cacheControl)
-                        .build())
+                .map(n -> {
+                    // Cache condicional: generar ETag basado en el neighborhood
+                    String etagValue = CacheUtils.buildEtagForObject(n, "neighborhood-" + id);
+                    EntityTag etag = new EntityTag(etagValue);
+                    
+                    // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+                    Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+                    if (rb != null) {
+                        return rb.tag(etag)
+                                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                                .build();
+                    }
+                    
+                    return Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n))
+                            .tag(etag)
+                            .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                            .build();
+                })
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

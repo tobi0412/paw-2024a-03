@@ -2,14 +2,17 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.CategoryService;
 import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CategoryDto;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,67 +37,119 @@ public class CategoryResource {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response list() {
-        System.out.println("Listing categories");
-        List<CategoryDto> categories = categoryService.getCategories()
-                .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
+    public Response list(@Context Request request) {
+        List<Category> categories = categoryService.getCategories();
         
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
+        // Cache condicional: generar ETag basado en las categorías
+        String etagValue = CacheUtils.buildEtagForList(categories,
+                Comparator.comparingInt(Category::getId),
+                "categories-list");
+        EntityTag etag = new EntityTag(etagValue);
         
-        return Response.ok(categories)
-                .cacheControl(cacheControl)
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .build();
+        }
+        
+        List<CategoryDto> dto = categories.stream()
+                .map(c -> CategoryDto.fromCategory(uriInfo, c))
+                .collect(Collectors.toList());
+        
+        return Response.ok(dto)
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
                 .build();
     }
 
     @GET
     @Produces(CustomMediaType.APPLICATION_CATEGORIES_QUANTITY)
-    public Response listQuantity() {
-        List<CategoryDto> categories = categoryService.getCategoriesAndCant(null)
-                .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
+    public Response listQuantity(@Context Request request) {
+        List<Category> categories = categoryService.getCategoriesAndCant(null);
         
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
+        // Cache condicional: generar ETag basado en las categorías
+        String etagValue = CacheUtils.buildEtagForList(categories,
+                Comparator.comparingInt(Category::getId),
+                "categories-quantity");
+        EntityTag etag = new EntityTag(etagValue);
         
-        return Response.ok(categories)
-                .cacheControl(cacheControl)
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .build();
+        }
+        
+        List<CategoryDto> dto = categories.stream()
+                .map(c -> CategoryDto.fromCategory(uriInfo, c))
+                .collect(Collectors.toList());
+        
+        return Response.ok(dto)
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
                 .build();
     }
 
     @GET
     @Path("/{chefId}")
     @Produces(CustomMediaType.APPLICATION_CATEGORIES_QUANTITY)
-    public Response listQuantityChef(@PathParam("chefId") int chefId) {
+    public Response listQuantityChef(@PathParam("chefId") int chefId, @Context Request request) {
         Chef chef = chefService.findChefById(chefId).orElse(null);
         if(chef == null) {
             return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
         }
-        List<CategoryDto> categories = categoryService.getCategoriesAndCantFromChef(chef)
-                .stream().map(c -> CategoryDto.fromCategory(uriInfo, c)).collect(Collectors.toList());
+        List<Category> categories = categoryService.getCategoriesAndCantFromChef(chef);
         
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
+        // Cache condicional: generar ETag basado en las categorías del chef
+        String etagValue = CacheUtils.buildEtagForList(categories,
+                Comparator.comparingInt(Category::getId),
+                "categories-chef-" + chefId);
+        EntityTag etag = new EntityTag(etagValue);
         
-        return Response.ok(categories)
-                .cacheControl(cacheControl)
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .build();
+        }
+        
+        List<CategoryDto> dto = categories.stream()
+                .map(c -> CategoryDto.fromCategory(uriInfo, c))
+                .collect(Collectors.toList());
+        
+        return Response.ok(dto)
+                .tag(etag)
+                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
                 .build();
     }
 
     @GET
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("id") int id) {
-        CacheControl cacheControl = new CacheControl();
-        cacheControl.setMaxAge(CACHE_MAX_AGE);
-        cacheControl.setPrivate(false);
-        
+    public Response getById(@PathParam("id") int id, @Context Request request) {
         return categoryService.getCategory(id)
-                .map(c -> Response.ok(CategoryDto.fromCategory(uriInfo, c))
-                        .cacheControl(cacheControl)
-                        .build())
+                .map(c -> {
+                    // Cache condicional: generar ETag basado en la categoría
+                    String etagValue = CacheUtils.buildEtagForObject(c, "category-" + id);
+                    EntityTag etag = new EntityTag(etagValue);
+                    
+                    // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+                    Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+                    if (rb != null) {
+                        return rb.tag(etag)
+                                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                                .build();
+                    }
+                    
+                    return Response.ok(CategoryDto.fromCategory(uriInfo, c))
+                            .tag(etag)
+                            .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                            .build();
+                })
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 }

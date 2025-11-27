@@ -3,6 +3,16 @@ import { useTranslation } from 'react-i18next';
 import './MyProfile.css';
 import { apiService } from '../../services/apiService';
 import { fixEncodingArray, fixEncoding } from '../../utils/encodingUtils';
+import { getResourceKey, ensureNeighborhoodUri } from '../../utils/resourceHelpers';
+
+const getNeighborhoodValue = (neighborhood, fallback = '') => {
+  if (!neighborhood && neighborhood !== 0) return fallback;
+  if (typeof neighborhood === 'string') return neighborhood;
+  if (typeof neighborhood === 'number') return String(neighborhood);
+  const uri = ensureNeighborhoodUri(neighborhood);
+  if (uri) return uri;
+  return fallback;
+};
 
 const MyProfile = ({ user, onBack }) => {
   const { t } = useTranslation();
@@ -13,7 +23,7 @@ const MyProfile = ({ user, onBack }) => {
     // Campos específicos de chef
     address: '',
     description: '',
-    neighborhoodId: '',
+    neighborhood: '',
     cash: false,
     transfer: false,
     cbu: '',
@@ -48,7 +58,9 @@ const MyProfile = ({ user, onBack }) => {
               phone: chefData.phone || chefData.phoneNumber || currentUser.phone || '',
               address: fixEncoding(chefData.address || ''),
               description: fixEncoding(chefData.description || ''),
-              neighborhoodId: chefData.neighborhoodId || chefData.neighborhood?.id || '',
+              neighborhood:
+                getNeighborhoodValue(chefData.neighborhood) ||
+                '',
               cash: chefData.cash !== undefined ? chefData.cash : false,
               transfer: chefData.transfer !== undefined ? chefData.transfer : false,
               cbu: chefData.cbu || '',
@@ -63,7 +75,7 @@ const MyProfile = ({ user, onBack }) => {
               phone: currentUser.phone || '',
               address: '',
               description: '',
-              neighborhoodId: '',
+              neighborhood: '',
               cash: false,
               transfer: false,
               cbu: '',
@@ -78,7 +90,7 @@ const MyProfile = ({ user, onBack }) => {
             phone: currentUser.phone || '',
             address: '',
             description: '',
-            neighborhoodId: '',
+            neighborhood: '',
             cash: false,
             transfer: false,
             cbu: '',
@@ -143,8 +155,8 @@ const MyProfile = ({ user, onBack }) => {
 
     // Validaciones específicas para chef
     if (user && (user.isChef || user.chef)) {
-      if (!formData.neighborhoodId) {
-        errors.neighborhoodId = t('profile.errors.neighborhoodRequired');
+      if (!formData.neighborhood) {
+        errors.neighborhood = t('profile.errors.neighborhoodRequired');
       }
 
       if (!formData.address.trim()) {
@@ -318,25 +330,30 @@ const MyProfile = ({ user, onBack }) => {
               <h3>{t('profile.chefInfo')}</h3>
               
               <div className="form-group">
-                <label htmlFor="neighborhoodId">{t('profile.neighborhood')}</label>
+                <label htmlFor="neighborhood">{t('profile.neighborhood')}</label>
                 <select
-                  id="neighborhoodId"
-                  name="neighborhoodId"
-                  value={formData.neighborhoodId}
+                  id="neighborhood"
+                  name="neighborhood"
+                  value={formData.neighborhood}
                   onChange={handleChange}
-                  className={validationErrors.neighborhoodId ? 'error' : ''}
+                  className={validationErrors.neighborhood ? 'error' : ''}
                   disabled={isLoading || isLoadingNeighborhoods}
                   required
                 >
                   <option value="">Selecciona un barrio</option>
-                  {neighborhoods.map((neighborhood) => (
-                    <option key={neighborhood.id} value={neighborhood.id}>
-                      {neighborhood.name}
-                    </option>
-                  ))}
+                  {neighborhoods.map((neighborhood, idx) => {
+                    const optionValue =
+                      ensureNeighborhoodUri(neighborhood) ||
+                      `neighborhood-${idx}`;
+                    return (
+                      <option key={getResourceKey(neighborhood, idx)} value={optionValue}>
+                        {neighborhood.name}
+                      </option>
+                    );
+                  })}
                 </select>
-                {validationErrors.neighborhoodId && (
-                  <span className="field-error">{validationErrors.neighborhoodId}</span>
+                {validationErrors.neighborhood && (
+                  <span className="field-error">{validationErrors.neighborhood}</span>
                 )}
               </div>
 

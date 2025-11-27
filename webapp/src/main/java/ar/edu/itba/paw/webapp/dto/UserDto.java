@@ -6,7 +6,6 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 
 public class UserDto {
-    protected int id;
     protected String firstName;
     protected String lastName;
     protected String email;
@@ -23,12 +22,11 @@ public class UserDto {
     public static UserDto fromUser(UriInfo uriInfo, User u) {
         UserDto dto = fromUser(u);
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("api/user").path(String.valueOf(dto.id)).build();
+                .path("api/users").path(String.valueOf(u.getId())).build();
         return dto;
     }
 
     protected void mapFromModel(User u) {
-        this.id = u.getId();
         this.firstName = u.getFirstName();
         this.lastName = u.getLastName();
         this.email = u.getEmail();
@@ -36,7 +34,6 @@ public class UserDto {
         this.chef = u.isIsChef();
     }
 
-    public int getId() { return id; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }
     public String getEmail() { return email; }

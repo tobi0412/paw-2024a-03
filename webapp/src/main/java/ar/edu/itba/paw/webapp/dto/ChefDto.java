@@ -6,15 +6,14 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 
 public class ChefDto {
-    protected int id;
     protected String firstName;
     protected String lastName;
     protected String email;
     protected String phone;
     protected boolean chef;
     protected URI self;
-    private Integer neighborhoodId;
-    private String neighborhoodName;
+    private URI neighborhood;
+    private URI sales;
     private String address;
     private URI image;
     private String description;
@@ -28,17 +27,11 @@ public class ChefDto {
     public static ChefDto fromChef(Chef c) {
         ChefDto dto = new ChefDto();
         // User data
-        dto.id = c.getId();
         dto.firstName = c.getFirstName();
         dto.lastName = c.getLastName();
         dto.email = c.getEmail();
         dto.phone = c.getPhoneNumber();
         dto.chef = true;
-        //todo: chequear si es asi o con llamada a API de neighborhood
-        if (c.getNeighborhood() != null) {
-            dto.neighborhoodId = c.getNeighborhood().getId();
-            dto.neighborhoodName = c.getNeighborhood().getName();
-        }
         dto.address = c.getAddress();
         dto.description = c.getDescription();
         dto.cash = c.isCash();
@@ -52,7 +45,18 @@ public class ChefDto {
     public static ChefDto fromChef(UriInfo uriInfo, Chef c) {
         ChefDto dto = fromChef(c);
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("api/chef").path(String.valueOf(dto.id)).build();
+                .path("api/chefs").path(String.valueOf(c.getId())).build();
+
+        // Add sales URI - points to the sales endpoint for this chef
+        dto.sales = uriInfo.getBaseUriBuilder()
+                .path("api/chefs").path(String.valueOf(c.getId())).build();
+
+        if (c.getNeighborhood() != null) {
+            dto.neighborhood = uriInfo.getBaseUriBuilder()
+                    .path("api/neighborhoods")
+                    .path(String.valueOf(c.getNeighborhood().getId()))
+                    .build();
+        }
         
         // Add image URI if image exists
         if (c.getFkImage() > 0) {
@@ -63,15 +67,14 @@ public class ChefDto {
         return dto;
     }
 
-    public int getId() { return id; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public boolean isChef() { return chef; }
     public URI getSelf() { return self; }
-    public Integer getNeighborhoodId() { return neighborhoodId; }
-    public String getNeighborhoodName() { return neighborhoodName; }
+    public URI getNeighborhood() { return neighborhood; }
+    public URI getSales() { return sales; }
     public String getAddress() { return address; }
     public URI getImage() { return image; }
     public String getDescription() { return description; }

@@ -11,9 +11,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class OrderDto {
-    private int id;
-    private int userId;
-    private int chefId;
     private LocalDateTime date;
     private OrderStatus status;
     private PaymentMethod paymentMethod;
@@ -25,53 +22,9 @@ public class OrderDto {
     private URI user; 
     private URI chef; 
     private URI paymentImage;
-    private ChefInfo chefInfo; 
-    private String chefName; 
-
-    public static class ChefInfo {
-        private String cbu;
-        private String address;
-        private String phone;
-
-        public ChefInfo() {
-        }
-
-        public ChefInfo(String cbu, String address, String phone) {
-            this.cbu = cbu;
-            this.address = address;
-            this.phone = phone;
-        }
-
-        public String getCbu() {
-            return cbu;
-        }
-
-        public void setCbu(String cbu) {
-            this.cbu = cbu;
-        }
-
-        public String getAddress() {
-            return address;
-        }
-
-        public void setAddress(String address) {
-            this.address = address;
-        }
-
-        public String getPhone() {
-            return phone;
-        }
-
-        public void setPhone(String phone) {
-            this.phone = phone;
-        }
-    }
 
     public static OrderDto fromOrder(UriInfo uriInfo, Order o) {
         OrderDto dto = new OrderDto();
-        dto.id = o.getIdOrder();
-        dto.userId = o.getUser() != null ? o.getUser().getId() : 0;
-        dto.chefId = o.getChef() != null ? o.getChef().getId() : 0;
         dto.date = o.getDate();
         dto.status = o.getStatus();
         dto.paymentMethod = o.getPaymentMethod();
@@ -98,7 +51,7 @@ public class OrderDto {
                     .collect(Collectors.toList());
         }
         dto.self = uriInfo.getBaseUriBuilder()
-                .path("api/orders").path(String.valueOf(dto.id)).build();
+                .path("api/orders").path(String.valueOf(o.getIdOrder())).build();
 
         
         if (o.getUser() != null) {
@@ -110,28 +63,10 @@ public class OrderDto {
             dto.chef = uriInfo.getBaseUriBuilder()
                     .path("api/chefs").path(String.valueOf(o.getChef().getId())).build();
         }
-        
-        // Incluir nombre del chef siempre
-        if (o.getChef() != null) {
-            dto.chefName = o.getChef().getFirstName() + " " + o.getChef().getLastName();
-            
-            // Incluir información completa del chef (incluyendo CBU) si el pedido está confirmado
-            // o en estados que requieren información de pago (PENDING_PAYMENT, PAYMENT_MADE, etc.)
-            if (isEffectivelyConfirmed) {
-                dto.chefInfo = new ChefInfo(
-                    o.getChef().getCbu(),
-                    o.getChef().getAddress(),
-                    o.getChef().getPhoneNumber()
-                );
-            }
-        }
 
         return dto;
     }
 
-    public int getId() { return id; }
-    public int getUserId() { return userId; }
-    public int getChefId() { return chefId; }
     public LocalDateTime getDate() { return date; }
     public OrderStatus getStatus() { return status; }
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
@@ -143,8 +78,4 @@ public class OrderDto {
     public URI getUser() { return user; }
     public URI getChef() { return chef; }
     public URI getPaymentImage() { return paymentImage; }
-    public ChefInfo getChefInfo() { return chefInfo; }
-    public void setChefInfo(ChefInfo chefInfo) { this.chefInfo = chefInfo; }
-    public String getChefName() { return chefName; }
-    public void setChefName(String chefName) { this.chefName = chefName; }
 }

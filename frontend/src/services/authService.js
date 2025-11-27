@@ -1,3 +1,5 @@
+import { getUserIdFromUri } from '../utils/resourceHelpers';
+
 class AuthService {
   constructor() {
     // Usar URL relativa en producción, localhost en desarrollo
@@ -41,9 +43,10 @@ class AuthService {
       const userData = await apiService.getCurrentUser();
       
       const updatedUser = {
-        id: userData.id,
+        self: userData.self,
         name: userData.firstName,
-        email: userData.email
+        email: userData.email,
+        isChef: userData.chef || userData.isChef || false
       };
       
       this.user = updatedUser;
@@ -100,6 +103,14 @@ class AuthService {
   // Obtener usuario actual
   getCurrentUser() {
     return this.user;
+  }
+
+  getCurrentUserUri() {
+    return this.user?.self || null;
+  }
+
+  getCurrentUserId() {
+    return getUserIdFromUri(this.user?.self);
   }
 
   // Decodificar JWT para obtener el userId
@@ -178,111 +189,39 @@ class AuthService {
       const refreshToken = response.headers.get('refresh-token');
       const userIdFromHeader = response.headers.get('x-user-id');
       
-      // Intentar obtener userId del header primero, luego del token
       let userId = null;
       if (userIdFromHeader) {
-        userId = parseInt(userIdFromHeader);
+        userId = parseInt(userIdFromHeader, 10);
       } else {
         userId = this.getUserIdFromToken(accessToken);
       }
-      
+
       if (!userId) {
-        // Si no podemos obtener el userId, intentar hacer una petición para obtenerlo
-        // usando el token directamente
-        console.warn('No se pudo obtener el userId del header ni del token, intentando obtenerlo del servidor...');
-        // Continuar sin userId por ahora, se obtendrá en la siguiente petición
+        throw new Error('No se pudo determinar el usuario autenticado');
       }
-      
-      // Obtener información del usuario usando el endpoint /api/users/{userId}
-      // Temporalmente establecer el token para la petición
-      const originalToken = this.accessToken;
-      this.accessToken = accessToken;
-      
-      try {
-        let userData;
-        
-        if (userId) {
-          // Si tenemos userId, obtener los datos del usuario
-          const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Bearer ${accessToken}`,
-              'Content-Type': 'application/json',
-            }
-          });
 
-          if (!userResponse.ok) {
-            throw new Error('Error al obtener información del usuario');
-          }
-
-          userData = await userResponse.json();
-        } else {
-          // Si no tenemos userId, intentar obtenerlo del token después de la petición
-          // Hacer una petición simple para obtener el userId del header
-          const testResponse = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Bearer ${accessToken}`,
-              'Content-Type': 'application/json',
-            }
-          });
-          
-          const userIdFromResponse = testResponse.headers.get('x-user-id');
-          if (userIdFromResponse) {
-            userId = parseInt(userIdFromResponse);
-            const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
-              method: 'GET',
-              headers: {
-                'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json',
-              }
-            });
-            
-            if (userResponse.ok) {
-              userData = await userResponse.json();
-            } else {
-              throw new Error('Error al obtener información del usuario');
-            }
-          } else {
-            // Último intento: decodificar el token
-            userId = this.getUserIdFromToken(accessToken);
-            if (userId) {
-              const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
-                method: 'GET',
-                headers: {
-                  'Authorization': `Bearer ${accessToken}`,
-                  'Content-Type': 'application/json',
-                }
-              });
-              
-              if (userResponse.ok) {
-                userData = await userResponse.json();
-              } else {
-                throw new Error('Error al obtener información del usuario');
-              }
-            } else {
-              throw new Error('Credenciales inválidas');
-            }
-          }
+      const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
         }
-        
-        // Construir el objeto usuario con el formato correcto
-        const user = {
-          id: userData.id,
-          name: userData.firstName,
-          email: userData.email,
-          chef: userData.chef,
-          isChef: userData.chef || userData.isChef || false
-        };
+      });
 
-        this.setAuthData(user, accessToken, refreshToken);
-        return { success: true, user: user };
-      } catch (userError) {
-        // Restaurar token original
-        this.accessToken = originalToken;
-        console.error('Error obteniendo información del usuario:', userError);
-        throw new Error(userError.message || 'Error al obtener información del usuario');
+      if (!userResponse.ok) {
+        throw new Error('Error al obtener información del usuario');
       }
+
+      const userData = await userResponse.json();
+      const user = {
+        self: userData.self,
+        name: userData.firstName,
+        email: userData.email,
+        isChef: userData.chef || userData.isChef || false
+      };
+
+      this.setAuthData(user, accessToken, refreshToken);
+      return { success: true, user };
     } catch (error) {
       console.error('Login error:', error);
       return { success: false, error: error.message };
@@ -352,9 +291,9 @@ class AuthService {
       }
 
       // Actualizar información del usuario si tenemos un nuevo access token
-      if (newAccessToken && this.user && this.user.id) {
+      if (newAccessToken && this.user?.self) {
         try {
-          const userResponse = await fetch(`${this.baseURL}/users/${this.user.id}`, {
+          const userResponse = await fetch(this.user.self, {
             method: 'GET',
             headers: {
               'Authorization': `Bearer ${newAccessToken}`,
@@ -364,14 +303,12 @@ class AuthService {
 
           if (userResponse.ok) {
             const userData = await userResponse.json();
-            const updatedUser = {
-              id: userData.id,
+            this.user = {
+              self: userData.self,
               name: userData.firstName,
               email: userData.email,
-              chef: userData.chef,
               isChef: userData.chef || userData.isChef || false
             };
-            this.user = updatedUser;
           }
         } catch (userError) {
           console.warn('No se pudo actualizar la información del usuario:', userError);

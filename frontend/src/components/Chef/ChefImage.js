@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { resolveChefId } from '../../utils/resourceHelpers';
 
 const ChefImage = ({ chef, className = '', style = {} }) => {
   const [imageError, setImageError] = useState(false);
@@ -22,7 +23,7 @@ const ChefImage = ({ chef, className = '', style = {} }) => {
 
   // Debug info
   console.log('ChefImage render:', {
-    chefId: chef.id,
+    chefId: resolveChefId(chef),
     chefName: `${chef.firstName} ${chef.lastName}`,
     image: chef.image,
     imageError
