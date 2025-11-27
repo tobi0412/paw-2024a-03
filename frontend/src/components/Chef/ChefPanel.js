@@ -739,6 +739,7 @@ const ChefPanel = ({ user, onBack }) => {
     if (!createForm.description.trim()) errors.description = t('chefPanel.dishForm.errors.descriptionRequired');
     if (!createForm.category) errors.category = t('chefPanel.dishForm.errors.categoryRequired');
     if (!createForm.step) errors.step = t('chefPanel.dishForm.errors.stepRequired');
+    if (!createForm.image) errors.image = t('chefPanel.dishForm.errors.imageRequired');
 
     if (!createForm.price || Number(createForm.price) <= 0) {
       errors.price = t('chefPanel.dishForm.errors.priceRequired');
@@ -758,16 +759,40 @@ const ChefPanel = ({ user, onBack }) => {
     setCreateErrors(errors);
     if (Object.keys(errors).length) return;
 
+    // Extraer el ID de la categoría si viene como URI
+    let categoryId = createForm.category;
+    if (categoryId) {
+      // Si es una URI, extraer el ID
+      if (typeof categoryId === 'string' && categoryId.includes('/categories/')) {
+        const extractedId = extractIdFromUri(categoryId, 'categories');
+        if (extractedId) {
+          categoryId = extractedId;
+        }
+      }
+      // Si no es un número, intentar parsearlo
+      if (typeof categoryId !== 'number') {
+        const parsed = parseInt(categoryId, 10);
+        if (!isNaN(parsed)) {
+          categoryId = parsed;
+        }
+      }
+    }
+    
+    // Convertir step a número (viene como string '1', '2', '3')
+    const stepNumber = parseInt(createForm.step, 10);
+    if (isNaN(stepNumber)) {
+      throw new Error('Step inválido');
+    }
+    
     const formData = new FormData();
     formData.append('name', createForm.name.trim());
     formData.append('description', createForm.description.trim());
-    formData.append('category', createForm.category);
-    formData.append('step', createForm.step);
+    formData.append('category', categoryId);
+    formData.append('step', stepNumber);
     formData.append('stock', createForm.stock || 0);
     formData.append('price', createForm.price);
-    if (createForm.image) {
-      formData.append('image', createForm.image);
-    }
+    // La imagen es obligatoria, siempre debe estar presente
+    formData.append('image', createForm.image);
 
     setCreateLoading(true);
     try {
@@ -1240,7 +1265,7 @@ const ChefPanel = ({ user, onBack }) => {
 
         <div className="form-row image-row">
           <div className="form-field">
-            <label>{t('chefPanel.dishForm.image')}</label>
+            <label>{t('chefPanel.dishForm.image')} <span className="required">*</span></label>
             <input
               type="file"
               accept="image/*"
@@ -1251,6 +1276,9 @@ const ChefPanel = ({ user, onBack }) => {
             <span className="field-hint">
               {t('chefPanel.dishForm.imageHint')}
             </span>
+            {createErrors.image && (
+              <span className="field-error">{createErrors.image}</span>
+            )}
           </div>
           <div className={`image-preview ${imagePreview ? '' : 'empty'}`}>
             <div className="image-preview-header">

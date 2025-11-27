@@ -36,13 +36,12 @@ public class DishServiceImpl implements DishService {
     public Dish create(String name, Category category, String description, int stock, boolean status, Double price, Step step, MultipartFile image, Chef chef) throws IOException {
         LOGGER.atDebug().setMessage("Creating dish {}.").addArgument(name).log();
         int newFk = imageService.uploadImage(image);
-        if(newFk > 0) {
-            return dishDao.create(name, category, description, stock, status, price, step, newFk, chef);
-        }
-        else{
+        // La imagen es obligatoria, newFk debe ser > 0
+        if (newFk <= 0) {
+            LOGGER.atWarn().setMessage("Failed to upload image for dish creation").log();
             return null;
         }
-
+        return dishDao.create(name, category, description, stock, status, price, step, newFk, chef);
     }
 
     @Transactional(readOnly = true)

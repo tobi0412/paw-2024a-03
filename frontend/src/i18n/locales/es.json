@@ -438,7 +438,7 @@
       "name": "Nombre del plato",
       "price": "Precio",
       "description": "Descripción",
-      "image": "Imagen (opcional)",
+      "image": "Imagen",
       "imageHint": "Recomendado: JPG o PNG, máximo 2MB.",
       "step": "Etapa del menú",
       "category": "Categoría",
@@ -461,7 +461,8 @@
         "categoryRequired": "Selecciona una categoría",
         "stepRequired": "Selecciona la etapa del menú",
         "priceRequired": "Ingresa un precio mayor a 0",
-        "stockInvalid": "El stock no puede ser negativo"
+        "stockInvalid": "El stock no puede ser negativo",
+        "imageRequired": "La imagen es obligatoria"
       }
     },
     "sales": {
@@ -575,7 +576,7 @@
       "menuStep": "Etapa del menú",
       "selectStep": "Seleccioná una opción",
       "description": "Descripción",
-      "image": "Imagen (opcional)",
+      "image": "Imagen",
       "imageHint": "Recomendado: JPG o PNG, máximo 2MB.",
       "imagePreview": "Vista previa",
       "noImageSelected": "No seleccionaste una imagen",

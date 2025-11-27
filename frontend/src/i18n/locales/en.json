@@ -442,7 +442,7 @@
       "name": "Dish name",
       "price": "Price",
       "description": "Description",
-      "image": "Image (optional)",
+      "image": "Image",
       "imageHint": "Recommended: JPG or PNG, maximum 2MB.",
       "step": "Menu stage",
       "category": "Category",
@@ -465,7 +465,8 @@
         "categoryRequired": "Select a category",
         "stepRequired": "Select the menu stage",
         "priceRequired": "Enter a price greater than 0",
-        "stockInvalid": "Stock cannot be negative"
+        "stockInvalid": "Stock cannot be negative",
+        "imageRequired": "Image is required"
       }
     },
     "dishes": {
@@ -587,7 +588,7 @@
       "menuStep": "Menu step",
       "selectStep": "Select an option",
       "description": "Description",
-      "image": "Image (optional)",
+      "image": "Image",
       "imageHint": "Recommended: JPG or PNG, maximum 2MB.",
       "imagePreview": "Preview",
       "noImageSelected": "No image selected",
