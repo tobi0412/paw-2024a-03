@@ -109,12 +109,38 @@ apiClient.interceptors.response.use(
   }
 );
 
+// Utility function to extract ID from a REST URI
+// Example: "/api/chefs/123" => 123
+function extractIdFromUri(uri) {
+  if (!uri) return null;
+  const match = String(uri).match(/\/(\d+)$/);
+  return match ? parseInt(match[1]) : null;
+}
+
+// Helper function to enrich a dish object with IDs extracted from URIs
+// This maintains backward compatibility with components expecting chefId and categoryId
+function enrichDishWithIds(dish) {
+  if (!dish) return dish;
+
+  return {
+    ...dish,
+    chefId: dish.chef ? extractIdFromUri(dish.chef) : null,
+    categoryId: dish.category ? extractIdFromUri(dish.category) : null
+  };
+}
+
+// Helper to enrich an array of dishes
+function enrichDishesWithIds(dishes) {
+  if (!Array.isArray(dishes)) return dishes;
+  return dishes.map(enrichDishWithIds);
+}
+
 // Métodos de API específicos
 export const apiService = {
   // Métodos para platos
   async getDishes(page = 1, size = 10) {
     const response = await apiClient.get(`/dishes?page=${page}&size=${size}`);
-    return response.data;
+    return enrichDishesWithIds(response.data);
   },
 
   async getDishesByChef(chefId) {
@@ -123,7 +149,7 @@ export const apiService = {
         'Accept': 'application/vnd.lunchbox.chefs.dishes.v1+json'
       }
     });
-    return response.data;
+    return enrichDishesWithIds(response.data);
   },
 
   async getAvailableDishesByChef(chefId, page = 1, size = 50) {
@@ -131,7 +157,7 @@ export const apiService = {
     const response = await apiClient.get(
       `/dishes?chefId=${chefId}&page=${page}&size=${normalizedSize}`
     );
-    return response.data;
+    return enrichDishesWithIds(response.data);
   },
 
   async createDish(dishData) {
@@ -169,7 +195,7 @@ export const apiService = {
 
   async getDishById(dishId) {
     const response = await apiClient.get(`/dishes/${dishId}`);
-    return response.data;
+    return enrichDishWithIds(response.data);
   },
 
   // Métodos para chefs
