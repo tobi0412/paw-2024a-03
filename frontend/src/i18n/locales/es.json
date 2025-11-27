@@ -501,12 +501,12 @@
     },
     "dishes": {
       "title": "Mis platos",
-      "create":"Crear plato",
-      "update":"Actualizar stock",
-      "published":"Publicado",
-      "paused":"Pausado",
-      "pause":"Pausar",
-      "publish":"Publicar plato",
+      "create": "Crear plato",
+      "update": "Actualizar stock",
+      "published": "Publicado",
+      "paused": "Pausado",
+      "pause": "Pausar",
+      "publish": "Publicar plato",
       "subtitle": "Gestioná el stock y la disponibilidad de todas tus preparaciones.",
       "createNew": "Crear nuevo plato",
       "createSubtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
@@ -664,6 +664,25 @@
     "Mexicana": "Mexicana",
     "Asiática": "Asiática",
     "Otros": "Otros"
+  },
+  "errors": {
+    "loadDishes": "Error al cargar los platos: {{message}}",
+    "loadChefs": "Error al cargar los chefs: {{message}}",
+    "loadChefInfo": "Error al cargar la información del chef: {{message}}",
+    "loadDishInfo": "Error al cargar la información del plato: {{message}}",
+    "identifyChef": "Error: No se pudo identificar el chef de los platos",
+    "createOrder": "No se pudo realizar el pedido. Por favor, intenta nuevamente.",
+    "retry": "Reintentar"
+  },
+  "alerts": {
+    "loginRequired": "Debes iniciar sesión para realizar un pedido",
+    "cartEmpty": "Tu carrito está vacío",
+    "allSameChef": "Todos los platos del carrito deben ser del mismo chef. Por favor, realiza pedidos separados para diferentes chefs.",
+    "orderSuccess": "¡Pedido realizado con éxito! Tu pedido #{{orderId}} ha sido creado.",
+    "linkCopied": "Enlace copiado al portapapeles",
+    "shareText": "Mira este delicioso plato: {{dishName}}"
+  },
+  "chefInfo": {
+    "loading": "Cargando información del chef..."
   }
 }
-

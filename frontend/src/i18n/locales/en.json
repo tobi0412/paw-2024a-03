@@ -518,12 +518,12 @@
     "registerAsChef": "Register as chef",
     "dishes": {
       "title": "My dishes",
-      "create":"Create dish",
-      "update":"Update stock",
-      "published":"Published",
-      "paused":"Paused",
-      "pause":"Pause",
-      "publish":"Publish dish",
+      "create": "Create dish",
+      "update": "Update stock",
+      "published": "Published",
+      "paused": "Paused",
+      "pause": "Pause",
+      "publish": "Publish dish",
       "subtitle": "Manage the stock and availability of all your preparations.",
       "myDishes": "My dishes",
       "createNew": "Create new dish",
@@ -676,6 +676,25 @@
     "Mexicana": "Mexican",
     "Asiatica": "Asian",
     "Otros": "Others"
+  },
+  "errors": {
+    "loadDishes": "Error loading dishes: {{message}}",
+    "loadChefs": "Error loading chefs: {{message}}",
+    "loadChefInfo": "Error loading chef information: {{message}}",
+    "loadDishInfo": "Error loading dish information: {{message}}",
+    "identifyChef": "Error: Could not identify the chef of the dishes",
+    "createOrder": "Could not process the order. Please try again.",
+    "retry": "Retry"
+  },
+  "alerts": {
+    "loginRequired": "You must log in to place an order",
+    "cartEmpty": "Your cart is empty",
+    "allSameChef": "All dishes in the cart must be from the same chef. Please make separate orders for different chefs.",
+    "orderSuccess": "Order placed successfully! Your order #{{orderId}} has been created.",
+    "linkCopied": "Link copied to clipboard",
+    "shareText": "Check out this delicious dish: {{dishName}}"
+  },
+  "chefInfo": {
+    "loading": "Loading chef information..."
   }
 }
-

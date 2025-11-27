@@ -175,7 +175,7 @@ const App = () => {
       setCurrentPage(page);
 
     } catch (err) {
-      setError('Error al cargar los platos: ' + err.message);
+      setError(t('errors.loadDishes', { message: err.message }));
       console.error('Error fetching dishes:', err);
     } finally {
       setLoading(false);
@@ -230,7 +230,7 @@ const App = () => {
       setCurrentPage(page);
 
     } catch (err) {
-      setError('Error al cargar los chefs: ' + err.message);
+      setError(t('errors.loadChefs', { message: err.message }));
       console.error('Error fetching chefs:', err);
     } finally {
       setLoading(false);
@@ -259,7 +259,7 @@ const App = () => {
       setChefMenu(menu);
       setError(null);
     } catch (err) {
-      setError('Error al cargar la información del chef: ' + err.message);
+      setError(t('errors.loadChefInfo', { message: err.message }));
       console.error('Error fetching chef detail:', err);
     } finally {
       setLoading(false);
@@ -318,7 +318,7 @@ const App = () => {
       setSelectedDish(dishData);
       setError(null);
     } catch (err) {
-      setError('Error al cargar la información del plato: ' + err.message);
+      setError(t('errors.loadDishInfo', { message: err.message }));
       console.error('Error fetching dish detail:', err);
     } finally {
       setLoading(false);
@@ -396,27 +396,27 @@ const App = () => {
         // Redirigir a inicio si no es chef
         window.location.hash = '#/';
       }
-     } else if (hash === '#/orders') {
-       // Solo usuarios autenticados pueden acceder a sus pedidos
-       const currentUser = authService.getCurrentUser();
+    } else if (hash === '#/orders') {
+      // Solo usuarios autenticados pueden acceder a sus pedidos
+      const currentUser = authService.getCurrentUser();
 
-       if (user || currentUser) {
-         setCurrentView('orders');
-       } else {
-         // Redirigir a login si no está autenticado
-         window.location.hash = '#/login';
-       }
-     } else if (hash === '#/settings') {
-       // Solo usuarios autenticados pueden acceder a configuración
-       const currentUser = authService.getCurrentUser();
+      if (user || currentUser) {
+        setCurrentView('orders');
+      } else {
+        // Redirigir a login si no está autenticado
+        window.location.hash = '#/login';
+      }
+    } else if (hash === '#/settings') {
+      // Solo usuarios autenticados pueden acceder a configuración
+      const currentUser = authService.getCurrentUser();
 
-       if (user || currentUser) {
-         setCurrentView('settings');
-       } else {
-         // Redirigir a login si no está autenticado
-         window.location.hash = '#/login';
-       }
-     }
+      if (user || currentUser) {
+        setCurrentView('settings');
+      } else {
+        // Redirigir a login si no está autenticado
+        window.location.hash = '#/login';
+      }
+    }
   };
 
   useEffect(() => {
@@ -533,9 +533,9 @@ const App = () => {
       const firstDish = cart[0].dish;
       const firstChefId = firstDish.chefId || firstDish.chef?.id;
       const newDishChefId = dish.chefId || dish.chef?.id;
-      
+
       if (firstChefId && newDishChefId && firstChefId !== newDishChefId) {
-        showToast(t('cart.differentChef') || 'No se pueden agregar platos de chefs diferentes al carrito. Por favor, realiza pedidos separados para diferentes chefs.', 'error');
+        showToast(t('cart.differentChef'), 'error');
         return false; // No se puede agregar
       }
     }
@@ -548,11 +548,11 @@ const App = () => {
         const newQuantity = existingItem.quantity + quantity;
         // Validar que la cantidad total no exceda el stock disponible
         if (newQuantity > dish.stock) {
-          showToast(t('cart.stockExceeded', { 
-            dishName: dish.name, 
+          showToast(t('cart.stockExceeded', {
+            dishName: dish.name,
             available: dish.stock,
-            requested: newQuantity 
-          }) || `No se pueden agregar ${newQuantity} unidades de ${dish.name}. Solo hay ${dish.stock} disponibles.`, 'error');
+            requested: newQuantity
+          }), 'error');
           // Limitar la cantidad al stock disponible
           shouldLimitQuantity = true;
           limitedQuantity = dish.stock;
@@ -570,11 +570,11 @@ const App = () => {
       }
       // Validar que la cantidad no exceda el stock disponible
       if (quantity > dish.stock) {
-        showToast(t('cart.stockExceeded', { 
-          dishName: dish.name, 
+        showToast(t('cart.stockExceeded', {
+          dishName: dish.name,
           available: dish.stock,
-          requested: quantity 
-        }) || `No se pueden agregar ${quantity} unidades de ${dish.name}. Solo hay ${dish.stock} disponibles.`, 'error');
+          requested: quantity
+        }), 'error');
         // Agregar solo la cantidad disponible
         shouldLimitQuantity = true;
         limitedQuantity = dish.stock;
@@ -582,7 +582,7 @@ const App = () => {
       }
       return [...prevCart, { dish, quantity }];
     });
-    
+
     return true; // Se agregó exitosamente
   };
 
@@ -603,11 +603,11 @@ const App = () => {
         if (item) {
           // Validar que la cantidad no exceda el stock disponible
           if (quantity > item.dish.stock) {
-            showToast(t('cart.stockExceeded', { 
-              dishName: item.dish.name, 
+            showToast(t('cart.stockExceeded', {
+              dishName: item.dish.name,
               available: item.dish.stock,
-              requested: quantity 
-            }) || `No se pueden agregar ${quantity} unidades de ${item.dish.name}. Solo hay ${item.dish.stock} disponibles.`, 'error');
+              requested: quantity
+            }), 'error');
             // Limitar la cantidad al stock disponible
             return prevCart.map((cartItem) =>
               cartItem.dish.id === dishId
@@ -654,14 +654,14 @@ const App = () => {
   const handleOrder = () => {
     // Validar que el usuario esté autenticado
     if (!user) {
-      alert('Debes iniciar sesión para realizar un pedido');
+      alert(t('alerts.loginRequired'));
       window.location.hash = '#/login';
       return;
     }
 
     // Validar que el carrito no esté vacío
     if (!cart || cart.length === 0) {
-      alert('Tu carrito está vacío');
+      alert(t('alerts.cartEmpty'));
       return;
     }
 
@@ -670,7 +670,7 @@ const App = () => {
     const chefId = firstDish.chefId || firstDish.chef?.id;
 
     if (!chefId) {
-      alert('Error: No se pudo identificar el chef de los platos');
+      alert(t('errors.identifyChef'));
       return;
     }
 
@@ -681,7 +681,7 @@ const App = () => {
     });
 
     if (!allSameChef) {
-      alert('Todos los platos del carrito deben ser del mismo chef. Por favor, realiza pedidos separados para diferentes chefs.');
+      alert(t('alerts.allSameChef'));
       return;
     }
 
@@ -695,7 +695,7 @@ const App = () => {
 
   const handleConfirmOrder = async (paymentMethod) => {
     if (!cart || cart.length === 0) {
-      alert('Tu carrito está vacío');
+      alert(t('alerts.cartEmpty'));
       setShowCheckoutModal(false);
       return;
     }
@@ -704,7 +704,7 @@ const App = () => {
     const chefId = firstDish.chefId || firstDish.chef?.id;
 
     if (!chefId) {
-      alert('Error: No se pudo identificar el chef de los platos');
+      alert(t('errors.identifyChef'));
       setShowCheckoutModal(false);
       return;
     }
@@ -718,7 +718,7 @@ const App = () => {
       const order = await apiService.createOrder(chefId, dishIds, quantities, paymentMethod);
 
       // Mostrar mensaje de éxito
-      alert(`¡Pedido realizado con éxito! Tu pedido #${order.id || order.idOrder || 'N/A'} ha sido creado.`);
+      alert(t('alerts.orderSuccess', { orderId: order.id || order.idOrder || 'N/A' }));
 
       // Cerrar el modal
       setShowCheckoutModal(false);
@@ -733,7 +733,7 @@ const App = () => {
       const errorMessage = error?.response?.data?.error ||
         error?.response?.data?.message ||
         error?.message ||
-        'No se pudo realizar el pedido. Por favor, intenta nuevamente.';
+        t('errors.createOrder');
       alert(`Error: ${errorMessage}`);
     }
   };
@@ -746,12 +746,12 @@ const App = () => {
     if (navigator.share) {
       navigator.share({
         title: dish.name,
-        text: `Mira este delicioso plato: ${dish.name}`,
+        text: t('alerts.shareText', { dishName: dish.name }),
         url: window.location.href
       });
     } else {
       navigator.clipboard.writeText(window.location.href);
-      alert('Enlace copiado al portapapeles');
+      alert(t('alerts.linkCopied'));
     }
   };
 
@@ -928,7 +928,7 @@ const App = () => {
               onMouseOver={(e) => e.target.style.background = '#cc0101'}
               onMouseOut={(e) => e.target.style.background = '#ff0101'}
             >
-              Reintentar
+              {t('errors.retry')}
             </button>
           </div>
         </div>
@@ -1114,7 +1114,7 @@ const App = () => {
               onClose={() => window.location.hash = `#/chef/${chefId}`}
             />
           ) : (
-            <div className="loading">Cargando información del chef...</div>
+            <div className="loading">{t('chefInfo.loading')}</div>
           );
         })()}
 
