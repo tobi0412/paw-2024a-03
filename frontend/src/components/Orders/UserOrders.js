@@ -6,7 +6,8 @@ import {
   resolveDishId,
   getOrderNumber,
   toApiPath,
-  getResourceUri
+  getResourceUri,
+  normalizeDishUri
 } from '../../utils/resourceHelpers';
 
 const formatCurrency = (value) => {
@@ -170,7 +171,7 @@ const UserOrders = ({ user }) => {
 
     const dishUrisToFetch = dishRefs
       .map((dishRef) => {
-        const dishUri = getResourceUri(dishRef);
+        const dishUri = normalizeDishUri(getResourceUri(dishRef));
         return { dishRef, dishUri };
       })
       .filter(({ dishUri }) => dishUri && !dishNames[dishUri] && !dishFetchTracker.current[dishUri]);
@@ -183,15 +184,36 @@ const UserOrders = ({ user }) => {
     });
 
     dishUrisToFetch.forEach(({ dishRef, dishUri }) => {
+      if (!dishUri) {
+        console.warn('UserOrders - No dish URI available:', { dishRef });
+        return;
+      }
+      
       dishFetchTracker.current[dishUri] = true;
+      console.log('UserOrders - Fetching dish:', { dishRef, dishUri });
       apiService
         .getDishById(dishRef)
         .then((dish) => {
-          console.log('UserOrders - Dish fetched successfully:', { dishUri, dishName: dish.name });
-          setDishNames((prev) => ({ ...prev, [dishUri]: dish.name }));
+          console.log('UserOrders - Dish fetched successfully:', { dishUri, dishName: dish.name, dish });
+          if (dish && dish.name) {
+            setDishNames((prev) => {
+              const updated = { ...prev, [dishUri]: dish.name };
+              console.log('UserOrders - Updated dishNames:', updated);
+              return updated;
+            });
+          } else {
+            console.warn('UserOrders - Dish fetched but no name:', { dishUri, dish });
+          }
         })
         .catch((err) => {
-          console.error('UserOrders - Error fetching dish info:', { dishUri, error: err });
+          console.error('UserOrders - Error fetching dish info:', { 
+            dishUri, 
+            dishRef, 
+            error: err, 
+            errorMessage: err?.message || err?.toString(),
+            errorResponse: err?.response?.data,
+            errorStatus: err?.response?.status
+          });
           delete dishFetchTracker.current[dishUri];
         });
     });
@@ -513,7 +535,7 @@ const UserOrders = ({ user }) => {
                         const itemPrice = Number(item.price) || 0;
                         const itemQuantity = Number(item.quantity) || 0;
                         const itemTotal = itemPrice * itemQuantity;
-                        const dishUri = getResourceUri(item.dish);
+                        const dishUri = normalizeDishUri(getResourceUri(item.dish));
                         const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
                         if (!dishName && dishUri) {
                           console.log('UserOrders - Rendering item without name:', {

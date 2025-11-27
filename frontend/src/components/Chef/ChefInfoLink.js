@@ -63,7 +63,12 @@ const ChefInfoLink = ({ chef, onChefClick }) => {
       <div className="chef-details">
         <span className="chef-name">{chef.firstName} {chef.lastName}</span>
         {chef.rating !== undefined && renderStars(chef.rating)}
-        <span className="chef-location">📍 {fixEncoding(chef.neighborhoodName)}</span>
+        {chef.address && (
+          <span className="chef-address">📍 {fixEncoding(chef.address)}</span>
+        )}
+        {chef.neighborhoodName && (
+          <span className="chef-location">🏘️ {fixEncoding(chef.neighborhoodName)}</span>
+        )}
       </div>
     </div>
   );

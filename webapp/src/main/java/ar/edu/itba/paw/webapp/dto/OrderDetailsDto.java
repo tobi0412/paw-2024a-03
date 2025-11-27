@@ -13,7 +13,7 @@ public class OrderDetailsDto {
     public static OrderDetailsDto fromOrderDetails(UriInfo uriInfo, OrderDetails od) {
         OrderDetailsDto dto = new OrderDetailsDto();
         dto.dish = uriInfo.getBaseUriBuilder()
-                .path("api").path("dish").path(String.valueOf(od.getDish().getId()))
+                .path("api").path("dishes").path(String.valueOf(od.getDish().getId()))
                 .build();
 
         dto.quantity = od.getQuantity();

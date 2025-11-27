@@ -11,7 +11,8 @@ import {
   getOrderNumber,
   ensureChefUri,
   resolveUserId,
-  resolveDishId
+  resolveDishId,
+  normalizeDishUri
 } from '../../utils/resourceHelpers';
 
 // These will be populated using t() inside the component
@@ -552,7 +553,7 @@ const ChefPanel = ({ user, onBack }) => {
 
     const dishUrisToFetch = dishRefs
       .map((dishRef) => {
-        const dishUri = getResourceUri(dishRef);
+        const dishUri = normalizeDishUri(getResourceUri(dishRef));
         return { dishRef, dishUri };
       })
       .filter(({ dishUri }) => dishUri && !dishNames[dishUri] && !dishFetchTracker.current[dishUri]);
@@ -565,15 +566,36 @@ const ChefPanel = ({ user, onBack }) => {
     });
 
     dishUrisToFetch.forEach(({ dishRef, dishUri }) => {
+      if (!dishUri) {
+        console.warn('ChefPanel - No dish URI available:', { dishRef });
+        return;
+      }
+      
       dishFetchTracker.current[dishUri] = true;
+      console.log('ChefPanel - Fetching dish:', { dishRef, dishUri });
       apiService
         .getDishById(dishRef)
         .then((dish) => {
-          console.log('Dish fetched successfully:', { dishUri, dishName: dish.name });
-          setDishNames((prev) => ({ ...prev, [dishUri]: dish.name }));
+          console.log('ChefPanel - Dish fetched successfully:', { dishUri, dishName: dish.name, dish });
+          if (dish && dish.name) {
+            setDishNames((prev) => {
+              const updated = { ...prev, [dishUri]: dish.name };
+              console.log('ChefPanel - Updated dishNames:', updated);
+              return updated;
+            });
+          } else {
+            console.warn('ChefPanel - Dish fetched but no name:', { dishUri, dish });
+          }
         })
         .catch((err) => {
-          console.error('Error fetching dish info:', { dishUri, error: err });
+          console.error('ChefPanel - Error fetching dish info:', { 
+            dishUri, 
+            dishRef, 
+            error: err, 
+            errorMessage: err?.message || err?.toString(),
+            errorResponse: err?.response?.data,
+            errorStatus: err?.response?.status
+          });
           delete dishFetchTracker.current[dishUri];
         });
     });
@@ -1335,15 +1357,20 @@ const ChefPanel = ({ user, onBack }) => {
                       <ul className="sale-items">
                         {sale.items?.length
                           ? sale.items.map((item, index) => {
-                              const dishUri = getResourceUri(item.dish);
+                              const dishUri = normalizeDishUri(getResourceUri(item.dish));
                               const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
                               if (!dishName && dishUri) {
                                 console.log('ChefPanel - Rendering item without name:', {
                                   dishUri,
                                   itemDish: item.dish,
                                   availableNames: Object.keys(dishNames),
-                                  dishNamesValue: dishNames[dishUri]
+                                  dishNamesValue: dishNames[dishUri],
+                                  dishNamesObject: dishNames
                                 });
+                              }
+                              // Si no hay nombre pero hay URI, mostrar "Cargando..." temporalmente
+                              if (!dishName && dishUri && dishFetchTracker.current[dishUri]) {
+                                // El plato se está cargando
                               }
                               return (
                                 <li key={`${saleKey}-${index}`}>
@@ -1557,8 +1584,8 @@ const ChefPanel = ({ user, onBack }) => {
                     <strong>Pedido #{orderNumber}</strong>
                     <ul className="sale-items">
                       {sale.items?.length
-                        ? sale.items.map((item, index) => {
-                            const dishUri = getResourceUri(item.dish);
+                          ? sale.items.map((item, index) => {
+                            const dishUri = normalizeDishUri(getResourceUri(item.dish));
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
                             return (
                               <li key={`${saleKey}-${index}`}>

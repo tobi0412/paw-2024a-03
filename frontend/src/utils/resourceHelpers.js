@@ -12,22 +12,35 @@ export const getResourceUri = (resource) => {
   return null;
 };
 
+// Normalizar URI de plato: convertir /api/dish/ a /api/dishes/ para consistencia
+export const normalizeDishUri = (uri) => {
+  if (!uri) return null;
+  if (typeof uri === 'string') {
+    return uri.replace(/\/api\/dish\//i, '/api/dishes/');
+  }
+  return uri;
+};
+
 export const extractIdFromUri = (uri, resourceSegment) => {
   const resourceUri = getResourceUri(uri);
   if (!resourceUri || !resourceSegment) return null;
+  // Normalizar: convertir /api/dish/ a /api/dishes/ para compatibilidad
+  const normalizedUri = resourceUri.replace(/\/api\/dish\//i, '/api/dishes/');
   const regex = new RegExp(`${resourceSegment}/(\\d+)`, 'i');
-  const match = resourceUri.match(regex);
+  const match = normalizedUri.match(regex);
   return match ? match[1] : null;
 };
 
 export const toApiPath = (uri) => {
   const resourceUri = getResourceUri(uri);
   if (!resourceUri) return null;
+  // Normalizar: convertir /api/dish/ a /api/dishes/ para compatibilidad
+  const normalizedUri = resourceUri.replace(/\/api\/dish\//i, '/api/dishes/');
   const normalizedBase = normalizeBase(API_BASE);
-  if (resourceUri.startsWith(normalizedBase)) {
-    return resourceUri.substring(normalizedBase.length);
+  if (normalizedUri.startsWith(normalizedBase)) {
+    return normalizedUri.substring(normalizedBase.length);
   }
-  return resourceUri;
+  return normalizedUri;
 };
 
 export const areSameResource = (a, b) => {

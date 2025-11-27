@@ -155,9 +155,16 @@ export const apiService = {
   },
 
   async getDishById(dishRef) {
-    const dishId = resolveDishId(dishRef);
-    const response = await apiClient.get(`/dishes/${dishId}`);
-    return enrichDishWithIds(response.data);
+    const dishUri = getResourceUri(dishRef);
+    if (!dishUri) {
+      throw new Error(`No se pudo obtener la URI del plato desde: ${JSON.stringify(dishRef)}`);
+    }
+    const apiPath = toApiPath(dishUri);
+    if (!apiPath) {
+      throw new Error(`No se pudo convertir la URI a ruta del API: ${dishUri}`);
+    }
+    const response = await apiClient.get(apiPath);
+    return response.data;
   },
 
   // Métodos para chefs
