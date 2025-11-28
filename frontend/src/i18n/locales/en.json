@@ -484,7 +484,9 @@
       "published": "Published",
       "paused": "Paused",
       "pause": "Pause",
-      "publish": "Publish dish"
+      "publish": "Publish dish",
+      "edit":"Edit dish",
+      "updateDish":"Update dish"
     },
     "sales": {
       "subtitle": "Real-time tracking of your orders and their status.",

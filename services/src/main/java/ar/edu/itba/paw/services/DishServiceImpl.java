@@ -70,7 +70,7 @@ public class DishServiceImpl implements DishService {
     @Transactional (readOnly = false)
     @Override
     public void updateDish (int dishId,String name, Category category, String description, int stock, Double price, Step step, MultipartFile image) throws IOException {
-        if(image.isEmpty()) {
+        if(image == null || image.isEmpty()) {
             dishDao.updateDish(dishId, name, category, description, stock, price, step, -1);
         }else{
             int newFk = imageService.uploadImage(image);

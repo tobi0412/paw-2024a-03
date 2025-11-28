@@ -341,7 +341,8 @@ const ChefPanel = ({ user, onBack }) => {
     step: '',
     stock: '',
     price: '',
-    image: null
+    image: null,
+    available: true
   };
 
   const [createForm, setCreateForm] = useState(initialCreateForm);
@@ -350,6 +351,7 @@ const ChefPanel = ({ user, onBack }) => {
   const [createLoading, setCreateLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
+  const [editingDish, setEditingDish] = useState(null);
 
   const [salesStatus, setSalesStatus] = useState(1);
   const [sales, setSales] = useState([]);
@@ -739,7 +741,10 @@ const ChefPanel = ({ user, onBack }) => {
     if (!createForm.description.trim()) errors.description = t('chefPanel.dishForm.errors.descriptionRequired');
     if (!createForm.category) errors.category = t('chefPanel.dishForm.errors.categoryRequired');
     if (!createForm.step) errors.step = t('chefPanel.dishForm.errors.stepRequired');
-    if (!createForm.image) errors.image = t('chefPanel.dishForm.errors.imageRequired');
+    // La imagen solo es obligatoria al crear, no al editar
+    if (!editingDish && !createForm.image) {
+      errors.image = t('chefPanel.dishForm.errors.imageRequired');
+    }
 
     if (!createForm.price || Number(createForm.price) <= 0) {
       errors.price = t('chefPanel.dishForm.errors.priceRequired');
@@ -750,6 +755,64 @@ const ChefPanel = ({ user, onBack }) => {
     }
 
     return errors;
+  };
+
+  const handleEditDish = async (dish) => {
+    try {
+      // Cargar los datos completos del plato
+      const dishData = await apiService.getDishById(dish);
+      
+      // Encontrar el step correspondiente
+      const stepOption = stepOptions.find(opt => opt.label === dishData.step);
+      
+      // Obtener la URI de la categoría
+      const categoryUri = getResourceUri(dishData.category);
+      
+      // Cargar los datos en el formulario
+      setCreateForm({
+        name: dishData.name || '',
+        description: dishData.description || '',
+        category: categoryUri || '',
+        step: stepOption?.value || '',
+        stock: dishData.stock?.toString() || '0',
+        price: dishData.price?.toString() || '0',
+        image: null, // No cargamos el archivo, solo la preview
+        available: dishData.available !== undefined ? dishData.available : true
+      });
+      
+      // Cargar la imagen existente como preview
+      if (dishData.image) {
+        const imageUri = getResourceUri(dishData.image);
+        if (imageUri) {
+          // Si es una URI completa, usarla directamente; si no, construir la URL
+          if (imageUri.startsWith('http://') || imageUri.startsWith('https://')) {
+            setImagePreview(imageUri);
+          } else {
+            const apiPath = toApiPath(imageUri);
+            if (apiPath) {
+              // Construir la URL completa usando la base del API
+              const baseUrl = process.env.NODE_ENV === 'production' 
+                ? '/paw-2024a-03/api' 
+                : 'http://localhost:8081/api';
+              setImagePreview(baseUrl + apiPath);
+            }
+          }
+        }
+      } else {
+        setImagePreview(null);
+      }
+      
+      setEditingDish(dish);
+      setCreateErrors({});
+      setCreateFeedback(null);
+      setActiveTab('create');
+    } catch (error) {
+      console.error('Error loading dish for editing:', error);
+      setCreateFeedback({
+        type: 'error',
+        message: 'No se pudieron cargar los datos del plato para editar.'
+      });
+    }
   };
 
   const handleCreateDish = async (event) => {
@@ -791,26 +854,43 @@ const ChefPanel = ({ user, onBack }) => {
     formData.append('step', stepNumber);
     formData.append('stock', createForm.stock || 0);
     formData.append('price', createForm.price);
-    // La imagen es obligatoria, siempre debe estar presente
-    formData.append('image', createForm.image);
+    formData.append('available', createForm.available !== undefined ? createForm.available : true);
+    
+    // Solo agregar la imagen si hay una nueva (en edición puede no haber)
+    if (createForm.image) {
+      formData.append('image', createForm.image);
+    }
 
     setCreateLoading(true);
     try {
-      await apiService.createDish(formData);
-      setCreateFeedback({
-        type: 'success',
-        message: t('chefPanel.dishes.createSuccess')
-      });
+      if (editingDish) {
+        // Actualizar plato existente
+        await apiService.updateDish(editingDish, formData);
+        setCreateFeedback({
+          type: 'success',
+          message: t('chefPanel.dishes.updateSuccess') || 'Plato actualizado correctamente'
+        });
+      } else {
+        // Crear nuevo plato
+        await apiService.createDish(formData);
+        setCreateFeedback({
+          type: 'success',
+          message: t('chefPanel.dishes.createSuccess')
+        });
+      }
       setCreateForm(initialCreateForm);
       setImagePreview(null);
       setCreateErrors({});
+      setEditingDish(null);
       setActiveTab('dishes');
       fetchDishes();
     } catch (error) {
       console.error(error);
       const message =
         error?.response?.data?.error ||
-        'No pudimos crear el plato. Revisa los datos e intenta nuevamente.';
+        (editingDish 
+          ? 'No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.'
+          : 'No pudimos crear el plato. Revisa los datos e intenta nuevamente.');
       setCreateFeedback({ type: 'error', message });
     } finally {
       setCreateLoading(false);
@@ -1111,17 +1191,26 @@ const ChefPanel = ({ user, onBack }) => {
                       >
                         {dish.available ? t('chefPanel.dishes.published') : t('chefPanel.dishes.paused')}
                       </span>
-                      <button
-                        className="panel-button ghost"
-                        onClick={() => handleToggleAvailability(dish)}
-                        disabled={isUpdatingAvailability}
-                      >
-                        {isUpdatingAvailability
-                          ? 'Actualizando...'
-                          : dish.available
-                          ? t('chefPanel.dishes.pause')
-                          : 'Publicar'}
-                      </button>
+                      <div className="status-actions">
+                        <button
+                          className="panel-button ghost action-button"
+                          onClick={() => handleEditDish(dish)}
+                          title={t('chefPanel.dishes.edit')}
+                        >
+                          {t('chefPanel.dishes.edit')}
+                        </button>
+                        <button
+                          className="panel-button ghost action-button"
+                          onClick={() => handleToggleAvailability(dish)}
+                          disabled={isUpdatingAvailability}
+                        >
+                          {isUpdatingAvailability
+                            ? 'Actualizando...'
+                            : dish.available
+                            ? t('chefPanel.dishes.pause')
+                            : 'Publicar'}
+                        </button>
+                      </div>
                     </div>
                   </td>
                 </tr>
@@ -1265,7 +1354,7 @@ const ChefPanel = ({ user, onBack }) => {
 
         <div className="form-row image-row">
           <div className="form-field">
-            <label>{t('chefPanel.dishForm.image')} <span className="required">*</span></label>
+            <label>{t('chefPanel.dishForm.image')} {!editingDish && <span className="required">*</span>}</label>
             <input
               type="file"
               accept="image/*"
@@ -1305,7 +1394,11 @@ const ChefPanel = ({ user, onBack }) => {
             className="panel-button"
             disabled={createLoading}
           >
-            {createLoading ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.publish')}
+            {createLoading 
+              ? t('chefPanel.dishes.saving') 
+              : editingDish 
+                ? (t('chefPanel.dishes.updateDish') || 'Actualizar plato')
+                : t('chefPanel.dishes.publish')}
           </button>
         </div>
       </form>

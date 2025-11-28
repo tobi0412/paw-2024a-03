@@ -501,6 +501,7 @@
       "sales": "Mis ventas"
     },
     "dishes": {
+      "edit":"Editar plato",
       "title": "Mis platos",
       "create": "Crear plato",
       "update": "Actualizar stock",
@@ -516,6 +517,7 @@
       "saving": "Guardando...",
       "filterHint": "Filtra por nombre o descripción",
       "myDishes": "Mis platos",
+      "updateDish":"Actualizar plato",
       "metrics": {
         "totalDishes": "Platos totales",
         "active": "Activos",

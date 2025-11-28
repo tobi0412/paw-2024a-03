@@ -154,6 +154,15 @@ export const apiService = {
     );
   },
 
+  async updateDish(dishRef, formData) {
+    const dishId = resolveDishId(dishRef);
+    return await apiClient.patch(`/dishes/${dishId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+  },
+
   async getDishById(dishRef) {
     const dishUri = getResourceUri(dishRef);
     if (!dishUri) {
