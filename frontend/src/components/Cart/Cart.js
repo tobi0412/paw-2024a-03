@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getResourceKey, resolveDishId } from '../../utils/resourceHelpers';
+import { getResourceKey, resolveDishId, ensureDishUri } from '../../utils/resourceHelpers';
 
 const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger = 0, shouldClose = false }) => {
   const { t } = useTranslation();

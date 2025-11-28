@@ -766,7 +766,7 @@ const App = () => {
 
       // Mostrar mensaje de éxito
       const orderNumber = getOrderNumber(order) || 'N/A';
-      alert(t('alerts.orderSuccess', { orderId: orderNumber }));
+      showToast(t('alerts.orderSuccess', { orderId: orderNumber }), 'success');
 
       // Cerrar el modal
       setShowCheckoutModal(false);
@@ -783,7 +783,7 @@ const App = () => {
         error?.response?.data?.message ||
         error?.message ||
         t('errors.createOrder');
-      alert(`Error: ${errorMessage}`);
+      showToast(`Error: ${errorMessage}`, 'error');
       setShowCheckoutModal(false);
       setCheckoutChefRef(null);
     }
@@ -1222,6 +1222,7 @@ const App = () => {
           message={toast.message}
           type={toast.type}
           onClose={() => setToast(null)}
+          duration={5000}
         />
       )}
     </div>
