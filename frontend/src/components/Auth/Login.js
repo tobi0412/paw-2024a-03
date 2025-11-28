@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Eye, EyeOff } from 'lucide-react';
 import './Login.css';
 import authService from '../../services/authService';
 
@@ -122,8 +123,9 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
                   className="password-toggle"
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isLoading}
+                  aria-label={showPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
                 >
-                  {showPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               )}
             </div>

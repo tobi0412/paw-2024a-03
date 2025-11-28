@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { X, ChefHat, MapPin, Map, Phone, Banknote, CreditCard, Clock } from 'lucide-react';
 import './CheckoutModal.css';
 import { apiService } from '../../services/apiService';
 import { getResourceKey } from '../../utils/resourceHelpers';
 
-const CheckoutModal = ({ 
-  isOpen, 
-  onClose, 
-  cart, 
-  chefRef, 
-  onConfirmOrder 
+const CheckoutModal = ({
+  isOpen,
+  onClose,
+  cart,
+  chefRef,
+  onConfirmOrder
 }) => {
   const { t } = useTranslation();
   const [chef, setChef] = useState(null);
@@ -30,7 +31,7 @@ const CheckoutModal = ({
     try {
       const chefData = await apiService.getChefById(chefRef);
       setChef(chefData);
-      
+
       // Seleccionar automáticamente el primer método de pago disponible
       if (chefData.cash) {
         setSelectedPaymentMethod('CASH');
@@ -78,7 +79,7 @@ const CheckoutModal = ({
         <div className="checkout-modal-header">
           <h2>{t('checkout.title')}</h2>
           <button className="checkout-modal-close" onClick={onClose} aria-label={t('common.close')}>
-            ×
+            <X size={24} />
           </button>
         </div>
 
@@ -96,16 +97,16 @@ const CheckoutModal = ({
                   {cart.map((item, idx) => {
                     const dishKey = getResourceKey(item.dish, `checkout-item-${idx}`);
                     return (
-                    <div key={dishKey} className="checkout-item">
-                      <div className="checkout-item-info">
-                        <span className="checkout-item-name">{item.dish.name}</span>
-                        <span className="checkout-item-quantity">x{item.quantity}</span>
+                      <div key={dishKey} className="checkout-item">
+                        <div className="checkout-item-info">
+                          <span className="checkout-item-name">{item.dish.name}</span>
+                          <span className="checkout-item-quantity">x{item.quantity}</span>
+                        </div>
+                        <span className="checkout-item-price">
+                          {formatPrice(item.dish.price * item.quantity)}
+                        </span>
                       </div>
-                      <span className="checkout-item-price">
-                        {formatPrice(item.dish.price * item.quantity)}
-                      </span>
-                    </div>
-                  );
+                    );
                   })}
                 </div>
                 <div className="checkout-total">
@@ -119,23 +120,23 @@ const CheckoutModal = ({
                   <h3>{t('checkout.pickupLocation')}</h3>
                   <div className="chef-pickup-info">
                     <div className="chef-name">
-                      <strong>👨‍🍳 {chef.firstName} {chef.lastName}</strong>
+                      <strong><ChefHat size={16} className="inline-icon" /> {chef.firstName} {chef.lastName}</strong>
                     </div>
                     {chef.address && (
                       <div className="chef-address">
-                        <span className="address-label">📍 {t('checkout.address')}:</span>
+                        <span className="address-label"><MapPin size={16} className="inline-icon" /> {t('checkout.address')}:</span>
                         <span className="address-value">{chef.address}</span>
                       </div>
                     )}
                     {chef.neighborhoodName && (
                       <div className="chef-neighborhood">
-                        <span className="neighborhood-label">🏘️ {t('checkout.neighborhood')}:</span>
+                        <span className="neighborhood-label"><Map size={16} className="inline-icon" /> {t('checkout.neighborhood')}:</span>
                         <span className="neighborhood-value">{chef.neighborhoodName}</span>
                       </div>
                     )}
                     {chef.phone && (
                       <div className="chef-phone">
-                        <span className="phone-label">📞 {t('checkout.phone')}:</span>
+                        <span className="phone-label"><Phone size={16} className="inline-icon" /> {t('checkout.phone')}:</span>
                         <span className="phone-value">{chef.phone}</span>
                       </div>
                     )}
@@ -162,18 +163,18 @@ const CheckoutModal = ({
                           onChange={() => setSelectedPaymentMethod(method.code)}
                         />
                         <span className="payment-method-label">
-                          {method.code === 'CASH' ? '💵' : '🏦'} {method.label}
+                          {method.code === 'CASH' ? <Banknote size={16} className="inline-icon" /> : <CreditCard size={16} className="inline-icon" />} {method.label}
                         </span>
                       </label>
                     ))}
                   </div>
                 )}
-                
+
                 {/* Mostrar CBU solo después de que el chef confirme el pedido */}
                 {selectedPaymentMethod === 'TRANSFER' && (
                   <div className="cbu-info">
                     <div className="cbu-hint">
-                      ⏳ El CBU se mostrará después de que el chef acepte tu pedido. 
+                      <Clock size={16} className="inline-icon" /> El CBU se mostrará después de que el chef acepte tu pedido.
                       Recibirás una notificación cuando esto ocurra.
                     </div>
                   </div>
@@ -189,8 +190,8 @@ const CheckoutModal = ({
           <button className="checkout-btn-cancel" onClick={onClose}>
             {t('checkout.cancel')}
           </button>
-          <button 
-            className="checkout-btn-confirm" 
+          <button
+            className="checkout-btn-confirm"
             onClick={handleConfirm}
             disabled={!selectedPaymentMethod || loadingChef || availablePaymentMethods.length === 0}
           >

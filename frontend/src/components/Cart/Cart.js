@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ShoppingCart, X, Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getResourceKey, resolveDishId, ensureDishUri } from '../../utils/resourceHelpers';
 
@@ -46,13 +47,13 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
   return (
     <>
       {/* Botón flotante del carrito */}
-      <button 
+      <button
         className="cart-toggle-btn"
         onClick={() => setIsExpanded(!isExpanded)}
         aria-label="Ver carrito"
       >
         <div className="cart-toggle-content">
-          <span className="cart-icon">🛒</span>
+          <ShoppingCart size={24} className="cart-icon" />
           <div className="cart-toggle-info">
             <span className="cart-badge">{totalItems}</span>
             <span className="cart-toggle-total">{formatPrice(getCartTotal())}</span>
@@ -62,7 +63,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
 
       {/* Overlay cuando está expandido */}
       {isExpanded && (
-        <div 
+        <div
           className="cart-overlay"
           onClick={() => setIsExpanded(false)}
         />
@@ -72,15 +73,15 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
       <div className={`cart-sidebar ${isExpanded ? 'expanded' : ''}`}>
         <div className="cart-header">
           <h3>{t('cart.title')}</h3>
-          <button 
+          <button
             className="cart-close-btn"
             onClick={() => setIsExpanded(false)}
             aria-label="Cerrar carrito"
           >
-            ×
+            <X size={24} />
           </button>
         </div>
-        
+
         {/* Contenido scrolleable */}
         <div className="cart-content">
           {cart.map((item, idx) => {
@@ -88,49 +89,49 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
             const dishRef = ensureDishUri(item.dish) || resolveDishId(item.dish) || dishKey;
             return (
               <div key={dishKey} className="cart-item">
-              <div className="cart-item-info">
-                <div className="cart-item-name">{item.dish.name}</div>
-                <div className="cart-item-price-unit">{formatPrice(item.dish.price)} c/u</div>
-              </div>
-              <div className="cart-item-controls">
-                <div className="cart-item-quantity-controls">
-                  <button
-                    className="cart-quantity-btn cart-quantity-btn--decrement"
-                    onClick={() => {
-                      const newQuantity = item.quantity - 1;
-                      if (newQuantity <= 0) {
-                        onRemoveFromCart(dishRef);
-                      } else {
-                        onUpdateQuantity(dishRef, newQuantity);
-                      }
-                    }}
-                    aria-label="Disminuir cantidad"
-                  >
-                    −
-                  </button>
-                  <span className="cart-item-quantity-display">{item.quantity}</span>
-                  <button
-                    className="cart-quantity-btn cart-quantity-btn--increment"
-                    onClick={() => onUpdateQuantity(dishRef, item.quantity + 1)}
-                    disabled={item.quantity >= item.dish.stock}
-                    aria-label="Aumentar cantidad"
-                  >
-                    +
-                  </button>
+                <div className="cart-item-info">
+                  <div className="cart-item-name">{item.dish.name}</div>
+                  <div className="cart-item-price-unit">{formatPrice(item.dish.price)} c/u</div>
                 </div>
-                <div className="cart-item-price-total">
-                  {formatPrice(item.dish.price * item.quantity)}
+                <div className="cart-item-controls">
+                  <div className="cart-item-quantity-controls">
+                    <button
+                      className="cart-quantity-btn cart-quantity-btn--decrement"
+                      onClick={() => {
+                        const newQuantity = item.quantity - 1;
+                        if (newQuantity <= 0) {
+                          onRemoveFromCart(dishRef);
+                        } else {
+                          onUpdateQuantity(dishRef, newQuantity);
+                        }
+                      }}
+                      aria-label="Disminuir cantidad"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="cart-item-quantity-display">{item.quantity}</span>
+                    <button
+                      className="cart-quantity-btn cart-quantity-btn--increment"
+                      onClick={() => onUpdateQuantity(dishRef, item.quantity + 1)}
+                      disabled={item.quantity >= item.dish.stock}
+                      aria-label="Aumentar cantidad"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                  <div className="cart-item-price-total">
+                    {formatPrice(item.dish.price * item.quantity)}
+                  </div>
                 </div>
+                <button
+                  className="cart-item-remove"
+                  onClick={() => onRemoveFromCart(dishRef)}
+                  aria-label="Eliminar del carrito"
+                  title={t('cart.remove')}
+                >
+                  <X size={18} />
+                </button>
               </div>
-              <button 
-                className="cart-item-remove"
-                onClick={() => onRemoveFromCart(dishRef)}
-                aria-label="Eliminar del carrito"
-                title={t('cart.remove')}
-              >
-                ×
-              </button> 
-            </div>
             );
           })}
         </div>

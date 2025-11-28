@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChefHat } from 'lucide-react';
 
 const ChefPanelButton = ({ user }) => {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ const ChefPanelButton = ({ user }) => {
         marginRight: '15px'
       }}
     >
-      <span>👨‍🍳</span>
+      <ChefHat size={20} />
       <span>{t('nav.chefPanel')}</span>
     </a>
   );

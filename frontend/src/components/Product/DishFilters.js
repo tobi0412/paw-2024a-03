@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Search, ChevronUp, ChevronDown, Type, ArrowUpDown, DollarSign, UtensilsCrossed, MapPin } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 import { translateCategory } from '../../utils/categoryUtils';
@@ -134,7 +135,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     <div className="dish-filters">
       <div className="filters-header">
         <div className="filters-title">
-          <h3>🔍 {t('dishes.filters.title')}</h3>
+          <h3><Search size={20} className="inline-icon" /> {t('dishes.filters.title')}</h3>
           {activeFiltersCount > 0 && (
             <span className="active-filters-badge">{activeFiltersCount}</span>
           )}
@@ -143,7 +144,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           className="toggle-filters-btn"
           onClick={() => setShowFilters(!showFilters)}
         >
-          {showFilters ? `▲ ${t('dishes.filters.hide')}` : `▼ ${t('dishes.filters.show')}`}
+          {showFilters ? <><ChevronUp size={16} /> {t('dishes.filters.hide')}</> : <><ChevronDown size={16} /> {t('dishes.filters.show')}</>}
         </button>
       </div>
 
@@ -152,7 +153,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {/* Buscador por texto - Ocupa todo el ancho */}
           <div className="filter-group filter-group-full">
             <label className="filter-label">
-              <span className="filter-icon">📝</span>
+              <Type size={16} className="filter-icon" />
               {t('dishes.filters.searchByName')}
             </label>
             <input
@@ -171,7 +172,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {/* Ordenamiento */}
           <div className="filter-group">
             <label className="filter-label">
-              <span className="filter-icon">↕️</span>
+              <ArrowUpDown size={16} className="filter-icon" />
               {t('dishes.filters.sortBy')}
             </label>
             <select
@@ -188,7 +189,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {/* Filtros de precio */}
           <div className="filter-group">
             <label className="filter-label">
-              <span className="filter-icon">💰</span>
+              <DollarSign size={16} className="filter-icon" />
               {t('dishes.filters.priceRange')}
             </label>
             <div className="price-range-inputs">
@@ -235,7 +236,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {/* Filtros por categorías */}
           <div className="filter-group">
             <label className="filter-label">
-              <span className="filter-icon">🍽️</span>
+              <UtensilsCrossed size={16} className="filter-icon" />
               {t('dishes.filters.categories')}
               {selectedCategories.length > 0 && (
                 <span className="selection-count">({selectedCategories.length})</span>
@@ -265,7 +266,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {/* Filtros por barrios */}
           <div className="filter-group">
             <label className="filter-label">
-              <span className="filter-icon">📍</span>
+              <MapPin size={16} className="filter-icon" />
               {t('dishes.filters.neighborhoods')}
               {selectedNeighborhoods.length > 0 && (
                 <span className="selection-count">({selectedNeighborhoods.length})</span>

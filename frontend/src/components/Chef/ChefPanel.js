@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  Clock, CreditCard, ChefHat, Ban, Package, ClipboardList,
+  Search, X, Plus, ArrowLeft, ArrowRight, DollarSign, UtensilsCrossed
+} from 'lucide-react';
 import './ChefPanel.css';
 import { apiService } from '../../services/apiService';
 import { translateCategory } from '../../utils/categoryUtils';
@@ -88,10 +92,10 @@ const formatCurrency = (value) => {
 
 const formatDateTime = (dateValue) => {
   if (!dateValue) return '—';
-  
+
   try {
     let date;
-    
+
     // Si es un array (formato LocalDateTime de Jackson: [año, mes, día, hora, minuto, segundo, nanosegundos])
     if (Array.isArray(dateValue)) {
       const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
@@ -136,12 +140,12 @@ const formatDateTime = (dateValue) => {
       // Intentar parsear como string
       date = new Date(dateValue);
     }
-    
+
     // Validar que la fecha sea válida
     if (isNaN(date.getTime())) {
       return String(dateValue);
     }
-    
+
     return new Intl.DateTimeFormat('es-AR', {
       day: '2-digit',
       month: 'short',
@@ -159,10 +163,10 @@ const formatDateTime = (dateValue) => {
 const getPaymentMethodLabel = (paymentMethod) => {
   if (!paymentMethod) return null;
   // Puede venir como string o como objeto
-  const method = typeof paymentMethod === 'string' 
-    ? paymentMethod 
+  const method = typeof paymentMethod === 'string'
+    ? paymentMethod
     : paymentMethod.name || paymentMethod.toString();
-  
+
   if (method === 'CASH' || method === 'cash') return 'Efectivo';
   if (method === 'TRANSFER' || method === 'transfer') return 'Transferencia';
   return method;
@@ -171,10 +175,10 @@ const getPaymentMethodLabel = (paymentMethod) => {
 const getPaymentMethodBadgeClass = (paymentMethod) => {
   if (!paymentMethod) return 'neutral';
   // Puede venir como string o como objeto
-  const method = typeof paymentMethod === 'string' 
-    ? paymentMethod 
+  const method = typeof paymentMethod === 'string'
+    ? paymentMethod
     : paymentMethod.name || paymentMethod.toString();
-  
+
   if (method === 'CASH' || method === 'cash') return 'success'; // Verde para Efectivo
   if (method === 'TRANSFER' || method === 'transfer') return 'info'; // Azul para Transferencia
   return 'neutral';
@@ -183,7 +187,7 @@ const getPaymentMethodBadgeClass = (paymentMethod) => {
 // Helper para normalizar el estado del pedido (puede venir como string o como objeto)
 const getOrderStatus = (status) => {
   if (!status) return null;
-  
+
   // Si es un string, devolverlo directamente
   if (typeof status === 'string') {
     // Verificar si es un nombre de enum válido
@@ -194,14 +198,14 @@ const getOrderStatus = (status) => {
     // Si no es un nombre válido, intentar mapearlo
     return status;
   }
-  
+
   // Si es un objeto (enum serializado por Jackson)
   if (typeof status === 'object' && status !== null) {
     // Jackson puede serializar enums de diferentes maneras:
     // 1. Como objeto con propiedades name, code, status
     if (status.name) return status.name;
     if (status.key) return status.key;
-    
+
     // 2. Como objeto con la propiedad del enum mismo
     // Intentar obtener todas las claves posibles del enum
     const enumKeys = Object.keys(status);
@@ -210,7 +214,7 @@ const getOrderStatus = (status) => {
         return key;
       }
     }
-    
+
     // 3. Si tiene una propiedad 'status' o cualquier otra que contenga el nombre
     for (const key of Object.keys(status)) {
       const value = status[key];
@@ -218,7 +222,7 @@ const getOrderStatus = (status) => {
         return value;
       }
     }
-    
+
     // 4. Intentar desde toString() - Jackson a veces serializa como "PENDING_CONFIRMATION"
     const stringValue = String(status);
     if (stringValue && stringValue !== '[object Object]') {
@@ -226,7 +230,7 @@ const getOrderStatus = (status) => {
       if (match) return match[1];
     }
   }
-  
+
   // Como último recurso, convertir a string y buscar el patrón
   const stringStatus = String(status);
   const match = stringStatus.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
@@ -235,13 +239,13 @@ const getOrderStatus = (status) => {
 
 const ChefPanel = ({ user, onBack }) => {
   const { t } = useTranslation();
-  
+
   // El UserDto tiene 'chef' como boolean, no como URI
   // Si el usuario es chef, construimos la URI del chef usando su ID
   const isChef = user?.chef === true || user?.isChef === true;
   const [chefData, setChefData] = useState(null);
   let chefResource = null;
-  
+
   if (isChef) {
     // Obtener el ID del usuario desde su URI
     const userId = resolveUserId(user);
@@ -278,11 +282,11 @@ const ChefPanel = ({ user, onBack }) => {
   ];
 
   const saleStatusOptions = [
-    { id: 1, label: t('chefPanel.orderStatus.toConfirm'), icon: '⏳', backendCode: 1 },
-    { id: 2, label: t('chefPanel.orderStatus.pendingPayment'), icon: '💳', backendCode: 3 },
-    { id: 3, label: t('chefPanel.orderStatus.inPreparation'), icon: '👨‍🍳', backendCode: 4 },
-    { id: 4, label: t('chefPanel.orderStatus.rejected'), icon: '🚫', backendCode: 2 },
-    { id: 5, label: t('chefPanel.orderStatus.readyForPickup'), icon: '📦', backendCode: 5 }
+    { id: 1, label: t('chefPanel.orderStatus.toConfirm'), icon: <Clock size={18} />, backendCode: 1 },
+    { id: 2, label: t('chefPanel.orderStatus.pendingPayment'), icon: <CreditCard size={18} />, backendCode: 3 },
+    { id: 3, label: t('chefPanel.orderStatus.inPreparation'), icon: <ChefHat size={18} />, backendCode: 4 },
+    { id: 4, label: t('chefPanel.orderStatus.rejected'), icon: <Ban size={18} />, backendCode: 2 },
+    { id: 5, label: t('chefPanel.orderStatus.readyForPickup'), icon: <Package size={18} />, backendCode: 5 }
   ];
 
   const statusLabels = {
@@ -342,7 +346,7 @@ const ChefPanel = ({ user, onBack }) => {
   const [viewingReceipt, setViewingReceipt] = useState(null);
   const [dishNames, setDishNames] = useState({});
   const dishFetchTracker = useRef({});
-  
+
   // Estados para pedidos entregados
   const [deliveredOrders, setDeliveredOrders] = useState([]);
   const [deliveredLoading, setDeliveredLoading] = useState(false);
@@ -408,14 +412,14 @@ const ChefPanel = ({ user, onBack }) => {
           dataLength: data.length,
           firstSale: data[0]
             ? {
-                order: getSaleOrderNumber(data[0]),
-                status: data[0].status,
-                statusType: typeof data[0].status,
-                normalizedStatus: data[0] ? getOrderStatus(data[0].status) : null
-              }
+              order: getSaleOrderNumber(data[0]),
+              status: data[0].status,
+              statusType: typeof data[0].status,
+              normalizedStatus: data[0] ? getOrderStatus(data[0].status) : null
+            }
             : null
         });
-        
+
         setSales(data);
         setSalesPagination({
           totalPages,
@@ -547,7 +551,7 @@ const ChefPanel = ({ user, onBack }) => {
         console.warn('ChefPanel - No dish URI available:', { dishRef });
         return;
       }
-      
+
       dishFetchTracker.current[dishUri] = true;
       console.log('ChefPanel - Fetching dish:', { dishRef, dishUri });
       apiService
@@ -565,10 +569,10 @@ const ChefPanel = ({ user, onBack }) => {
           }
         })
         .catch((err) => {
-          console.error('ChefPanel - Error fetching dish info:', { 
-            dishUri, 
-            dishRef, 
-            error: err, 
+          console.error('ChefPanel - Error fetching dish info:', {
+            dishUri,
+            dishRef,
+            error: err,
             errorMessage: err?.message || err?.toString(),
             errorResponse: err?.response?.data,
             errorStatus: err?.response?.status
@@ -736,13 +740,13 @@ const ChefPanel = ({ user, onBack }) => {
     try {
       // Cargar los datos completos del plato
       const dishData = await apiService.getDishById(dish);
-      
+
       // Encontrar el step correspondiente
       const stepOption = stepOptions.find(opt => opt.label === dishData.step);
-      
+
       // Obtener la URI de la categoría
       const categoryUri = getResourceUri(dishData.category);
-      
+
       // Cargar los datos en el formulario
       setCreateForm({
         name: dishData.name || '',
@@ -754,7 +758,7 @@ const ChefPanel = ({ user, onBack }) => {
         image: null, // No cargamos el archivo, solo la preview
         available: dishData.available !== undefined ? dishData.available : true
       });
-      
+
       // Cargar la imagen existente como preview
       if (dishData.image) {
         const imageUri = getResourceUri(dishData.image);
@@ -766,8 +770,8 @@ const ChefPanel = ({ user, onBack }) => {
             const apiPath = toApiPath(imageUri);
             if (apiPath) {
               // Construir la URL completa usando la base del API
-              const baseUrl = process.env.NODE_ENV === 'production' 
-                ? '/paw-2024a-03/api' 
+              const baseUrl = process.env.NODE_ENV === 'production'
+                ? '/paw-2024a-03/api'
                 : 'http://localhost:8081/api';
               setImagePreview(baseUrl + apiPath);
             }
@@ -776,7 +780,7 @@ const ChefPanel = ({ user, onBack }) => {
       } else {
         setImagePreview(null);
       }
-      
+
       setEditingDish(dish);
       setCreateErrors({});
       setCreateFeedback(null);
@@ -815,13 +819,13 @@ const ChefPanel = ({ user, onBack }) => {
         }
       }
     }
-    
+
     // Convertir step a número (viene como string '1', '2', '3')
     const stepNumber = parseInt(createForm.step, 10);
     if (isNaN(stepNumber)) {
       throw new Error('Step inválido');
     }
-    
+
     const formData = new FormData();
     formData.append('name', createForm.name.trim());
     formData.append('description', createForm.description.trim());
@@ -830,7 +834,7 @@ const ChefPanel = ({ user, onBack }) => {
     formData.append('stock', createForm.stock || 0);
     formData.append('price', createForm.price);
     formData.append('available', createForm.available !== undefined ? createForm.available : true);
-    
+
     // Solo agregar la imagen si hay una nueva (en edición puede no haber)
     if (createForm.image) {
       formData.append('image', createForm.image);
@@ -863,7 +867,7 @@ const ChefPanel = ({ user, onBack }) => {
       console.error(error);
       const message =
         error?.response?.data?.error ||
-        (editingDish 
+        (editingDish
           ? 'No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.'
           : 'No pudimos crear el plato. Revisa los datos e intenta nuevamente.');
       setCreateFeedback({ type: 'error', message });
@@ -929,7 +933,7 @@ const ChefPanel = ({ user, onBack }) => {
           <p>{t('chefPanel.dishes.subtitle')}</p>
         </div>
         <button className="panel-button" onClick={() => setActiveTab('create')}>
-          ➕ {t('chefPanel.dishes.createNew')}
+          <Plus size={16} /> {t('chefPanel.dishes.createNew')}
         </button>
       </div>
 
@@ -961,7 +965,7 @@ const ChefPanel = ({ user, onBack }) => {
           <div className="filter-control search-control">
             <label htmlFor="dish-search">{t('common.search')}</label>
             <div className="search-input-wrapper">
-              <span className="search-icon" aria-hidden="true">🔍</span>
+              <Search size={18} className="search-icon" aria-hidden="true" />
               <input
                 className="search-field"
                 id="dish-search"
@@ -977,7 +981,7 @@ const ChefPanel = ({ user, onBack }) => {
                   onClick={() => handleFilterChange('search', '')}
                   aria-label="Limpiar búsqueda"
                 >
-                  ×
+                  <X size={16} />
                 </button>
               )}
             </div>
@@ -1075,121 +1079,120 @@ const ChefPanel = ({ user, onBack }) => {
                   (dish.category ? getCategoryIdFromEntity(dish.category) : null);
                 const categoryMatch = dish.category
                   ? categories.find(
-                      (cat) => getResourceUri(cat) === getResourceUri(dish.category)
-                    )
+                    (cat) => getResourceUri(cat) === getResourceUri(dish.category)
+                  )
                   : null;
                 const categoryLabel = dish.categoryName
                   ? translateCategory(dish.categoryName, t)
                   : categoryMatch
-                  ? translateCategory(categoryMatch.name, t)
-                  : t('chefPanel.dishes.table.noCategory');
+                    ? translateCategory(categoryMatch.name, t)
+                    : t('chefPanel.dishes.table.noCategory');
                 const draftValue = stockDrafts[dishKey];
                 const displayStock = draftValue !== undefined ? draftValue : dish.stock;
                 const isUpdatingStock = updatingStockId === dishKey;
                 const isUpdatingAvailability = updatingAvailabilityId === dishKey;
 
                 return (
-                <tr key={dishKey}>
-                  <td>
-                    <div className="dish-info-cell">
-                      <img
-                        src={dish.image || '/media/plato.png'}
-                        alt={dish.name}
-                        onError={(e) => {
-                          e.target.src = '/media/plato.png';
-                        }}
-                      />
-                      <div>
-                        <strong>{dish.name}</strong>
-                        <p>{dish.description}</p>
+                  <tr key={dishKey}>
+                    <td>
+                      <div className="dish-info-cell">
+                        <img
+                          src={dish.image || '/media/plato.png'}
+                          alt={dish.name}
+                          onError={(e) => {
+                            e.target.src = '/media/plato.png';
+                          }}
+                        />
+                        <div>
+                          <strong>{dish.name}</strong>
+                          <p>{dish.description}</p>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="tag-stack">
-                      {dish.step && (
-                        <span className={`tag step ${stepColorClasses[dish.step] || 'step-default'}`}>
-                          {dish.step}
+                    </td>
+                    <td>
+                      <div className="tag-stack">
+                        {dish.step && (
+                          <span className={`tag step ${stepColorClasses[dish.step] || 'step-default'}`}>
+                            {dish.step}
+                          </span>
+                        )}
+                        <span className={`tag category ${getCategoryClass(dishCategoryId)}`}>
+                          {categoryLabel}
                         </span>
-                      )}
-                      <span className={`tag category ${getCategoryClass(dishCategoryId)}`}>
-                        {categoryLabel}
-                      </span>
-                    </div>
-                  </td>
-                  <td>{formatCurrency(dish.price)}</td>
-                  <td>
-                    <div className="stock-editor">
-                      <input
-                        type="number"
-                        min="0"
-                        value={displayStock}
-                        onChange={(e) =>
-                          handleStockDraftChange(dishKey, e.target.value)
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
-                            e.preventDefault();
+                      </div>
+                    </td>
+                    <td>{formatCurrency(dish.price)}</td>
+                    <td>
+                      <div className="stock-editor">
+                        <input
+                          type="number"
+                          min="0"
+                          value={displayStock}
+                          onChange={(e) =>
+                            handleStockDraftChange(dishKey, e.target.value)
                           }
-                        }}
-                        onBlur={(e) => {
-                          const value = parseInt(e.target.value);
-                          if (isNaN(value) || value < 0) {
-                            handleStockDraftChange(dishKey, String(dish.stock));
+                          onKeyDown={(e) => {
+                            if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                              e.preventDefault();
+                            }
+                          }}
+                          onBlur={(e) => {
+                            const value = parseInt(e.target.value);
+                            if (isNaN(value) || value < 0) {
+                              handleStockDraftChange(dishKey, String(dish.stock));
+                            }
+                          }}
+                        />
+                        <button
+                          className={
+                            draftValue !== undefined &&
+                              String(draftValue) !== String(dish.stock)
+                              ? 'panel-button'
+                              : 'panel-button secondary'
                           }
-                        }}
-                      />
-                      <button
-                        className={
-                          draftValue !== undefined &&
-                          String(draftValue) !== String(dish.stock)
-                            ? 'panel-button'
-                            : 'panel-button secondary'
-                        }
-                        onClick={() => handleUpdateStock(dish)}
-                        disabled={
-                          isUpdatingStock ||
-                          draftValue === undefined ||
-                          String(draftValue) === String(dish.stock)
-                        }
-                      >
-                        {isUpdatingStock ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.update')}
-                      </button>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="status-cell">
-                      <span
-                        className={`status-badge ${
-                          dish.available ? 'success' : 'warning'
-                        }`}
-                      >
-                        {dish.available ? t('chefPanel.dishes.published') : t('chefPanel.dishes.paused')}
-                      </span>
-                      <div className="status-actions">
-                        <button
-                          className="panel-button ghost action-button"
-                          onClick={() => handleEditDish(dish)}
-                          title={t('chefPanel.dishes.edit')}
+                          onClick={() => handleUpdateStock(dish)}
+                          disabled={
+                            isUpdatingStock ||
+                            draftValue === undefined ||
+                            String(draftValue) === String(dish.stock)
+                          }
                         >
-                          {t('chefPanel.dishes.edit')}
-                        </button>
-                        <button
-                          className="panel-button ghost action-button"
-                          onClick={() => handleToggleAvailability(dish)}
-                          disabled={isUpdatingAvailability}
-                        >
-                          {isUpdatingAvailability
-                            ? 'Actualizando...'
-                            : dish.available
-                            ? t('chefPanel.dishes.pause')
-                            : 'Publicar'}
+                          {isUpdatingStock ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.update')}
                         </button>
                       </div>
-                    </div>
-                  </td>
-                </tr>
-              );
+                    </td>
+                    <td>
+                      <div className="status-cell">
+                        <span
+                          className={`status-badge ${dish.available ? 'success' : 'warning'
+                            }`}
+                        >
+                          {dish.available ? t('chefPanel.dishes.published') : t('chefPanel.dishes.paused')}
+                        </span>
+                        <div className="status-actions">
+                          <button
+                            className="panel-button ghost action-button"
+                            onClick={() => handleEditDish(dish)}
+                            title={t('chefPanel.dishes.edit')}
+                          >
+                            {t('chefPanel.dishes.edit')}
+                          </button>
+                          <button
+                            className="panel-button ghost action-button"
+                            onClick={() => handleToggleAvailability(dish)}
+                            disabled={isUpdatingAvailability}
+                          >
+                            {isUpdatingAvailability
+                              ? 'Actualizando...'
+                              : dish.available
+                                ? t('chefPanel.dishes.pause')
+                                : 'Publicar'}
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                );
               })}
             </tbody>
           </table>
@@ -1206,7 +1209,7 @@ const ChefPanel = ({ user, onBack }) => {
           <p>{t('chefPanel.dishes.createSubtitle')}</p>
         </div>
         <button className="panel-button ghost" onClick={() => setActiveTab('dishes')}>
-          ← {t('chefPanel.dishes.backToList')}
+          <ArrowLeft size={16} /> {t('chefPanel.dishes.backToList')}
         </button>
       </div>
 
@@ -1369,9 +1372,9 @@ const ChefPanel = ({ user, onBack }) => {
             className="panel-button"
             disabled={createLoading}
           >
-            {createLoading 
-              ? t('chefPanel.dishes.saving') 
-              : editingDish 
+            {createLoading
+              ? t('chefPanel.dishes.saving')
+              : editingDish
                 ? (t('chefPanel.dishes.updateDish') || 'Actualizar plato')
                 : t('chefPanel.dishes.publish')}
           </button>
@@ -1395,7 +1398,7 @@ const ChefPanel = ({ user, onBack }) => {
             </span>
           </div>
           <button className="panel-button" onClick={() => setActiveTab('delivered')}>
-            📋 {t('chefPanel.orders.viewDelivered')}
+            <ClipboardList size={16} /> {t('chefPanel.orders.viewDelivered')}
           </button>
         </div>
       </div>
@@ -1453,36 +1456,35 @@ const ChefPanel = ({ user, onBack }) => {
                       <ul className="sale-items">
                         {sale.items?.length
                           ? sale.items.map((item, index) => {
-                              const dishUri = normalizeDishUri(getResourceUri(item.dish));
-                              const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
-                              if (!dishName && dishUri) {
-                                console.log('ChefPanel - Rendering item without name:', {
-                                  dishUri,
-                                  itemDish: item.dish,
-                                  availableNames: Object.keys(dishNames),
-                                  dishNamesValue: dishNames[dishUri],
-                                  dishNamesObject: dishNames
-                                });
-                              }
-                              // Si no hay nombre pero hay URI, mostrar "Cargando..." temporalmente
-                              if (!dishName && dishUri && dishFetchTracker.current[dishUri]) {
-                                // El plato se está cargando
-                              }
-                              return (
-                                <li key={`${saleKey}-${index}`}>
-                                  {dishName || `Plato #${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
-                                </li>
-                              );
-                            })
+                            const dishUri = normalizeDishUri(getResourceUri(item.dish));
+                            const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
+                            if (!dishName && dishUri) {
+                              console.log('ChefPanel - Rendering item without name:', {
+                                dishUri,
+                                itemDish: item.dish,
+                                availableNames: Object.keys(dishNames),
+                                dishNamesValue: dishNames[dishUri],
+                                dishNamesObject: dishNames
+                              });
+                            }
+                            // Si no hay nombre pero hay URI, mostrar "Cargando..." temporalmente
+                            if (!dishName && dishUri && dishFetchTracker.current[dishUri]) {
+                              // El plato se está cargando
+                            }
+                            return (
+                              <li key={`${saleKey}-${index}`}>
+                                {dishName || `Plato #${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
+                              </li>
+                            );
+                          })
                           : <li>Sin detalles disponibles</li>}
                       </ul>
                     </td>
                     <td>{formatDateTime(sale.date)}</td>
                     <td>
                       <span
-                        className={`status-badge ${
-                          statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
-                        }`}
+                        className={`status-badge ${statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
+                          }`}
                       >
                         {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
                       </span>
@@ -1541,8 +1543,8 @@ const ChefPanel = ({ user, onBack }) => {
                                         type="button"
                                         className="panel-button secondary"
                                         onClick={() => {
-                                          const imageUrl = typeof sale.paymentImage === 'string' 
-                                            ? sale.paymentImage 
+                                          const imageUrl = typeof sale.paymentImage === 'string'
+                                            ? sale.paymentImage
                                             : sale.paymentImage?.toString() || '';
                                           setViewingReceipt(imageUrl);
                                         }}
@@ -1564,7 +1566,7 @@ const ChefPanel = ({ user, onBack }) => {
                                     </>
                                   ) : (
                                     <span className="waiting-receipt-message">
-                                      ⏳ Esperando comprobante de pago
+                                      <Clock size={14} className="inline-icon" /> Esperando comprobante de pago
                                     </span>
                                   )}
                                 </>
@@ -1609,7 +1611,7 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={salesPage === 1}
             onClick={() => handleChangeSalesPage('prev')}
           >
-            ← {t('common.previous')}
+            <ArrowLeft size={16} /> {t('common.previous')}
           </button>
           <span>
             {t('common.page')} {salesPage} {t('common.of')} {salesPagination.totalPages}
@@ -1619,7 +1621,7 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={salesPage === salesPagination.totalPages}
             onClick={() => handleChangeSalesPage('next')}
           >
-            {t('common.next')} →
+            {t('common.next')} <ArrowRight size={16} />
           </button>
         </div>
       )}
@@ -1634,7 +1636,7 @@ const ChefPanel = ({ user, onBack }) => {
           <p>{t('chefPanel.orders.deliveredSubtitle')}</p>
         </div>
         <button className="panel-button ghost" onClick={() => setActiveTab('sales')}>
-          ← Volver a mis ventas
+          <ArrowLeft size={16} /> Volver a mis ventas
         </button>
       </div>
 
@@ -1662,11 +1664,11 @@ const ChefPanel = ({ user, onBack }) => {
                 const saleKey = getSaleKey(sale) || idx;
                 const orderNumber = getSaleOrderNumber(sale) || '—';
                 return (
-                <tr key={saleKey}>
-                  <td>
-                    <strong>Pedido #{orderNumber}</strong>
-                    <ul className="sale-items">
-                      {sale.items?.length
+                  <tr key={saleKey}>
+                    <td>
+                      <strong>Pedido #{orderNumber}</strong>
+                      <ul className="sale-items">
+                        {sale.items?.length
                           ? sale.items.map((item, index) => {
                             const dishUri = normalizeDishUri(getResourceUri(item.dish));
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
@@ -1676,31 +1678,30 @@ const ChefPanel = ({ user, onBack }) => {
                               </li>
                             );
                           })
-                        : <li>Sin detalles disponibles</li>}
-                    </ul>
-                  </td>
-                  <td>{formatDateTime(sale.date)}</td>
-                  <td>
-                    <span
-                      className={`status-badge ${
-                        statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
-                      }`}
-                    >
-                      {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="payment-status">
-                      {sale.paymentMethod ? (
-                        <span className={`status-badge ${getPaymentMethodBadgeClass(sale.paymentMethod)}`}>
-                          {getPaymentMethodLabel(sale.paymentMethod)}
-                        </span>
-                      ) : (
-                        <span className="status-badge neutral">—</span>
-                      )}
-                    </div>
-                  </td>
-                </tr>
+                          : <li>Sin detalles disponibles</li>}
+                      </ul>
+                    </td>
+                    <td>{formatDateTime(sale.date)}</td>
+                    <td>
+                      <span
+                        className={`status-badge ${statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
+                          }`}
+                      >
+                        {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="payment-status">
+                        {sale.paymentMethod ? (
+                          <span className={`status-badge ${getPaymentMethodBadgeClass(sale.paymentMethod)}`}>
+                            {getPaymentMethodLabel(sale.paymentMethod)}
+                          </span>
+                        ) : (
+                          <span className="status-badge neutral">—</span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
                 );
               })}
             </tbody>
@@ -1715,7 +1716,7 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={deliveredPage === 1}
             onClick={() => setDeliveredPage(prev => Math.max(1, prev - 1))}
           >
-            ← Anterior
+            <ArrowLeft size={16} /> Anterior
           </button>
           <span>
             {t('common.page')} {deliveredPage} {t('common.of')} {deliveredPagination.totalPages}
@@ -1725,7 +1726,7 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={deliveredPage === deliveredPagination.totalPages}
             onClick={() => setDeliveredPage(prev => Math.min(deliveredPagination.totalPages, prev + 1))}
           >
-            Siguiente →
+            Siguiente <ArrowRight size={16} />
           </button>
         </div>
       )}
@@ -1737,7 +1738,7 @@ const ChefPanel = ({ user, onBack }) => {
       <div className="chef-panel-wrapper">
         <div className="chef-panel-container">
           <div className="chef-panel-header">
-            <h1>👨‍🍳 {t('chefPanel.title')}</h1>
+            <h1><ChefHat size={32} className="inline-icon" /> {t('chefPanel.title')}</h1>
             <p>
               Necesitás completar el registro de chef para acceder a estas herramientas.
             </p>
@@ -1766,7 +1767,7 @@ const ChefPanel = ({ user, onBack }) => {
                 onClick={() => setViewingReceipt(null)}
                 aria-label="Cerrar"
               >
-                ×
+                <X size={24} />
               </button>
             </div>
             <div className="receipt-modal-body">
@@ -1777,45 +1778,45 @@ const ChefPanel = ({ user, onBack }) => {
       )}
 
       <div className="chef-panel-wrapper">
-      <div className="chef-panel-container">
-        <div className="chef-panel-header">
-          <h1>👨‍🍳 {t('chefPanel.title')}</h1>
-              <p>
-                {t('chefPanel.welcome', { name: user?.firstName || user?.name || 'chef' })}
-              </p>
-        </div>
-
-      <div className="chef-panel-tabs">
-        <button
-          className={`panel-tab ${activeTab === 'dishes' ? 'active' : ''}`}
-          onClick={() => setActiveTab('dishes')}
-        >
-          <span className="tab-icon">🍽️</span>
-            <span>{t('chefPanel.tabs.dishes')}</span>
-        </button>
-        <button
-          className={`panel-tab ${activeTab === 'create' ? 'active' : ''}`}
-          onClick={() => setActiveTab('create')}
-        >
-          <span className="tab-icon">➕</span>
-            <span>{t('chefPanel.dishes.create')}</span>
-        </button>
-        <button
-          className={`panel-tab ${activeTab === 'sales' ? 'active' : ''}`}
-          onClick={() => setActiveTab('sales')}
-        >
-          <span className="tab-icon">💰</span>
-            <span>{t('chefPanel.tabs.sales')}</span>
-        </button>
-      </div>
-
-      <div className="chef-panel-content">
-          {activeTab === 'dishes' && renderDishesTab()}
-          {activeTab === 'create' && renderCreateTab()}
-          {activeTab === 'sales' && renderSalesTab()}
-          {activeTab === 'delivered' && renderDeliveredTab()}
+        <div className="chef-panel-container">
+          <div className="chef-panel-header">
+            <h1><ChefHat size={32} className="inline-icon" /> {t('chefPanel.title')}</h1>
+            <p>
+              {t('chefPanel.welcome', { name: user?.firstName || user?.name || 'chef' })}
+            </p>
           </div>
-      </div>
+
+          <div className="chef-panel-tabs">
+            <button
+              className={`panel-tab ${activeTab === 'dishes' ? 'active' : ''}`}
+              onClick={() => setActiveTab('dishes')}
+            >
+              <span className="tab-icon"><UtensilsCrossed size={18} /></span>
+              <span>{t('chefPanel.tabs.dishes')}</span>
+            </button>
+            <button
+              className={`panel-tab ${activeTab === 'create' ? 'active' : ''}`}
+              onClick={() => setActiveTab('create')}
+            >
+              <span className="tab-icon"><Plus size={18} /></span>
+              <span>{t('chefPanel.dishes.create')}</span>
+            </button>
+            <button
+              className={`panel-tab ${activeTab === 'sales' ? 'active' : ''}`}
+              onClick={() => setActiveTab('sales')}
+            >
+              <span className="tab-icon"><DollarSign size={18} /></span>
+              <span>{t('chefPanel.tabs.sales')}</span>
+            </button>
+          </div>
+
+          <div className="chef-panel-content">
+            {activeTab === 'dishes' && renderDishesTab()}
+            {activeTab === 'create' && renderCreateTab()}
+            {activeTab === 'sales' && renderSalesTab()}
+            {activeTab === 'delivered' && renderDeliveredTab()}
+          </div>
+        </div>
       </div>
     </>
   );

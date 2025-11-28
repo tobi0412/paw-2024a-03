@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Package } from 'lucide-react';
 import './OrdersNotification.css';
 import { apiService } from '../../services/apiService';
 import {
@@ -23,10 +24,10 @@ const formatCurrency = (value) => {
 
 const formatDate = (dateValue) => {
   if (!dateValue) return '—';
-  
+
   try {
     let date;
-    
+
     // Si es un array (formato LocalDateTime de Jackson)
     if (Array.isArray(dateValue)) {
       const [year, month, day] = dateValue;
@@ -62,11 +63,11 @@ const formatDate = (dateValue) => {
     else {
       date = new Date(dateValue);
     }
-    
+
     if (isNaN(date.getTime())) {
       return String(dateValue);
     }
-    
+
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const year = date.getFullYear();
@@ -114,7 +115,7 @@ const OrdersNotification = ({ user }) => {
       const response = await apiService.getUserOrders(userRef, 1, 5);
       const data = Array.isArray(response.data) ? response.data : [];
       // Mostrar solo pedidos en progreso (no completados)
-      setOrders(data.filter(order => 
+      setOrders(data.filter(order =>
         order.status !== 'READY_FOR_PICKUP' && order.status !== 'REJECTED'
       ));
     } catch (err) {
@@ -171,7 +172,7 @@ const OrdersNotification = ({ user }) => {
   return (
     <div className="orders-notification-container" onClick={handleNotificationClick}>
       <div className="orders-notification-badge">
-        <span className="notification-icon">📦</span>
+        <Package size={20} className="notification-icon" />
         <span className="notification-count">{orders.length}</span>
       </div>
       {orders.length > 0 && (

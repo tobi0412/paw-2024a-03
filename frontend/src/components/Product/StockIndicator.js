@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { XCircle, AlertTriangle, CheckCircle } from 'lucide-react';
 
 const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
   const { t } = useTranslation();
@@ -9,7 +10,7 @@ const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
   if (isOutOfStock) {
     return (
       <div className="stock-indicator stock-indicator--out">
-        <span className="stock-icon">❌</span>
+        <XCircle size={16} className="stock-icon" />
         <span className="stock-text">{t('dishDetail.stock.outOfStock')}</span>
       </div>
     );
@@ -18,7 +19,7 @@ const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
   if (isLowStock) {
     return (
       <div className="stock-indicator stock-indicator--low">
-        <span className="stock-icon">⚠️</span>
+        <AlertTriangle size={16} className="stock-icon" />
         <span className="stock-text">{t('dishDetail.stock.lowStock', { count: stock })}</span>
       </div>
     );
@@ -26,7 +27,7 @@ const StockIndicator = ({ stock, lowStockThreshold = 10 }) => {
 
   return (
     <div className="stock-indicator stock-indicator--available">
-      <span className="stock-icon">✅</span>
+      <CheckCircle size={16} className="stock-icon" />
       <span className="stock-text">{t('dishDetail.stock.available', { count: stock })}</span>
     </div>
   );

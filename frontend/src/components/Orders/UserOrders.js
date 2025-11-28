@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Star, Package, CheckCircle, Clock, Check } from 'lucide-react';
 import './UserOrders.css';
 import { apiService } from '../../services/apiService';
 import {
@@ -26,10 +27,10 @@ const formatCurrency = (value) => {
 
 const formatDateTime = (dateValue) => {
   if (!dateValue) return '—';
-  
+
   try {
     let date;
-    
+
     // Si es un array (formato LocalDateTime de Jackson: [año, mes, día, hora, minuto, segundo, nanosegundos])
     if (Array.isArray(dateValue)) {
       const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
@@ -74,12 +75,12 @@ const formatDateTime = (dateValue) => {
       // Intentar parsear como string
       date = new Date(dateValue);
     }
-    
+
     // Validar que la fecha sea válida
     if (isNaN(date.getTime())) {
       return String(dateValue);
     }
-    
+
     return new Intl.DateTimeFormat('es-AR', {
       day: '2-digit',
       month: 'short',
@@ -126,7 +127,7 @@ const UserOrders = ({ user }) => {
   const fileInputRefs = useRef({});
   const chefFetchTracker = useRef({});
   const dishFetchTracker = useRef({});
-  
+
   const statusMap = {
     PENDING_CONFIRMATION: t('orders.status.PENDING_CONFIRMATION'),
     PENDING_PAYMENT: t('orders.status.PENDING_PAYMENT'),
@@ -188,7 +189,7 @@ const UserOrders = ({ user }) => {
         console.warn('UserOrders - No dish URI available:', { dishRef });
         return;
       }
-      
+
       dishFetchTracker.current[dishUri] = true;
       console.log('UserOrders - Fetching dish:', { dishRef, dishUri });
       apiService
@@ -206,10 +207,10 @@ const UserOrders = ({ user }) => {
           }
         })
         .catch((err) => {
-          console.error('UserOrders - Error fetching dish info:', { 
-            dishUri, 
-            dishRef, 
-            error: err, 
+          console.error('UserOrders - Error fetching dish info:', {
+            dishUri,
+            dishRef,
+            error: err,
             errorMessage: err?.message || err?.toString(),
             errorResponse: err?.response?.data,
             errorStatus: err?.response?.status
@@ -232,7 +233,7 @@ const UserOrders = ({ user }) => {
       console.log('Orders response.data:', response.data);
       console.log('Orders response.data type:', typeof response.data);
       console.log('Orders response.data isArray:', Array.isArray(response.data));
-      
+
       // Intentar diferentes formas de obtener los datos
       let data = [];
       if (Array.isArray(response.data)) {
@@ -243,14 +244,14 @@ const UserOrders = ({ user }) => {
         // Si es un objeto, intentar convertir a array
         data = Object.values(response.data);
       }
-      
+
       console.log('Orders data final:', data);
       setOrders(data);
-      
+
       // Parse headers for pagination
       const totalPages = parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
       const totalCount = parseInt(response.headers['x-total-count'] || data.length || '0', 10) || 0;
-      
+
       setTotalPages(totalPages);
       setTotalCount(totalCount);
     } catch (err) {
@@ -329,11 +330,11 @@ const UserOrders = ({ user }) => {
       const response = await apiService.getUserOrders(userRef, page, 10, true);
       const data = Array.isArray(response.data) ? response.data : [];
       setOrders(data);
-      
+
       // Parse headers for pagination
       const totalPages = parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
       const totalCount = parseInt(response.headers['x-total-count'] || data.length || '0', 10) || 0;
-      
+
       setTotalPages(totalPages);
       setTotalCount(totalCount);
     } catch (err) {
@@ -364,7 +365,7 @@ const UserOrders = ({ user }) => {
             onClick={() => setUploadMessage({ show: false, type: '', text: '' })}
             aria-label="Cerrar"
           >
-            ×
+            <CheckCircle size={14} />
           </button>
         </div>
       )}
@@ -409,7 +410,7 @@ const UserOrders = ({ user }) => {
               <p className="review-modal-subtitle">
                 {t('orders.rating')} {reviewModal.chefName && `- ${reviewModal.chefName}`}
               </p>
-              
+
               <div className="review-rating-stars">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -420,7 +421,7 @@ const UserOrders = ({ user }) => {
                     disabled={submittingReview}
                     aria-label={`${star} estrella${star !== 1 ? 's' : ''}`}
                   >
-                    ⭐
+                    <Star size={20} fill={reviewRating >= star ? "currentColor" : "none"} />
                   </button>
                 ))}
                 {reviewRating > 0 && (
@@ -450,7 +451,7 @@ const UserOrders = ({ user }) => {
                       alert(t('orders.ratingRequired'));
                       return;
                     }
-                    
+
                     setSubmittingReview(true);
                     try {
                       await apiService.rateOrder(reviewModal.orderUri, reviewRating, reviewComment);
@@ -489,290 +490,290 @@ const UserOrders = ({ user }) => {
 
       <div className="user-orders-section">
         <div className="user-orders-header">
-          <h2>📦 {t('orders.title')}</h2>
+          <h2><Package size={24} className="inline-icon" /> {t('orders.title')}</h2>
           <p>{t('orders.subtitle')}</p>
         </div>
 
-      {loading ? (
-        <div className="user-orders-loading">{t('common.loading')}...</div>
-      ) : error ? (
-        <div className="user-orders-error">{error}</div>
-      ) : orders.length === 0 ? (
-        <div className="user-orders-empty">
-          <p>{t('orders.noOrders')}</p>
-        </div>
-      ) : (
-        <>
-          <div className="user-orders-list">
-            {orders.map((order, idx) => {
-              const orderKey = getOrderKey(order) || idx;
-              const orderNumber = getOrderNumber(order) || '—';
-              const chefUri = order.chef;
-              const chefData = chefUri ? chefDetails[chefUri] : null;
-              const chefDisplayName = chefData
-                ? `${chefData.firstName || ''} ${chefData.lastName || ''}`.trim() || null
-                : null;
+        {loading ? (
+          <div className="user-orders-loading">{t('common.loading')}...</div>
+        ) : error ? (
+          <div className="user-orders-error">{error}</div>
+        ) : orders.length === 0 ? (
+          <div className="user-orders-empty">
+            <p>{t('orders.noOrders')}</p>
+          </div>
+        ) : (
+          <>
+            <div className="user-orders-list">
+              {orders.map((order, idx) => {
+                const orderKey = getOrderKey(order) || idx;
+                const orderNumber = getOrderNumber(order) || '—';
+                const chefUri = order.chef;
+                const chefData = chefUri ? chefDetails[chefUri] : null;
+                const chefDisplayName = chefData
+                  ? `${chefData.firstName || ''} ${chefData.lastName || ''}`.trim() || null
+                  : null;
 
-              return (
-              <div key={orderKey} className="user-order-card">
-                <div className="user-order-header">
-                  <div className="user-order-id">
-                    <strong>{t('orders.orderId')} #{orderNumber}</strong>
-                    <span className="user-order-date">{formatDateTime(order.date)}</span>
-                  </div>
-                  <span
-                    className={`user-order-status ${statusBadgeClass[order.status] || 'neutral'}`}
-                  >
-                    {statusMap[order.status] || order.status}
-                  </span>
-                </div>
-                
-                {order.items && order.items.length > 0 ? (
-                  <div className="user-order-items">
-                    <strong>{t('orders.dishes')}</strong>
-                    <ul>
-                      {order.items.map((item, index) => {
-                        const itemPrice = Number(item.price) || 0;
-                        const itemQuantity = Number(item.quantity) || 0;
-                        const itemTotal = itemPrice * itemQuantity;
-                        const dishUri = normalizeDishUri(getResourceUri(item.dish));
-                        const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
-                        if (!dishName && dishUri) {
-                          console.log('UserOrders - Rendering item without name:', {
-                            dishUri,
-                            itemDish: item.dish,
-                            availableNames: Object.keys(dishNames),
-                            dishNamesValue: dishNames[dishUri]
-                          });
-                        }
-                        return (
-                          <li key={index}>
-                            {dishName || `${t('common.dish')} #${resolveDishId(item.dish) || '—'}`} · {itemQuantity} {itemQuantity === 1 ? t('orders.portion') : t('orders.portions')} · {formatCurrency(itemTotal)}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div className="user-order-total">
-                      <strong>{t('common.total')}: {formatCurrency(getOrderTotal(order))}</strong>
+                return (
+                  <div key={orderKey} className="user-order-card">
+                    <div className="user-order-header">
+                      <div className="user-order-id">
+                        <strong>{t('orders.orderId')} #{orderNumber}</strong>
+                        <span className="user-order-date">{formatDateTime(order.date)}</span>
+                      </div>
+                      <span
+                        className={`user-order-status ${statusBadgeClass[order.status] || 'neutral'}`}
+                      >
+                        {statusMap[order.status] || order.status}
+                      </span>
                     </div>
-                  </div>
-                ) : (
-                  <div className="user-order-items">
-                    <p style={{ color: '#999', fontStyle: 'italic' }}>{t('orders.noDetails')}</p>
-                  </div>
-                )}
 
-                {chefDisplayName && (
-                  <div className="user-order-chef">
-                    <strong>{t('orders.chef')}:</strong> {chefDisplayName}
-                  </div>
-                )}
-
-                <div className="user-order-footer">
-                  <div className="user-order-payment-info">
-                    <span className={`payment-badge ${order.paid ? 'success' : 'warning'}`}>
-                      {order.paid ? `✅ ${t('orders.paymentConfirmed')}` : `⏳ ${t('orders.paymentPending')}`}
-                    </span>
-                    {order.confirmed && (
-                      <span className="confirmed-badge">✓ {t('orders.confirmed')}</span>
-                    )}
-                    {!order.confirmed && (
-                      <span className="pending-badge">⏳ {t('orders.awaitingChefConfirmation')}</span>
-                    )}
-                  </div>
-                  
-                  {/* Mostrar CBU y upload cuando el pedido está en PENDING_PAYMENT */}
-                  {(() => {
-                    try {
-                      // Normalizar el estado (puede venir como string o como objeto)
-                      const orderStatus = typeof order.status === 'string' 
-                        ? order.status 
-                        : order.status?.name || String(order.status || '');
-                      const isPendingPayment = orderStatus === 'PENDING_PAYMENT';
-                      const isConfirmed = order.confirmed;
-                      const hasCbu = chefData?.cbu;
-                      
-                      // Solo mostrar si está en PENDING_PAYMENT, confirmado y tiene CBU
-                      if (!isPendingPayment || !isConfirmed || !hasCbu) {
-                        return null;
-                      }
-                      
-                      const cbuValue = chefData?.cbu;
-                      // Verificar si hay comprobante: paymentImage debe existir y no ser null, y no contener "null" en la URL
-                      const paymentImageStr = order.paymentImage ? String(order.paymentImage) : '';
-                      const hasPaymentImage = paymentImageStr && 
-                                             paymentImageStr.trim() !== '' && 
-                                             !paymentImageStr.includes('/null') &&
-                                             !paymentImageStr.includes('null');
-                      
-                      return (
-                        <div className="user-order-payment-section">
-                          {/* CBU siempre visible en PENDING_PAYMENT */}
-                          <div className="user-order-cbu">
-                            <strong>CBU para transferencia:</strong>
-                            <span className="cbu-value">{cbuValue}</span>
-                          </div>
-                          
-                          {/* Selector de comprobante solo si no hay comprobante subido */}
-                          {!hasPaymentImage ? (
-                            <div className="user-order-upload-section">
-                              <div className="form-row image-row">
-                                <div className="form-field">
-                                  <label>Comprobante de pago</label>
-                                  <input
-                                    type="file"
-                                    accept="image/*"
-                                    ref={(el) => {
-                                      if (el) {
-                                        fileInputRefs.current[orderKey] = el;
-                                      }
-                                    }}
-                                    className="file-input-hidden"
-                                    onChange={(e) => handleFileSelect(order.self || orderKey, e)}
-                                    disabled={uploadingReceipt[orderKey]}
-                                  />
-                                  <span className="field-hint">
-                                    Recomendado: JPG o PNG, máximo 2MB.
-                                  </span>
-                                </div>
-                                <div className={`image-preview ${imagePreview[orderKey] ? '' : 'empty'}`}>
-                                  <div className="image-preview-header">
-                                    <span>{t('orders.preview')}</span>
-                                  </div>
-                                  {imagePreview[orderKey] ? (
-                                    <img src={imagePreview[orderKey]} alt="Vista previa del comprobante" />
-                                  ) : (
-                                    <div className="image-placeholder">{t('orders.noReceipt')}</div>
-                                  )}
-                                  <button
-                                    type="button"
-                                    className="panel-button secondary image-upload-trigger"
-                                    onClick={() => {
-                                      if (fileInputRefs.current[orderKey]) {
-                                        fileInputRefs.current[orderKey].click();
-                                      }
-                                    }}
-                                    disabled={uploadingReceipt[orderKey]}
-                                  >
-                                    {imagePreview[orderKey] ? 'Cambiar comprobante' : 'Seleccionar comprobante'}
-                                  </button>
-                                  {selectedFile[orderKey] && (
-                                    <button
-                                      type="button"
-                                      className="panel-button submit-receipt-button"
-                                      onClick={() => handleUploadReceipt(order.self || orderKey)}
-                                      disabled={uploadingReceipt[orderKey]}
-                                      style={{ marginTop: '8px' }}
-                                    >
-                                      {uploadingReceipt[orderKey] 
-                                        ? 'Subiendo...' 
-                                        : t('orders.uploadReceipt')}
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="user-order-receipt-uploaded">
-                              <span>✅ Comprobante subido</span>
-                              <button
-                                type="button"
-                                className="view-receipt-link"
-                                onClick={() => {
-                                  const imageUrl = typeof order.paymentImage === 'string' 
-                                    ? order.paymentImage 
-                                    : order.paymentImage?.toString() || '';
-                                  setViewingReceipt(imageUrl);
-                                }}
-                              >
-                                {t('orders.viewReceipt')}
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    } catch (err) {
-                      console.error('Error rendering payment section:', err);
-                      return null;
-                    }
-                  })()}
-                  {order.confirmed && chefData && (
-                    <div className="user-order-pickup-info">
-                      <strong>Retirar en:</strong>
-                      <span>{chefData.address || 'Dirección no disponible'}</span>
-                      {chefData.phone && (
-                        <span>Tel: {chefData.phone}</span>
-                      )}
-                    </div>
-                  )}
-                  
-                  {/* Botón para dejar review - solo para órdenes completadas y no calificadas */}
-                  {(() => {
-                    const orderStatus = typeof order.status === 'string' 
-                      ? order.status 
-                      : order.status?.name || String(order.status || '');
-                    const canRate = (orderStatus === 'READY_FOR_PICKUP' || orderStatus === 'DELIVERED') && !order.rated;
-                    
-                    if (!canRate) return null;
-                    
-                    const chefName = chefDisplayName || t('orders.chef');
-                    
-                    return (
-                      <div className="user-order-review-section">
-                        {order.rated ? (
-                          <span className="rated-badge">✅ {t('orders.alreadyRated')}</span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="rate-order-button"
-                            onClick={() => {
-                              setReviewModal({ 
-                                open: true, 
-                                orderUri: order.self || orderKey,
-                                chefName: chefName
+                    {order.items && order.items.length > 0 ? (
+                      <div className="user-order-items">
+                        <strong>{t('orders.dishes')}</strong>
+                        <ul>
+                          {order.items.map((item, index) => {
+                            const itemPrice = Number(item.price) || 0;
+                            const itemQuantity = Number(item.quantity) || 0;
+                            const itemTotal = itemPrice * itemQuantity;
+                            const dishUri = normalizeDishUri(getResourceUri(item.dish));
+                            const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
+                            if (!dishName && dishUri) {
+                              console.log('UserOrders - Rendering item without name:', {
+                                dishUri,
+                                itemDish: item.dish,
+                                availableNames: Object.keys(dishNames),
+                                dishNamesValue: dishNames[dishUri]
                               });
-                              setReviewRating(0);
-                              setReviewComment('');
-                            }}
-                          >
-                            ⭐ {t('orders.leaveReview')}
-                          </button>
+                            }
+                            return (
+                              <li key={index}>
+                                {dishName || `${t('common.dish')} #${resolveDishId(item.dish) || '—'}`} · {itemQuantity} {itemQuantity === 1 ? t('orders.portion') : t('orders.portions')} · {formatCurrency(itemTotal)}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <div className="user-order-total">
+                          <strong>{t('common.total')}: {formatCurrency(getOrderTotal(order))}</strong>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="user-order-items">
+                        <p style={{ color: '#999', fontStyle: 'italic' }}>{t('orders.noDetails')}</p>
+                      </div>
+                    )}
+
+                    {chefDisplayName && (
+                      <div className="user-order-chef">
+                        <strong>{t('orders.chef')}:</strong> {chefDisplayName}
+                      </div>
+                    )}
+
+                    <div className="user-order-footer">
+                      <div className="user-order-payment-info">
+                        <span className={`payment-badge ${order.paid ? 'success' : 'warning'}`}>
+                          {order.paid ? <><CheckCircle size={14} className="inline-icon" /> {t('orders.paymentConfirmed')}</> : <><Clock size={14} className="inline-icon" /> {t('orders.paymentPending')}</>}
+                        </span>
+                        {order.confirmed && (
+                          <span className="confirmed-badge"><Check size={14} className="inline-icon" /> {t('orders.confirmed')}</span>
+                        )}
+                        {!order.confirmed && (
+                          <span className="pending-badge"><Clock size={14} className="inline-icon" /> {t('orders.awaitingChefConfirmation')}</span>
                         )}
                       </div>
-                    );
-                  })()}
-                </div>
-              </div>
-            )})}
-          </div>
 
-          {totalPages > 1 && (
-            <div className="user-orders-pagination">
-              <button
-                className="pagination-btn"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                ← Anterior
-              </button>
-              <span>
-                {t('common.page')} {page} {t('common.of')} {totalPages} ({totalCount} {t('orders.orders')})
-              </span>
-              <button
-                className="pagination-btn"
-                disabled={page === totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                Siguiente →
-              </button>
+                      {/* Mostrar CBU y upload cuando el pedido está en PENDING_PAYMENT */}
+                      {(() => {
+                        try {
+                          // Normalizar el estado (puede venir como string o como objeto)
+                          const orderStatus = typeof order.status === 'string'
+                            ? order.status
+                            : order.status?.name || String(order.status || '');
+                          const isPendingPayment = orderStatus === 'PENDING_PAYMENT';
+                          const isConfirmed = order.confirmed;
+                          const hasCbu = chefData?.cbu;
+
+                          // Solo mostrar si está en PENDING_PAYMENT, confirmado y tiene CBU
+                          if (!isPendingPayment || !isConfirmed || !hasCbu) {
+                            return null;
+                          }
+
+                          const cbuValue = chefData?.cbu;
+                          // Verificar si hay comprobante: paymentImage debe existir y no ser null, y no contener "null" en la URL
+                          const paymentImageStr = order.paymentImage ? String(order.paymentImage) : '';
+                          const hasPaymentImage = paymentImageStr &&
+                            paymentImageStr.trim() !== '' &&
+                            !paymentImageStr.includes('/null') &&
+                            !paymentImageStr.includes('null');
+
+                          return (
+                            <div className="user-order-payment-section">
+                              {/* CBU siempre visible en PENDING_PAYMENT */}
+                              <div className="user-order-cbu">
+                                <strong>CBU para transferencia:</strong>
+                                <span className="cbu-value">{cbuValue}</span>
+                              </div>
+
+                              {/* Selector de comprobante solo si no hay comprobante subido */}
+                              {!hasPaymentImage ? (
+                                <div className="user-order-upload-section">
+                                  <div className="form-row image-row">
+                                    <div className="form-field">
+                                      <label>Comprobante de pago</label>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        ref={(el) => {
+                                          if (el) {
+                                            fileInputRefs.current[orderKey] = el;
+                                          }
+                                        }}
+                                        className="file-input-hidden"
+                                        onChange={(e) => handleFileSelect(order.self || orderKey, e)}
+                                        disabled={uploadingReceipt[orderKey]}
+                                      />
+                                      <span className="field-hint">
+                                        Recomendado: JPG o PNG, máximo 2MB.
+                                      </span>
+                                    </div>
+                                    <div className={`image-preview ${imagePreview[orderKey] ? '' : 'empty'}`}>
+                                      <div className="image-preview-header">
+                                        <span>{t('orders.preview')}</span>
+                                      </div>
+                                      {imagePreview[orderKey] ? (
+                                        <img src={imagePreview[orderKey]} alt="Vista previa del comprobante" />
+                                      ) : (
+                                        <div className="image-placeholder">{t('orders.noReceipt')}</div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        className="panel-button secondary image-upload-trigger"
+                                        onClick={() => {
+                                          if (fileInputRefs.current[orderKey]) {
+                                            fileInputRefs.current[orderKey].click();
+                                          }
+                                        }}
+                                        disabled={uploadingReceipt[orderKey]}
+                                      >
+                                        {imagePreview[orderKey] ? 'Cambiar comprobante' : 'Seleccionar comprobante'}
+                                      </button>
+                                      {selectedFile[orderKey] && (
+                                        <button
+                                          type="button"
+                                          className="panel-button submit-receipt-button"
+                                          onClick={() => handleUploadReceipt(order.self || orderKey)}
+                                          disabled={uploadingReceipt[orderKey]}
+                                          style={{ marginTop: '8px' }}
+                                        >
+                                          {uploadingReceipt[orderKey]
+                                            ? 'Subiendo...'
+                                            : t('orders.uploadReceipt')}
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="user-order-receipt-uploaded">
+                                  <span><CheckCircle size={14} className="inline-icon" /> Comprobante subido</span>
+                                  <button
+                                    type="button"
+                                    className="view-receipt-link"
+                                    onClick={() => {
+                                      const imageUrl = typeof order.paymentImage === 'string'
+                                        ? order.paymentImage
+                                        : order.paymentImage?.toString() || '';
+                                      setViewingReceipt(imageUrl);
+                                    }}
+                                  >
+                                    {t('orders.viewReceipt')}
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        } catch (err) {
+                          console.error('Error rendering payment section:', err);
+                          return null;
+                        }
+                      })()}
+                      {order.confirmed && chefData && (
+                        <div className="user-order-pickup-info">
+                          <strong>Retirar en:</strong>
+                          <span>{chefData.address || 'Dirección no disponible'}</span>
+                          {chefData.phone && (
+                            <span>Tel: {chefData.phone}</span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Botón para dejar review - solo para órdenes completadas y no calificadas */}
+                      {(() => {
+                        const orderStatus = typeof order.status === 'string'
+                          ? order.status
+                          : order.status?.name || String(order.status || '');
+                        const canRate = (orderStatus === 'READY_FOR_PICKUP' || orderStatus === 'DELIVERED') && !order.rated;
+
+                        if (!canRate) return null;
+
+                        const chefName = chefDisplayName || t('orders.chef');
+
+                        return (
+                          <div className="user-order-review-section">
+                            {order.rated ? (
+                              <span className="rated-badge"><CheckCircle size={14} className="inline-icon" /> {t('orders.alreadyRated')}</span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="rate-order-button"
+                                onClick={() => {
+                                  setReviewModal({
+                                    open: true,
+                                    orderUri: order.self || orderKey,
+                                    chefName: chefName
+                                  });
+                                  setReviewRating(0);
+                                  setReviewComment('');
+                                }}
+                              >
+                                <Star size={14} className="inline-icon" /> {t('orders.leaveReview')}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
-          )}
-        </>
-      )}
+
+            {totalPages > 1 && (
+              <div className="user-orders-pagination">
+                <button
+                  className="pagination-btn"
+                  disabled={page === 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  ← Anterior
+                </button>
+                <span>
+                  {t('common.page')} {page} {t('common.of')} {totalPages} ({totalCount} {t('orders.orders')})
+                </span>
+                <button
+                  className="pagination-btn"
+                  disabled={page === totalPages}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Siguiente →
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </>
   );
 };
 
 export default UserOrders;
-

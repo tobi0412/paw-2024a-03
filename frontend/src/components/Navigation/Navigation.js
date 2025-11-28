@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChefHat, UtensilsCrossed } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import authService from '../../services/authService';
 
@@ -15,22 +16,22 @@ const Navigation = ({ currentView }) => {
   return (
     <div className="catalog-actions">
       <div className="tabs-container">
-        <button 
-          className={`tab-btn ${currentView === 'chefs' ? 'active' : ''}`} 
-          onClick={() => { 
-            window.location.hash = '#/chefs'; 
+        <button
+          className={`tab-btn ${currentView === 'chefs' ? 'active' : ''}`}
+          onClick={() => {
+            window.location.hash = '#/chefs';
           }}
         >
-          <span className="tab-icon">🍳</span>
+          <ChefHat size={20} className="tab-icon" />
           <span className="tab-text">{t('nav.chefs')}</span>
         </button>
-        <button 
-          className={`tab-btn ${currentView === 'dishes' ? 'active' : ''}`} 
-          onClick={() => { 
-            window.location.hash = '#/dishes'; 
+        <button
+          className={`tab-btn ${currentView === 'dishes' ? 'active' : ''}`}
+          onClick={() => {
+            window.location.hash = '#/dishes';
           }}
         >
-          <span className="tab-icon">🍽️</span>
+          <UtensilsCrossed size={20} className="tab-icon" />
           <span className="tab-text">{t('nav.dishes')}</span>
         </button>
       </div>

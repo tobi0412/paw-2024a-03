@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Share2, ChefHat, CheckCircle } from 'lucide-react';
 import ProductImage from './ProductImage';
 import ProductInfo from './ProductInfo';
 import QuantitySelector from './QuantitySelector';
@@ -146,19 +147,19 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
             className="product-action-btn"
             onClick={handleGoHome}
           >
-            ← {t('dishDetail.backToHome')}
+            <ArrowLeft size={16} /> {t('dishDetail.backToHome')}
           </button>
           <button
             className="product-action-btn"
             onClick={handleShare}
           >
-            📤 {t('dishDetail.share')}
+            <Share2 size={16} /> {t('dishDetail.share')}
           </button>
           <button
             className="product-action-btn"
             onClick={handleSeeMoreDishes}
           >
-            👨‍🍳 {t('dishDetail.seeMoreFromChef')}
+            <ChefHat size={16} /> {t('dishDetail.seeMoreFromChef')}
           </button>
         </div>
       </div>
@@ -167,7 +168,7 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
       {showShareNotification && (
         <div className="share-notification">
           <div className="share-notification-content">
-            <span className="share-notification-icon">✅</span>
+            <CheckCircle size={16} className="share-notification-icon" />
             <span className="share-notification-text">{t('dishDetail.urlCopied')}</span>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { resolveChefId } from '../../utils/resourceHelpers';
@@ -28,7 +29,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const resolvedChefId = resolveChefId(chefRef);
       if (!resolvedChefId) {
         throw new Error('Chef identifier is invalid');
@@ -45,18 +46,18 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
       // El backend devuelve un array directamente
       const reviewsData = Array.isArray(response.data) ? response.data : [];
       setReviews(reviewsData);
-      
+
       // Obtener información de paginación de los headers
       const totalCountHeader = response.headers['x-total-count'] || response.headers['X-Total-Count'];
       const totalPagesHeader = response.headers['x-total-pages'] || response.headers['X-Total-Pages'];
-      
+
       if (totalCountHeader) {
         const count = parseInt(totalCountHeader);
         setTotalCount(isNaN(count) ? 0 : count);
       } else {
         setTotalCount(reviewsData.length);
       }
-      
+
       if (totalPagesHeader) {
         const pages = parseInt(totalPagesHeader);
         setTotalPages(isNaN(pages) ? 1 : pages);
@@ -73,10 +74,10 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
 
   const formatDate = (dateValue) => {
     if (!dateValue) return 'Fecha no disponible';
-    
+
     try {
       let date;
-      
+
       // Si es un array (formato LocalDateTime de Jackson)
       if (Array.isArray(dateValue)) {
         const [year, month, day] = dateValue;
@@ -112,11 +113,11 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
       else {
         date = new Date(dateValue);
       }
-      
+
       if (isNaN(date.getTime())) {
         return 'Fecha inválida';
       }
-      
+
       return date.toLocaleDateString('es-AR', {
         year: 'numeric',
         month: 'long',
@@ -131,7 +132,16 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
   const getRatingStars = (rating) => {
     const fullStars = Math.floor(rating || 0);
     const emptyStars = 5 - fullStars;
-    return '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+    return (
+      <>
+        {[...Array(fullStars)].map((_, i) => (
+          <Star key={`full-${i}`} size={14} fill="currentColor" className="star-icon full" />
+        ))}
+        {[...Array(emptyStars)].map((_, i) => (
+          <Star key={`empty-${i}`} size={14} className="star-icon empty" />
+        ))}
+      </>
+    );
   };
 
   const getOrderByLabel = (value) => {
@@ -148,7 +158,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
       <div className="reviews-container">
         <div className="reviews-header">
           <button className="reviews-back-btn" onClick={onClose} aria-label={t('common.back')}>
-            ← {t('common.back')}
+            <ArrowLeft size={16} className="inline-icon" /> {t('common.back')}
           </button>
           <h2>{t('reviews.title', { chef: chefName })}</h2>
         </div>
@@ -191,27 +201,27 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
                 </div>
               ) : (
                 reviews.map((review, idx) => (
-                    <div
-                      key={review.self || review.reviewId || `review-${idx}-${Math.random().toString(36).slice(2)}`}
-                      className="review-card"
-                    >
-                      <div className="review-header">
-                        <div className="review-rating">
-                          <span className="rating-stars">
-                            {getRatingStars(review.rating)}
-                          </span>
-                          <span className="rating-value">{review.rating}/5</span>
-                        </div>
-                        <div className="review-date">
-                          {formatDate(review.date)}
-                        </div>
+                  <div
+                    key={review.self || review.reviewId || `review-${idx}-${Math.random().toString(36).slice(2)}`}
+                    className="review-card"
+                  >
+                    <div className="review-header">
+                      <div className="review-rating">
+                        <span className="rating-stars">
+                          {getRatingStars(review.rating)}
+                        </span>
+                        <span className="rating-value">{review.rating}/5</span>
                       </div>
-                      {review.comment && (
-                        <div className="review-comment">
-                          {review.comment}
-                        </div>
-                      )}
+                      <div className="review-date">
+                        {formatDate(review.date)}
+                      </div>
                     </div>
+                    {review.comment && (
+                      <div className="review-comment">
+                        {review.comment}
+                      </div>
+                    )}
+                  </div>
                 ))
               )}
             </div>

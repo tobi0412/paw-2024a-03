@@ -1,12 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Star, MapPin, Map } from 'lucide-react';
 import ChefImage from './ChefImage';
 import { fixEncoding } from '../../utils/encodingUtils';
 import { ensureChefUri } from '../../utils/resourceHelpers';
 
 const ChefInfoLink = ({ chef, onChefClick }) => {
   const { t } = useTranslation();
-  console.log('ChefInfoLink - Chef recibido:', chef);
 
   const handleClick = () => {
     const chefRef = ensureChefUri(chef);
@@ -24,29 +24,18 @@ const ChefInfoLink = ({ chef, onChefClick }) => {
       return <span className="chef-no-rating">{t('chefs.noRating')}</span>;
     }
 
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-
-    // Estrellas llenas
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<span key={`full-${i}`} className="star star-full">★</span>);
-    }
-
-    // Media estrella
-    if (hasHalfStar && fullStars < 5) {
-      stars.push(<span key="half" className="star star-half">★</span>);
-    }
-
-    // Estrellas vacías
-    const emptyStars = 5 - Math.ceil(rating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<span key={`empty-${i}`} className="star star-empty">☆</span>);
-    }
-
     return (
       <div className="chef-rating">
-        <div className="chef-stars">{stars}</div>
+        <div className="chef-stars">
+          {[...Array(5)].map((_, i) => (
+            <Star
+              key={i}
+              size={14}
+              fill={i < Math.round(rating) ? "currentColor" : "none"}
+              className={i < Math.round(rating) ? "star-icon filled" : "star-icon empty"}
+            />
+          ))}
+        </div>
         <span className="chef-rating-value">({rating.toFixed(1)})</span>
       </div>
     );
@@ -64,10 +53,10 @@ const ChefInfoLink = ({ chef, onChefClick }) => {
         <span className="chef-name">{chef.firstName} {chef.lastName}</span>
         {chef.rating !== undefined && renderStars(chef.rating)}
         {chef.address && (
-          <span className="chef-address">📍 {fixEncoding(chef.address)}</span>
+          <span className="chef-address"><MapPin size={14} className="inline-icon" /> {fixEncoding(chef.address)}</span>
         )}
         {chef.neighborhoodName && (
-          <span className="chef-location">🏘️ {fixEncoding(chef.neighborhoodName)}</span>
+          <span className="chef-location"><Map size={14} className="inline-icon" /> {fixEncoding(chef.neighborhoodName)}</span>
         )}
       </div>
     </div>

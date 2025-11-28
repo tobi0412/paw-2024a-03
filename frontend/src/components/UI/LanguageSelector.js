@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown, Check } from 'lucide-react';
 import './LanguageSelector.css';
 
 const LanguageSelector = () => {
@@ -39,23 +40,28 @@ const LanguageSelector = () => {
 
   return (
     <div className="language-selector" ref={dropdownRef}>
-      <div 
+      <button
         className={`language-dropdown ${isOpen ? 'open' : ''}`}
         onClick={() => setIsOpen(!isOpen)}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
       >
         <span className="language-dropdown-text">{currentLanguage.label}</span>
-        <span className={`language-dropdown-arrow ${isOpen ? 'open' : ''}`}>▼</span>
-      </div>
+        <ChevronDown size={16} className={`language-dropdown-arrow ${isOpen ? 'open' : ''}`} />
+      </button>
       {isOpen && (
-        <div className="language-dropdown-menu">
+        <div className="language-dropdown-menu" role="listbox">
           {languages.map((lang) => (
-            <div
+            <button
               key={lang.value}
               className={`language-dropdown-option ${i18n.language === lang.value ? 'selected' : ''}`}
               onClick={() => changeLanguage(lang.value)}
+              role="option"
+              aria-selected={i18n.language === lang.value}
             >
-              {lang.label}
-            </div>
+              <span>{lang.label}</span>
+              {i18n.language === lang.value && <Check size={16} className="check-icon" />}
+            </button>
           ))}
         </div>
       )}

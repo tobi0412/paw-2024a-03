@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
 import './Toast.css';
 
 const Toast = ({ message, type = 'info', onClose, duration = 4000 }) => {
@@ -14,13 +15,13 @@ const Toast = ({ message, type = 'info', onClose, duration = 4000 }) => {
   const getIcon = () => {
     switch (type) {
       case 'error':
-        return '⚠️';
+        return <AlertTriangle size={20} />;
       case 'success':
-        return '✅';
+        return <CheckCircle size={20} />;
       case 'warning':
-        return '⚠️';
+        return <AlertTriangle size={20} />;
       default:
-        return 'ℹ️';
+        return <Info size={20} />;
     }
   };
 
@@ -35,7 +36,7 @@ const Toast = ({ message, type = 'info', onClose, duration = 4000 }) => {
             onClick={onClose}
             aria-label="Cerrar"
           >
-            ×
+            <X size={16} />
           </button>
         )}
       </div>

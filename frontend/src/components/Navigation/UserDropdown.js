@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown, User, Package, Settings, LogOut } from 'lucide-react';
 
 const UserDropdown = ({ user, onLogout }) => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ const UserDropdown = ({ user, onLogout }) => {
     const handleClickOutside = (event) => {
       const dropdownMenu = document.querySelector('.user-dropdown-menu');
       if (dropdownMenu && !dropdownMenu.contains(event.target) &&
-          toggleRef.current && !toggleRef.current.contains(event.target)) {
+        toggleRef.current && !toggleRef.current.contains(event.target)) {
         setIsOpen(false);
       }
     };
@@ -98,7 +99,7 @@ const UserDropdown = ({ user, onLogout }) => {
         <span style={{ fontSize: '14px' }}>
           {user.firstName || user.name || 'Usuario'}
         </span>
-        <span style={{ fontSize: '12px', opacity: 0.8 }}>▼</span>
+        <span style={{ fontSize: '12px', opacity: 0.8 }}><ChevronDown size={12} /></span>
       </button>
 
       {isOpen && createPortal(
@@ -120,13 +121,13 @@ const UserDropdown = ({ user, onLogout }) => {
             backgroundColor: '#f8f9fa'
           }}>
             <div style={{ fontWeight: 'bold', color: '#333' }}>
-              {user.firstName && user.lastName 
-                ? `${user.firstName} ${user.lastName}` 
+              {user.firstName && user.lastName
+                ? `${user.firstName} ${user.lastName}`
                 : user.firstName || user.name || 'Usuario'}
             </div>
             <div style={{ fontSize: '12px', color: '#666' }}>{user.email}</div>
           </div>
-          
+
           <div className="dropdown-items">
             <button
               className="dropdown-item"
@@ -147,9 +148,9 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              👤 {t('nav.profile')}
+              <User size={16} /> {t('nav.profile')}
             </button>
-            
+
             <button
               className="dropdown-item"
               onClick={handleOrdersClick}
@@ -169,9 +170,9 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              📦 {t('nav.orders')}
+              <Package size={16} /> {t('nav.orders')}
             </button>
-            
+
             <button
               className="dropdown-item"
               onClick={handleSettingsClick}
@@ -191,11 +192,11 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              ⚙️ {t('nav.settings')}
+              <Settings size={16} /> {t('nav.settings')}
             </button>
-            
+
             <div style={{ borderTop: '1px solid #f0f0f0', margin: '4px 0' }}></div>
-            
+
             <button
               className="dropdown-item"
               onClick={onLogout}
@@ -215,7 +216,7 @@ const UserDropdown = ({ user, onLogout }) => {
               onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
               onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
             >
-              🚪 {t('nav.logout')}
+              <LogOut size={16} /> {t('nav.logout')}
             </button>
           </div>
         </div>,

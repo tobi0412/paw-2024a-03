@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Eye, EyeOff } from 'lucide-react';
 import './Login.css'; // Reutilizamos los mismos estilos
 import authService from '../../services/authService';
 
@@ -100,13 +101,13 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
     setIsLoading(true);
-    
+
     try {
       // Usar el servicio de autenticación para hacer signup
       const result = await authService.signup({
@@ -130,7 +131,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
       } else {
         setErrors({ general: result.error || t('auth.signup.errors.signupFailed') });
       }
-      
+
     } catch (error) {
       setErrors({ general: t('auth.signup.errors.signupFailed') });
       console.error('Signup error:', error);
@@ -243,8 +244,9 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
                   className="password-toggle"
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={isLoading}
+                  aria-label={showPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
                 >
-                  {showPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               )}
             </div>
@@ -269,8 +271,9 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
                   className="password-toggle"
                   onClick={() => setShowRepeatPassword(!showRepeatPassword)}
                   disabled={isLoading}
+                  aria-label={showRepeatPassword ? t('auth.signup.hidePassword') : t('auth.signup.showPassword')}
                 >
-                  {showRepeatPassword ? 'Ocultar' : 'Mostrar'}
+                  {showRepeatPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               )}
             </div>
@@ -278,8 +281,8 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           </div>
 
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="auth-button"
             disabled={isLoading}
           >
@@ -297,8 +300,8 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
         <div className="auth-footer">
           <p>
             {t('auth.signup.hasAccount')}{' '}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="link-button"
               onClick={onSwitchToLogin}
               disabled={isLoading}

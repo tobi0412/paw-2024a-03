@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Eye, EyeOff } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import './Login.css';
 
@@ -37,7 +38,7 @@ const ResetPassword = () => {
                         'Accept': 'application/vnd.lunchbox.users.token.validation.v1+json'
                     }
                 });
-                
+
                 // El endpoint ahora devuelve { userId, valid }
                 if (response.data && response.data.valid && response.data.userId) {
                     setUserId(response.data.userId);
@@ -166,8 +167,9 @@ const ResetPassword = () => {
                                     className="password-toggle"
                                     onClick={() => setShowPassword(!showPassword)}
                                     disabled={loading}
+                                    aria-label={showPassword ? t('auth.resetPassword.hidePassword') : t('auth.resetPassword.showPassword')}
                                 >
-                                    {showPassword ? t('auth.resetPassword.hidePassword') : t('auth.resetPassword.showPassword')}
+                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
                             )}
                         </div>

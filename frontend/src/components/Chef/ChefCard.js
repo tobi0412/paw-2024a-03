@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ChefImage from './ChefImage';
+import { MapPin, Star, UtensilsCrossed, Banknote, CreditCard } from 'lucide-react';
 import { fixEncoding } from '../../utils/encodingUtils';
 import { resolveChefId } from '../../utils/resourceHelpers';
 
@@ -21,11 +22,20 @@ const ChefCard = ({ chef, onChefClick }) => {
   const getRatingStars = (rating) => {
     const fullStars = Math.floor(rating || 0);
     const emptyStars = 5 - fullStars;
-    return '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+    return (
+      <>
+        {[...Array(fullStars)].map((_, i) => (
+          <Star key={`full-${i}`} size={14} fill="currentColor" className="star-icon full" />
+        ))}
+        {[...Array(emptyStars)].map((_, i) => (
+          <Star key={`empty-${i}`} size={14} className="star-icon empty" />
+        ))}
+      </>
+    );
   };
 
   return (
-    <div 
+    <div
       className="chef-card"
       onClick={handleClick}
     >
@@ -40,7 +50,9 @@ const ChefCard = ({ chef, onChefClick }) => {
           <p className="chef-description">{chef.description}</p>
         )}
         {chef?.neighborhoodName && (
-          <p className="chef-location">📍 {fixEncoding(chef.neighborhoodName)}</p>
+          <p className="chef-location">
+            <MapPin size={14} className="inline-icon" /> {fixEncoding(chef.neighborhoodName)}
+          </p>
         )}
         <div className="chef-rating">
           <span className="rating-stars">
@@ -51,7 +63,7 @@ const ChefCard = ({ chef, onChefClick }) => {
         </div>
         {chef?.dishCount !== undefined && (
           <div className="chef-dish-count">
-            <span className="dish-count-icon">🍽️</span>
+            <UtensilsCrossed size={14} className="dish-count-icon" />
             <span className="dish-count-text">
               {chef.dishCount} {chef.dishCount === 1 ? t('chefs.dishSingular') : t('chefs.dishPlural')}
             </span>
@@ -59,10 +71,10 @@ const ChefCard = ({ chef, onChefClick }) => {
         )}
         <div className="chef-payment">
           {chef?.cash && (
-            <span className="payment-method">💵 {t('checkout.cash')}</span>
+            <span className="payment-method"><Banknote size={14} className="inline-icon" /> {t('checkout.cash')}</span>
           )}
           {chef?.transfer && (
-            <span className="payment-method">💳 {t('checkout.transfer')}</span>
+            <span className="payment-method"><CreditCard size={14} className="inline-icon" /> {t('checkout.transfer')}</span>
           )}
         </div>
       </div>
