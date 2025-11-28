@@ -92,6 +92,90 @@ const ensureUserId = () => {
   return token ? authService.getUserIdFromToken(token) : null;
 };
 
+// Sistema de caché para datos estáticos con soporte para ETags
+const cache = {
+  categories: {
+    data: null,
+    timestamp: null,
+    etag: null,
+    ttl: 3600000 // 1 hora en milisegundos
+  },
+  neighborhoods: {
+    data: null,
+    timestamp: null,
+    etag: null,
+    ttl: 3600000 // 1 hora en milisegundos
+  }
+};
+
+// Función auxiliar para verificar si el caché es válido
+const isCacheValid = (cacheEntry) => {
+  if (!cacheEntry.data || !cacheEntry.timestamp) {
+    return false;
+  }
+  const now = Date.now();
+  return (now - cacheEntry.timestamp) < cacheEntry.ttl;
+};
+
+// Función auxiliar para obtener datos del caché o hacer la petición con ETags
+const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
+  const cacheEntry = cache[cacheKey];
+  
+  // Si hay datos en caché válidos y no se fuerza refresh, usar caché
+  if (!forceRefresh && isCacheValid(cacheEntry)) {
+    console.log(`[Cache] Usando datos cacheados para ${cacheKey}`);
+    return cacheEntry.data;
+  }
+  
+  // Preparar headers con ETag si existe
+  const config = {};
+  if (cacheEntry.etag && !forceRefresh) {
+    config.headers = {
+      'If-None-Match': cacheEntry.etag
+    };
+  }
+  
+  try {
+    console.log(`[Cache] Obteniendo datos frescos para ${cacheKey}${cacheEntry.etag ? ' con ETag: ' + cacheEntry.etag : ''}`);
+    const response = await fetchFunction(config);
+    
+    // Si el servidor responde 304 Not Modified, usar datos del caché
+    if (response.status === 304) {
+      console.log(`[Cache] Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
+      // Actualizar timestamp del caché ya que el servidor confirmó que sigue siendo válido
+      cacheEntry.timestamp = Date.now();
+      return cacheEntry.data;
+    }
+    
+    // Extraer ETag de la respuesta (axios normaliza los headers a lowercase)
+    const etag = response.headers['etag'] || response.headers['ETag'];
+    
+    // Actualizar caché con nuevos datos y ETag
+    cache[cacheKey] = {
+      data: response.data,
+      timestamp: Date.now(),
+      etag: etag,
+      ttl: cacheEntry.ttl
+    };
+    
+    return response.data;
+  } catch (error) {
+    // Axios puede lanzar error para 304, pero también puede ser otro error
+    if (error.response && error.response.status === 304) {
+      console.log(`[Cache] Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
+      cacheEntry.timestamp = Date.now();
+      return cacheEntry.data;
+    }
+    
+    // Si hay error pero tenemos datos en caché válidos, devolverlos
+    if (cacheEntry.data && isCacheValid(cacheEntry)) {
+      console.log(`[Cache] Error al obtener datos frescos para ${cacheKey}, usando caché local`);
+      return cacheEntry.data;
+    }
+    throw error;
+  }
+};
+
 // Métodos de API específicos
 export const apiService = {
   // Métodos para platos
@@ -253,15 +337,44 @@ export const apiService = {
   },
 
   // Métodos para barrios (requieren autenticación)
-  async getNeighborhoods() {
-    const response = await apiClient.get('/neighborhoods');
-    return response.data;
+  async getNeighborhoods(forceRefresh = false) {
+    if (forceRefresh) {
+      // Invalidar caché y obtener datos frescos
+      cache.neighborhoods.data = null;
+      cache.neighborhoods.timestamp = null;
+      cache.neighborhoods.etag = null;
+    }
+    
+    return getCachedData('neighborhoods', async (config = {}) => {
+      const response = await apiClient.get('/neighborhoods', config);
+      return response;
+    }, forceRefresh);
   },
 
   // Métodos para categorías
-  async getCategories() {
-    const response = await apiClient.get('/categories');
-    return response.data;
+  async getCategories(forceRefresh = false) {
+    if (forceRefresh) {
+      // Invalidar caché y obtener datos frescos
+      cache.categories.data = null;
+      cache.categories.timestamp = null;
+      cache.categories.etag = null;
+    }
+    
+    return getCachedData('categories', async (config = {}) => {
+      const response = await apiClient.get('/categories', config);
+      return response;
+    }, forceRefresh);
+  },
+
+  // Método para invalidar el caché de categories y neighborhoods
+  clearStaticCache() {
+    cache.categories.data = null;
+    cache.categories.timestamp = null;
+    cache.categories.etag = null;
+    cache.neighborhoods.data = null;
+    cache.neighborhoods.timestamp = null;
+    cache.neighborhoods.etag = null;
+    console.log('[Cache] Caché de datos estáticos limpiado');
   },
 
   // Métodos de autenticación

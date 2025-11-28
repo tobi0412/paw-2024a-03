@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,7 +20,7 @@ import java.util.stream.Collectors;
 @Produces(MediaType.APPLICATION_JSON)
 public class CategoryResource {
 
-    private static final int CACHE_MAX_AGE = 3600; // 1 hora para categorías (cambian raramente)
+    private static final int CACHE_MAX_AGE = 31536000; // 1 año para categorías (cambian raramente)
 
     private final CategoryService categoryService;
     private final ChefService chefService;
@@ -40,9 +39,9 @@ public class CategoryResource {
     public Response list(@Context Request request) {
         List<Category> categories = categoryService.getCategories();
         
-        // Cache condicional: generar ETag basado en las categorías
-        String etagValue = CacheUtils.buildEtagForList(categories,
-                Comparator.comparingInt(Category::getId),
+        // Cache condicional: generar ETag basado en las categorías usando IDs directamente
+        String etagValue = CacheUtils.buildEtagForListUsingIds(categories,
+                Category::getId,
                 "categories-list");
         EntityTag etag = new EntityTag(etagValue);
         
@@ -50,7 +49,7 @@ public class CategoryResource {
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
             return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                     .build();
         }
         
@@ -60,7 +59,7 @@ public class CategoryResource {
         
         return Response.ok(dto)
                 .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                 .build();
     }
 
@@ -69,9 +68,9 @@ public class CategoryResource {
     public Response listQuantity(@Context Request request) {
         List<Category> categories = categoryService.getCategoriesAndCant(null);
         
-        // Cache condicional: generar ETag basado en las categorías
-        String etagValue = CacheUtils.buildEtagForList(categories,
-                Comparator.comparingInt(Category::getId),
+        // Cache condicional: generar ETag basado en las categorías usando IDs directamente
+        String etagValue = CacheUtils.buildEtagForListUsingIds(categories,
+                Category::getId,
                 "categories-quantity");
         EntityTag etag = new EntityTag(etagValue);
         
@@ -79,7 +78,7 @@ public class CategoryResource {
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
             return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                     .build();
         }
         
@@ -89,7 +88,7 @@ public class CategoryResource {
         
         return Response.ok(dto)
                 .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                 .build();
     }
 
@@ -103,9 +102,9 @@ public class CategoryResource {
         }
         List<Category> categories = categoryService.getCategoriesAndCantFromChef(chef);
         
-        // Cache condicional: generar ETag basado en las categorías del chef
-        String etagValue = CacheUtils.buildEtagForList(categories,
-                Comparator.comparingInt(Category::getId),
+        // Cache condicional: generar ETag basado en las categorías del chef usando IDs directamente
+        String etagValue = CacheUtils.buildEtagForListUsingIds(categories,
+                Category::getId,
                 "categories-chef-" + chefId);
         EntityTag etag = new EntityTag(etagValue);
         
@@ -113,7 +112,7 @@ public class CategoryResource {
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
             return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                     .build();
         }
         
@@ -123,7 +122,7 @@ public class CategoryResource {
         
         return Response.ok(dto)
                 .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                 .build();
     }
 
@@ -133,21 +132,21 @@ public class CategoryResource {
     public Response getById(@PathParam("id") int id, @Context Request request) {
         return categoryService.getCategory(id)
                 .map(c -> {
-                    // Cache condicional: generar ETag basado en la categoría
-                    String etagValue = CacheUtils.buildEtagForObject(c, "category-" + id);
+                    // Cache condicional: generar ETag basado en el ID de la categoría
+                    String etagValue = CacheUtils.generateEtagHash("category-" + id + "-" + c.getId());
                     EntityTag etag = new EntityTag(etagValue);
                     
                     // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
                     Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
                     if (rb != null) {
                         return rb.tag(etag)
-                                .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                                 .build();
                     }
                     
                     return Response.ok(CategoryDto.fromCategory(uriInfo, c))
                             .tag(etag)
-                            .cacheControl(CacheUtils.createCacheControl(0, false, false, true, false))
+                            .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
                             .build();
                 })
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
