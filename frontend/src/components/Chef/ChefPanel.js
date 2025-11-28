@@ -990,12 +990,12 @@ const ChefPanel = ({ user, onBack }) => {
         </div>
         <div className="filters-row filters-grid">
           <div className="filter-control">
-            <label>Categoría</label>
+            <label>{t('chefPanel.dishes.filters.category')}</label>
             <select
               value={dishFilters.category}
               onChange={(e) => handleFilterChange('category', e.target.value)}
             >
-              <option value="">Todas</option>
+              <option value="">{t('chefPanel.dishes.filters.allCategories')}</option>
               {categories.map((category, idx) => {
                 const categoryUri = getResourceUri(category);
                 const value = categoryUri || idx;
@@ -1009,12 +1009,12 @@ const ChefPanel = ({ user, onBack }) => {
             </select>
           </div>
           <div className="filter-control">
-            <label>{t('chefPanel.dishForm.step')}</label>
+            <label>{t('chefPanel.dishes.filters.step')}</label>
             <select
               value={dishFilters.step}
               onChange={(e) => handleFilterChange('step', e.target.value)}
             >
-              <option value="">{t('chefPanel.filters.all')}</option>
+              <option value="">{t('chefPanel.dishes.filters.allSteps')}</option>
               {stepOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -1023,7 +1023,7 @@ const ChefPanel = ({ user, onBack }) => {
             </select>
           </div>
           <div className="filter-control">
-            <label>{t('chefPanel.dishForm.status')}</label>
+            <label>{t('chefPanel.dishes.filters.status')}</label>
             <select
               value={dishFilters.availability}
               onChange={(e) => handleFilterChange('availability', e.target.value)}
@@ -1040,12 +1040,12 @@ const ChefPanel = ({ user, onBack }) => {
 
       <div className="panel-table-wrapper">
         {dishesLoading ? (
-          <div className="panel-loader">Cargando platos...</div>
+          <div className="panel-loader">{t('common.loading')}</div>
         ) : dishesError ? (
           <div className="panel-error">{dishesError}</div>
         ) : filteredDishes.length === 0 ? (
           <div className="panel-empty">
-            <p>No encontramos platos para este filtro.</p>
+            <p>{t('chefPanel.dishes.noResults')}</p>
             <button
               className="panel-button ghost"
               onClick={() =>
@@ -1057,7 +1057,7 @@ const ChefPanel = ({ user, onBack }) => {
                 })
               }
             >
-              Limpiar filtros
+              {t('chefPanel.dishes.clearFilters')}
             </button>
           </div>
         ) : (
@@ -1387,7 +1387,7 @@ const ChefPanel = ({ user, onBack }) => {
     <div className="panel-section">
       <div className="panel-section-header">
         <div>
-          <h2>Mis ventas</h2>
+          <h2>{t('chefPanel.sales.title')}</h2>
           <p>{t('chefPanel.sales.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>

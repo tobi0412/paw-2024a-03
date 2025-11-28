@@ -142,6 +142,23 @@
     }
   },
   "dishes": {
+    "myDishes": "My dishes",
+    "subtitle": "Manage the stock and availability of all your preparations.",
+    "create": "Create dish",
+    "createNew": "Create new dish",
+    "createSubtitle": "Fill in the fields to add a new dish to your menu.",
+    "backToList": "Back to list",
+    "createSuccess": "Dish created successfully. It now appears in your list.",
+    "updateStockError": "We couldn't update the stock. Please try again.",
+    "filterHint": "Filter by name or description",
+    "update": "Update",
+    "saving": "Saving...",
+    "published": "Published",
+    "paused": "Paused",
+    "pause": "Pause",
+    "publish": "Publish dish",
+    "edit": "Edit dish",
+    "updateDish": "Update dish",
     "title": "Available Dishes",
     "filters": {
       "title": "Filters",
@@ -333,26 +350,10 @@
       "descriptionShort": "Description must be at least 20 characters",
       "paymentRequired": "You must select at least one payment method",
       "cbuRequired": "CBU is required for bank transfers",
-      "cbuInvalid": "CBU must be exactly 22 digits"
-    },
-    "selectNeighborhood": "Select a neighborhood",
-    "errors": {
-      "firstNameRequired": "First name is required",
-      "firstNameShort": "First name must be at least 2 characters",
-      "lastNameRequired": "Last name is required",
-      "lastNameShort": "Last name must be at least 2 characters",
-      "phoneRequired": "Phone is required",
-      "phoneInvalid": "Phone must be between 8 and 12 digits",
-      "neighborhoodRequired": "You must select a neighborhood",
-      "addressRequired": "Address is required",
-      "addressShort": "Address must be at least 10 characters",
-      "descriptionRequired": "Description is required",
-      "descriptionShort": "Description must be at least 20 characters",
-      "paymentRequired": "You must select at least one payment method",
-      "cbuRequired": "CBU is required for bank transfers",
       "cbuInvalid": "CBU must be exactly 22 digits",
       "updateFailed": "Failed to update profile. Please try again."
-    }
+    },
+    "selectNeighborhood": "Select a neighborhood"
   },
   "chefDetail": {
     "viewReviews": "View reviews",
@@ -470,25 +471,6 @@
         "imageRequired": "Image is required"
       }
     },
-    "dishes": {
-      "myDishes": "My dishes",
-      "subtitle": "Manage the stock and availability of all your preparations.",
-      "create": "Create dish",
-      "createNew": "Create new dish",
-      "createSubtitle": "Fill in the fields to add a new dish to your menu.",
-      "backToList": "Back to list",
-      "createSuccess": "Dish created successfully. It now appears in your list.",
-      "updateStockError": "We couldn't update the stock. Please try again.",
-      "filterHint": "Filter by name or description",
-      "update": "Update",
-      "saving": "Saving...",
-      "published": "Published",
-      "paused": "Paused",
-      "pause": "Pause",
-      "publish": "Publish dish",
-      "edit":"Edit dish",
-      "updateDish":"Update dish"
-    },
     "sales": {
       "subtitle": "Real-time tracking of your orders and their status.",
       "totalOrders": "Total orders",
@@ -543,7 +525,7 @@
         "searchHint": "Filter by name or description",
         "category": "Category",
         "allCategories": "All",
-        "step": "Step",
+        "step": "Menu stage",
         "allSteps": "All",
         "status": "Status",
         "stepOptions": {

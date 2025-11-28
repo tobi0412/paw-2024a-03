@@ -103,7 +103,7 @@ public class ChefActionsResource {
         
         if (chef != null) {
             URI location = uriInfo.getBaseUriBuilder()
-                    .path("api/chef")
+                    .path("api/chefs")  // Corregido: plural "chefs" en lugar de "chef"
                     .path(String.valueOf(chef.getId()))
                     .build();
 

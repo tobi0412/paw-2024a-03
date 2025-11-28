@@ -5,6 +5,12 @@
   xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
   <display-name>LunchBox</display-name>
 
+  <!-- 
+    Spring ApplicationContext initialization using ContextLoaderListener.
+    IMPORTANT: ContextLoaderListener is part of spring-web, NOT spring-webmvc.
+    It's the standard Spring way to initialize ApplicationContext in web applications
+    and is fully compatible with Jersey (JAX-RS). This is NOT Spring MVC.
+  -->
   <context-param>
     <param-name>contextClass</param-name>
     <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
@@ -17,29 +23,15 @@
         ar.edu.itba.paw.webapp.config.WebAuthConfig
     </param-value>
   </context-param>
-
   <listener>
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
   </listener>
 
-
-  <filter>
-    <filter-name>characterEncodingFilter</filter-name>
-    <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
-    <init-param>
-      <param-name>encoding</param-name>
-      <param-value>UTF-8</param-value>
-    </init-param>
-    <init-param>
-      <param-name>forceEncoding</param-name>
-      <param-value>true</param-value>
-    </init-param>
-  </filter>
-  <filter-mapping>
-    <filter-name>characterEncodingFilter</filter-name>
-    <url-pattern>/*</url-pattern>
-  </filter-mapping>
-
+  <!-- 
+    Spring Security Filter Chain - Required for JWT authentication.
+    Note: This uses DelegatingFilterProxy which requires Spring context to be initialized.
+    ContextLoaderListener ensures Spring is initialized before filters execute.
+  -->
   <filter>
     <filter-name>springSecurityFilterChain</filter-name>
     <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
@@ -49,6 +41,10 @@
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
+  <!-- 
+    OpenEntityManagerInView Filter - Keeps JPA EntityManager open for the duration of the request.
+    This is necessary for lazy loading in JPA entities.
+  -->
   <filter>
     <filter-name>openEntityManagerInView</filter-name>
     <filter-class>org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter</filter-class>
@@ -58,6 +54,11 @@
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
+  <!-- 
+    Jersey Servlet Container - RESTful API framework.
+    jersey-spring5 integration automatically initializes Spring ApplicationContext
+    and enables dependency injection in Jersey resources.
+  -->
   <filter>
     <filter-name>jersey</filter-name>
     <filter-class>org.glassfish.jersey.servlet.ServletContainer</filter-class>

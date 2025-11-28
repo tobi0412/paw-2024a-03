@@ -19,6 +19,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
+import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.logging.Logger;
 
@@ -139,7 +140,15 @@ public class OrderActionsResource {
         } else {
             order = orderService.create(user, chef, LocalDateTime.now(), req.dishIds, req.quantities);
         }
+        
+        // Construir URI del recurso creado para el header Location
+        URI location = uriInfo.getBaseUriBuilder()
+                .path("api/orders")
+                .path(String.valueOf(order.getIdOrder()))
+                .build();
+        
         return Response.status(Response.Status.CREATED)
+                .location(location)  
                 .entity(OrderDto.fromOrder(uriInfo, order))
                 .build();
     }
