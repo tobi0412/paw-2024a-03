@@ -121,27 +121,33 @@ const isCacheValid = (cacheEntry) => {
 const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
   const cacheEntry = cache[cacheKey];
   
-  // Si hay datos en caché válidos y no se fuerza refresh, usar caché
-  if (!forceRefresh && isCacheValid(cacheEntry)) {
-    console.log(`[Cache] Usando datos cacheados para ${cacheKey}`);
+  // Si hay un ETag guardado, siempre hacer la petición HTTP para validar con el servidor
+  // Esto permite que el navegador use su caché HTTP y veamos respuestas 304 en Network
+  const hasEtag = cacheEntry.etag && !forceRefresh;
+  const shouldUseMemoryCache = !forceRefresh && isCacheValid(cacheEntry) && !hasEtag;
+  
+  // Solo usar caché en memoria si no hay ETag (primera vez o después de mucho tiempo)
+  if (shouldUseMemoryCache) {
+    console.log(`[Cache] Usando datos cacheados en memoria para ${cacheKey} (sin ETag)`);
     return cacheEntry.data;
   }
   
   // Preparar headers con ETag si existe
   const config = {};
-  if (cacheEntry.etag && !forceRefresh) {
+  if (hasEtag) {
     config.headers = {
       'If-None-Match': cacheEntry.etag
     };
+    console.log(`[Cache] Validando con servidor usando ETag para ${cacheKey}: ${cacheEntry.etag}`);
   }
   
   try {
-    console.log(`[Cache] Obteniendo datos frescos para ${cacheKey}${cacheEntry.etag ? ' con ETag: ' + cacheEntry.etag : ''}`);
+    console.log(`[Cache] Haciendo petición HTTP para ${cacheKey}${hasEtag ? ' con If-None-Match' : ''}`);
     const response = await fetchFunction(config);
     
     // Si el servidor responde 304 Not Modified, usar datos del caché
     if (response.status === 304) {
-      console.log(`[Cache] Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
+      console.log(`[Cache] ✓ Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
       // Actualizar timestamp del caché ya que el servidor confirmó que sigue siendo válido
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
@@ -158,18 +164,22 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
       ttl: cacheEntry.ttl
     };
     
+    if (etag) {
+      console.log(`[Cache] Nuevo ETag guardado para ${cacheKey}: ${etag}`);
+    }
+    
     return response.data;
   } catch (error) {
     // Axios puede lanzar error para 304, pero también puede ser otro error
     if (error.response && error.response.status === 304) {
-      console.log(`[Cache] Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
+      console.log(`[Cache] ✓ Servidor respondió 304 Not Modified para ${cacheKey} (en catch), usando caché local`);
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
     }
     
-    // Si hay error pero tenemos datos en caché válidos, devolverlos
+    // Si hay error pero tenemos datos en caché válidos, devolverlos como fallback
     if (cacheEntry.data && isCacheValid(cacheEntry)) {
-      console.log(`[Cache] Error al obtener datos frescos para ${cacheKey}, usando caché local`);
+      console.log(`[Cache] Error al obtener datos frescos para ${cacheKey}, usando caché local como fallback`);
       return cacheEntry.data;
     }
     throw error;
@@ -346,7 +356,15 @@ export const apiService = {
     }
     
     return getCachedData('neighborhoods', async (config = {}) => {
-      const response = await apiClient.get('/neighborhoods', config);
+      // Configurar para que axios no trate 304 como error
+      const axiosConfig = {
+        ...config,
+        validateStatus: (status) => {
+          // Aceptar 2xx y 304 como respuestas válidas
+          return (status >= 200 && status < 300) || status === 304;
+        }
+      };
+      const response = await apiClient.get('/neighborhoods', axiosConfig);
       return response;
     }, forceRefresh);
   },
@@ -361,7 +379,15 @@ export const apiService = {
     }
     
     return getCachedData('categories', async (config = {}) => {
-      const response = await apiClient.get('/categories', config);
+      // Configurar para que axios no trate 304 como error
+      const axiosConfig = {
+        ...config,
+        validateStatus: (status) => {
+          // Aceptar 2xx y 304 como respuestas válidas
+          return (status >= 200 && status < 300) || status === 304;
+        }
+      };
+      const response = await apiClient.get('/categories', axiosConfig);
       return response;
     }, forceRefresh);
   },
