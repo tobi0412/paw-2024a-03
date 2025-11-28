@@ -123,8 +123,9 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
         onSignup({
           self: result.user?.self || null,
           name: result.user?.firstName || '',
-          email: result.user?.email || '',
-          isChef: result.user?.chef || result.user?.isChef || false
+          email: formData.email,
+          isChef: result.user?.chef || result.user?.isChef || false,
+          password: formData.password
         });
       } else {
         setErrors({ general: result.error || t('auth.signup.errors.signupFailed') });

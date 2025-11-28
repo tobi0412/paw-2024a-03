@@ -236,7 +236,7 @@
 }
 
 .cbu-value {
-  font-family: monospace;
+  font-family: var(--font-family-mono);
   font-size: 18px;
   color: #1b5e20;
   margin-bottom: 8px;

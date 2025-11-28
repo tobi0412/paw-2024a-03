@@ -180,31 +180,6 @@ const getPaymentMethodBadgeClass = (paymentMethod) => {
   return 'neutral';
 };
 
-// Helper para determinar si se puede cancelar el pedido
-const canCancelOrder = (paymentMethod, orderStatus) => {
-  if (!paymentMethod || !orderStatus) return false;
-  
-  const method = typeof paymentMethod === 'string' 
-    ? paymentMethod 
-    : paymentMethod.name || paymentMethod.toString();
-  
-  // Para efectivo: se puede cancelar durante todo el flujo
-  if (method === 'CASH' || method === 'cash') {
-    return orderStatus === 'PENDING_CONFIRMATION' ||
-           orderStatus === 'PENDING_PAYMENT' ||
-           orderStatus === 'PAYMENT_MADE' ||
-           orderStatus === 'READY_FOR_PICKUP';
-  }
-  
-  // Para transferencia: se puede cancelar hasta que se acepte el comprobante (hasta PAYMENT_MADE)
-  if (method === 'TRANSFER' || method === 'transfer') {
-    return orderStatus === 'PENDING_CONFIRMATION' ||
-           orderStatus === 'PENDING_PAYMENT';
-  }
-  
-  return false;
-};
-
 // Helper para normalizar el estado del pedido (puede venir como string o como objeto)
 const getOrderStatus = (status) => {
   if (!status) return null;
@@ -1537,9 +1512,6 @@ const ChefPanel = ({ user, onBack }) => {
                               salesStatusFilter: salesStatus
                             });
                           }
-                          const paymentMethod = sale.paymentMethod;
-                          const canCancel = canCancelOrder(paymentMethod, orderStatus);
-                          
                           return (
                             <>
                               {/* Mostrar botones de aceptar/rechazar si:
@@ -1616,16 +1588,6 @@ const ChefPanel = ({ user, onBack }) => {
                                     Entregado
                                   </button>
                                 </>
-                              )}
-                              {/* Botón de cancelar pedido - visible según método de pago y estado */}
-                              {canCancel && (
-                                <button
-                                  className="panel-button secondary"
-                                  onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'REJECTED')}
-                                  style={{ marginTop: '8px' }}
-                                >
-                                  {t('chefPanel.orders.cancel')}
-                                </button>
                               )}
                             </>
                           );

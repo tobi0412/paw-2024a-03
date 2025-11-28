@@ -20,7 +20,7 @@ class ErrorBoundary extends React.Component {
     render() {
         if (this.state.hasError) {
             return (
-                <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+                <div style={{ padding: '20px', fontFamily: 'var(--font-family-primary)' }}>
                     <h1>Something went wrong.</h1>
                     <details style={{ whiteSpace: 'pre-wrap' }}>
                         {this.state.error && this.state.error.toString()}

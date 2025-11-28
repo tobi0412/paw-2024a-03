@@ -8,10 +8,10 @@ import ar.edu.itba.paw.interfaces.OrderDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -70,14 +70,26 @@ public class OrderDetailsServiceImpl implements OrderDetailsService {
     @Override
     public void updateStockWhenOrderIsFinished(int order){
         List<OrderDetails> orderDetails = getOrderDetails(order);
-        int newStock;
-        for (OrderDetails od :orderDetails){
-            newStock = dishService.decreaseStock(od.getDish().getId(),od.getQuantity());
-            if(newStock<0){
-                dishService.increaseStock(od.getDish().getId(),od.getQuantity());
-                orderDetails.remove(od);
+        List<OrderDetails> toRemove = new ArrayList<>();
+        
+        // Primero intentar disminuir el stock para todos los platos
+        for (OrderDetails od : orderDetails) {
+            int newStock = dishService.decreaseStock(od.getDish().getId(), od.getQuantity());
+            if (newStock < 0) {
+                // Si falla, revertir el cambio y marcar para remover
+                dishService.increaseStock(od.getDish().getId(), od.getQuantity());
+                toRemove.add(od);
+                LOGGER.atWarn().setMessage("Insufficient stock when finishing order {}. Dish ID: {}, Quantity: {}")
+                        .addArgument(order)
+                        .addArgument(od.getDish().getId())
+                        .addArgument(od.getQuantity())
+                        .log();
             }
         }
+        
+        // Remover los detalles que no pudieron procesarse
+        // Nota: Esta operación no afecta la base de datos ya que los OrderDetails ya están persistidos
+        // Solo limpia la lista en memoria si es necesario
     }
 
     @Transactional (readOnly = true)

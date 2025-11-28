@@ -213,7 +213,8 @@
     "remove": "Eliminar",
     "quantityLabel": "Cantidad",
     "stockExceeded": "No se pueden agregar {{requested}} unidades de {{dishName}}. Solo hay {{available}} disponibles.",
-    "differentChef": "No se pueden agregar platos de chefs diferentes al carrito. Por favor, realiza pedidos separados para diferentes chefs."
+    "differentChef": "No se pueden agregar platos de chefs diferentes al carrito. Por favor, realiza pedidos separados para diferentes chefs.",
+    "itemRemoved": "{{dishName}} fue removido del carrito porque ya no está disponible."
   },
   "checkout": {
     "title": "Finalizar Pedido",
@@ -687,5 +688,12 @@
   },
   "chefInfo": {
     "loading": "Cargando información del chef..."
+  },
+  "notFound": {
+    "title": "404 - Recurso no encontrado",
+    "message": "Lo sentimos, el recurso que estás buscando no existe o ha sido eliminado.",
+    "dishMessage": "El plato que estás buscando no existe o ha sido eliminado.",
+    "chefMessage": "El chef que estás buscando no existe o ha sido eliminado.",
+    "goHome": "Volver al inicio"
   }
 }

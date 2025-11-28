@@ -78,6 +78,8 @@ const App = () => {
   });
   const [toast, setToast] = useState(null);
   const [checkoutChefRef, setCheckoutChefRef] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+  const [notFoundResource, setNotFoundResource] = useState(null);
 
   const encodeHashSegment = (value) => encodeURIComponent(value);
   const decodeHashSegment = (segment) => {
@@ -287,6 +289,8 @@ const App = () => {
   const fetchChefDetail = async (chefRef) => {
     try {
       setLoading(true);
+      setNotFound(false);
+      setNotFoundResource(null);
       const chefResource = getChefRef(chefRef);
       if (!chefResource) {
         throw new Error('Chef reference is missing');
@@ -310,7 +314,17 @@ const App = () => {
       setChefMenu(menu);
       setError(null);
     } catch (err) {
-      setError(t('errors.loadChefInfo', { message: err.message }));
+      // Verificar si es un error 404 (recurso no encontrado)
+      if (err?.response?.status === 404) {
+        setNotFound(true);
+        setNotFoundResource('chef');
+        setSelectedChef(null);
+        setChefMenu({ entrada: [], principal: [], postre: [] });
+        setCurrentView('not-found');
+        setError(null);
+      } else {
+        setError(t('errors.loadChefInfo', { message: err.message }));
+      }
       console.error('Error fetching chef detail:', err);
     } finally {
       setLoading(false);
@@ -320,6 +334,8 @@ const App = () => {
   const fetchDishDetail = async (dishRef) => {
     try {
       setLoading(true);
+      setNotFound(false);
+      setNotFoundResource(null);
       const dishResource = getDishRef(dishRef);
       if (!dishResource) {
         throw new Error('Dish reference is missing');
@@ -328,6 +344,17 @@ const App = () => {
       console.log('Plato obtenido del backend:', dishData);
       console.log('dishData.chef:', dishData.chef);
       console.log('Tipo de dishData.chef:', typeof dishData.chef);
+
+      // Buscar el plato en el menú actualizado para usar el stock correcto
+      const dishKey = getDishComparisonRef(dishData);
+      const allMenuDishes = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])];
+      const menuDish = allMenuDishes.find(d => getDishComparisonRef(d) === dishKey);
+      
+      // Si el plato está en el menú, usar el stock actualizado del menú
+      if (menuDish && menuDish.stock !== undefined) {
+        dishData.stock = menuDish.stock;
+        console.log('Stock actualizado desde el menú:', menuDish.stock);
+      }
 
       const chefRef = getChefRef(dishData.chef);
       if (chefRef) {
@@ -349,7 +376,16 @@ const App = () => {
       setSelectedDish(dishData);
       setError(null);
     } catch (err) {
-      setError(t('errors.loadDishInfo', { message: err.message }));
+      // Verificar si es un error 404 (recurso no encontrado)
+      if (err?.response?.status === 404) {
+        setNotFound(true);
+        setNotFoundResource('dish');
+        setSelectedDish(null);
+        setCurrentView('not-found');
+        setError(null);
+      } else {
+        setError(t('errors.loadDishInfo', { message: err.message }));
+      }
       console.error('Error fetching dish detail:', err);
     } finally {
       setLoading(false);
@@ -559,6 +595,39 @@ const App = () => {
     setToast({ message, type });
   };
 
+  // Función helper para actualizar el stock en chefMenu y selectedDish
+  const updateDishStockInMenu = (dishRef, stockChange) => {
+    setChefMenu((prevMenu) => {
+      const updateDishInArray = (dishes) => {
+        return dishes.map((d) => {
+          const dishKey = getDishComparisonRef(d);
+          if (dishKey === dishRef) {
+            const newStock = Math.max(0, (d.stock || 0) + stockChange);
+            return { ...d, stock: newStock };
+          }
+          return d;
+        });
+      };
+
+      const updatedMenu = {
+        entrada: updateDishInArray(prevMenu.entrada || []),
+        principal: updateDishInArray(prevMenu.principal || []),
+        postre: updateDishInArray(prevMenu.postre || [])
+      };
+
+      // Sincronizar selectedDish si es el mismo plato
+      setSelectedDish((prevDish) => {
+        if (prevDish && getDishComparisonRef(prevDish) === dishRef) {
+          const newStock = Math.max(0, (prevDish.stock || 0) + stockChange);
+          return { ...prevDish, stock: newStock };
+        }
+        return prevDish;
+      });
+
+      return updatedMenu;
+    });
+  };
+
   // Funciones para manejar el carrito
   const addDishToCart = (dish, quantity) => {
     if (!dish || quantity <= 0) return false;
@@ -576,13 +645,17 @@ const App = () => {
       }
     }
 
+    const targetDishRef = getDishComparisonRef(dish);
+    let actualQuantity = quantity;
+    let isNewItem = true;
+
     // Si pasó la validación, actualizar el carrito
     setCart((prevCart) => {
-      const targetDishRef = getDishComparisonRef(dish);
       const existingItem = prevCart.find(
         (item) => getDishComparisonRef(item.dish) === targetDishRef
       );
       if (existingItem) {
+        isNewItem = false;
         const newQuantity = existingItem.quantity + quantity;
         // Validar que la cantidad total no exceda el stock disponible
         if (newQuantity > dish.stock) {
@@ -595,12 +668,14 @@ const App = () => {
             'error'
           );
           // Limitar la cantidad al stock disponible
+          actualQuantity = dish.stock - existingItem.quantity;
           return prevCart.map((item) =>
             getDishComparisonRef(item.dish) === targetDishRef
               ? { ...item, quantity: dish.stock }
               : item
           );
         }
+        actualQuantity = quantity;
         return prevCart.map((item) =>
           getDishComparisonRef(item.dish) === targetDishRef
             ? { ...item, quantity: newQuantity }
@@ -618,10 +693,16 @@ const App = () => {
           'error'
         );
         // Agregar solo la cantidad disponible
+        actualQuantity = dish.stock;
         return [...prevCart, { dish, quantity: dish.stock }];
       }
       return [...prevCart, { dish, quantity }];
     });
+
+    // Actualizar el stock en el menú solo si se agregó exitosamente
+    if (actualQuantity > 0) {
+      updateDishStockInMenu(targetDishRef, -actualQuantity);
+    }
 
     return true; // Se agregó exitosamente
   };
@@ -631,34 +712,54 @@ const App = () => {
   };
 
   const removeFromCart = (dishRef) => {
-    setCart((prevCart) =>
-      prevCart.filter((item) => getDishComparisonRef(item.dish) !== dishRef)
-    );
+    let removedQuantity = 0;
+    setCart((prevCart) => {
+      const item = prevCart.find(
+        (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
+      );
+      if (item) {
+        removedQuantity = item.quantity;
+      }
+      return prevCart.filter((item) => getDishComparisonRef(item.dish) !== dishRef);
+    });
+    // Restaurar el stock en el menú
+    if (removedQuantity > 0) {
+      updateDishStockInMenu(dishRef, removedQuantity);
+    }
   };
 
   const updateCartQuantity = (dishRef, quantity) => {
     if (quantity <= 0) {
       removeFromCart(dishRef);
     } else {
+      let stockChange = 0;
       setCart((prevCart) => {
         const item = prevCart.find(
           (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
         );
         if (item) {
+          const oldQuantity = item.quantity;
           // Validar que la cantidad no exceda el stock disponible
-          if (quantity > item.dish.stock) {
+          // Usar el stock del menú actualizado, no el del item del carrito
+          const currentDishInMenu = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])]
+            .find(d => getDishComparisonRef(d) === dishRef);
+          const availableStock = currentDishInMenu ? currentDishInMenu.stock : item.dish.stock;
+          
+          if (quantity > availableStock) {
             showToast(t('cart.stockExceeded', {
               dishName: item.dish.name,
-              available: item.dish.stock,
+              available: availableStock,
               requested: quantity
             }), 'error');
             // Limitar la cantidad al stock disponible
+            stockChange = availableStock - oldQuantity;
             return prevCart.map((cartItem) =>
               getDishComparisonRef(cartItem.dish) === dishRef
-                ? { ...cartItem, quantity: item.dish.stock }
+                ? { ...cartItem, quantity: availableStock }
                 : cartItem
             );
           }
+          stockChange = quantity - oldQuantity;
           return prevCart.map((cartItem) =>
             getDishComparisonRef(cartItem.dish) === dishRef
               ? { ...cartItem, quantity }
@@ -667,6 +768,10 @@ const App = () => {
         }
         return prevCart;
       });
+      // Actualizar el stock en el menú
+      if (stockChange !== 0) {
+        updateDishStockInMenu(dishRef, -stockChange);
+      }
     }
   };
 
@@ -756,6 +861,58 @@ const App = () => {
       return;
     }
 
+    // Validar stock justo antes de crear el pedido (última verificación)
+    try {
+      for (const item of cart) {
+        // Obtener información actualizada del plato desde el backend
+        const dishRef = getDishComparisonRef(item.dish);
+        const currentDish = await apiService.getDishById(dishRef);
+        
+        if (!currentDish) {
+          showToast(t('errors.loadDishInfo', { message: 'Dish not found' }), 'error');
+          setShowCheckoutModal(false);
+          setCheckoutChefRef(null);
+          return;
+        }
+        
+        // Verificar que el stock sigue siendo suficiente
+        if (currentDish.stock < item.quantity) {
+          showToast(
+            t('cart.stockExceeded', {
+              dishName: currentDish.name,
+              available: currentDish.stock,
+              requested: item.quantity
+            }),
+            'error'
+          );
+          // Actualizar el carrito con el stock disponible o remover el item
+          if (currentDish.stock > 0) {
+            setCart((prevCart) =>
+              prevCart.map((cartItem) =>
+                getDishComparisonRef(cartItem.dish) === dishRef
+                  ? { ...cartItem, quantity: currentDish.stock }
+                  : cartItem
+              )
+            );
+          } else {
+            setCart((prevCart) =>
+              prevCart.filter((cartItem) => getDishComparisonRef(cartItem.dish) !== dishRef)
+            );
+            showToast(t('cart.itemRemoved', { dishName: currentDish.name }), 'warning');
+          }
+          setShowCheckoutModal(false);
+          setCheckoutChefRef(null);
+          return;
+        }
+      }
+    } catch (validationError) {
+      console.error('Error validating stock before order creation:', validationError);
+      showToast(t('errors.createOrder'), 'error');
+      setShowCheckoutModal(false);
+      setCheckoutChefRef(null);
+      return;
+    }
+
     // Extraer dishIds y quantities
     const dishRefs = cart.map((item) => getDishComparisonRef(item.dish));
     const quantities = cart.map(item => item.quantity);
@@ -779,11 +936,20 @@ const App = () => {
       // window.location.hash = '#/orders';
     } catch (error) {
       console.error('Error al crear el pedido:', error);
-      const errorMessage = error?.response?.data?.error ||
+      let errorMessage = error?.response?.data?.error ||
         error?.response?.data?.message ||
         error?.message ||
         t('errors.createOrder');
-      showToast(`Error: ${errorMessage}`, 'error');
+      
+      // Si el mensaje ya viene formateado del backend (más humano), usarlo directamente
+      // Si no, intentar formatearlo de manera más amigable
+      if (errorMessage && !errorMessage.includes('Error:')) {
+        // El backend ya envía mensajes amigables, usarlos tal cual
+        showToast(errorMessage, 'error');
+      } else {
+        // Para otros errores, mostrar el mensaje con formato
+        showToast(errorMessage, 'error');
+      }
       setShowCheckoutModal(false);
       setCheckoutChefRef(null);
     }
@@ -844,18 +1010,37 @@ const App = () => {
 
   const handleSignup = async (userData) => {
     try {
-      const fullUser = await apiService.getCurrentUser();
-      setUser(fullUser);
-      authService.setAuthData(
-        fullUser,
-        authService.getAccessToken(),
-        authService.getRefreshToken()
-      );
+      // Si tenemos email y password, hacer login automático usando Basic Auth
+      if (userData.email && userData.password) {
+        const loginResult = await authService.login(userData.email, userData.password);
+        
+        if (loginResult.success) {
+          // Login exitoso, obtener usuario completo
+          try {
+            const fullUser = await apiService.getCurrentUser();
+            setUser(fullUser);
+            authService.setAuthData(
+              fullUser,
+              authService.getAccessToken(),
+              authService.getRefreshToken()
+            );
+          } catch (err) {
+            console.warn('Unable to fetch current user after signup/login:', err);
+            // Usar los datos del login si no podemos obtener el usuario completo
+            setUser(loginResult.user);
+          }
+          
+          // Redirigir a la página principal
+          window.location.hash = '#/';
+          return;
+        } else {
+          console.warn('Auto-login after signup failed:', loginResult.error);
+          // Si el login automático falla, mostrar error pero no redirigir
+          // El usuario puede intentar hacer login manualmente
+        }
+      }
     } catch (err) {
-      console.warn('Unable to fetch current user after signup:', err);
-      setUser(userData);
-    } finally {
-      window.location.hash = '#/login';
+      console.error('Error in handleSignup:', err);
     }
   };
 
@@ -894,7 +1079,7 @@ const App = () => {
               className="navbar-brand"
               href="#/"
               onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
-              style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
+              style={{ color: 'white', fontFamily: 'var(--font-family-display)' }}
             >
               <strong>LUNCHBOX</strong>
             </a>
@@ -944,7 +1129,7 @@ const App = () => {
               className="navbar-brand"
               href="#/"
               onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
-              style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
+              style={{ color: 'white', fontFamily: 'var(--font-family-display)' }}
             >
               <strong>LUNCHBOX</strong>
             </a>
@@ -1010,7 +1195,7 @@ const App = () => {
             className="navbar-brand"
             href="#/"
             onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
-            style={{ color: 'white', fontFamily: "'Bitter', Georgia, Times, 'Times New Roman', serif" }}
+            style={{ color: 'white', fontFamily: 'var(--font-family-display)' }}
           >
             <strong>LUNCHBOX</strong>
           </a>
@@ -1026,12 +1211,12 @@ const App = () => {
                 <>
                   <li className="nav-item">
                     <a className="nav-link" href="#/login" onClick={(e) => { e.preventDefault(); window.location.hash = '#/login'; }} style={{ color: 'white', marginRight: 15 }}>
-                      Login
+                      {t('nav.login')}
                     </a>
                   </li>
                   <li className="nav-item">
                     <a className="nav-link" href="#/signup" onClick={(e) => { e.preventDefault(); window.location.hash = '#/signup'; }} style={{ color: 'white' }}>
-                      Sign up
+                      {t('nav.signup')}
                     </a>
                   </li>
                 </>
@@ -1073,7 +1258,53 @@ const App = () => {
           <UserOrders user={user} />
         )}
 
-        {currentView === 'chef-detail' && (
+        {currentView === 'not-found' && (
+          <div className="not-found-container" style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '60vh',
+            padding: '2rem',
+            textAlign: 'center'
+          }}>
+            <h1 style={{ fontSize: '4rem', color: '#ff0101', marginBottom: '1rem' }}>404</h1>
+            <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#333' }}>
+              {t('notFound.title')}
+            </h2>
+            <p style={{ fontSize: '1.2rem', marginBottom: '2rem', color: '#666', maxWidth: '600px' }}>
+              {notFoundResource === 'dish' 
+                ? t('notFound.dishMessage')
+                : notFoundResource === 'chef'
+                ? t('notFound.chefMessage')
+                : t('notFound.message')}
+            </p>
+            <button
+              onClick={() => {
+                setNotFound(false);
+                setNotFoundResource(null);
+                window.location.hash = '#/';
+              }}
+              style={{
+                background: '#ff0101',
+                color: 'white',
+                border: 'none',
+                padding: '0.75rem 2rem',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: 'bold',
+                transition: 'background-color 0.2s ease'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#cc0101'}
+              onMouseOut={(e) => e.target.style.background = '#ff0101'}
+            >
+              {t('notFound.goHome')}
+            </button>
+          </div>
+        )}
+
+        {currentView === 'chef-detail' && selectedChef && !notFound && (
           <ChefDetail
             selectedChef={selectedChef}
             chefMenu={chefMenu}
@@ -1087,7 +1318,7 @@ const App = () => {
           />
         )}
 
-        {currentView === 'dish-detail' && selectedDish && (
+        {currentView === 'dish-detail' && selectedDish && !notFound && (
           <ProductDetailCard
             dish={selectedDish}
             onAddToCart={addToCart}

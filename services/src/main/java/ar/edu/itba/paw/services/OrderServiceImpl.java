@@ -263,8 +263,36 @@ public class OrderServiceImpl implements OrderService {
         if (oldStatus == OrderStatus.PENDING_CONFIRMATION && 
             (newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.PAYMENT_MADE)) {
             List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
+            // Validar stock antes de disminuir
             for (OrderDetails od : list) {
-                dishService.decreaseStock(od.getDish().getId(), od.getQuantity());
+                Dish dish = dishService.getDishById(od.getDish().getId()).orElse(null);
+                if (dish == null || dish.getStock() < od.getQuantity()) {
+                    LOGGER.atWarn().setMessage("Insufficient stock for dish ID: {}. Available: {}, Requested: {}. Order will not be accepted.")
+                            .addArgument(od.getDish().getId())
+                            .addArgument(dish != null ? dish.getStock() : 0)
+                            .addArgument(od.getQuantity())
+                            .log();
+                    // No actualizar el estado del pedido si no hay stock suficiente
+                    return;
+                }
+            }
+            // Si todas las validaciones pasaron, disminuir el stock
+            for (OrderDetails od : list) {
+                int newStock = dishService.decreaseStock(od.getDish().getId(), od.getQuantity());
+                // Si decreaseStock retorna -1, significa que falló (no había stock suficiente)
+                if (newStock < 0) {
+                    LOGGER.atError().setMessage("Failed to decrease stock for dish ID: {}. Reverting order status update.")
+                            .addArgument(od.getDish().getId())
+                            .log();
+                    // Revertir los cambios de stock que ya se hicieron
+                    for (OrderDetails odRevert : list) {
+                        if (odRevert.getDish().getId() != od.getDish().getId()) {
+                            dishService.increaseStock(odRevert.getDish().getId(), odRevert.getQuantity());
+                        }
+                    }
+                    // No actualizar el estado del pedido
+                    return;
+                }
             }
         }
         

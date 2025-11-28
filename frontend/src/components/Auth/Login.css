@@ -15,7 +15,7 @@
 
 .auth-container .navbar-brand {
   color: white !important;
-  font-family: "'Bitter', Georgia, Times, 'Times New Roman', serif" !important;
+  font-family: var(--font-family-display) !important;
 }
 
 .auth-card {

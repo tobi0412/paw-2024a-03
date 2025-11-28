@@ -29,6 +29,7 @@ const BecomeChef = ({ user, onBack }) => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [imagePreview, setImagePreview] = useState(null);
 
   // Cargar barrios al montar el componente
   useEffect(() => {
@@ -53,10 +54,20 @@ const BecomeChef = ({ user, onBack }) => {
     const { name, value, type, checked, files } = e.target;
     
     if (type === 'file') {
+      const file = files[0] || null;
       setFormData(prev => ({
         ...prev,
-        [name]: files[0] || null
+        [name]: file
       }));
+      
+      // Crear preview de la imagen
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => setImagePreview(event.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        setImagePreview(null);
+      }
     } else {
       setFormData(prev => ({
         ...prev,
@@ -174,7 +185,16 @@ const BecomeChef = ({ user, onBack }) => {
 
         <form onSubmit={handleSubmit} className="become-chef-form">
           {error && (
-            <div className="error-message" style={{ color: '#dc3545', marginBottom: '20px' }}>
+            <div className="error-message" style={{ 
+              color: 'var(--color-danger)', 
+              marginBottom: 'var(--space-5)',
+              padding: 'var(--space-3) var(--space-4)',
+              background: 'rgba(220, 53, 69, 0.1)',
+              border: '1px solid var(--color-danger)',
+              borderRadius: 'var(--border-radius-base)',
+              fontSize: 'var(--font-size-sm)',
+              fontWeight: 'var(--font-weight-medium)'
+            }}>
               {error}
             </div>
           )}
@@ -237,6 +257,27 @@ const BecomeChef = ({ user, onBack }) => {
             <small style={{ color: '#666', fontSize: '0.85rem' }}>
               Formatos aceptados: JPG, PNG. Tamaño máximo: 5MB
             </small>
+            {imagePreview && (
+              <div className="image-preview-container">
+                <div className="image-preview-wrapper">
+                  <img src={imagePreview} alt="Vista previa de la foto de perfil" />
+                  <button
+                    type="button"
+                    className="remove-image-btn"
+                    onClick={() => {
+                      setFormData(prev => ({ ...prev, image: null }));
+                      setImagePreview(null);
+                      // Limpiar el input file
+                      const fileInput = document.getElementById('image');
+                      if (fileInput) fileInput.value = '';
+                    }}
+                    disabled={isLoading}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="form-group">

@@ -213,7 +213,8 @@
     "remove": "Remove",
     "quantityLabel": "Quantity",
     "stockExceeded": "Cannot add {{requested}} units of {{dishName}}. Only {{available}} available.",
-    "differentChef": "Cannot add dishes from different chefs to the cart. Please make separate orders for different chefs."
+    "differentChef": "Cannot add dishes from different chefs to the cart. Please make separate orders for different chefs.",
+    "itemRemoved": "{{dishName}} was removed from the cart because it is no longer available."
   },
   "checkout": {
     "title": "Checkout",
@@ -699,5 +700,12 @@
   },
   "chefInfo": {
     "loading": "Loading chef information..."
+  },
+  "notFound": {
+    "title": "404 - Resource not found",
+    "message": "Sorry, the resource you are looking for does not exist or has been removed.",
+    "dishMessage": "The dish you are looking for does not exist or has been removed.",
+    "chefMessage": "The chef you are looking for does not exist or has been removed.",
+    "goHome": "Go back home"
   }
 }

@@ -27,6 +27,7 @@
   /* Tipografía */
   --font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   --font-family-display: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  --font-family-mono: 'Courier New', 'Courier', monospace;
 
   /* Tamaños de Fuente */
   --font-size-xs: 0.75rem;

@@ -1,9 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Dish;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
@@ -34,6 +36,7 @@ public class OrderActionsResource {
     private final OrderService orderService;
     private final UserService userService;
     private final ChefService chefService;
+    private final DishService dishService;
 
     @Context
     private UriInfo uriInfo;
@@ -41,10 +44,11 @@ public class OrderActionsResource {
     private Logger logger = Logger.getLogger(OrderActionsResource.class.getName());
 
     @Autowired
-    public OrderActionsResource(OrderService orderService, UserService userService, ChefService chefService) {
+    public OrderActionsResource(OrderService orderService, UserService userService, ChefService chefService, DishService dishService) {
         this.orderService = orderService;
         this.userService = userService;
         this.chefService = chefService;
+        this.dishService = dishService;
     }
 
     @POST
@@ -71,6 +75,51 @@ public class OrderActionsResource {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"invalid items\"}")
                     .build();
+        }
+
+        // Validar stock disponible para todos los platos antes de crear el pedido
+        for (int i = 0; i < req.dishIds.length; i++) {
+            int dishId = req.dishIds[i];
+            int quantity = req.quantities[i];
+            
+            if (quantity <= 0) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Quantity must be greater than 0 for dish ID: " + dishId + "\"}")
+                        .build();
+            }
+            
+            Dish dish = dishService.getDishById(dishId).orElse(null);
+            if (dish == null) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Dish not found with ID: " + dishId + "\"}")
+                        .build();
+            }
+            
+            // Verificar que el plato pertenece al chef
+            if (dish.getChef().getId() != chef.getId()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Dish ID " + dishId + " does not belong to the specified chef\"}")
+                        .build();
+            }
+            
+            // Verificar que hay stock suficiente
+            if (dish.getStock() < quantity) {
+                String dishName = dish.getName() != null ? dish.getName() : "el plato";
+                String message;
+                if (dish.getStock() == 0) {
+                    message = "Lo sentimos, " + dishName + " ya no está disponible. El stock se ha agotado.";
+                } else if (dish.getStock() == 1) {
+                    message = "Lo sentimos, solo queda 1 unidad disponible de " + dishName + ". Has solicitado " + quantity + ".";
+                } else {
+                    message = "Lo sentimos, solo quedan " + dish.getStock() + " unidades disponibles de " + dishName + ". Has solicitado " + quantity + ".";
+                }
+                // Escapar comillas dobles para JSON
+                message = message.replace("\"", "\\\"");
+                dishName = dishName.replace("\"", "\\\"");
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"" + message + "\", \"dishName\": \"" + dishName + "\", \"available\": " + dish.getStock() + ", \"requested\": " + quantity + "}")
+                        .build();
+            }
         }
 
         // Convertir el método de pago de String a enum
