@@ -23,7 +23,7 @@
   width: 100%;
   max-width: 700px;
   border: 1px solid rgba(0, 0, 0, 0.04);
-  overflow: hidden;
+  overflow: visible;
   animation: slideUpFade 0.4s ease-out;
 }
 
@@ -106,6 +106,8 @@
   background: white;
   border-radius: 16px;
   transition: transform 0.2s ease;
+  position: relative;
+  overflow: visible;
 }
 
 .settings-section-header {
@@ -148,6 +150,8 @@
 .settings-section-control {
   padding-left: calc(42px + 1.25rem);
   /* Align with text */
+  position: relative;
+  z-index: 1;
 }
 
 /* Responsive */

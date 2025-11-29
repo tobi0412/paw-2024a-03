@@ -513,6 +513,8 @@
       "subtitle": "Manage the stock and availability of all your preparations.",
       "myDishes": "My dishes",
       "createNew": "Create new dish",
+      "createSubtitle": "Fill in the fields to add a new dish to your menu.",
+      "backToList": "Back to list",
       "metrics": {
         "totalDishes": "Total dishes",
         "active": "Active",

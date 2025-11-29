@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { User } from 'lucide-react';
 import './MyProfile.css';
 import { apiService } from '../../services/apiService';
 import { fixEncodingArray, fixEncoding } from '../../utils/encodingUtils';
@@ -257,7 +258,10 @@ const MyProfile = ({ user, onBack }) => {
     <div className="profile-container">
       <div className="profile-content">
         <div className="profile-header">
-          <h1>👤 {t('profile.title')}</h1>
+          <h1>
+            <User size={50} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.5rem' }} />
+            {t('profile.title')}
+          </h1>
           <p>{t('profile.subtitle')}</p>
         </div>
 

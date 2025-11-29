@@ -45,6 +45,20 @@ const stepColorClasses = {
   Postre: 'step-postre'
 };
 
+// Mapeo de step en español (del backend) a valor numérico
+const stepToValue = {
+  'Entrada': '1',
+  'Plato principal': '2',
+  'Postre': '3'
+};
+
+// Mapeo inverso: valor numérico a step en español
+const valueToStep = {
+  '1': 'Entrada',
+  '2': 'Plato principal',
+  '3': 'Postre'
+};
+
 const getDishKey = (dish) => getResourceUri(dish) || dish?.name || Math.random().toString(36);
 const getSaleKey = (sale) => getResourceUri(sale) || sale?.order || Math.random().toString(36);
 const getCategoryIdFromEntity = (category) =>
@@ -607,7 +621,7 @@ const ChefPanel = ({ user, onBack }) => {
         : true;
 
       const matchesStep = dishFilters.step
-        ? dish.step === stepOptions.find((opt) => opt.value === dishFilters.step)?.label
+        ? stepToValue[dish.step] === dishFilters.step
         : true;
 
       let matchesAvailability = true;
@@ -1087,6 +1101,10 @@ const ChefPanel = ({ user, onBack }) => {
                   : categoryMatch
                     ? translateCategory(categoryMatch.name, t)
                     : t('chefPanel.dishes.table.noCategory');
+                const stepValue = dish.step ? stepToValue[dish.step] : null;
+                const translatedStep = stepValue 
+                  ? stepOptions.find((opt) => opt.value === stepValue)?.label || dish.step
+                  : dish.step;
                 const draftValue = stockDrafts[dishKey];
                 const displayStock = draftValue !== undefined ? draftValue : dish.stock;
                 const isUpdatingStock = updatingStockId === dishKey;
@@ -1113,7 +1131,7 @@ const ChefPanel = ({ user, onBack }) => {
                       <div className="tag-stack">
                         {dish.step && (
                           <span className={`tag step ${stepColorClasses[dish.step] || 'step-default'}`}>
-                            {dish.step}
+                            {translatedStep}
                           </span>
                         )}
                         <span className={`tag category ${getCategoryClass(dishCategoryId)}`}>
