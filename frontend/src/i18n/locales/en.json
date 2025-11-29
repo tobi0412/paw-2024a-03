@@ -380,6 +380,7 @@
     "sortBy": "Sort by",
     "reviewSingular": "review",
     "reviewPlural": "reviews",
+    "noReviewsYet": "No reviews yet",
     "noReviews": "No reviews available for this chef.",
     "sortOptions": {
       "default": "Default order",

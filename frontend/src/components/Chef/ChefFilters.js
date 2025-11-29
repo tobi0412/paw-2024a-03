@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Search, FileText, MapPin, ChevronUp, ChevronDown } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 import {
@@ -89,7 +90,10 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
         <div className="dish-filters">
             <div className="filters-header">
                 <div className="filters-title">
-                    <h3>🔍 {t('chefs.filters.title')}</h3>
+                    <h3>
+                        <Search size={20} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.5rem' }} />
+                        {t('chefs.filters.title')}
+                    </h3>
                     {activeFiltersCount > 0 && (
                         <span className="active-filters-badge">{activeFiltersCount}</span>
                     )}
@@ -98,7 +102,17 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     className="toggle-filters-btn"
                     onClick={() => setShowFilters(!showFilters)}
                 >
-                    {showFilters ? `▲ ${t('chefs.filters.hide')}` : `▼ ${t('chefs.filters.show')}`}
+                    {showFilters ? (
+                        <>
+                            <ChevronUp size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
+                            {t('chefs.filters.hide')}
+                        </>
+                    ) : (
+                        <>
+                            <ChevronDown size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
+                            {t('chefs.filters.show')}
+                        </>
+                    )}
                 </button>
             </div>
 
@@ -107,7 +121,9 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     {/* Buscador por texto - Ocupa todo el ancho */}
                     <div className="filter-group filter-group-full">
                         <label className="filter-label">
-                            <span className="filter-icon">📝</span>
+                            <span className="filter-icon">
+                                <FileText size={18} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
+                            </span>
                             {t('chefs.filters.searchByName')}
                         </label>
                         <input
@@ -126,7 +142,9 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     {/* Filtros por barrios - Ocupa todo el ancho */}
                     <div className="filter-group filter-group-full">
                         <label className="filter-label">
-                            <span className="filter-icon">📍</span>
+                            <span className="filter-icon">
+                                <MapPin size={18} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
+                            </span>
                             {t('chefs.filters.neighborhoods')}
                             {selectedNeighborhoods.length > 0 && (
                                 <span className="selection-count">({selectedNeighborhoods.length})</span>

@@ -286,6 +286,14 @@
   gap: var(--space-4);
 }
 
+.chef-description-container {
+  background: var(--color-background-muted);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
 .chef-info-secondary .chef-description {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
@@ -525,6 +533,8 @@
   gap: var(--space-6);
   min-height: 200px;
   align-items: stretch;
+  width: 100%;
+  padding: 0;
 }
 
 .menu-section .dishes-grid .dish-card {
@@ -539,11 +549,15 @@
   padding: var(--space-12);
   color: var(--color-text-muted);
   font-style: italic;
-  margin: var(--space-8) auto;
+  margin: 0;
   width: 100%;
-  display: block;
   grid-column: 1 / -1;
-  justify-self: center;
+  display: block;
+  box-sizing: border-box;
+  text-align: center !important;
+  position: relative;
+  left: 0;
+  right: 0;
 }
 
 /* ===== RESPONSIVE PARA PÁGINA DE CHEF ===== */

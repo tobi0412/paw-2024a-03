@@ -379,6 +379,7 @@
     "sortBy": "Ordenar por",
     "reviewSingular": "reseña",
     "reviewPlural": "reseñas",
+    "noReviewsYet": "Sin reseñas",
     "noReviews": "No hay reseñas disponibles para este chef.",
     "sortOptions": {
       "default": "Orden por defecto",

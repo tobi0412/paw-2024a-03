@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin, UtensilsCrossed, Cake, Share2, CheckCircle, Salad } from 'lucide-react';
 import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
 import { translateCategory } from '../../utils/categoryUtils';
+import { fixEncoding } from '../../utils/encodingUtils';
 import { getResourceKey, ensureChefUri } from '../../utils/resourceHelpers';
 
 const ChefDetail = ({
@@ -46,29 +48,6 @@ const ChefDetail = ({
     setSelectedCategory('all');
   }, [activeStep]);
 
-  const getCategoryEmoji = (categoryName) => {
-    const emojiMap = {
-      'Milanesas': '🍗',
-      'Sandwich': '🥪',
-      'Pastas': '🍝',
-      'Pizza': '🍕',
-      'Sushi': '🍣',
-      'Tarta': '🥧',
-      'Empanadas': '🥟',
-      'Carnes': '🥩',
-      'Ensaladas': '🥗',
-      'Pescados': '🐟',
-      'Sopas': '🍲',
-      'Pollo': '🍗',
-      'Vegetariano': '🥬',
-      'Celíaco': '🌾',
-      'Mexicana': '🌮',
-      'Asiática': '🍜',
-      'Otros': '🍽️'
-    };
-    return emojiMap[categoryName] || '🍽️';
-  };
-
   const getStepTitle = (step) => {
     const stepTitles = {
       entrada: t('chefDetail.steps.starters'),
@@ -78,13 +57,13 @@ const ChefDetail = ({
     return stepTitles[step] || step;
   };
 
-  const getStepEmoji = (step) => {
-    const stepEmojis = {
-      entrada: '🥗',
-      principal: '🍽️',
-      postre: '🍰'
+  const getStepIcon = (step) => {
+    const stepIcons = {
+      entrada: <Salad size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />,
+      principal: <UtensilsCrossed size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />,
+      postre: <Cake size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
     };
-    return stepEmojis[step] || '🍽️';
+    return stepIcons[step] || <UtensilsCrossed size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />;
   };
 
   const getRatingStars = (rating) => {
@@ -136,17 +115,26 @@ const ChefDetail = ({
               </div>
               <div className="chef-info-main">
                 <h2>{selectedChef.firstName} {selectedChef.lastName}</h2>
-                <p className="chef-location">📍 {selectedChef.neighborhoodName}</p>
+                <p className="chef-location">
+                  <MapPin size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
+                  {selectedChef.neighborhoodName ? fixEncoding(selectedChef.neighborhoodName) : ''}
+                </p>
                 <div className="chef-rating">
                   <span className="rating-stars">
                     {getRatingStars(selectedChef.rating)}
                   </span>
                   <span className="rating-value">({formatRating(selectedChef.rating)})</span>
-                  <span className="rating-count">({selectedChef.ratingQty || 0} {selectedChef.ratingQty === 1 ? t('reviews.reviewSingular') : t('reviews.reviewPlural')})</span>
+                  <span className="rating-count">
+                    {selectedChef.ratingQty === 0 || !selectedChef.ratingQty 
+                      ? `(${t('reviews.noReviewsYet')})` 
+                      : `(${selectedChef.ratingQty} ${selectedChef.ratingQty === 1 ? t('reviews.reviewSingular') : t('reviews.reviewPlural')})`}
+                  </span>
                 </div>
               </div>
               <div className="chef-info-secondary">
-                <p className="chef-description">{selectedChef.description}</p>
+                <div className="chef-description-container">
+                  <p className="chef-description">{selectedChef.description}</p>
+                </div>
               </div>
               <div className="chef-actions">
                 <button 
@@ -161,7 +149,7 @@ const ChefDetail = ({
                   {t('chefDetail.viewReviews')}
                 </button>
                 <button className="share-btn" onClick={handleShareChef}>
-                  <span>📤</span>
+                  <Share2 size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
                   {t('chefDetail.share')}
                 </button>
               </div>
@@ -178,7 +166,7 @@ const ChefDetail = ({
                 className={`menu-tab ${activeStep === 'entrada' ? 'active' : ''}`}
                 onClick={() => setActiveStep('entrada')}
               >
-                {getStepEmoji('entrada')} {t('chefDetail.steps.starters')}
+                {getStepIcon('entrada')} {t('chefDetail.steps.starters')}
                 {chefMenu.entrada?.length > 0 && (
                   <span className="tab-count">{chefMenu.entrada.length}</span>
                 )}
@@ -187,7 +175,7 @@ const ChefDetail = ({
                 className={`menu-tab ${activeStep === 'principal' ? 'active' : ''}`}
                 onClick={() => setActiveStep('principal')}
               >
-                {getStepEmoji('principal')} {t('chefDetail.steps.mains')}
+                {getStepIcon('principal')} {t('chefDetail.steps.mains')}
                 {chefMenu.principal?.length > 0 && (
                   <span className="tab-count">{chefMenu.principal.length}</span>
                 )}
@@ -196,7 +184,7 @@ const ChefDetail = ({
                 className={`menu-tab ${activeStep === 'postre' ? 'active' : ''}`}
                 onClick={() => setActiveStep('postre')}
               >
-                {getStepEmoji('postre')} {t('chefDetail.steps.desserts')}
+                {getStepIcon('postre')} {t('chefDetail.steps.desserts')}
                 {chefMenu.postre?.length > 0 && (
                   <span className="tab-count">{chefMenu.postre.length}</span>
                 )}
@@ -218,7 +206,8 @@ const ChefDetail = ({
                     className={`category-filter ${selectedCategory === category ? 'active' : ''}`}
                     onClick={() => setSelectedCategory(category)}
                   >
-                    {getCategoryEmoji(category)} {translateCategory(category, t)}
+                    <UtensilsCrossed size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
+                    {translateCategory(category, t)}
                   </button>
                 ))}
               </div>
@@ -226,10 +215,10 @@ const ChefDetail = ({
 
             {/* Sección de platos */}
             <div className="menu-section">
-              <h3>{getStepEmoji(activeStep)} {getStepTitle(activeStep)}</h3>
+              <h3>{getStepIcon(activeStep)} {getStepTitle(activeStep)}</h3>
               {selectedCategory !== 'all' && (
                 <p className="filter-indicator">
-                  {t('chefDetail.showing')}: {getCategoryEmoji(selectedCategory)} {translateCategory(selectedCategory, t)}
+                  {t('chefDetail.showing')}: <UtensilsCrossed size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} /> {translateCategory(selectedCategory, t)}
                 </p>
               )}
               <div className="dishes-grid">
@@ -270,7 +259,7 @@ const ChefDetail = ({
       {showShareNotification && (
         <div className="share-notification">
           <div className="share-notification-content">
-            <span className="share-notification-icon">✅</span>
+            <CheckCircle size={20} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.5rem' }} />
             <span className="share-notification-text">{t('chefDetail.urlCopied')}</span>
           </div>
         </div>

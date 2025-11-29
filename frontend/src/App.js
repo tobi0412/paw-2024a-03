@@ -40,12 +40,16 @@ import {
   ensureChefUri,
   ensureDishUri,
   ensureUserUri,
-  resolveDishId
+  resolveDishId,
+  getNeighborhoodIdFromEntity
 } from './utils/resourceHelpers';
 
 const App = () => {
   const { t } = useTranslation();
-  const [currentView, setCurrentView] = useState('dishes');
+  // Inicializar con la última vista visitada o 'dishes' por defecto
+  const [currentView, setCurrentView] = useState(() => {
+    return localStorage.getItem('lastMainView') || 'dishes';
+  });
   const [selectedChef, setSelectedChef] = useState(null);
   const [selectedDish, setSelectedDish] = useState(null);
   const [chefMenu, setChefMenu] = useState({ entrada: [], principal: [], postre: [] });
@@ -238,7 +242,36 @@ const App = () => {
       const response = await apiService.getFilteredChefs(page, pageSize, appliedFilters);
       console.log('fetchChefs - Respuesta recibida:', response.data);
 
-      setChefs(response.data);
+      let chefsData = response.data || [];
+      
+      // Si hay chefs sin neighborhoodName, cargar los nombres de los barrios
+      const chefsNeedingNeighborhood = chefsData.filter(chef => chef.neighborhood && !chef.neighborhoodName);
+      if (chefsNeedingNeighborhood.length > 0) {
+        try {
+          const neighborhoods = await apiService.getNeighborhoods();
+          if (Array.isArray(neighborhoods)) {
+            chefsData = chefsData.map(chef => {
+              if (chef.neighborhood && !chef.neighborhoodName) {
+                const neighborhoodId = getNeighborhoodIdFromEntity(chef.neighborhood);
+                if (neighborhoodId !== null && neighborhoodId !== undefined) {
+                  const neighborhood = neighborhoods.find(n => {
+                    const nId = getNeighborhoodIdFromEntity(n);
+                    return nId !== null && nId !== undefined && String(nId) === String(neighborhoodId);
+                  });
+                  if (neighborhood && neighborhood.name) {
+                    return { ...chef, neighborhoodName: neighborhood.name };
+                  }
+                }
+              }
+              return chef;
+            });
+          }
+        } catch (neighborhoodError) {
+          console.warn('Error loading neighborhood names for chefs:', neighborhoodError);
+        }
+      }
+
+      setChefs(chefsData);
       setError(null);
 
       // Parse Link header for navigation
@@ -297,6 +330,29 @@ const App = () => {
       }
       // Obtener información del chef
       const chefData = await apiService.getChefById(chefResource);
+      
+      // Si el chef tiene neighborhood URI pero no neighborhoodName, obtener el nombre
+      if (chefData.neighborhood && !chefData.neighborhoodName) {
+        try {
+          const neighborhoods = await apiService.getNeighborhoods();
+          // getNeighborhoods devuelve directamente el array de neighborhoods
+          if (Array.isArray(neighborhoods)) {
+            const neighborhoodId = getNeighborhoodIdFromEntity(chefData.neighborhood);
+            if (neighborhoodId !== null && neighborhoodId !== undefined) {
+              const neighborhood = neighborhoods.find(n => {
+                const nId = getNeighborhoodIdFromEntity(n);
+                return nId !== null && nId !== undefined && String(nId) === String(neighborhoodId);
+              });
+              if (neighborhood && neighborhood.name) {
+                chefData.neighborhoodName = neighborhood.name;
+              }
+            }
+          }
+        } catch (neighborhoodError) {
+          console.warn('Error loading neighborhood name:', neighborhoodError);
+        }
+      }
+      
       setSelectedChef(chefData);
 
       // Obtener platos disponibles del chef (solo los publicados y con stock)
@@ -421,9 +477,13 @@ const App = () => {
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       setCurrentPage(1);
+      // Guardar última vista visitada
+      localStorage.setItem('lastMainView', 'chefs');
     } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
       setCurrentView('dishes');
       setCurrentPage(1);
+      // Guardar última vista visitada
+      localStorage.setItem('lastMainView', 'dishes');
     } else if (hash === '#/login') {
       setCurrentView('login');
     } else if (hash === '#/signup') {
@@ -1194,7 +1254,11 @@ const App = () => {
           <a
             className="navbar-brand"
             href="#/"
-            onClick={(e) => { e.preventDefault(); window.location.hash = '#/'; }}
+            onClick={(e) => { 
+              e.preventDefault(); 
+              const lastView = localStorage.getItem('lastMainView') || 'dishes';
+              window.location.hash = lastView === 'chefs' ? '#/chefs' : '#/dishes';
+            }}
             style={{ color: 'white', fontFamily: 'var(--font-family-display)' }}
           >
             <strong>LUNCHBOX</strong>
