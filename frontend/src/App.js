@@ -243,7 +243,7 @@ const App = () => {
       console.log('fetchChefs - Respuesta recibida:', response.data);
 
       let chefsData = response.data || [];
-      
+
       // Si hay chefs sin neighborhoodName, cargar los nombres de los barrios
       const chefsNeedingNeighborhood = chefsData.filter(chef => chef.neighborhood && !chef.neighborhoodName);
       if (chefsNeedingNeighborhood.length > 0) {
@@ -330,7 +330,7 @@ const App = () => {
       }
       // Obtener información del chef
       const chefData = await apiService.getChefById(chefResource);
-      
+
       // Si el chef tiene neighborhood URI pero no neighborhoodName, obtener el nombre
       if (chefData.neighborhood && !chefData.neighborhoodName) {
         try {
@@ -352,7 +352,7 @@ const App = () => {
           console.warn('Error loading neighborhood name:', neighborhoodError);
         }
       }
-      
+
       setSelectedChef(chefData);
 
       // Obtener platos disponibles del chef (solo los publicados y con stock)
@@ -405,7 +405,7 @@ const App = () => {
       const dishKey = getDishComparisonRef(dishData);
       const allMenuDishes = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])];
       const menuDish = allMenuDishes.find(d => getDishComparisonRef(d) === dishKey);
-      
+
       // Si el plato está en el menú, usar el stock actualizado del menú
       if (menuDish && menuDish.stock !== undefined) {
         dishData.stock = menuDish.stock;
@@ -419,9 +419,9 @@ const App = () => {
           dishData.chef =
             typeof dishData.chef === 'object'
               ? {
-                  ...dishData.chef,
-                  ...chefData
-                }
+                ...dishData.chef,
+                ...chefData
+              }
               : chefData;
         } catch (chefErr) {
           console.error('Error fetching chef details:', chefErr);
@@ -804,7 +804,7 @@ const App = () => {
           const currentDishInMenu = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])]
             .find(d => getDishComparisonRef(d) === dishRef);
           const availableStock = currentDishInMenu ? currentDishInMenu.stock : item.dish.stock;
-          
+
           if (quantity > availableStock) {
             showToast(t('cart.stockExceeded', {
               dishName: item.dish.name,
@@ -927,14 +927,14 @@ const App = () => {
         // Obtener información actualizada del plato desde el backend
         const dishRef = getDishComparisonRef(item.dish);
         const currentDish = await apiService.getDishById(dishRef);
-        
+
         if (!currentDish) {
           showToast(t('errors.loadDishInfo', { message: 'Dish not found' }), 'error');
           setShowCheckoutModal(false);
           setCheckoutChefRef(null);
           return;
         }
-        
+
         // Verificar que el stock sigue siendo suficiente
         if (currentDish.stock < item.quantity) {
           showToast(
@@ -1000,7 +1000,7 @@ const App = () => {
         error?.response?.data?.message ||
         error?.message ||
         t('errors.createOrder');
-      
+
       // Si el mensaje ya viene formateado del backend (más humano), usarlo directamente
       // Si no, intentar formatearlo de manera más amigable
       if (errorMessage && !errorMessage.includes('Error:')) {
@@ -1070,11 +1070,27 @@ const App = () => {
 
   const handleSignup = async (userData) => {
     try {
+      // CRITICAL FIX: Limpiar COMPLETAMENTE el estado ANTES del auto-login
+      // para evitar que persista la sesión del Usuario A al registrar Usuario B
+      console.log('🔄 Limpiando estado antes del auto-login...');
+
+      // Limpiar estado de React inmediatamente
+      setUser(null);
+      setCart([]);
+      setSelectedChef(null);
+      setSelectedDish(null);
+      setChefMenu({ entrada: [], principal: [], postre: [] });
+
+      // Asegurar que authService esté completamente limpio
+      authService.clearAuth();
+
       // Si tenemos email y password, hacer login automático usando Basic Auth
       if (userData.email && userData.password) {
+        console.log('🔑 Iniciando auto-login para:', userData.email);
         const loginResult = await authService.login(userData.email, userData.password);
-        
+
         if (loginResult.success) {
+          console.log('✅ Auto-login exitoso');
           // Login exitoso, obtener usuario completo
           try {
             const fullUser = await apiService.getCurrentUser();
@@ -1084,12 +1100,13 @@ const App = () => {
               authService.getAccessToken(),
               authService.getRefreshToken()
             );
+            console.log('✅ Usuario actualizado:', fullUser.email);
           } catch (err) {
             console.warn('Unable to fetch current user after signup/login:', err);
             // Usar los datos del login si no podemos obtener el usuario completo
             setUser(loginResult.user);
           }
-          
+
           // Redirigir a la página principal
           window.location.hash = '#/';
           return;
@@ -1254,8 +1271,8 @@ const App = () => {
           <a
             className="navbar-brand"
             href="#/"
-            onClick={(e) => { 
-              e.preventDefault(); 
+            onClick={(e) => {
+              e.preventDefault();
               const lastView = localStorage.getItem('lastMainView') || 'dishes';
               window.location.hash = lastView === 'chefs' ? '#/chefs' : '#/dishes';
             }}
@@ -1337,11 +1354,11 @@ const App = () => {
               {t('notFound.title')}
             </h2>
             <p style={{ fontSize: '1.2rem', marginBottom: '2rem', color: '#666', maxWidth: '600px' }}>
-              {notFoundResource === 'dish' 
+              {notFoundResource === 'dish'
                 ? t('notFound.dishMessage')
                 : notFoundResource === 'chef'
-                ? t('notFound.chefMessage')
-                : t('notFound.message')}
+                  ? t('notFound.chefMessage')
+                  : t('notFound.message')}
             </p>
             <button
               onClick={() => {

@@ -16,7 +16,7 @@ class AuthService {
       const storedUser = localStorage.getItem('user');
       const storedAccessToken = localStorage.getItem('accessToken');
       const storedRefreshToken = localStorage.getItem('refreshToken');
-      
+
       if (storedUser) {
         this.user = JSON.parse(storedUser);
       }
@@ -41,14 +41,14 @@ class AuthService {
     try {
       const { apiService } = await import('./apiService');
       const userData = await apiService.getCurrentUser();
-      
+
       const updatedUser = {
         self: userData.self,
         name: userData.firstName,
         email: userData.email,
         isChef: userData.chef || userData.isChef || false
       };
-      
+
       this.user = updatedUser;
       this.saveToStorage();
       return true;
@@ -123,30 +123,30 @@ class AuthService {
         console.warn('Token no tiene el formato JWT correcto');
         return null;
       }
-      
+
       const base64Url = parts[1];
       if (!base64Url) {
         return null;
       }
-      
+
       // Decodificar base64url
       let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
       // Agregar padding si es necesario
       while (base64.length % 4) {
         base64 += '=';
       }
-      
+
       const jsonPayload = decodeURIComponent(
         atob(base64)
           .split('')
-          .map(function(c) {
+          .map(function (c) {
             return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
           })
           .join('')
       );
-      
+
       const decoded = JSON.parse(jsonPayload);
-      
+
       // El backend usa "userId" en los claims del JWT
       return decoded.userId || null;
     } catch (error) {
@@ -166,12 +166,22 @@ class AuthService {
   // Login con credenciales usando Basic Auth
   async login(email, password) {
     try {
+      console.log('🔐 Iniciando login para:', email);
+
       // Limpiar cualquier sesión anterior antes de hacer login
       this.clearAuth();
-      
+
+      // Verificar que el estado esté limpio antes de continuar
+      if (this.user || this.accessToken) {
+        console.error('⚠️ ADVERTENCIA: Estado no limpio después de clearAuth');
+        this.user = null;
+        this.accessToken = null;
+        this.refreshToken = null;
+      }
+
       // Crear credenciales Basic Auth
       const credentials = btoa(`${email}:${password}`);
-      
+
       // Hacer cualquier petición autenticada para obtener tokens
       const response = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
         method: 'GET',
@@ -188,7 +198,7 @@ class AuthService {
       const accessToken = response.headers.get('access-token');
       const refreshToken = response.headers.get('refresh-token');
       const userIdFromHeader = response.headers.get('x-user-id');
-      
+
       let userId = null;
       if (userIdFromHeader) {
         userId = parseInt(userIdFromHeader, 10);
@@ -344,7 +354,7 @@ class AuthService {
       // Si recibimos 401, intentar renovar el token
       if (response.status === 401 && this.refreshToken) {
         const refreshSuccess = await this.refreshTokens();
-        
+
         if (refreshSuccess && this.accessToken) {
           // Reintentar la petición con el nuevo token
           defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
