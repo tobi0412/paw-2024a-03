@@ -183,11 +183,15 @@ class AuthService {
       const credentials = btoa(`${email}:${password}`);
 
       // Hacer cualquier petición autenticada para obtener tokens
-      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
+      // Agregar timestamp para evitar caché del navegador
+      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1&_t=${Date.now()}`, {
         method: 'GET',
         headers: {
           'Authorization': `Basic ${credentials}`,
           'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
         }
       });
 
@@ -283,6 +287,9 @@ class AuthService {
         headers: {
           'Authorization': `Bearer ${this.refreshToken}`,
           'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
         }
       });
 
