@@ -35,6 +35,7 @@ public class ChefDaoJPA implements ChefDao {
         query.setParameter(9, rating);
         query.setParameter(10, ratingQty);
         query.executeUpdate();
+        em.flush(); // Ensure the chef record is persisted before returning
         return new Chef(user, neighborhood, address, fkImage, description,cash,  transfer, cbu, rating, ratingQty);
     }
 
