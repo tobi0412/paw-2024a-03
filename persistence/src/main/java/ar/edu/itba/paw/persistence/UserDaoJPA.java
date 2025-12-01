@@ -25,6 +25,7 @@ public class UserDaoJPA implements UserDao {
     public User register(String firstName, String lastName, String email, String password, String phone) {
         final User user = new User(SQLEscape.escapeSql(firstName), SQLEscape.escapeSql(lastName), SQLEscape.escapeSql(email), SQLEscape.escapeSql(phone), password, false);
         em.persist(user);
+        em.flush(); // Ensure the ID is generated before returning
         return user;
     }
 

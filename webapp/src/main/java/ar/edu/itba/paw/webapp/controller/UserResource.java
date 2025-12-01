@@ -225,7 +225,7 @@ public class UserResource {
 
         if (!password.equals(repeatPassword)) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Password and repeat password do not match")
+                    .entity("{\"error\": \"Password and repeat password do not match\"}")
                     .build();
         }
 
@@ -233,6 +233,11 @@ public class UserResource {
             // Create the user
             User newUser = userService.register(
                     firstName, lastName, email, password, phone);
+
+            // Validate that the user was created with a valid ID
+            if (newUser == null || newUser.getId() <= 0) {
+                throw new IllegalStateException("User registration failed - invalid user ID");
+            }
 
             // Create the URI for the created resource
             URI location = uriInfo.getAbsolutePathBuilder()
@@ -247,7 +252,7 @@ public class UserResource {
 
         } catch (Exception e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("Error creating user: " + e.getMessage())
+                    .entity("{\"error\": \"Error creating user: " + e.getMessage() + "\"}")
                     .build();
         }
     }
