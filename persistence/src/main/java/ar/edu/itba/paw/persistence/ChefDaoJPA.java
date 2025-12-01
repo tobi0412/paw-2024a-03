@@ -27,7 +27,11 @@ public class ChefDaoJPA implements ChefDao {
         query.setParameter(1, user.getId());
         query.setParameter(2, neighborhood.getId());
         query.setParameter(3, SQLEscape.escapeSql(address));
-        query.setParameter(4, fkImage);
+        if (fkImage == -1) {
+            query.setParameter(4, null);
+        } else {
+            query.setParameter(4, fkImage);
+        }
         query.setParameter(5, SQLEscape.escapeSql(description));
         query.setParameter(6, cash);
         query.setParameter(7, transfer);
