@@ -289,13 +289,11 @@ class AuthService {
           'Authorization': `Bearer ${this.refreshToken}`,
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Pragma': 'no-cache',
-          'Expires': '0'
         }
       });
 
       if (!response.ok) {
-        throw new Error('No se pudo renovar el token');
+        throw new Error('Error al renovar tokens');
       }
 
       const newAccessToken = response.headers.get('access-token');

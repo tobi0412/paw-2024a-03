@@ -52,14 +52,14 @@ const BecomeChef = ({ user, onBack }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
-    
+
     if (type === 'file') {
       const file = files[0] || null;
       setFormData(prev => ({
         ...prev,
         [name]: file
       }));
-      
+
       // Crear preview de la imagen
       if (file) {
         const reader = new FileReader();
@@ -93,14 +93,15 @@ const BecomeChef = ({ user, onBack }) => {
 
     if (!formData.address.trim()) {
       errors.address = 'La dirección es requerida';
-    } else if (formData.address.trim().length < 10) {
-      errors.address = 'La dirección debe tener al menos 10 caracteres';
+    }
+
+    // Validación de imagen obligatoria
+    if (!formData.image) {
+      errors.image = 'La imagen de perfil es obligatoria';
     }
 
     if (!formData.description.trim()) {
       errors.description = 'La descripción es requerida';
-    } else if (formData.description.trim().length < 20) {
-      errors.description = 'La descripción debe tener al menos 20 caracteres';
     }
 
     if (!formData.cash && !formData.transfer) {
@@ -119,7 +120,7 @@ const BecomeChef = ({ user, onBack }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -130,16 +131,16 @@ const BecomeChef = ({ user, onBack }) => {
     try {
       const userRef = user?.self || user;
       const result = await apiService.registerChef(userRef, formData);
-      
+
       if (result) {
         // Mostrar mensaje de éxito
         setSuccess(true);
-        
+
         // Actualizar el estado del usuario para reflejar que ahora es chef
         if (window.updateUserState) {
           window.updateUserState({ ...user, isChef: true });
         }
-        
+
         // Redirigir al inicio después de 2 segundos
         setTimeout(() => {
           window.location.hash = '#/';
@@ -185,8 +186,8 @@ const BecomeChef = ({ user, onBack }) => {
 
         <form onSubmit={handleSubmit} className="become-chef-form">
           {error && (
-            <div className="error-message" style={{ 
-              color: 'var(--color-danger)', 
+            <div className="error-message" style={{
+              color: 'var(--color-danger)',
               marginBottom: 'var(--space-5)',
               padding: 'var(--space-3) var(--space-4)',
               background: 'rgba(220, 53, 69, 0.1)',
@@ -245,7 +246,7 @@ const BecomeChef = ({ user, onBack }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="image">Foto de perfil (opcional)</label>
+            <label htmlFor="image">Foto de perfil *</label>
             <input
               type="file"
               id="image"
@@ -253,10 +254,15 @@ const BecomeChef = ({ user, onBack }) => {
               onChange={handleChange}
               accept="image/*"
               disabled={isLoading}
+              className={validationErrors.image ? 'error' : ''}
+              required
             />
             <small style={{ color: '#666', fontSize: '0.85rem' }}>
               Formatos aceptados: JPG, PNG. Tamaño máximo: 5MB
             </small>
+            {validationErrors.image && (
+              <span className="field-error">{validationErrors.image}</span>
+            )}
             {imagePreview && (
               <div className="image-preview-container">
                 <div className="image-preview-wrapper">
