@@ -503,7 +503,7 @@
       "sales": "Mis ventas"
     },
     "dishes": {
-      "edit":"Editar plato",
+      "edit": "Editar plato",
       "title": "Mis platos",
       "create": "Crear plato",
       "update": "Actualizar stock",
@@ -519,7 +519,7 @@
       "saving": "Guardando...",
       "filterHint": "Filtra por nombre o descripción",
       "myDishes": "Mis platos",
-      "updateDish":"Actualizar plato",
+      "updateDish": "Actualizar plato",
       "metrics": {
         "totalDishes": "Platos totales",
         "active": "Activos",
@@ -677,7 +677,9 @@
     "loadDishInfo": "Error al cargar la información del plato: {{message}}",
     "identifyChef": "Error: No se pudo identificar el chef de los platos",
     "createOrder": "No se pudo realizar el pedido. Por favor, intenta nuevamente.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "authenticationFailed": "Autenticación fallida. Por favor, intenta nuevamente.",
+    "userInfoFailed": "Error al cargar la información del usuario. Por favor, intenta nuevamente."
   },
   "alerts": {
     "loginRequired": "Debes iniciar sesión para realizar un pedido",

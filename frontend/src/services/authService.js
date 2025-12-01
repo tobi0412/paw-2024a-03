@@ -1,4 +1,5 @@
 import { getUserIdFromUri } from '../utils/resourceHelpers';
+import i18n from '../i18n/config';
 
 class AuthService {
   constructor() {
@@ -211,7 +212,7 @@ class AuthService {
       }
 
       if (!userId) {
-        throw new Error('No se pudo determinar el usuario autenticado');
+        throw new Error(i18n.t('errors.authenticationFailed'));
       }
 
       const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
@@ -223,7 +224,7 @@ class AuthService {
       });
 
       if (!userResponse.ok) {
-        throw new Error('Error al obtener información del usuario');
+        throw new Error(i18n.t('errors.userInfoFailed'));
       }
 
       const userData = await userResponse.json();

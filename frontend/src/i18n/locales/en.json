@@ -673,7 +673,9 @@
     "loadDishInfo": "Error loading dish information: {{message}}",
     "identifyChef": "Error: Could not identify the chef of the dishes",
     "createOrder": "Could not process the order. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "authenticationFailed": "Authentication failed. Please try again.",
+    "userInfoFailed": "Failed to load user information. Please try again."
   },
   "alerts": {
     "loginRequired": "You must log in to place an order",
