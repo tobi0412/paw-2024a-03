@@ -141,7 +141,7 @@ public class DishServiceImplTest {
         dishes.add(new Dish(NAME2, DESCRIPTION2, STOCK2, STATUS2, PRICE2, step, category, FK_IMAGE2,
                 chef, false));
 
-        Mockito.when(dishDao.queryBuilder(any(), any(), any(), anyInt(), anyInt(), anyInt(), anyInt(), anyInt()))
+        Mockito.when(dishDao.queryBuilder(any(), any(), any(), anyInt(), anyInt(), anyInt(), anyInt(), anyInt(), any()))
                 .thenReturn(dishes);
 
         // 2. Ejercita la class under test

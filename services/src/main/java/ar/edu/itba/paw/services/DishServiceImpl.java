@@ -58,14 +58,14 @@ public class DishServiceImpl implements DishService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order/*, int minRating*/){
-        return dishDao.queryBuilder(neighborhoods, categories, user, page, size, minPrice, maxPrice, order/*, minRating*/);
+    public List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order, String searchText/*, int minRating*/){
+        return dishDao.queryBuilder(neighborhoods, categories, user, page, size, minPrice, maxPrice, order, searchText/*, minRating*/);
     }
 
     @Transactional (readOnly = true)
     @Override
-    public long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice/*, int minRating*/) {
-        return dishDao.getTotalCount(neighborhoods, categories, user, minPrice, maxPrice/*, minRating*/);
+    public long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice, String searchText/*, int minRating*/) {
+        return dishDao.getTotalCount(neighborhoods, categories, user, minPrice, maxPrice, searchText/*, minRating*/);
     }
     @Transactional (readOnly = false)
     @Override
@@ -96,7 +96,7 @@ public class DishServiceImpl implements DishService {
                 .addArgument(max)
                 .addArgument(order)
                 .log();
-        return dishDao.queryBuilder(neighborhoods,categories,user,page,16,min,max,order/*, minRating*/);
+        return dishDao.queryBuilder(neighborhoods,categories,user,page,16,min,max,order,null/*, minRating*/);
 //        Category[] categories = null;
 //        if(icategories != null) {
 //            categories= new Category[icategories.length];
@@ -245,7 +245,7 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = true)
     @Override
     public boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user,int min,int max,int order/*, int minRating*/){
-        return dishDao.nextPage(neighborhood,category,user,currentPage,size,min,max,order/*, minRating*/);
+        return dishDao.nextPage(neighborhood,category,user,currentPage,size,min,max,order,null/*, minRating*/);
     }
 
     @Transactional (readOnly = true)

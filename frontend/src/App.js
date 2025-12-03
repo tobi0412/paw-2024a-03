@@ -175,17 +175,8 @@ const App = () => {
         url: url
       });
 
-      // El backend ya filtra los platos sin stock, no necesitamos filtrar aquí
+      // El backend ya filtra los platos sin stock y ahora también soporta búsqueda
       let dishesData = Array.isArray(response.data) ? response.data : [];
-
-      // Aplicar filtro de búsqueda por texto (nombre) en el frontend como respaldo
-      // (en caso de que el backend no lo soporte aún)
-      if (appliedFilters.searchText && appliedFilters.searchText.trim()) {
-        const searchLower = appliedFilters.searchText.toLowerCase().trim();
-        dishesData = dishesData.filter(dish =>
-          dish.name && dish.name.toLowerCase().includes(searchLower)
-        );
-      }
 
       setDishes(dishesData);
       setError(null);
@@ -206,6 +197,7 @@ const App = () => {
       let calculatedTotalPages = 1;
       let calculatedTotalCount = 0;
 
+      // Usar la paginación del backend (ahora soporta búsqueda)
       if (parsedLinks.last) {
         const lastUrl = new URL(parsedLinks.last);
         const lastPage = parseInt(lastUrl.searchParams.get('page') || '1');

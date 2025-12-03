@@ -66,6 +66,7 @@ public class DishResource {
             @QueryParam(value = "minPrice") @DefaultValue("0") String minPrice,
             @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice,
             @QueryParam(value = "chefId") Integer chefId,
+            @QueryParam(value = "search") String searchText,
             @Context Request request
     ) {
         // Validate pagination parameters
@@ -121,13 +122,16 @@ public class DishResource {
             filterUser = filterChef;
         }
 
+        // Normalizar searchText (null o vacío se trata como null)
+        String normalizedSearchText = (searchText != null && !searchText.trim().isEmpty()) ? searchText.trim() : null;
+
         // Get dishes with pagination
-        List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, filterUser, page, size, minPriceValue, maxPriceValue, orderBy);
+        List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, filterUser, page, size, minPriceValue, maxPriceValue, orderBy, normalizedSearchText);
 
         // Cache condicional: generar ETag basado en los platos
         String etagValue = CacheUtils.buildEtagForList(listDishes,
                 (d1, d2) -> Integer.compare(d1.getId(), d2.getId()),
-                "dishes-page" + page);
+                "dishes-page" + page + "-search-" + (normalizedSearchText != null ? normalizedSearchText : "none"));
         EntityTag etag = new EntityTag(etagValue);
 
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
@@ -142,7 +146,7 @@ public class DishResource {
         List<DishDto> dishes = listDishes.stream().map(l -> DishDto.fromDish(uriInfo, l)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
-        long totalElements = dishService.getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue);
+        long totalElements = dishService.getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue, normalizedSearchText);
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
 
         // Build pagination links

@@ -153,7 +153,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {/* Buscador por texto - Ocupa todo el ancho */}
           <div className="filter-group filter-group-full">
             <label className="filter-label">
-              <Type size={16} className="filter-icon" />
+              <Search size={16} className="filter-icon" />
               {t('dishes.filters.searchByName')}
             </label>
             <input
