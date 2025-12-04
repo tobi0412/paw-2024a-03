@@ -39,6 +39,22 @@
   z-index: 1;
 }
 
+.own-dish-badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+  z-index: 2;
+}
+
 .dish-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);

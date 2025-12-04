@@ -160,6 +160,7 @@
     "edit": "Edit dish",
     "updateDish": "Update dish",
     "title": "Available Dishes",
+    "ownDish": "Your dish",
     "filters": {
       "title": "Filters",
       "show": "Show Filters",

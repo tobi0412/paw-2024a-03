@@ -143,6 +143,7 @@
   },
   "dishes": {
     "title": "Platos Disponibles",
+    "ownDish": "Plato propio",
     "filters": {
       "title": "Filtros",
       "show": "Mostrar Filtros",
