@@ -5,7 +5,6 @@ const ChefImage = ({ chef, className = '', style = {} }) => {
   const [imageError, setImageError] = useState(false);
 
   const handleImageError = (e) => {
-    console.log('Error loading chef image:', e.target.src);
     setImageError(true);
   };
 
@@ -20,14 +19,6 @@ const ChefImage = ({ chef, className = '', style = {} }) => {
     backgroundColor: '#f8f9fa',
     ...style
   };
-
-  // Debug info
-  console.log('ChefImage render:', {
-    chefId: resolveChefId(chef),
-    chefName: `${chef.firstName} ${chef.lastName}`,
-    image: chef.image,
-    imageError
-  });
 
   return (
     <>

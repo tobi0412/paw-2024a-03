@@ -131,8 +131,7 @@ const App = () => {
     try {
       setLoading(true);
 
-      console.log('fetchDishes - Página:', page, 'Filtros aplicados:', appliedFilters);
-
+      
       // Construir URL con parámetros de filtrado
       let url = `/dishes?page=${page}&size=${pageSize}`;
 
@@ -167,8 +166,6 @@ const App = () => {
       if (appliedFilters.orderBy && appliedFilters.orderBy !== 0) {
         url += `&orderBy=${appliedFilters.orderBy}`;
       }
-
-      console.log('fetchDishes - URL construida:', url);
 
       const response = await apiService.request({
         method: 'GET',
@@ -230,10 +227,7 @@ const App = () => {
   const fetchChefs = async (page = 1, appliedFilters = chefFilters) => {
     try {
       setLoading(true);
-      console.log('fetchChefs - Página:', page, 'Filtros aplicados:', appliedFilters);
       const response = await apiService.getFilteredChefs(page, pageSize, appliedFilters);
-      console.log('fetchChefs - Respuesta recibida:', response.data);
-
       let chefsData = response.data || [];
 
       // Si hay chefs sin neighborhoodName, cargar los nombres de los barrios
@@ -389,10 +383,6 @@ const App = () => {
         throw new Error('Dish reference is missing');
       }
       const dishData = await apiService.getDishById(dishResource);
-      console.log('Plato obtenido del backend:', dishData);
-      console.log('dishData.chef:', dishData.chef);
-      console.log('Tipo de dishData.chef:', typeof dishData.chef);
-
       // Buscar el plato en el menú actualizado para usar el stock correcto
       const dishKey = getDishComparisonRef(dishData);
       const allMenuDishes = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])];
@@ -401,7 +391,6 @@ const App = () => {
       // Si el plato está en el menú, usar el stock actualizado del menú
       if (menuDish && menuDish.stock !== undefined) {
         dishData.stock = menuDish.stock;
-        console.log('Stock actualizado desde el menú:', menuDish.stock);
       }
 
       const chefRef = getChefRef(dishData.chef);
@@ -420,7 +409,6 @@ const App = () => {
         }
       }
 
-      console.log('Plato final antes de setSelectedDish:', dishData);
       setSelectedDish(dishData);
       setError(null);
     } catch (err) {
@@ -485,17 +473,11 @@ const App = () => {
     } else if (hash.startsWith('#/reset-password')) {
       setCurrentView('reset-password');
     } else if (hash === '#/become-chef') {
-      // Solo usuarios autenticados pueden acceder a become-chef
-      console.log('Intentando acceder a become-chef, usuario:', user);
-      // Verificar también desde el servicio de autenticación
       const currentUser = authService.getCurrentUser();
-      console.log('Usuario desde authService:', currentUser);
-
+      
       if (user || currentUser) {
-        console.log('Usuario autenticado, navegando a become-chef');
-        setCurrentView('become-chef');
+       setCurrentView('become-chef');
       } else {
-        console.log('Usuario no autenticado, redirigiendo a login');
         // Redirigir a login si no está autenticado
         window.location.hash = '#/login';
       }
@@ -604,14 +586,12 @@ const App = () => {
 
   // Manejador para cambios en los filtros de platos
   const handleFilterChange = (newFilters) => {
-    console.log('handleFilterChange - Nuevos filtros recibidos:', newFilters);
     setFilters(newFilters);
     setCurrentPage(1);
   };
 
   // Manejador para cambios en los filtros de chefs
   const handleChefFilterChange = (newFilters) => {
-    console.log('handleChefFilterChange - Nuevos filtros recibidos:', newFilters);
     setChefFilters(newFilters);
     setCurrentPage(1);
   };
@@ -1062,11 +1042,6 @@ const App = () => {
 
   const handleSignup = async (userData) => {
     try {
-      // CRITICAL FIX: Limpiar COMPLETAMENTE el estado ANTES del auto-login
-      // para evitar que persista la sesión del Usuario A al registrar Usuario B
-      console.log('🔄 Limpiando estado antes del auto-login...');
-
-      // Limpiar estado de React inmediatamente
       setUser(null);
       setCart([]);
       setSelectedChef(null);
@@ -1078,12 +1053,9 @@ const App = () => {
 
       // Si tenemos email y password, hacer login automático usando Basic Auth
       if (userData.email && userData.password) {
-        console.log('🔑 Iniciando auto-login para:', userData.email);
         const loginResult = await authService.login(userData.email, userData.password);
 
         if (loginResult.success) {
-          console.log('✅ Auto-login exitoso');
-          // Login exitoso, obtener usuario completo
           try {
             const fullUser = await apiService.getCurrentUser();
             setUser(fullUser);
@@ -1092,7 +1064,6 @@ const App = () => {
               authService.getAccessToken(),
               authService.getRefreshToken()
             );
-            console.log('✅ Usuario actualizado:', fullUser.email);
           } catch (err) {
             console.warn('Unable to fetch current user after signup/login:', err);
             // Usar los datos del login si no podemos obtener el usuario completo

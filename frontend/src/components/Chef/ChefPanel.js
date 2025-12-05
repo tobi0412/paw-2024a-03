@@ -420,19 +420,6 @@ const ChefPanel = ({ user, onBack }) => {
         const pageSize =
           parseInt(response.headers['x-page-size'] || '10', 10) || 10;
 
-        // Debug: verificar qué datos llegan
-        console.log('Sales data received:', {
-          statusParam,
-          dataLength: data.length,
-          firstSale: data[0]
-            ? {
-              order: getSaleOrderNumber(data[0]),
-              status: data[0].status,
-              statusType: typeof data[0].status,
-              normalizedStatus: data[0] ? getOrderStatus(data[0].status) : null
-            }
-            : null
-        });
 
         setSales(data);
         setSalesPagination({
@@ -553,12 +540,6 @@ const ChefPanel = ({ user, onBack }) => {
       })
       .filter(({ dishUri }) => dishUri && !dishNames[dishUri] && !dishFetchTracker.current[dishUri]);
 
-    console.log('Fetching dish names:', {
-      totalSales: allSales.length,
-      totalDishRefs: dishRefs.length,
-      dishUrisToFetch: dishUrisToFetch.length,
-      dishUrisToFetch: dishUrisToFetch.map(({ dishUri }) => dishUri)
-    });
 
     dishUrisToFetch.forEach(({ dishRef, dishUri }) => {
       if (!dishUri) {
@@ -567,15 +548,12 @@ const ChefPanel = ({ user, onBack }) => {
       }
 
       dishFetchTracker.current[dishUri] = true;
-      console.log('ChefPanel - Fetching dish:', { dishRef, dishUri });
       apiService
         .getDishById(dishRef)
         .then((dish) => {
-          console.log('ChefPanel - Dish fetched successfully:', { dishUri, dishName: dish.name, dish });
           if (dish && dish.name) {
             setDishNames((prev) => {
               const updated = { ...prev, [dishUri]: dish.name };
-              console.log('ChefPanel - Updated dishNames:', updated);
               return updated;
             });
           } else {
@@ -1476,15 +1454,7 @@ const ChefPanel = ({ user, onBack }) => {
                           ? sale.items.map((item, index) => {
                             const dishUri = normalizeDishUri(getResourceUri(item.dish));
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
-                            if (!dishName && dishUri) {
-                              console.log('ChefPanel - Rendering item without name:', {
-                                dishUri,
-                                itemDish: item.dish,
-                                availableNames: Object.keys(dishNames),
-                                dishNamesValue: dishNames[dishUri],
-                                dishNamesObject: dishNames
-                              });
-                            }
+                            
                             // Si no hay nombre pero hay URI, mostrar "Cargando..." temporalmente
                             if (!dishName && dishUri && dishFetchTracker.current[dishUri]) {
                               // El plato se está cargando
@@ -1522,16 +1492,6 @@ const ChefPanel = ({ user, onBack }) => {
                       <div className="actions-column sales-actions">
                         {(() => {
                           const orderStatus = getOrderStatus(sale.status);
-                          // Debug para ver qué está pasando
-                          if (salesStatus === 1) { // Solo cuando estamos en "Por confirmar"
-                            console.log('Order action check:', {
-                              saleId: orderNumber,
-                              rawStatus: sale.status,
-                              normalizedStatus: orderStatus,
-                              isPendingConfirmation: orderStatus === 'PENDING_CONFIRMATION',
-                              salesStatusFilter: salesStatus
-                            });
-                          }
                           return (
                             <>
                               {/* Mostrar botones de aceptar/rechazar si:

@@ -167,7 +167,6 @@ class AuthService {
   // Login con credenciales usando Basic Auth
   async login(email, password) {
     try {
-      console.log('🔐 Iniciando login para:', email);
 
       // Limpiar cualquier sesión anterior antes de hacer login
       this.clearAuth();

@@ -128,7 +128,6 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
 
   // Solo usar caché en memoria si no hay ETag (primera vez o después de mucho tiempo)
   if (shouldUseMemoryCache) {
-    console.log(`[Cache] Usando datos cacheados en memoria para ${cacheKey} (sin ETag)`);
     return cacheEntry.data;
   }
 
@@ -138,16 +137,13 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
     config.headers = {
       'If-None-Match': cacheEntry.etag
     };
-    console.log(`[Cache] Validando con servidor usando ETag para ${cacheKey}: ${cacheEntry.etag}`);
   }
 
   try {
-    console.log(`[Cache] Haciendo petición HTTP para ${cacheKey}${hasEtag ? ' con If-None-Match' : ''}`);
     const response = await fetchFunction(config);
 
     // Si el servidor responde 304 Not Modified, usar datos del caché
     if (response.status === 304) {
-      console.log(`[Cache] ✓ Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
       // Actualizar timestamp del caché ya que el servidor confirmó que sigue siendo válido
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
@@ -164,22 +160,16 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
       ttl: cacheEntry.ttl
     };
 
-    if (etag) {
-      console.log(`[Cache] Nuevo ETag guardado para ${cacheKey}: ${etag}`);
-    }
-
     return response.data;
   } catch (error) {
     // Axios puede lanzar error para 304, pero también puede ser otro error
     if (error.response && error.response.status === 304) {
-      console.log(`[Cache] ✓ Servidor respondió 304 Not Modified para ${cacheKey} (en catch), usando caché local`);
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
     }
 
     // Si hay error pero tenemos datos en caché válidos, devolverlos como fallback
     if (cacheEntry.data && isCacheValid(cacheEntry)) {
-      console.log(`[Cache] Error al obtener datos frescos para ${cacheKey}, usando caché local como fallback`);
       return cacheEntry.data;
     }
     throw error;
@@ -286,7 +276,6 @@ export const apiService = {
   },
 
   async getFilteredChefs(page = 1, size = 10, filters = {}) {
-    console.log('getFilteredChefs - Parámetros recibidos:', { page, size, filters });
 
     const params = new URLSearchParams();
     params.append('page', page);
@@ -295,7 +284,6 @@ export const apiService = {
     // Agregar filtro de búsqueda por texto
     if (filters.searchText && filters.searchText.trim()) {
       params.append('search', filters.searchText.trim());
-      console.log('getFilteredChefs - Agregando búsqueda:', filters.searchText.trim());
     }
 
     // Agregar filtros de barrios usando 'neighborhoods' como en el backend
@@ -307,14 +295,11 @@ export const apiService = {
       resolvedNeighborhoods.forEach((id) => {
         params.append('neighborhoods', id);
       });
-      console.log('getFilteredChefs - Agregando barrios:', resolvedNeighborhoods);
     }
 
     const finalUrl = `/chefs/?${params.toString()}`;
-    console.log('getFilteredChefs - URL final construida:', finalUrl);
 
     const response = await apiClient.get(finalUrl);
-    console.log('getFilteredChefs - Respuesta del servidor:', response.data);
     return response;
   },
 
@@ -399,8 +384,7 @@ export const apiService = {
     cache.categories.etag = null;
     cache.neighborhoods.data = null;
     cache.neighborhoods.timestamp = null;
-    cache.neighborhoods.etag = null;
-    console.log('[Cache] Caché de datos estáticos limpiado');
+    cache.neighborhoods.etag = null
   },
 
   // Métodos de autenticación

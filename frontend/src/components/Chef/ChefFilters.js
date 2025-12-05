@@ -42,8 +42,6 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
             searchText: searchText.trim(),
             neighborhoods: selectedNeighborhoods
         };
-
-        console.log('ChefFilters - Aplicando filtros:', filters);
         onFilterChange(filters);
     };
 

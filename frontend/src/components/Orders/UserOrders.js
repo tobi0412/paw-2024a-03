@@ -177,13 +177,7 @@ const UserOrders = ({ user }) => {
       })
       .filter(({ dishUri }) => dishUri && !dishNames[dishUri] && !dishFetchTracker.current[dishUri]);
 
-    console.log('UserOrders - Fetching dish names:', {
-      totalOrders: orders.length,
-      totalDishRefs: dishRefs.length,
-      dishUrisToFetch: dishUrisToFetch.length,
-      dishUris: dishUrisToFetch.map(({ dishUri }) => dishUri)
-    });
-
+    
     dishUrisToFetch.forEach(({ dishRef, dishUri }) => {
       if (!dishUri) {
         console.warn('UserOrders - No dish URI available:', { dishRef });
@@ -191,15 +185,12 @@ const UserOrders = ({ user }) => {
       }
 
       dishFetchTracker.current[dishUri] = true;
-      console.log('UserOrders - Fetching dish:', { dishRef, dishUri });
       apiService
         .getDishById(dishRef)
         .then((dish) => {
-          console.log('UserOrders - Dish fetched successfully:', { dishUri, dishName: dish.name, dish });
           if (dish && dish.name) {
             setDishNames((prev) => {
               const updated = { ...prev, [dishUri]: dish.name };
-              console.log('UserOrders - Updated dishNames:', updated);
               return updated;
             });
           } else {
@@ -229,11 +220,7 @@ const UserOrders = ({ user }) => {
     setError(null);
     try {
       const response = await apiService.getUserOrders(userRef, page, 10);
-      console.log('Orders response full:', response);
-      console.log('Orders response.data:', response.data);
-      console.log('Orders response.data type:', typeof response.data);
-      console.log('Orders response.data isArray:', Array.isArray(response.data));
-
+      
       // Intentar diferentes formas de obtener los datos
       let data = [];
       if (Array.isArray(response.data)) {
@@ -245,7 +232,6 @@ const UserOrders = ({ user }) => {
         data = Object.values(response.data);
       }
 
-      console.log('Orders data final:', data);
       setOrders(data);
 
       // Parse headers for pagination
@@ -538,14 +524,6 @@ const UserOrders = ({ user }) => {
                             const itemTotal = itemPrice * itemQuantity;
                             const dishUri = normalizeDishUri(getResourceUri(item.dish));
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
-                            if (!dishName && dishUri) {
-                              console.log('UserOrders - Rendering item without name:', {
-                                dishUri,
-                                itemDish: item.dish,
-                                availableNames: Object.keys(dishNames),
-                                dishNamesValue: dishNames[dishUri]
-                              });
-                            }
                             return (
                               <li key={index}>
                                 {dishName || `${t('common.dish')} #${resolveDishId(item.dish) || '—'}`} · {itemQuantity} {itemQuantity === 1 ? t('orders.portion') : t('orders.portions')} · {formatCurrency(itemTotal)}

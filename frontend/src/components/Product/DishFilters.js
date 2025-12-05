@@ -72,8 +72,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       maxPrice: maxPrice ? parseInt(maxPrice) : 0,
       orderBy: parseInt(orderBy)
     };
-
-    console.log('DishFilters - Aplicando filtros:', filters);
     onFilterChange(filters);
   };
 

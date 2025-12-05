@@ -38,20 +38,16 @@ const DishList = ({ dishes, onDishClick }) => {
   // Check if a dish belongs to the current user
   const isOwnDish = (dish) => {
     const currentUser = authService.getCurrentUser();
-    console.log('🔍 Checking dish ownership:', { dishName: dish.name, currentUser });
-
+    
     // Check if user is logged in and has a chef URI (meaning they are a chef)
     if (!currentUser || !currentUser.chef) {
-      console.log('❌ User is not logged in or not a chef');
       return false;
     }
 
     // Get the chef URI from the dish
     const dishChefUri = getResourceUri(dish.chef);
-    console.log('👨‍🍳 Dish chef URI:', dishChefUri);
-
+    
     if (!dishChefUri) {
-      console.log('❌ No chef URI in dish');
       return false;
     }
 
@@ -59,15 +55,12 @@ const DishList = ({ dishes, onDishClick }) => {
     // Note: currentUser.chef is just a boolean (true/false), not a URI!
     const userId = resolveUserId(currentUser);
     if (!userId) {
-      console.log('❌ Could not resolve user ID');
       return false;
     }
     const userChefUri = ensureChefUri(userId);
-    console.log('👨‍🍳 User chef URI:', userChefUri);
-
+    
     // Compare the URIs
     const isOwn = dishChefUri === userChefUri;
-    console.log('✅ Is own dish?', isOwn, '| Comparison:', { dishChefUri, userChefUri });
     return isOwn;
   };
 
