@@ -120,18 +120,18 @@ const isCacheValid = (cacheEntry) => {
 // Función auxiliar para obtener datos del caché o hacer la petición con ETags
 const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
   const cacheEntry = cache[cacheKey];
-  
+
   // Si hay un ETag guardado, siempre hacer la petición HTTP para validar con el servidor
   // Esto permite que el navegador use su caché HTTP y veamos respuestas 304 en Network
   const hasEtag = cacheEntry.etag && !forceRefresh;
   const shouldUseMemoryCache = !forceRefresh && isCacheValid(cacheEntry) && !hasEtag;
-  
+
   // Solo usar caché en memoria si no hay ETag (primera vez o después de mucho tiempo)
   if (shouldUseMemoryCache) {
     console.log(`[Cache] Usando datos cacheados en memoria para ${cacheKey} (sin ETag)`);
     return cacheEntry.data;
   }
-  
+
   // Preparar headers con ETag si existe
   const config = {};
   if (hasEtag) {
@@ -140,11 +140,11 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
     };
     console.log(`[Cache] Validando con servidor usando ETag para ${cacheKey}: ${cacheEntry.etag}`);
   }
-  
+
   try {
     console.log(`[Cache] Haciendo petición HTTP para ${cacheKey}${hasEtag ? ' con If-None-Match' : ''}`);
     const response = await fetchFunction(config);
-    
+
     // Si el servidor responde 304 Not Modified, usar datos del caché
     if (response.status === 304) {
       console.log(`[Cache] ✓ Servidor respondió 304 Not Modified para ${cacheKey}, usando caché local`);
@@ -152,10 +152,10 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
     }
-    
+
     // Extraer ETag de la respuesta (axios normaliza los headers a lowercase)
     const etag = response.headers['etag'] || response.headers['ETag'];
-    
+
     // Actualizar caché con nuevos datos y ETag
     cache[cacheKey] = {
       data: response.data,
@@ -163,11 +163,11 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
       etag: etag,
       ttl: cacheEntry.ttl
     };
-    
+
     if (etag) {
       console.log(`[Cache] Nuevo ETag guardado para ${cacheKey}: ${etag}`);
     }
-    
+
     return response.data;
   } catch (error) {
     // Axios puede lanzar error para 304, pero también puede ser otro error
@@ -176,7 +176,7 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
     }
-    
+
     // Si hay error pero tenemos datos en caché válidos, devolverlos como fallback
     if (cacheEntry.data && isCacheValid(cacheEntry)) {
       console.log(`[Cache] Error al obtener datos frescos para ${cacheKey}, usando caché local como fallback`);
@@ -354,7 +354,7 @@ export const apiService = {
       cache.neighborhoods.timestamp = null;
       cache.neighborhoods.etag = null;
     }
-    
+
     return getCachedData('neighborhoods', async (config = {}) => {
       // Configurar para que axios no trate 304 como error
       const axiosConfig = {
@@ -377,7 +377,7 @@ export const apiService = {
       cache.categories.timestamp = null;
       cache.categories.etag = null;
     }
-    
+
     return getCachedData('categories', async (config = {}) => {
       // Configurar para que axios no trate 304 como error
       const axiosConfig = {
@@ -560,7 +560,7 @@ export const apiService = {
   // Método para obtener pedidos del usuario
   async getUserOrders(userRef, page = 1, size = 10, noCache = false) {
     const userId = resolveUserId(userRef) || ensureUserId();
-    const url = `/users/${userId}/orders?page=${page}&size=${size}`;
+    const url = `/orders/${userId}?page=${page}&size=${size}`;
     const config = {
       headers: {
         'Accept': 'application/vnd.lunchbox.users.orders.v1+json',

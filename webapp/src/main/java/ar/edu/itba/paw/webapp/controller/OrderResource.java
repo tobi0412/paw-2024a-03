@@ -17,6 +17,7 @@ import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -38,7 +39,7 @@ import java.util.stream.Collectors;
 public class OrderResource {
 
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
-    
+
     private final OrderService orderService;
     private final UserService userService;
     private final OrderDetailsService orderDetailsService;
@@ -56,9 +57,10 @@ public class OrderResource {
     @GET
     @Path("/orders/{orderId}")
     @Produces(MediaType.APPLICATION_JSON)
+    @PreAuthorize("@accessValidator.orderBelongs(#orderId)")
     public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
         Order o = orderService.getOrderById(orderId).orElse(null);
-        if(o == null) {
+        if (o == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         o.setDetails(orderDetailsService.getOrderDetails(orderId));
@@ -66,7 +68,7 @@ public class OrderResource {
         // Cache condicional: generar ETag basado en la orden
         String etagValue = CacheUtils.buildEtagForObject(o, "order-" + orderId);
         EntityTag etag = new EntityTag(etagValue);
-        
+
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
@@ -76,35 +78,36 @@ public class OrderResource {
         }
 
         OrderDto orderDto = OrderDto.fromOrder(uriInfo, o);
-        
-        // Retornar la orden con headers de cache (privado porque requiere autenticación)
+
+        // Retornar la orden con headers de cache (privado porque requiere
+        // autenticación)
         return Response.ok(orderDto)
                 .tag(etag)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
                 .build();
     }
 
-
-   @POST
-   @Path("/orders/{orderId}")
-   @Consumes(CustomMediaType.APPLICATION_ORDERS_UPLOAD_PAYMENT)
-   @Produces(MediaType.APPLICATION_JSON)
-   public Response updatePayment(@PathParam("orderId") int orderId,@Valid @NotNull UploadPaymentForm uploadPaymentForm) throws IOException {
-       Order o = orderService.getOrderById(orderId).orElse(null);
-       if (o == null) {
-           return Response.status(Response.Status.NOT_FOUND).build();
-       }
-       // todo check email
-       orderService.uploadPaymentReceipt(orderId, uploadPaymentForm.getImage(),null, null);
-       return Response.noContent().build();
-   }
+    @POST
+    @Path("/orders/{orderId}")
+    @Consumes(CustomMediaType.APPLICATION_ORDERS_UPLOAD_PAYMENT)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updatePayment(@PathParam("orderId") int orderId,
+            @Valid @NotNull UploadPaymentForm uploadPaymentForm) throws IOException {
+        Order o = orderService.getOrderById(orderId).orElse(null);
+        if (o == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        // todo check email
+        orderService.uploadPaymentReceipt(orderId, uploadPaymentForm.getImage(), null, null);
+        return Response.noContent().build();
+    }
 
     @POST
     @Path("/orders/{orderId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response uploadPayment(@PathParam("orderId") int orderId,
-                                  @FormDataParam("image") final InputStream imageInputStream) throws IOException {
+            @FormDataParam("image") final InputStream imageInputStream) throws IOException {
         Logger.getLogger(OrderResource.class.getName()).info("uploadPayment called for orderId: " + orderId);
         Order o = orderService.getOrderById(orderId).orElse(null);
         if (o == null) {
@@ -118,15 +121,14 @@ public class OrderResource {
             }
         }
         // todo check email
-        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile,null, null);
-        
+        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile, null, null);
+
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
         uploaded.setDetails(orderDetailsService.getOrderDetails(orderId));
         return Response.ok(OrderDto.fromOrder(uriInfo, uploaded))
                 .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
                 .build();
     }
-
 
     @PATCH
     @Path("/orders/{orderId}")
@@ -164,7 +166,8 @@ public class OrderResource {
                     .build();
         }
 
-        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a PENDING_PAYMENT),
+        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a
+        // PENDING_PAYMENT),
         // verificar el método de pago para determinar el estado correcto
         if (order.getStatus() == OrderStatus.PENDING_CONFIRMATION && newStatus == OrderStatus.PENDING_PAYMENT) {
             // Si el método de pago es CASH, pasar directamente a PAYMENT_MADE
@@ -234,10 +237,75 @@ public class OrderResource {
                 .build();
     }
 
+    @GET
+    @Path("/orders/{userId}")
+    @Produces(CustomMediaType.APPLICATION_USERS_ORDERS)
+    @PreAuthorize("@accessValidator.userBelongs(#userId)")
+    public Response listByUser(@PathParam("userId") int userId,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("16") final int size,
+            @Context Request request) {
+        User user = SecurityUtils.getCurrentUser(userService);
+        if (user == null || user.getId() != userId) {
+            return Response.status(Response.Status.FORBIDDEN).entity("{\"error\": \"Access denied\"}")
+                    .build();
+        }
+        if (page < 1) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("Page number must be greater than 0")
+                    .build();
+        }
+        // Obtener órdenes con detalles cargados
+        List<Order> listOrders = orderService.getOrders(user, page, size);
+        // Cargar detalles para cada orden
+        for (Order order : listOrders) {
+            if (order.getDetails() == null) {
+                order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+            }
+        }
+
+        List<OrderDto> orders = listOrders.stream().map(o -> OrderDto.fromOrder(uriInfo, o))
+                .collect(Collectors.toList());
+
+        // Get total count for pagination metadata
+        long totalElements = orderService.getTotalOrdersCount(user);
+        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
+
+        // Build pagination links
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
+
+        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
+        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
+
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orders) {
+        })
+                .header("X-Total-Count", totalElements)
+                .header("X-Total-Pages", totalPages)
+                .header("X-Current-Page", page)
+                .header("X-Page-Size", size)
+                .link(firstPageUri, "first")
+                .link(lastPageUri, "last");
+
+        // Add previous page link if not on first page
+        if (page > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+            responseBuilder.link(prevPageUri, "prev");
+        }
+
+        // Add next page link if not on last page
+        if (page < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+            responseBuilder.link(nextPageUri, "next");
+        }
+
+        // No cachear órdenes para asegurar estado actualizado
+        responseBuilder.cacheControl(CacheControl.valueOf("no-cache, no-store, must-revalidate"));
+
+        return responseBuilder.build();
+    }
+
     public static class UpdateStatusRequest {
         public String status;
     }
 
 }
-
-
