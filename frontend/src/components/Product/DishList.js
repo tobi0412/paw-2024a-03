@@ -40,7 +40,8 @@ const DishList = ({ dishes, onDishClick }) => {
     const currentUser = authService.getCurrentUser();
     
     // Check if user is logged in and has a chef URI (meaning they are a chef)
-    if (!currentUser || !currentUser.chef) {
+    // Note: authService stores chef flag as `isChef`; some older code used `chef`.
+    if (!currentUser || !(currentUser.isChef || currentUser.chef)) {
       return false;
     }
 
