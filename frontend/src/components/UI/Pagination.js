@@ -49,17 +49,22 @@ const Pagination = ({
         ‹ Anterior
       </button>
       
-      {/* Números de página */}
-      <div className="pagination-numbers">
-        {getPageNumbers().map((pageNum) => (
-          <button
-            key={pageNum}
-            className={`pagination-btn page-number ${currentPage === pageNum ? 'active' : ''}`}
-            onClick={() => onGoToPage(pageNum)}
-          >
-            {pageNum}
-          </button>
-        ))}
+      {/* Números de página y información centrados */}
+      <div className="pagination-center">
+        <div className="pagination-numbers">
+          {getPageNumbers().map((pageNum) => (
+            <button
+              key={pageNum}
+              className={`pagination-btn page-number ${currentPage === pageNum ? 'active' : ''}`}
+              onClick={() => onGoToPage(pageNum)}
+            >
+              {pageNum}
+            </button>
+          ))}
+        </div>
+        <span className="pagination-info">
+          Página {currentPage} de {totalPages}
+        </span>
       </div>
       
       <button 
@@ -77,10 +82,6 @@ const Pagination = ({
       >
         Última »
       </button>
-      
-      <span className="pagination-info">
-        Página {currentPage} de {totalPages}
-      </span>
     </div>
   );
 };
