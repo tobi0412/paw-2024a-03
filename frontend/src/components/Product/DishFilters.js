@@ -26,7 +26,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
   const [loadingFilters, setLoadingFilters] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Cargar categorías y barrios desde el backend
   useEffect(() => {
     const loadFiltersData = async () => {
       try {
@@ -62,7 +61,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       : getResourceUri(neighborhood) || `neighborhood-${idx}`;
   };
 
-  // Aplicar filtros
   const handleApplyFilters = () => {
     const filters = {
       searchText: searchText.trim(),
@@ -75,7 +73,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     onFilterChange(filters);
   };
 
-  // Limpiar todos los filtros
   const handleClearFilters = () => {
     setSearchText('');
     setSelectedCategories([]);
@@ -94,7 +91,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     });
   };
 
-  // Toggle de categorías
   const handleCategoryToggle = (categoryId) => {
     setSelectedCategories(prev => {
       if (prev.includes(categoryId)) {
@@ -105,7 +101,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     });
   };
 
-  // Toggle de barrios
   const handleNeighborhoodToggle = (neighborhoodId) => {
     setSelectedNeighborhoods(prev => {
       if (prev.includes(neighborhoodId)) {
@@ -116,7 +111,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     });
   };
 
-  // Contar filtros activos
   const getActiveFiltersCount = () => {
     let count = 0;
     if (searchText.trim()) count++;
@@ -148,7 +142,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
 
       {showFilters && (
         <div className="filters-content">
-          {/* Buscador por texto - Ocupa todo el ancho */}
           <div className="filter-group filter-group-full">
             <label className="filter-label">
               <Search size={16} className="filter-icon" />
@@ -167,7 +160,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
             />
           </div>
 
-          {/* Ordenamiento */}
           <div className="filter-group">
             <label className="filter-label">
               <ArrowUpDown size={16} className="filter-icon" />
@@ -184,7 +176,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
             </select>
           </div>
 
-          {/* Filtros de precio */}
           <div className="filter-group">
             <label className="filter-label">
               <DollarSign size={16} className="filter-icon" />
@@ -231,7 +222,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
             </div>
           </div>
 
-          {/* Filtros por categorías */}
           <div className="filter-group">
             <label className="filter-label">
               <UtensilsCrossed size={16} className="filter-icon" />
@@ -261,7 +251,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
             )}
           </div>
 
-          {/* Filtros por barrios */}
           <div className="filter-group">
             <label className="filter-label">
               <MapPin size={16} className="filter-icon" />
@@ -291,7 +280,6 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
             )}
           </div>
 
-          {/* Botones de acción */}
           <div className="filter-actions">
             <button
               className="btn-apply-filters"

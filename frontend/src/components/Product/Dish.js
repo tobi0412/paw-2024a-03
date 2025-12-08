@@ -19,15 +19,12 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
   const handleAddToCart = async (_, qty) => {
     setIsAddingToCart(true);
     try {
-      // Si hay función para añadir y navegar al chef, usarla (ya incluye addToCart)
       if (onAddAndGoToChef) {
         onAddAndGoToChef(dish, qty);
       } else {
-        // Si no, solo añadir al carrito
         await onAddToCart(dish, qty);
       }
-      // Opcional: mostrar feedback de éxito
-      setQuantity(1); // Reset quantity after successful add
+      setQuantity(1);
     } catch (error) {
       console.error('Error adding to cart:', error);
     } finally {
@@ -57,7 +54,6 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
       }, 3000);
     } catch (err) {
       console.error('Error al copiar URL:', err);
-      // Fallback para navegadores que no soportan clipboard API
       const textArea = document.createElement('textarea');
       textArea.value = window.location.href;
       document.body.appendChild(textArea);
@@ -85,7 +81,6 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
     <div className="product-detail-container">
       <div className="product-detail-card">
         <div className="product-detail-content">
-          {/* Left section - Image */}
           <div className="product-detail-image">
             <ProductImage
               src={dish.image}
@@ -94,11 +89,9 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
             />
           </div>
 
-          {/* Right section - Details and ordering */}
           <div className="product-detail-info">
             <ProductInfo product={dish} />
 
-            {/* Chef Information */}
             {dish.chef && (
               <div className="product-chef-section">
                 <h3>{t('dishDetail.preparedBy')}</h3>
@@ -109,7 +102,6 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
               </div>
             )}
 
-            {/* Location */}
             {dish.neighborhoodName && (
               <LocationTag
                 location={dish.neighborhoodName}
@@ -117,10 +109,8 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
               />
             )}
 
-            {/* Stock Indicator */}
             <StockIndicator stock={dish.stock} />
 
-            {/* Order Section */}
             <div className="product-order-section">
               <h3>{t('dishDetail.selectQuantity')}</h3>
               <div className="product-order-controls">
@@ -141,7 +131,6 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
           </div>
         </div>
 
-        {/* Bottom action buttons */}
         <div className="product-action-buttons">
           <button
             className="product-action-btn"
@@ -164,7 +153,6 @@ const ProductDetailCard = ({ dish, onAddToCart, onGoHome, onShare, onSeeMoreDish
         </div>
       </div>
 
-      {/* Notificación de compartir */}
       {showShareNotification && (
         <div className="share-notification">
           <div className="share-notification-content">

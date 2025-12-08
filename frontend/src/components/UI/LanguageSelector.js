@@ -21,7 +21,6 @@ const LanguageSelector = () => {
     setIsOpen(false);
   };
 
-  // Cerrar el dropdown al hacer clic fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {

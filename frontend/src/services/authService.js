@@ -11,7 +11,6 @@ class AuthService {
     this.loadFromStorage();
   }
 
-  // Cargar datos desde localStorage
   loadFromStorage() {
     try {
       const storedUser = localStorage.getItem('user');
@@ -33,7 +32,6 @@ class AuthService {
     }
   }
 
-  // Actualizar información del usuario desde el servidor
   async updateUserInfo() {
     if (!this.accessToken || !this.user) {
       return false;
@@ -91,17 +89,13 @@ class AuthService {
     return !!(this.user && this.accessToken);
   }
 
-  // Obtener token de acceso
   getAccessToken() {
     return this.accessToken;
   }
 
-  // Obtener token de refresh
   getRefreshToken() {
     return this.refreshToken;
   }
-
-  // Obtener usuario actual
   getCurrentUser() {
     return this.user;
   }
@@ -114,11 +108,9 @@ class AuthService {
     return getUserIdFromUri(this.user?.self);
   }
 
-  // Decodificar JWT para obtener el userId
   getUserIdFromToken(token) {
     if (!token) return null;
     try {
-      // Verificar que el token tenga el formato correcto (3 partes separadas por puntos)
       const parts = token.split('.');
       if (parts.length !== 3) {
         console.warn('Token no tiene el formato JWT correcto');
@@ -130,9 +122,7 @@ class AuthService {
         return null;
       }
 
-      // Decodificar base64url
       let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      // Agregar padding si es necesario
       while (base64.length % 4) {
         base64 += '=';
       }
@@ -148,7 +138,6 @@ class AuthService {
 
       const decoded = JSON.parse(jsonPayload);
 
-      // El backend usa "userId" en los claims del JWT
       return decoded.userId || null;
     } catch (error) {
       console.error('Error decodificando token:', error);
@@ -156,7 +145,6 @@ class AuthService {
     }
   }
 
-  // Establecer datos de autenticación
   setAuthData(user, accessToken, refreshToken) {
     this.user = user;
     this.accessToken = accessToken;
@@ -164,14 +152,11 @@ class AuthService {
     this.saveToStorage();
   }
 
-  // Login con credenciales usando Basic Auth
   async login(email, password) {
     try {
 
-      // Limpiar cualquier sesión anterior antes de hacer login
       this.clearAuth();
 
-      // Verificar que el estado esté limpio antes de continuar
       if (this.user || this.accessToken) {
         console.error('⚠️ ADVERTENCIA: Estado no limpio después de clearAuth');
         this.user = null;
@@ -179,11 +164,8 @@ class AuthService {
         this.refreshToken = null;
       }
 
-      // Crear credenciales Basic Auth
       const credentials = btoa(`${email}:${password}`);
 
-      // Hacer cualquier petición autenticada para obtener tokens
-      // Agregar timestamp para evitar caché del navegador
       const response = await fetch(`${this.baseURL}/dishes?page=1&size=1&_t=${Date.now()}`, {
         method: 'GET',
         headers: {
@@ -242,10 +224,8 @@ class AuthService {
     }
   }
 
-  // Registro de usuario
   async signup(userData) {
     try {
-      // El backend espera multipart/form-data
       const formData = new FormData();
       formData.append('firstName', userData.firstName);
       formData.append('lastName', userData.lastName);
@@ -274,14 +254,12 @@ class AuthService {
     }
   }
 
-  // Renovar tokens usando refresh token
   async refreshTokens() {
     if (!this.refreshToken) {
       throw new Error('No hay refresh token disponible');
     }
 
     try {
-      // Usar cualquier endpoint autenticado para renovar tokens
       const response = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
         method: 'GET',
         headers: {
@@ -305,7 +283,6 @@ class AuthService {
         this.refreshToken = newRefreshToken;
       }
 
-      // Actualizar información del usuario si tenemos un nuevo access token
       if (newAccessToken && this.user?.self) {
         try {
           const userResponse = await fetch(this.user.self, {
@@ -339,7 +316,6 @@ class AuthService {
     }
   }
 
-  // Hacer petición autenticada con renovación automática de tokens
   async authenticatedRequest(url, options = {}) {
     const defaultOptions = {
       headers: {
@@ -348,7 +324,6 @@ class AuthService {
       }
     };
 
-    // Agregar token de acceso si está disponible
     if (this.accessToken) {
       defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
     }
@@ -356,16 +331,13 @@ class AuthService {
     try {
       const response = await fetch(url, { ...options, ...defaultOptions });
 
-      // Si recibimos 401, intentar renovar el token
       if (response.status === 401 && this.refreshToken) {
         const refreshSuccess = await this.refreshTokens();
 
         if (refreshSuccess && this.accessToken) {
-          // Reintentar la petición con el nuevo token
           defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
           return await fetch(url, { ...options, ...defaultOptions });
         } else {
-          // Si no se pudo renovar, redirigir al login
           this.clearAuth();
           window.location.hash = '#/login';
           throw new Error('Sesión expirada');
@@ -379,16 +351,12 @@ class AuthService {
     }
   }
 
-  // Logout
   logout() {
     this.clearAuth();
-    // En producción: redirigir a /paw-2024a-03/#/
-    // En desarrollo: redirigir a /#/
     const basePath = process.env.NODE_ENV === 'production' ? '/paw-2024a-03' : '';
     window.location.replace(window.location.origin + basePath + '/#/');
   }
 }
 
-// Crear instancia singleton
 const authService = new AuthService();
 export default authService;
