@@ -31,22 +31,16 @@ const formatDateTime = (dateValue) => {
   try {
     let date;
 
-    // Si es un array (formato LocalDateTime de Jackson: [año, mes, día, hora, minuto, segundo, nanosegundos])
     if (Array.isArray(dateValue)) {
       const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
-      // Los meses en LocalDateTime son 1-12, pero Date usa 0-11
       date = new Date(year, month - 1, day, hour, minute, second);
     }
-    // Si es un string ISO (2025-11-21T16:05:12 o 2025-11-21T16:05:12.084)
     else if (typeof dateValue === 'string') {
-      // Si no tiene 'T', agregarlo para formato ISO
       let isoString = dateValue;
       if (isoString.includes(' ') && !isoString.includes('T')) {
         isoString = isoString.replace(' ', 'T');
       }
-      // Si no tiene zona horaria, tratarlo como local (sin conversión UTC)
       if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
-        // Parsear como fecha local
         const parts = isoString.split(/[-T:.]/);
         if (parts.length >= 3) {
           const year = parseInt(parts[0], 10);
@@ -63,20 +57,16 @@ const formatDateTime = (dateValue) => {
         date = new Date(isoString);
       }
     }
-    // Si es un número (timestamp)
     else if (typeof dateValue === 'number') {
       date = new Date(dateValue);
     }
-    // Si ya es un objeto Date
     else if (dateValue instanceof Date) {
       date = dateValue;
     }
     else {
-      // Intentar parsear como string
       date = new Date(dateValue);
     }
 
-    // Validar que la fecha sea válida
     if (isNaN(date.getTime())) {
       return String(dateValue);
     }
@@ -95,7 +85,6 @@ const formatDateTime = (dateValue) => {
   }
 };
 
-// statusLabels now defined inside component using t()
 
 const statusBadgeClass = {
   PENDING_CONFIRMATION: 'warning',
@@ -144,7 +133,6 @@ const UserOrders = ({ user }) => {
     if (user && getResourceUri(user)) {
       fetchOrders();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, page]);
 
   useEffect(() => {
@@ -209,7 +197,6 @@ const UserOrders = ({ user }) => {
           delete dishFetchTracker.current[dishUri];
         });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders]);
 
   const fetchOrders = async () => {
@@ -221,20 +208,17 @@ const UserOrders = ({ user }) => {
     try {
       const response = await apiService.getUserOrders(userRef, page, 10);
       
-      // Intentar diferentes formas de obtener los datos
       let data = [];
       if (Array.isArray(response.data)) {
         data = response.data;
       } else if (response.data && Array.isArray(response.data.data)) {
         data = response.data.data;
       } else if (response.data && typeof response.data === 'object') {
-        // Si es un objeto, intentar convertir a array
         data = Object.values(response.data);
       }
 
       setOrders(data);
 
-      // Parse headers for pagination
       const totalPages = parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
       const totalCount = parseInt(response.headers['x-total-count'] || data.length || '0', 10) || 0;
 
@@ -262,7 +246,6 @@ const UserOrders = ({ user }) => {
     const file = event.target.files[0];
     if (file) {
       setSelectedFile(prev => ({ ...prev, [orderRef]: file }));
-      // Crear vista previa de la imagen
       const reader = new FileReader();
       reader.onload = (e) => {
         setImagePreview(prev => ({ ...prev, [orderRef]: e.target.result }));
@@ -283,7 +266,6 @@ const UserOrders = ({ user }) => {
     setUploadingReceipt(prev => ({ ...prev, [orderKey]: true }));
     try {
       await apiService.uploadPaymentReceipt(orderRef, file);
-      // Recargar los pedidos sin cache para obtener el estado actualizado
       await fetchOrdersWithoutCache();
       setSelectedFile(prev => {
         const updated = { ...prev };
@@ -317,7 +299,6 @@ const UserOrders = ({ user }) => {
       const data = Array.isArray(response.data) ? response.data : [];
       setOrders(data);
 
-      // Parse headers for pagination
       const totalPages = parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
       const totalCount = parseInt(response.headers['x-total-count'] || data.length || '0', 10) || 0;
 
@@ -342,7 +323,6 @@ const UserOrders = ({ user }) => {
 
   return (
     <>
-      {/* Notificación de subida de comprobante */}
       {uploadMessage.show && (
         <div className={`upload-notification ${uploadMessage.type}`}>
           <span>{uploadMessage.text}</span>
@@ -356,7 +336,6 @@ const UserOrders = ({ user }) => {
         </div>
       )}
 
-      {/* Modal para ver comprobante */}
       {viewingReceipt && (
         <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
           <div className="receipt-modal-content" onClick={(e) => e.stopPropagation()}>
@@ -377,7 +356,6 @@ const UserOrders = ({ user }) => {
         </div>
       )}
 
-      {/* Modal para dejar review */}
       {reviewModal.open && (
         <div className="review-modal-overlay" onClick={() => !submittingReview && setReviewModal({ open: false, orderUri: null, chefName: '' })}>
           <div className="review-modal-content" onClick={(e) => e.stopPropagation()}>
@@ -446,7 +424,6 @@ const UserOrders = ({ user }) => {
                       setReviewComment('');
                       setUploadMessage({ show: true, type: 'success', text: t('orders.reviewSuccess') });
                       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
-                      // Recargar los pedidos para actualizar el estado
                       await fetchOrdersWithoutCache();
                     } catch (err) {
                       console.error('Error submitting review:', err);
@@ -560,10 +537,8 @@ const UserOrders = ({ user }) => {
                         )}
                       </div>
 
-                      {/* Mostrar CBU y upload cuando el pedido está en PENDING_PAYMENT */}
                       {(() => {
                         try {
-                          // Normalizar el estado (puede venir como string o como objeto)
                           const orderStatus = typeof order.status === 'string'
                             ? order.status
                             : order.status?.name || String(order.status || '');
@@ -571,13 +546,11 @@ const UserOrders = ({ user }) => {
                           const isConfirmed = order.confirmed;
                           const hasCbu = chefData?.cbu;
 
-                          // Solo mostrar si está en PENDING_PAYMENT, confirmado y tiene CBU
                           if (!isPendingPayment || !isConfirmed || !hasCbu) {
                             return null;
                           }
 
                           const cbuValue = chefData?.cbu;
-                          // Verificar si hay comprobante: paymentImage debe existir y no ser null, y no contener "null" en la URL
                           const paymentImageStr = order.paymentImage ? String(order.paymentImage) : '';
                           const hasPaymentImage = paymentImageStr &&
                             paymentImageStr.trim() !== '' &&
@@ -586,13 +559,11 @@ const UserOrders = ({ user }) => {
 
                           return (
                             <div className="user-order-payment-section">
-                              {/* CBU siempre visible en PENDING_PAYMENT */}
                               <div className="user-order-cbu">
                                 <strong>CBU para transferencia:</strong>
                                 <span className="cbu-value">{cbuValue}</span>
                               </div>
 
-                              {/* Selector de comprobante solo si no hay comprobante subido */}
                               {!hasPaymentImage ? (
                                 <div className="user-order-upload-section">
                                   <div className="form-row image-row">
@@ -685,7 +656,6 @@ const UserOrders = ({ user }) => {
                         </div>
                       )}
 
-                      {/* Botón para dejar review - solo para órdenes completadas y no calificadas */}
                       {(() => {
                         const orderStatus = typeof order.status === 'string'
                           ? order.status
