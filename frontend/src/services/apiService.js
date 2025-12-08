@@ -105,6 +105,11 @@ const cache = {
     timestamp: null,
     etag: null,
     ttl: 3600000 // 1 hora en milisegundos
+  },
+  currentUser: {
+    data: null,
+    timestamp: null,
+    ttl: 60000 // 1 minuto en milisegundos
   }
 };
 
@@ -377,14 +382,16 @@ export const apiService = {
     }, forceRefresh);
   },
 
-  // Método para invalidar el caché de categories y neighborhoods
+  // Método para invalidar el caché de categories, neighborhoods y currentUser
   clearStaticCache() {
     cache.categories.data = null;
     cache.categories.timestamp = null;
     cache.categories.etag = null;
     cache.neighborhoods.data = null;
     cache.neighborhoods.timestamp = null;
-    cache.neighborhoods.etag = null
+    cache.neighborhoods.etag = null;
+    cache.currentUser.data = null;
+    cache.currentUser.timestamp = null;
   },
 
   // Métodos de autenticación
@@ -405,12 +412,26 @@ export const apiService = {
     return response.data;
   },
 
-  async getCurrentUser() {
+  async getCurrentUser(forceRefresh = false) {
     const userId = ensureUserId();
     if (!userId) {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
+
+    // Verificar cache si no se fuerza el refresh
+    if (!forceRefresh && cache.currentUser.data && isCacheValid(cache.currentUser)) {
+      return cache.currentUser.data;
+    }
+
     const response = await apiClient.get(`/users/${userId}`);
+
+    // Actualizar cache
+    cache.currentUser = {
+      data: response.data,
+      timestamp: Date.now(),
+      ttl: 60000 // 1 minuto
+    };
+
     return response.data;
   },
 

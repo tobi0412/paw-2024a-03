@@ -131,7 +131,7 @@ const App = () => {
     try {
       setLoading(true);
 
-      
+
       // Construir URL con parámetros de filtrado
       let url = `/dishes?page=${page}&size=${pageSize}`;
 
@@ -474,9 +474,9 @@ const App = () => {
       setCurrentView('reset-password');
     } else if (hash === '#/become-chef') {
       const currentUser = authService.getCurrentUser();
-      
+
       if (user || currentUser) {
-       setCurrentView('become-chef');
+        setCurrentView('become-chef');
       } else {
         // Redirigir a login si no está autenticado
         window.location.hash = '#/login';
@@ -560,6 +560,11 @@ const App = () => {
 
   // 👇 useEffect corregido para no repetir el mismo GET
   useEffect(() => {
+    // ✅ Salir temprano si no estamos en las vistas de dishes o chefs
+    if (currentView !== 'dishes' && currentView !== 'chefs') {
+      return;
+    }
+
     let requestKey = null;
 
     if (currentView === 'dishes') {
@@ -1418,8 +1423,8 @@ const App = () => {
           />
         )}
 
-        {currentView === 'profile' && (user || authService.getCurrentUser()) && (
-          <MyProfile user={user || authService.getCurrentUser()} onBack={() => window.location.hash = '#/'} />
+        {currentView === 'profile' && user && (
+          <MyProfile user={user} onBack={() => window.location.hash = '#/'} />
         )}
 
         {currentView === 'chef-panel' && (user || authService.getCurrentUser()) && (

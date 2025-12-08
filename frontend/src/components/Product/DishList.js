@@ -5,7 +5,7 @@ import {
   resolveDishId,
   getResourceUri,
   resolveUserId,
-  ensureChefUri
+  resolveChefId
 } from '../../utils/resourceHelpers';
 import authService from '../../services/authService';
 
@@ -38,31 +38,21 @@ const DishList = ({ dishes, onDishClick }) => {
   // Check if a dish belongs to the current user
   const isOwnDish = (dish) => {
     const currentUser = authService.getCurrentUser();
-    
-    // Check if user is logged in and has a chef URI (meaning they are a chef)
-    // Note: authService stores chef flag as `isChef`; some older code used `chef`.
+
+    // Check if user is logged in and is a chef
     if (!currentUser || !(currentUser.isChef || currentUser.chef)) {
       return false;
     }
 
-    // Get the chef URI from the dish
-    const dishChefUri = getResourceUri(dish.chef);
-    
-    if (!dishChefUri) {
-      return false;
-    }
+    // Extract chef ID from the dish
+    const dishChefId = resolveChefId(dish.chef);
 
-    // Get current user's chef URI by constructing it from the user ID
-    // Note: currentUser.chef is just a boolean (true/false), not a URI!
+    // Extract user ID from current user
     const userId = resolveUserId(currentUser);
-    if (!userId) {
-      return false;
-    }
-    const userChefUri = ensureChefUri(userId);
-    
-    // Compare the URIs
-    const isOwn = dishChefUri === userChefUri;
-    return isOwn;
+
+    // Compare IDs directly (works in both dev and production)
+    // This avoids URI comparison issues between absolute and relative paths
+    return dishChefId !== null && userId !== null && dishChefId === userId;
   };
 
   const handleDishClick = (dish, dishRef) => {
