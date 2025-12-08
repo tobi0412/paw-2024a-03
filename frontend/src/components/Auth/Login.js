@@ -20,7 +20,6 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
       ...prev,
       [name]: value
     }));
-    // Limpiar error cuando el usuario empiece a escribir
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -58,11 +57,9 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
     setIsLoading(true);
 
     try {
-      // Usar el servicio de autenticación para hacer login
       const result = await authService.login(formData.email, formData.password);
 
       if (result.success) {
-        // Notificar al componente padre sobre el login exitoso
         onLogin(result.user);
       } else {
         setErrors({ general: result.error || t('auth.login.errors.loginFailed') });

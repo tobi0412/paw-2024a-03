@@ -23,26 +23,25 @@ const ChefImage = ({ chef, className = '', style = {} }) => {
   return (
     <>
       {chef.image && !imageError ? (
-        <img 
-          src={chef.image} 
+        <img
+          src={chef.image}
           alt={`${chef.firstName} ${chef.lastName}`}
           className={className}
           onError={handleImageError}
         />
       ) : (
-        <img 
-          src="/media/cocinero.png" 
+        <img
+          src="/media/cocinero.png"
           alt={`${chef.firstName} ${chef.lastName}`}
           className={className}
           onError={(e) => {
-            // Si falla la imagen por defecto, mostrar placeholder
             e.target.style.display = 'none';
             e.target.nextSibling.style.display = 'flex';
           }}
         />
       )}
-      <div 
-        className="chef-placeholder" 
+      <div
+        className="chef-placeholder"
         style={placeholderStyle}
       >
         👨‍🍳

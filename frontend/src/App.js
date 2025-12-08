@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'; // 👈 agregado useRef
+import React, { useState, useEffect, useRef } from 'react';
 import './styles/base.css';
 import './styles/navbar.css';
 import './styles/components.css';
@@ -46,7 +46,6 @@ import {
 
 const App = () => {
   const { t } = useTranslation();
-  // Inicializar con la última vista visitada o 'dishes' por defecto
   const [currentView, setCurrentView] = useState(() => {
     return localStorage.getItem('lastMainView') || 'dishes';
   });
@@ -132,29 +131,25 @@ const App = () => {
       setLoading(true);
 
 
-      // Construir URL con parámetros de filtrado
       let url = `/dishes?page=${page}&size=${pageSize}`;
 
-      // Agregar filtro de búsqueda por texto
       if (appliedFilters.searchText && appliedFilters.searchText.trim()) {
         url += `&search=${encodeURIComponent(appliedFilters.searchText.trim())}`;
       }
 
-      // Agregar filtros de categorías
+      // Agregar filtros 
       if (appliedFilters.categories && appliedFilters.categories.length > 0) {
         appliedFilters.categories.forEach(catId => {
           url += `&category=${catId}`;
         });
       }
 
-      // Agregar filtros de barrios
       if (appliedFilters.neighborhoods && appliedFilters.neighborhoods.length > 0) {
         appliedFilters.neighborhoods.forEach(neighId => {
           url += `&neighborhood=${neighId}`;
         });
       }
 
-      // Agregar filtros de precio
       if (appliedFilters.minPrice && appliedFilters.minPrice > 0) {
         url += `&minPrice=${appliedFilters.minPrice}`;
       }
@@ -162,7 +157,6 @@ const App = () => {
         url += `&maxPrice=${appliedFilters.maxPrice}`;
       }
 
-      // Agregar ordenamiento
       if (appliedFilters.orderBy && appliedFilters.orderBy !== 0) {
         url += `&orderBy=${appliedFilters.orderBy}`;
       }
@@ -172,13 +166,11 @@ const App = () => {
         url: url
       });
 
-      // El backend ya filtra los platos sin stock y ahora también soporta búsqueda
       let dishesData = Array.isArray(response.data) ? response.data : [];
 
       setDishes(dishesData);
       setError(null);
 
-      // Parse Link header for navigation
       const linkHeader = response.headers['link'];
       const parsedLinks = {};
       if (linkHeader) {
@@ -190,24 +182,19 @@ const App = () => {
       }
       setLinks(parsedLinks);
 
-      // Extract pagination info from Link header
       let calculatedTotalPages = 1;
       let calculatedTotalCount = 0;
 
-      // Usar la paginación del backend (ahora soporta búsqueda)
       if (parsedLinks.last) {
         const lastUrl = new URL(parsedLinks.last);
         const lastPage = parseInt(lastUrl.searchParams.get('page') || '1');
         calculatedTotalPages = lastPage;
       }
 
-      // Calculate total count based on current page data and total pages
       if (response.data && response.data.length > 0) {
-        // If we have data and we're on the last page, calculate total count
         if (page === calculatedTotalPages) {
           calculatedTotalCount = (calculatedTotalPages - 1) * pageSize + response.data.length;
         } else {
-          // Estimate total count (this is approximate)
           calculatedTotalCount = calculatedTotalPages * pageSize;
         }
       }
@@ -230,7 +217,6 @@ const App = () => {
       const response = await apiService.getFilteredChefs(page, pageSize, appliedFilters);
       let chefsData = response.data || [];
 
-      // Si hay chefs sin neighborhoodName, cargar los nombres de los barrios
       const chefsNeedingNeighborhood = chefsData.filter(chef => chef.neighborhood && !chef.neighborhoodName);
       if (chefsNeedingNeighborhood.length > 0) {
         try {
@@ -260,7 +246,6 @@ const App = () => {
       setChefs(chefsData);
       setError(null);
 
-      // Parse Link header for navigation
       const linkHeader = response.headers['link'];
       const parsedLinks = {};
       if (linkHeader) {
@@ -272,7 +257,6 @@ const App = () => {
       }
       setLinks(parsedLinks);
 
-      // Extract pagination info from Link header
       let calculatedTotalPages = 1;
       let calculatedTotalCount = 0;
 
@@ -282,13 +266,10 @@ const App = () => {
         calculatedTotalPages = lastPage;
       }
 
-      // Calculate total count based on current page data and total pages
       if (response.data && response.data.length > 0) {
-        // If we have data and we're on the last page, calculate total count
         if (page === calculatedTotalPages) {
           calculatedTotalCount = (calculatedTotalPages - 1) * pageSize + response.data.length;
         } else {
-          // Estimate total count (this is approximate)
           calculatedTotalCount = calculatedTotalPages * pageSize;
         }
       }
@@ -314,14 +295,11 @@ const App = () => {
       if (!chefResource) {
         throw new Error('Chef reference is missing');
       }
-      // Obtener información del chef
       const chefData = await apiService.getChefById(chefResource);
 
-      // Si el chef tiene neighborhood URI pero no neighborhoodName, obtener el nombre
       if (chefData.neighborhood && !chefData.neighborhoodName) {
         try {
           const neighborhoods = await apiService.getNeighborhoods();
-          // getNeighborhoods devuelve directamente el array de neighborhoods
           if (Array.isArray(neighborhoods)) {
             const neighborhoodId = getNeighborhoodIdFromEntity(chefData.neighborhood);
             if (neighborhoodId !== null && neighborhoodId !== undefined) {
@@ -341,12 +319,10 @@ const App = () => {
 
       setSelectedChef(chefData);
 
-      // Obtener platos disponibles del chef (solo los publicados y con stock)
       const dishes = await apiService.getAvailableDishesByChef(chefResource, 1, 200);
 
       const availableDishes = Array.isArray(dishes) ? dishes : [];
 
-      // Organizar platos por steps (las columnas principales)
       const menu = {
         entrada: availableDishes.filter(dish => dish.step === 'Entrada'),
         principal: availableDishes.filter(dish => dish.step === 'Plato principal'),
@@ -356,7 +332,6 @@ const App = () => {
       setChefMenu(menu);
       setError(null);
     } catch (err) {
-      // Verificar si es un error 404 (recurso no encontrado)
       if (err?.response?.status === 404) {
         setNotFound(true);
         setNotFoundResource('chef');
@@ -383,12 +358,10 @@ const App = () => {
         throw new Error('Dish reference is missing');
       }
       const dishData = await apiService.getDishById(dishResource);
-      // Buscar el plato en el menú actualizado para usar el stock correcto
       const dishKey = getDishComparisonRef(dishData);
       const allMenuDishes = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])];
       const menuDish = allMenuDishes.find(d => getDishComparisonRef(d) === dishKey);
 
-      // Si el plato está en el menú, usar el stock actualizado del menú
       if (menuDish && menuDish.stock !== undefined) {
         dishData.stock = menuDish.stock;
       }
@@ -412,7 +385,6 @@ const App = () => {
       setSelectedDish(dishData);
       setError(null);
     } catch (err) {
-      // Verificar si es un error 404 (recurso no encontrado)
       if (err?.response?.status === 404) {
         setNotFound(true);
         setNotFoundResource('dish');
@@ -457,12 +429,10 @@ const App = () => {
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       setCurrentPage(1);
-      // Guardar última vista visitada
       localStorage.setItem('lastMainView', 'chefs');
     } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
       setCurrentView('dishes');
       setCurrentPage(1);
-      // Guardar última vista visitada
       localStorage.setItem('lastMainView', 'dishes');
     } else if (hash === '#/login') {
       setCurrentView('login');
@@ -482,7 +452,6 @@ const App = () => {
         window.location.hash = '#/login';
       }
     } else if (hash === '#/profile') {
-      // Solo usuarios autenticados pueden acceder al perfil
       const currentUser = authService.getCurrentUser();
 
       if (user || currentUser) {
@@ -492,45 +461,37 @@ const App = () => {
         window.location.hash = '#/login';
       }
     } else if (hash === '#/chef-panel') {
-      // Solo chefs pueden acceder al panel de chef
       const currentUser = authService.getCurrentUser();
 
       if ((user && (user.chef || user.isChef)) || (currentUser && (currentUser.chef || currentUser.isChef))) {
         setCurrentView('chef-panel');
       } else {
-        // Redirigir a inicio si no es chef
         window.location.hash = '#/';
       }
     } else if (hash === '#/orders') {
-      // Solo usuarios autenticados pueden acceder a sus pedidos
       const currentUser = authService.getCurrentUser();
 
       if (user || currentUser) {
         setCurrentView('orders');
       } else {
-        // Redirigir a login si no está autenticado
         window.location.hash = '#/login';
       }
     } else if (hash === '#/settings') {
-      // Solo usuarios autenticados pueden acceder a configuración
       const currentUser = authService.getCurrentUser();
 
       if (user || currentUser) {
         setCurrentView('settings');
       } else {
-        // Redirigir a login si no está autenticado
         window.location.hash = '#/login';
       }
     }
   };
 
   useEffect(() => {
-    // Cargar usuario desde el servicio de autenticación
     const loadUser = async () => {
       const currentUser = authService.getCurrentUser();
 
       if (currentUser && authService.isAuthenticated()) {
-        // Siempre recargar desde el backend para tener datos actualizados
         try {
           const fullUser = await apiService.getCurrentUser();
           setUser(fullUser);
@@ -542,12 +503,10 @@ const App = () => {
           );
         } catch (err) {
           console.error('Error al cargar usuario completo:', err);
-          // Si falla, limpiar la sesión
           authService.clearAuth();
           setUser(null);
         }
       } else {
-        // Si no hay usuario o no está autenticado, asegurar que el estado esté limpio
         setUser(null);
       }
     };
@@ -558,9 +517,7 @@ const App = () => {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // 👇 useEffect corregido para no repetir el mismo GET
   useEffect(() => {
-    // ✅ Salir temprano si no estamos en las vistas de dishes o chefs
     if (currentView !== 'dishes' && currentView !== 'chefs') {
       return;
     }
@@ -576,7 +533,6 @@ const App = () => {
     if (!requestKey) return;
 
     if (lastRequestKeyRef.current === requestKey) {
-      // misma request que la anterior -> no volver a llamar al backend
       return;
     }
 
@@ -589,13 +545,10 @@ const App = () => {
     }
   }, [currentPage, currentView, filters, chefFilters]);
 
-  // Manejador para cambios en los filtros de platos
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
     setCurrentPage(1);
   };
-
-  // Manejador para cambios en los filtros de chefs
   const handleChefFilterChange = (newFilters) => {
     setChefFilters(newFilters);
     setCurrentPage(1);
@@ -627,12 +580,9 @@ const App = () => {
     }
   };
 
-  // Función para mostrar notificaciones toast
   const showToast = (message, type = 'info') => {
     setToast({ message, type });
   };
-
-  // Función helper para actualizar el stock en chefMenu y selectedDish
   const updateDishStockInMenu = (dishRef, stockChange) => {
     setChefMenu((prevMenu) => {
       const updateDishInArray = (dishes) => {
@@ -652,7 +602,6 @@ const App = () => {
         postre: updateDishInArray(prevMenu.postre || [])
       };
 
-      // Sincronizar selectedDish si es el mismo plato
       setSelectedDish((prevDish) => {
         if (prevDish && getDishComparisonRef(prevDish) === dishRef) {
           const newStock = Math.max(0, (prevDish.stock || 0) + stockChange);
@@ -671,14 +620,13 @@ const App = () => {
 
     const newDishChefRef = getChefRefFromDish(dish);
 
-    // Validar antes de actualizar el estado usando el estado actual del carrito
     if (cart.length > 0) {
       const firstDish = cart[0].dish;
       const firstChefRef = getChefRefFromDish(firstDish);
 
       if (firstChefRef && newDishChefRef && firstChefRef !== newDishChefRef) {
         showToast(t('cart.differentChef'), 'error');
-        return false; // No se puede agregar
+        return false;
       }
     }
 
@@ -686,7 +634,6 @@ const App = () => {
     let actualQuantity = quantity;
     let isNewItem = true;
 
-    // Si pasó la validación, actualizar el carrito
     setCart((prevCart) => {
       const existingItem = prevCart.find(
         (item) => getDishComparisonRef(item.dish) === targetDishRef
@@ -729,19 +676,17 @@ const App = () => {
           }),
           'error'
         );
-        // Agregar solo la cantidad disponible
         actualQuantity = dish.stock;
         return [...prevCart, { dish, quantity: dish.stock }];
       }
       return [...prevCart, { dish, quantity }];
     });
 
-    // Actualizar el stock en el menú solo si se agregó exitosamente
     if (actualQuantity > 0) {
       updateDishStockInMenu(targetDishRef, -actualQuantity);
     }
 
-    return true; // Se agregó exitosamente
+    return true;
   };
 
   const addToCart = (dish, quantity) => {
@@ -759,7 +704,6 @@ const App = () => {
       }
       return prevCart.filter((item) => getDishComparisonRef(item.dish) !== dishRef);
     });
-    // Restaurar el stock en el menú
     if (removedQuantity > 0) {
       updateDishStockInMenu(dishRef, removedQuantity);
     }
@@ -776,8 +720,6 @@ const App = () => {
         );
         if (item) {
           const oldQuantity = item.quantity;
-          // Validar que la cantidad no exceda el stock disponible
-          // Usar el stock del menú actualizado, no el del item del carrito
           const currentDishInMenu = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])]
             .find(d => getDishComparisonRef(d) === dishRef);
           const availableStock = currentDishInMenu ? currentDishInMenu.stock : item.dish.stock;
@@ -788,7 +730,6 @@ const App = () => {
               available: availableStock,
               requested: quantity
             }), 'error');
-            // Limitar la cantidad al stock disponible
             stockChange = availableStock - oldQuantity;
             return prevCart.map((cartItem) =>
               getDishComparisonRef(cartItem.dish) === dishRef
@@ -805,7 +746,6 @@ const App = () => {
         }
         return prevCart;
       });
-      // Actualizar el stock en el menú
       if (stockChange !== 0) {
         updateDishStockInMenu(dishRef, -stockChange);
       }
@@ -815,7 +755,6 @@ const App = () => {
   const handleAddToCartAndGoToChef = (dish, quantity) => {
     if (!dish) return;
     const wasAdded = addDishToCart(dish, quantity);
-    // Solo navegar al chef si el plato se agregó exitosamente
     if (wasAdded) {
       setCartOpenTrigger((prev) => prev + 1);
       const chefRef = getChefRefFromDish(dish);
@@ -829,7 +768,6 @@ const App = () => {
     return cart.reduce((total, item) => total + (item.dish.price * item.quantity), 0);
   };
 
-  // Funciones de manejo de eventos
   const handleChefClick = (chefRef) => {
     navigateToChef(chefRef);
   };
@@ -839,20 +777,16 @@ const App = () => {
   };
 
   const handleOrder = () => {
-    // Validar que el usuario esté autenticado
     if (!user) {
       alert(t('alerts.loginRequired'));
       window.location.hash = '#/login';
       return;
     }
 
-    // Validar que el carrito no esté vacío
     if (!cart || cart.length === 0) {
       alert(t('alerts.cartEmpty'));
       return;
     }
-
-    // Obtener el chef del primer plato y validar que todos los platos sean del mismo chef
     const firstDish = cart[0].dish;
     const chefRef = getChefRefFromDish(firstDish);
 
@@ -861,7 +795,6 @@ const App = () => {
       return;
     }
 
-    // Validar que todos los platos sean del mismo chef
     const allSameChef = cart.every(item => {
       const itemChefRef = getChefRefFromDish(item.dish);
       return itemChefRef === chefRef;
@@ -876,7 +809,6 @@ const App = () => {
     setShouldCloseCart(true);
     setCheckoutChefRef(chefRef);
     setShowCheckoutModal(true);
-    // Resetear el flag después de un breve delay para que el efecto se ejecute
     setTimeout(() => setShouldCloseCart(false), 100);
   };
 
@@ -898,10 +830,8 @@ const App = () => {
       return;
     }
 
-    // Validar stock justo antes de crear el pedido (última verificación)
     try {
       for (const item of cart) {
-        // Obtener información actualizada del plato desde el backend
         const dishRef = getDishComparisonRef(item.dish);
         const currentDish = await apiService.getDishById(dishRef);
 
@@ -922,7 +852,6 @@ const App = () => {
             }),
             'error'
           );
-          // Actualizar el carrito con el stock disponible o remover el item
           if (currentDish.stock > 0) {
             setCart((prevCart) =>
               prevCart.map((cartItem) =>
@@ -950,41 +879,25 @@ const App = () => {
       return;
     }
 
-    // Extraer dishIds y quantities
     const dishRefs = cart.map((item) => getDishComparisonRef(item.dish));
     const quantities = cart.map(item => item.quantity);
 
     try {
-      // Crear la orden con el método de pago
       const order = await apiService.createOrder(chefRef, dishRefs, quantities, paymentMethod);
-
-      // Mostrar mensaje de éxito
       const orderNumber = getOrderNumber(order) || 'N/A';
       showToast(t('alerts.orderSuccess', { orderId: orderNumber }), 'success');
-
-      // Cerrar el modal
       setShowCheckoutModal(false);
       setCheckoutChefRef(null);
-
-      // Limpiar el carrito
       setCart([]);
-
-      // Opcional: redirigir a la página de pedidos o a la página principal
-      // window.location.hash = '#/orders';
     } catch (error) {
       console.error('Error al crear el pedido:', error);
       let errorMessage = error?.response?.data?.error ||
         error?.response?.data?.message ||
         error?.message ||
         t('errors.createOrder');
-
-      // Si el mensaje ya viene formateado del backend (más humano), usarlo directamente
-      // Si no, intentar formatearlo de manera más amigable
       if (errorMessage && !errorMessage.includes('Error:')) {
-        // El backend ya envía mensajes amigables, usarlos tal cual
         showToast(errorMessage, 'error');
       } else {
-        // Para otros errores, mostrar el mensaje con formato
         showToast(errorMessage, 'error');
       }
       setShowCheckoutModal(false);
@@ -1018,19 +931,12 @@ const App = () => {
     navigateToChef(chefRef);
   };
 
-  // Funciones de autenticación
   const handleLogin = async (userData) => {
-    // Limpiar cualquier estado anterior
     setUser(null);
-
-    // Establecer el nuevo usuario
     setUser(userData);
-
-    // Asegurar que tengamos los datos más recientes del backend
     try {
       const fullUser = await apiService.getCurrentUser();
       setUser(fullUser);
-      // Actualizar en authService
       authService.setAuthData(
         fullUser,
         authService.getAccessToken(),
@@ -1038,10 +944,7 @@ const App = () => {
       );
     } catch (err) {
       console.error('Error al cargar usuario completo después del login:', err);
-      // Si falla, usar los datos que ya tenemos
     }
-
-    // Redirigir a la página principal
     window.location.hash = '#/';
   };
 
@@ -1052,11 +955,7 @@ const App = () => {
       setSelectedChef(null);
       setSelectedDish(null);
       setChefMenu({ entrada: [], principal: [], postre: [] });
-
-      // Asegurar que authService esté completamente limpio
       authService.clearAuth();
-
-      // Si tenemos email y password, hacer login automático usando Basic Auth
       if (userData.email && userData.password) {
         const loginResult = await authService.login(userData.email, userData.password);
 
@@ -1071,17 +970,12 @@ const App = () => {
             );
           } catch (err) {
             console.warn('Unable to fetch current user after signup/login:', err);
-            // Usar los datos del login si no podemos obtener el usuario completo
             setUser(loginResult.user);
           }
-
-          // Redirigir a la página principal
           window.location.hash = '#/';
           return;
         } else {
           console.warn('Auto-login after signup failed:', loginResult.error);
-          // Si el login automático falla, mostrar error pero no redirigir
-          // El usuario puede intentar hacer login manualmente
         }
       }
     } catch (err) {
@@ -1090,16 +984,11 @@ const App = () => {
   };
 
   const handleLogout = () => {
-    // Limpiar estado del usuario inmediatamente
     setUser(null);
-
-    // Limpiar otros estados de la aplicación
     setSelectedChef(null);
     setSelectedDish(null);
     setChefMenu({ entrada: [], principal: [], postre: [] });
     setCart([]);
-
-    // authService.logout() maneja la limpieza y redirección
     authService.logout();
   };
 
@@ -1406,11 +1295,9 @@ const App = () => {
             user={user || authService.getCurrentUser()}
             onBack={() => window.location.hash = '#/'}
             onChefRegistered={async () => {
-              // Recargar información del usuario después de registrarse como chef
               try {
                 const updatedUser = await apiService.getCurrentUser();
                 setUser(updatedUser);
-                // Actualizar también en authService
                 authService.setAuthData(
                   updatedUser,
                   authService.getAccessToken(),
@@ -1437,7 +1324,6 @@ const App = () => {
 
         {currentView === 'reviews' &&
           (() => {
-            // Obtener referencia del chef desde la URL si selectedChef no está disponible
             const hash = window.location.hash || '';
             let chefRefFromHash = null;
             if (hash.startsWith('#/chef/')) {

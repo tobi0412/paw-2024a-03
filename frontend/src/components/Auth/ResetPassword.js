@@ -39,7 +39,6 @@ const ResetPassword = () => {
                     }
                 });
 
-                // El endpoint ahora devuelve { userId, valid }
                 if (response.data && response.data.valid && response.data.userId) {
                     setUserId(response.data.userId);
                     setIsTokenValid(true);
@@ -70,7 +69,6 @@ const ResetPassword = () => {
         setMessage('');
 
         try {
-            // Usar PATCH con el mime type específico para resetear la contraseña
             await apiService.request({
                 method: 'PATCH',
                 url: `/users/${userId}`,

@@ -32,7 +32,6 @@ const CheckoutModal = ({
       const chefData = await apiService.getChefById(chefRef);
       setChef(chefData);
 
-      // Seleccionar automáticamente el primer método de pago disponible
       if (chefData.cash) {
         setSelectedPaymentMethod('CASH');
       } else if (chefData.transfer) {

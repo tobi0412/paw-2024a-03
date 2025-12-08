@@ -9,10 +9,9 @@ module.exports = (env, argv) => {
     entry: './src/index.js',
     output: {
       path: path.resolve(__dirname, 'dist'),
-      // ✅ Cache busting: usar contenthash en producción
       filename: isProduction
-        ? '[name].[contenthash].js'  // Producción: main.a3f2b9c8.js
-        : 'bundle.js',                // Desarrollo: bundle.js
+        ? '[name].[contenthash].js'
+        : 'bundle.js',
       publicPath: isProduction ? '/paw-2024a-03/app/' : '/',
       clean: true,
     },
@@ -35,7 +34,6 @@ module.exports = (env, argv) => {
         {
           test: /\.(png|svg|jpg|jpeg|gif|ico)$/i,
           type: 'asset/resource',
-          // ✅ También agregar hash a las imágenes en producción
           generator: {
             filename: isProduction
               ? 'images/[name].[contenthash][ext]'
@@ -66,12 +64,10 @@ module.exports = (env, argv) => {
     resolve: {
       extensions: ['.js', '.jsx'],
     },
-    // ✅ Optimizaciones para producción
     optimization: isProduction ? {
       splitChunks: {
         chunks: 'all',
         cacheGroups: {
-          // Separar librerías de node_modules en un bundle aparte
           vendor: {
             test: /[\\/]node_modules[\\/]/,
             name: 'vendors',

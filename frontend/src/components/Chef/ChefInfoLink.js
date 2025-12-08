@@ -18,7 +18,6 @@ const ChefInfoLink = ({ chef, onChefClick }) => {
     }
   };
 
-  // Función para renderizar estrellas basadas en el rating
   const renderStars = (rating) => {
     if (!rating || rating === 0) {
       return <span className="chef-no-rating">{t('chefs.noRating')}</span>;

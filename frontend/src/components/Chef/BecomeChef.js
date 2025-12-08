@@ -31,12 +31,11 @@ const BecomeChef = ({ user, onBack }) => {
   const [validationErrors, setValidationErrors] = useState({});
   const [imagePreview, setImagePreview] = useState(null);
 
-  // Cargar barrios al montar el componente
+  // Cargar barrios
   useEffect(() => {
     const loadNeighborhoods = async () => {
       try {
         const data = await apiService.getNeighborhoods();
-        // Corregir la codificación de los nombres de barrios
         const correctedData = fixEncodingArray(data, 'name');
         setNeighborhoods(correctedData);
       } catch (error) {
@@ -75,7 +74,6 @@ const BecomeChef = ({ user, onBack }) => {
       }));
     }
 
-    // Limpiar errores de validación cuando el usuario modifica el campo
     if (validationErrors[name]) {
       setValidationErrors(prev => ({
         ...prev,
@@ -95,7 +93,6 @@ const BecomeChef = ({ user, onBack }) => {
       errors.address = 'La dirección es requerida';
     }
 
-    // Validación de imagen obligatoria
     if (!formData.image) {
       errors.image = 'La imagen de perfil es obligatoria';
     }
@@ -133,15 +130,11 @@ const BecomeChef = ({ user, onBack }) => {
       const result = await apiService.registerChef(userRef, formData);
 
       if (result) {
-        // Mostrar mensaje de éxito
         setSuccess(true);
 
-        // Actualizar el estado del usuario para reflejar que ahora es chef
         if (window.updateUserState) {
           window.updateUserState({ ...user, isChef: true });
         }
-
-        // Redirigir al inicio después de 2 segundos
         setTimeout(() => {
           window.location.hash = '#/';
         }, 2000);
@@ -273,7 +266,6 @@ const BecomeChef = ({ user, onBack }) => {
                     onClick={() => {
                       setFormData(prev => ({ ...prev, image: null }));
                       setImagePreview(null);
-                      // Limpiar el input file
                       const fileInput = document.getElementById('image');
                       if (fileInput) fileInput.value = '';
                     }}

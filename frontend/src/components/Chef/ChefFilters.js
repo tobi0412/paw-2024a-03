@@ -4,9 +4,9 @@ import { Search, FileText, MapPin, ChevronUp, ChevronDown } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 import {
-  getNeighborhoodIdFromEntity,
-  getResourceKey,
-  getResourceUri
+    getNeighborhoodIdFromEntity,
+    getResourceKey,
+    getResourceUri
 } from '../../utils/resourceHelpers';
 
 const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
@@ -63,7 +63,6 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
             : getResourceUri(neighborhood) || `neighborhood-${idx}`;
     };
 
-    // Toggle de barrios
     const handleNeighborhoodToggle = (neighborhoodId) => {
         setSelectedNeighborhoods(prev => {
             if (prev.includes(neighborhoodId)) {
@@ -74,7 +73,6 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
         });
     };
 
-    // Contar filtros activos
     const getActiveFiltersCount = () => {
         let count = 0;
         if (searchText.trim()) count++;

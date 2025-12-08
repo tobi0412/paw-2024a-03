@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
-import './Login.css'; // Reutilizamos los mismos estilos
+import './Login.css';
 import authService from '../../services/authService';
 
 const Signup = ({ onSignup, onSwitchToLogin }) => {
@@ -20,7 +20,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showRepeatPassword, setShowRepeatPassword] = useState(false);
 
-  // Lista de códigos de país más comunes
   const countryCodes = [
     { code: '+54', country: 'Argentina' },
     { code: '+55', country: 'Brasil' },
@@ -43,7 +42,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
       ...prev,
       [name]: value
     }));
-    // Limpiar error cuando el usuario empiece a escribir
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -109,7 +107,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
     setIsLoading(true);
 
     try {
-      // Usar el servicio de autenticación para hacer signup
       const result = await authService.signup({
         firstName: formData.firstName,
         lastName: formData.lastName,
@@ -120,7 +117,6 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
       });
 
       if (result.success) {
-        // Notificar al componente padre sobre el signup exitoso
         onSignup({
           self: result.user?.self || null,
           name: result.user?.firstName || '',

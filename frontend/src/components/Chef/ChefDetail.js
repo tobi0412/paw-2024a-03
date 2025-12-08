@@ -24,26 +24,24 @@ const ChefDetail = ({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showShareNotification, setShowShareNotification] = useState(false);
 
-  // Obtener las categorías únicas de los platos del step activo
   const availableCategories = useMemo(() => {
     const dishes = chefMenu[activeStep] || [];
     const categoriesSet = new Set(dishes.map(dish => dish.categoryName).filter(Boolean));
     return Array.from(categoriesSet).sort();
   }, [chefMenu, activeStep]);
 
-  // Filtrar platos por step y categoría, excluyendo los sin stock
+  // Filtrar platos
   const filteredDishes = useMemo(() => {
     const dishes = chefMenu[activeStep] || [];
     // Filtrar platos sin stock
     const dishesWithStock = dishes.filter(dish => dish.stock > 0);
-    
+
     if (selectedCategory === 'all') {
       return dishesWithStock;
     }
     return dishesWithStock.filter(dish => dish.categoryName === selectedCategory);
   }, [chefMenu, activeStep, selectedCategory]);
 
-  // Cuando cambia el step, resetear el filtro de categoría
   React.useEffect(() => {
     setSelectedCategory('all');
   }, [activeStep]);
@@ -86,7 +84,6 @@ const ChefDetail = ({
       }, 3000);
     } catch (err) {
       console.error('Error al copiar URL:', err);
-      // Fallback para navegadores que no soportan clipboard API
       const textArea = document.createElement('textarea');
       textArea.value = window.location.href;
       document.body.appendChild(textArea);
@@ -108,8 +105,8 @@ const ChefDetail = ({
           <div className="chef-header">
             <div className="chef-header-content">
               <div className="chef-avatar">
-                <ChefImage 
-                  chef={selectedChef} 
+                <ChefImage
+                  chef={selectedChef}
                   style={{ fontSize: '3rem' }}
                 />
               </div>
@@ -125,8 +122,8 @@ const ChefDetail = ({
                   </span>
                   <span className="rating-value">({formatRating(selectedChef.rating)})</span>
                   <span className="rating-count">
-                    {selectedChef.ratingQty === 0 || !selectedChef.ratingQty 
-                      ? `(${t('reviews.noReviewsYet')})` 
+                    {selectedChef.ratingQty === 0 || !selectedChef.ratingQty
+                      ? `(${t('reviews.noReviewsYet')})`
                       : `(${selectedChef.ratingQty} ${selectedChef.ratingQty === 1 ? t('reviews.reviewSingular') : t('reviews.reviewPlural')})`}
                   </span>
                 </div>
@@ -137,8 +134,8 @@ const ChefDetail = ({
                 </div>
               </div>
               <div className="chef-actions">
-                <button 
-                  className="reviews-btn" 
+                <button
+                  className="reviews-btn"
                   onClick={() => {
                     const chefRef = ensureChefUri(selectedChef);
                     if (chefRef) {
@@ -160,90 +157,90 @@ const ChefDetail = ({
           <div className="chef-main-content">
             {/* Sección de menú */}
             <div className="menu-content">
-            {/* Tabs de Steps (Entrada, Principal, Postre) */}
-            <div className="menu-tabs">
-              <button 
-                className={`menu-tab ${activeStep === 'entrada' ? 'active' : ''}`}
-                onClick={() => setActiveStep('entrada')}
-              >
-                {getStepIcon('entrada')} {t('chefDetail.steps.starters')}
-                {chefMenu.entrada?.length > 0 && (
-                  <span className="tab-count">{chefMenu.entrada.length}</span>
-                )}
-              </button>
-              <button 
-                className={`menu-tab ${activeStep === 'principal' ? 'active' : ''}`}
-                onClick={() => setActiveStep('principal')}
-              >
-                {getStepIcon('principal')} {t('chefDetail.steps.mains')}
-                {chefMenu.principal?.length > 0 && (
-                  <span className="tab-count">{chefMenu.principal.length}</span>
-                )}
-              </button>
-              <button 
-                className={`menu-tab ${activeStep === 'postre' ? 'active' : ''}`}
-                onClick={() => setActiveStep('postre')}
-              >
-                {getStepIcon('postre')} {t('chefDetail.steps.desserts')}
-                {chefMenu.postre?.length > 0 && (
-                  <span className="tab-count">{chefMenu.postre.length}</span>
-                )}
-              </button>
-            </div>
-
-            {/* Filtros de Categorías */}
-            {availableCategories.length > 0 && (
-              <div className="category-filters">
+              {/* Tabs de Steps (Entrada, Principal, Postre) */}
+              <div className="menu-tabs">
                 <button
-                  className={`category-filter ${selectedCategory === 'all' ? 'active' : ''}`}
-                  onClick={() => setSelectedCategory('all')}
+                  className={`menu-tab ${activeStep === 'entrada' ? 'active' : ''}`}
+                  onClick={() => setActiveStep('entrada')}
                 >
-                  {t('chefDetail.allCategories')}
+                  {getStepIcon('entrada')} {t('chefDetail.steps.starters')}
+                  {chefMenu.entrada?.length > 0 && (
+                    <span className="tab-count">{chefMenu.entrada.length}</span>
+                  )}
                 </button>
-                {availableCategories.map((category) => (
-                  <button
-                    key={category}
-                    className={`category-filter ${selectedCategory === category ? 'active' : ''}`}
-                    onClick={() => setSelectedCategory(category)}
-                  >
-                    <UtensilsCrossed size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
-                    {translateCategory(category, t)}
-                  </button>
-                ))}
+                <button
+                  className={`menu-tab ${activeStep === 'principal' ? 'active' : ''}`}
+                  onClick={() => setActiveStep('principal')}
+                >
+                  {getStepIcon('principal')} {t('chefDetail.steps.mains')}
+                  {chefMenu.principal?.length > 0 && (
+                    <span className="tab-count">{chefMenu.principal.length}</span>
+                  )}
+                </button>
+                <button
+                  className={`menu-tab ${activeStep === 'postre' ? 'active' : ''}`}
+                  onClick={() => setActiveStep('postre')}
+                >
+                  {getStepIcon('postre')} {t('chefDetail.steps.desserts')}
+                  {chefMenu.postre?.length > 0 && (
+                    <span className="tab-count">{chefMenu.postre.length}</span>
+                  )}
+                </button>
               </div>
-            )}
 
-            {/* Sección de platos */}
-            <div className="menu-section">
-              <h3>{getStepIcon(activeStep)} {getStepTitle(activeStep)}</h3>
-              {selectedCategory !== 'all' && (
-                <p className="filter-indicator">
-                  {t('chefDetail.showing')}: <UtensilsCrossed size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} /> {translateCategory(selectedCategory, t)}
-                </p>
+              {/* Filtros de Categorías */}
+              {availableCategories.length > 0 && (
+                <div className="category-filters">
+                  <button
+                    className={`category-filter ${selectedCategory === 'all' ? 'active' : ''}`}
+                    onClick={() => setSelectedCategory('all')}
+                  >
+                    {t('chefDetail.allCategories')}
+                  </button>
+                  {availableCategories.map((category) => (
+                    <button
+                      key={category}
+                      className={`category-filter ${selectedCategory === category ? 'active' : ''}`}
+                      onClick={() => setSelectedCategory(category)}
+                    >
+                      <UtensilsCrossed size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
+                      {translateCategory(category, t)}
+                    </button>
+                  ))}
+                </div>
               )}
-              <div className="dishes-grid">
-                {filteredDishes.length > 0 ? (
-                  filteredDishes.map((dish, idx) => (
-                    <DishCard 
-                      key={getResourceKey(dish, `chef-dish-${idx}`)} 
-                      dish={dish} 
-                      onAddToCart={onAddToCart}
-                    />
-                  ))
-                ) : (
-                  <p className="no-dishes">
-                    {selectedCategory === 'all' 
-                      ? t(`chefDetail.noDishes.${activeStep}`)
-                      : t(`chefDetail.noDishes.${activeStep}WithCategory`, { category: translateCategory(selectedCategory, t) })
-                    }
+
+              {/* Sección de platos */}
+              <div className="menu-section">
+                <h3>{getStepIcon(activeStep)} {getStepTitle(activeStep)}</h3>
+                {selectedCategory !== 'all' && (
+                  <p className="filter-indicator">
+                    {t('chefDetail.showing')}: <UtensilsCrossed size={16} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} /> {translateCategory(selectedCategory, t)}
                   </p>
                 )}
+                <div className="dishes-grid">
+                  {filteredDishes.length > 0 ? (
+                    filteredDishes.map((dish, idx) => (
+                      <DishCard
+                        key={getResourceKey(dish, `chef-dish-${idx}`)}
+                        dish={dish}
+                        onAddToCart={onAddToCart}
+                      />
+                    ))
+                  ) : (
+                    <p className="no-dishes">
+                      {selectedCategory === 'all'
+                        ? t(`chefDetail.noDishes.${activeStep}`)
+                        : t(`chefDetail.noDishes.${activeStep}WithCategory`, { category: translateCategory(selectedCategory, t) })
+                      }
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
             </div>
 
             {/* Carrito */}
-            <Cart 
+            <Cart
               cart={cart}
               onRemoveFromCart={onRemoveFromCart}
               onUpdateQuantity={onUpdateQuantity}
@@ -254,7 +251,7 @@ const ChefDetail = ({
           </div>
         </>
       )}
-      
+
       {/* Notificación de compartir */}
       {showShareNotification && (
         <div className="share-notification">
