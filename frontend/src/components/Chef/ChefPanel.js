@@ -19,7 +19,7 @@ import {
   normalizeDishUri
 } from '../../utils/resourceHelpers';
 
-// These will be populated using t() inside the component
+
 
 const statusBadgeClass = {
   PENDING_CONFIRMATION: 'warning',
@@ -45,14 +45,12 @@ const stepColorClasses = {
   Postre: 'step-postre'
 };
 
-// Mapeo de step en español (del backend) a valor numérico
 const stepToValue = {
   'Entrada': '1',
   'Plato principal': '2',
   'Postre': '3'
 };
 
-// Mapeo inverso: valor numérico a step en español
 const valueToStep = {
   '1': 'Entrada',
   '2': 'Plato principal',
@@ -66,21 +64,16 @@ const getCategoryIdFromEntity = (category) =>
 
 const getSaleOrderUri = (sale) => {
   if (!sale) return null;
-  // OrderDto tiene self apuntando directamente a /api/orders/{id}
   const orderUri = getResourceUri(sale);
   if (orderUri) {
-    // Si ya es una URI de orders, usarla directamente
     if (orderUri.includes('/orders/')) {
       return orderUri;
     }
-    // Si es una URI de sales (compatibilidad hacia atrás), convertirla
     if (orderUri.includes('/sales/')) {
       return orderUri.replace('/sales/', '/orders/');
     }
-    // Si no tiene /sales/ ni /orders/, asumir que es de orders
     return orderUri;
   }
-  // Compatibilidad: si tiene sale.order (para compatibilidad hacia atrás)
   if (sale.order) return sale.order;
   return null;
 };
@@ -110,7 +103,7 @@ const formatDateTime = (dateValue) => {
   try {
     let date;
 
-    // Si es un array (formato LocalDateTime de Jackson: [año, mes, día, hora, minuto, segundo, nanosegundos])
+    // Si es un array (formato LocalDateTime: [año, mes, día, hora, minuto, segundo, nanosegundos])
     if (Array.isArray(dateValue)) {
       const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
       // Los meses en LocalDateTime son 1-12, pero Date usa 0-11
@@ -123,7 +116,6 @@ const formatDateTime = (dateValue) => {
       if (isoString.includes(' ') && !isoString.includes('T')) {
         isoString = isoString.replace(' ', 'T');
       }
-      // Si no tiene zona horaria, tratarlo como local (sin conversión UTC)
       if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
         // Parsear como fecha local
         const parts = isoString.split(/[-T:.]/);
@@ -142,20 +134,15 @@ const formatDateTime = (dateValue) => {
         date = new Date(isoString);
       }
     }
-    // Si es un número (timestamp)
     else if (typeof dateValue === 'number') {
       date = new Date(dateValue);
     }
-    // Si ya es un objeto Date
     else if (dateValue instanceof Date) {
       date = dateValue;
     }
     else {
-      // Intentar parsear como string
       date = new Date(dateValue);
     }
-
-    // Validar que la fecha sea válida
     if (isNaN(date.getTime())) {
       return String(dateValue);
     }
@@ -176,7 +163,6 @@ const formatDateTime = (dateValue) => {
 
 const getPaymentMethodLabel = (paymentMethod) => {
   if (!paymentMethod) return null;
-  // Puede venir como string o como objeto
   const method = typeof paymentMethod === 'string'
     ? paymentMethod
     : paymentMethod.name || paymentMethod.toString();
@@ -188,40 +174,31 @@ const getPaymentMethodLabel = (paymentMethod) => {
 
 const getPaymentMethodBadgeClass = (paymentMethod) => {
   if (!paymentMethod) return 'neutral';
-  // Puede venir como string o como objeto
   const method = typeof paymentMethod === 'string'
     ? paymentMethod
     : paymentMethod.name || paymentMethod.toString();
 
-  if (method === 'CASH' || method === 'cash') return 'success'; // Verde para Efectivo
-  if (method === 'TRANSFER' || method === 'transfer') return 'info'; // Azul para Transferencia
+  if (method === 'CASH' || method === 'cash') return 'success'; 
+  if (method === 'TRANSFER' || method === 'transfer') return 'info'; 
   return 'neutral';
 };
 
-// Helper para normalizar el estado del pedido (puede venir como string o como objeto)
+
 const getOrderStatus = (status) => {
   if (!status) return null;
 
-  // Si es un string, devolverlo directamente
   if (typeof status === 'string') {
-    // Verificar si es un nombre de enum válido
     const validStatuses = ['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'];
     if (validStatuses.includes(status)) {
       return status;
     }
-    // Si no es un nombre válido, intentar mapearlo
     return status;
   }
 
-  // Si es un objeto (enum serializado por Jackson)
   if (typeof status === 'object' && status !== null) {
-    // Jackson puede serializar enums de diferentes maneras:
-    // 1. Como objeto con propiedades name, code, status
     if (status.name) return status.name;
     if (status.key) return status.key;
 
-    // 2. Como objeto con la propiedad del enum mismo
-    // Intentar obtener todas las claves posibles del enum
     const enumKeys = Object.keys(status);
     for (const key of enumKeys) {
       if (['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'].includes(key)) {
@@ -229,7 +206,6 @@ const getOrderStatus = (status) => {
       }
     }
 
-    // 3. Si tiene una propiedad 'status' o cualquier otra que contenga el nombre
     for (const key of Object.keys(status)) {
       const value = status[key];
       if (typeof value === 'string' && ['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'].includes(value)) {
@@ -237,7 +213,6 @@ const getOrderStatus = (status) => {
       }
     }
 
-    // 4. Intentar desde toString() - Jackson a veces serializa como "PENDING_CONFIRMATION"
     const stringValue = String(status);
     if (stringValue && stringValue !== '[object Object]') {
       const match = stringValue.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
@@ -245,7 +220,6 @@ const getOrderStatus = (status) => {
     }
   }
 
-  // Como último recurso, convertir a string y buscar el patrón
   const stringStatus = String(status);
   const match = stringStatus.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
   return match ? match[1] : stringStatus;
@@ -254,22 +228,18 @@ const getOrderStatus = (status) => {
 const ChefPanel = ({ user, onBack }) => {
   const { t } = useTranslation();
 
-  // El UserDto tiene 'chef' como boolean, no como URI
-  // Si el usuario es chef, construimos la URI del chef usando su ID
+
   const isChef = user?.chef === true || user?.isChef === true;
   const [chefData, setChefData] = useState(null);
   let chefResource = null;
 
   if (isChef) {
-    // Obtener el ID del usuario desde su URI
     const userId = resolveUserId(user);
     if (userId) {
-      // Construir la URI del chef (el chef tiene el mismo ID que el usuario)
       chefResource = ensureChefUri(userId);
     }
   }
 
-  // Obtener los datos completos del chef para acceder a la URI de sales
   useEffect(() => {
     const fetchChefData = async () => {
       if (!chefResource) return;
@@ -361,7 +331,6 @@ const ChefPanel = ({ user, onBack }) => {
   const [dishNames, setDishNames] = useState({});
   const dishFetchTracker = useRef({});
 
-  // Estados para pedidos entregados
   const [deliveredOrders, setDeliveredOrders] = useState([]);
   const [deliveredLoading, setDeliveredLoading] = useState(false);
   const [deliveredError, setDeliveredError] = useState(null);
@@ -398,7 +367,6 @@ const ChefPanel = ({ user, onBack }) => {
 
   const fetchSales = useCallback(
     async (statusParam, pageParam, noCache = false) => {
-      // Usar la URI de sales del chef si está disponible, sino usar chefResource
       const salesEndpoint = chefData?.sales || chefResource;
       if (!salesEndpoint) return;
       setSalesLoading(true);
@@ -453,13 +421,11 @@ const ChefPanel = ({ user, onBack }) => {
   }, [activeTab, fetchDishes]);
 
   const fetchSalesCounts = useCallback(async () => {
-    // Usar la URI de sales del chef si está disponible, sino usar chefResource
     const salesEndpoint = chefData?.sales || chefResource;
     if (!salesEndpoint) return;
     try {
       const response = await apiService.getChefSalesCounts(salesEndpoint);
       const counts = response.data || {};
-      // Mapear los totales recibidos del backend
       setStatusTotals({
         1: counts[1] || 0, // Por confirmar
         2: counts[2] || 0, // Pendiente de pago
@@ -474,7 +440,6 @@ const ChefPanel = ({ user, onBack }) => {
 
   useEffect(() => {
     if (activeTab === 'sales') {
-      // Cargar todos los totales al entrar en la pestaña
       fetchSalesCounts();
       fetchSales(salesStatus, salesPage);
     }
@@ -482,7 +447,6 @@ const ChefPanel = ({ user, onBack }) => {
 
   const fetchDeliveredOrders = useCallback(
     async (pageParam) => {
-      // Usar la URI de sales del chef si está disponible, sino usar chefResource
       const salesEndpoint = chefData?.sales || chefResource;
       if (!salesEndpoint) return;
       setDeliveredLoading(true);
@@ -490,7 +454,7 @@ const ChefPanel = ({ user, onBack }) => {
       try {
         const response = await apiService.getChefSales(
           salesEndpoint,
-          6, // Estado 6 = DELIVERED
+          6, //6 = DELIVERED
           pageParam,
           10
         );
@@ -526,7 +490,6 @@ const ChefPanel = ({ user, onBack }) => {
     }
   }, [activeTab, deliveredPage, fetchDeliveredOrders]);
 
-  // Obtener nombres de platos cuando no estén disponibles
   useEffect(() => {
     const allSales = [...sales, ...deliveredOrders];
     const dishRefs = allSales
@@ -572,7 +535,6 @@ const ChefPanel = ({ user, onBack }) => {
           delete dishFetchTracker.current[dishUri];
         });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sales, deliveredOrders]);
 
   const dishStats = useMemo(() => {
@@ -632,7 +594,6 @@ const ChefPanel = ({ user, onBack }) => {
       return;
     }
 
-    // Solo permitir números positivos (incluye 0)
     const numValue = parseInt(value);
     if (/^\d+$/.test(value) && numValue >= 0) {
       setStockDrafts((prev) => ({
@@ -712,7 +673,6 @@ const ChefPanel = ({ user, onBack }) => {
     if (!createForm.description.trim()) errors.description = t('chefPanel.dishForm.errors.descriptionRequired');
     if (!createForm.category) errors.category = t('chefPanel.dishForm.errors.categoryRequired');
     if (!createForm.step) errors.step = t('chefPanel.dishForm.errors.stepRequired');
-    // La imagen solo es obligatoria al crear, no al editar
     if (!editingDish && !createForm.image) {
       errors.image = t('chefPanel.dishForm.errors.imageRequired');
     }
@@ -730,16 +690,12 @@ const ChefPanel = ({ user, onBack }) => {
 
   const handleEditDish = async (dish) => {
     try {
-      // Cargar los datos completos del plato
       const dishData = await apiService.getDishById(dish);
 
-      // Encontrar el step correspondiente
       const stepOption = stepOptions.find(opt => opt.label === dishData.step);
 
-      // Obtener la URI de la categoría
       const categoryUri = getResourceUri(dishData.category);
 
-      // Cargar los datos en el formulario
       setCreateForm({
         name: dishData.name || '',
         description: dishData.description || '',
@@ -747,21 +703,18 @@ const ChefPanel = ({ user, onBack }) => {
         step: stepOption?.value || '',
         stock: dishData.stock?.toString() || '0',
         price: dishData.price?.toString() || '0',
-        image: null, // No cargamos el archivo, solo la preview
+        image: null,
         available: dishData.available !== undefined ? dishData.available : true
       });
 
-      // Cargar la imagen existente como preview
       if (dishData.image) {
         const imageUri = getResourceUri(dishData.image);
         if (imageUri) {
-          // Si es una URI completa, usarla directamente; si no, construir la URL
           if (imageUri.startsWith('http://') || imageUri.startsWith('https://')) {
             setImagePreview(imageUri);
           } else {
             const apiPath = toApiPath(imageUri);
             if (apiPath) {
-              // Construir la URL completa usando la base del API
               const baseUrl = process.env.NODE_ENV === 'production'
                 ? '/paw-2024a-03/api'
                 : 'http://localhost:8081/api';
@@ -793,17 +746,14 @@ const ChefPanel = ({ user, onBack }) => {
     setCreateErrors(errors);
     if (Object.keys(errors).length) return;
 
-    // Extraer el ID de la categoría si viene como URI
     let categoryId = createForm.category;
     if (categoryId) {
-      // Si es una URI, extraer el ID
       if (typeof categoryId === 'string' && categoryId.includes('/categories/')) {
         const extractedId = extractIdFromUri(categoryId, 'categories');
         if (extractedId) {
           categoryId = extractedId;
         }
       }
-      // Si no es un número, intentar parsearlo
       if (typeof categoryId !== 'number') {
         const parsed = parseInt(categoryId, 10);
         if (!isNaN(parsed)) {
@@ -812,7 +762,6 @@ const ChefPanel = ({ user, onBack }) => {
       }
     }
 
-    // Convertir step a número (viene como string '1', '2', '3')
     const stepNumber = parseInt(createForm.step, 10);
     if (isNaN(stepNumber)) {
       throw new Error('Step inválido');
@@ -827,7 +776,6 @@ const ChefPanel = ({ user, onBack }) => {
     formData.append('price', createForm.price);
     formData.append('available', createForm.available !== undefined ? createForm.available : true);
 
-    // Solo agregar la imagen si hay una nueva (en edición puede no haber)
     if (createForm.image) {
       formData.append('image', createForm.image);
     }
@@ -835,14 +783,12 @@ const ChefPanel = ({ user, onBack }) => {
     setCreateLoading(true);
     try {
       if (editingDish) {
-        // Actualizar plato existente
         await apiService.updateDish(editingDish, formData);
         setCreateFeedback({
           type: 'success',
           message: t('chefPanel.dishes.updateSuccess') || 'Plato actualizado correctamente'
         });
       } else {
-        // Crear nuevo plato
         await apiService.createDish(formData);
         setCreateFeedback({
           type: 'success',
@@ -888,9 +834,7 @@ const ChefPanel = ({ user, onBack }) => {
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     try {
       await apiService.updateOrderStatus(orderId, newStatus);
-      // Recargar las ventas después de actualizar el estado
       fetchSales(salesStatus, salesPage);
-      // Refrescar los contadores de estado
       fetchSalesCounts();
     } catch (error) {
       console.error('Error actualizando estado del pedido:', error);
@@ -901,9 +845,7 @@ const ChefPanel = ({ user, onBack }) => {
   const handleRejectPayment = async (orderId) => {
     try {
       await apiService.rejectPayment(orderId);
-      // Recargar las ventas después de rechazar el pago (sin caché para evitar imagen vieja)
       fetchSales(salesStatus, salesPage, true);
-      // Refrescar los contadores de estado
       fetchSalesCounts();
     } catch (error) {
       console.error('Error rechazando el pago:', error);
@@ -1455,9 +1397,7 @@ const ChefPanel = ({ user, onBack }) => {
                             const dishUri = normalizeDishUri(getResourceUri(item.dish));
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
                             
-                            // Si no hay nombre pero hay URI, mostrar "Cargando..." temporalmente
                             if (!dishName && dishUri && dishFetchTracker.current[dishUri]) {
-                              // El plato se está cargando
                             }
                             return (
                               <li key={`${saleKey}-${index}`}>
@@ -1494,9 +1434,6 @@ const ChefPanel = ({ user, onBack }) => {
                           const orderStatus = getOrderStatus(sale.status);
                           return (
                             <>
-                              {/* Mostrar botones de aceptar/rechazar si:
-                                  1. El estado normalizado es PENDING_CONFIRMATION, O
-                                  2. Estamos en la pestaña "Por confirmar" (status=1) - incluso si el backend devuelve estados incorrectos */}
                               {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === 1) && (
                                 <>
                                   <button
@@ -1734,7 +1671,6 @@ const ChefPanel = ({ user, onBack }) => {
 
   return (
     <>
-      {/* Modal para ver comprobante */}
       {viewingReceipt && (
         <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
           <div className="receipt-modal-content" onClick={(e) => e.stopPropagation()}>
