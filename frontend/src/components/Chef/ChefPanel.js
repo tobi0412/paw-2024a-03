@@ -16,7 +16,9 @@ import {
   ensureChefUri,
   resolveUserId,
   resolveDishId,
-  normalizeDishUri
+  normalizeDishUri,
+  toApiPath,
+  API_BASE
 } from '../../utils/resourceHelpers';
 
 
@@ -853,6 +855,26 @@ const ChefPanel = ({ user, onBack }) => {
     }
   };
 
+  const buildImageUrl = (imageResource) => {
+    if (!imageResource) return null;
+    try {
+      const imageStr = typeof imageResource === 'string' ? imageResource : imageResource.toString();
+      if (!imageStr) return null;
+      if (imageStr.startsWith('http://') || imageStr.startsWith('https://')) return imageStr;
+      // if it's an API resource, convert to api path and prefix with API_BASE
+      const apiPath = toApiPath(imageStr) || imageStr;
+      const normalizedBase = API_BASE.replace(/\/+$/, '');
+      if (apiPath.startsWith('/')) {
+        return normalizedBase + apiPath;
+      }
+      // fallback: return as-is
+      return apiPath;
+    } catch (err) {
+      console.error('Error building image url:', err);
+      return null;
+    }
+  };
+
   const getCategoryClass = (categoryId) => {
     if (!categoryId && categoryId !== 0) return 'category-neutral';
     const index = Math.abs(parseInt(categoryId, 10)) % categoryColorClasses.length;
@@ -1426,6 +1448,22 @@ const ChefPanel = ({ user, onBack }) => {
                         ) : (
                           <span className="status-badge neutral">—</span>
                         )}
+
+                        {sale.paymentImage ? (() => {
+                          const imgUrl = buildImageUrl(sale.paymentImage);
+                          if (!imgUrl) return null;
+                          return (
+                            <div style={{ marginTop: '8px' }}>
+                              <img
+                                src={imgUrl}
+                                alt="Comprobante"
+                                className="payment-thumbnail"
+                                onClick={() => setViewingReceipt(imgUrl)}
+                                title="Ver comprobante"
+                              />
+                            </div>
+                          );
+                        })() : null}
                       </div>
                     </td>
                     <td>
@@ -1474,7 +1512,12 @@ const ChefPanel = ({ user, onBack }) => {
                                       </button>
                                       <button
                                         className="panel-button secondary"
-                                        onClick={() => handleRejectPayment(orderUri || saleKey)}
+                                        onClick={() => {
+                                          const confirmed = window.confirm('¿Confirmás que querés rechazar este comprobante y solicitar al comprador que suba uno nuevo?');
+                                          if (confirmed) {
+                                            handleRejectPayment(orderUri || saleKey);
+                                          }
+                                        }}
                                       >
                                         Rechazar pago
                                       </button>

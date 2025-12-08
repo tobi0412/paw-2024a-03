@@ -781,6 +781,16 @@
     gap: var(--space-2);
 }
 
+.payment-thumbnail {
+    width: 72px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
 .actions-column {
     display: flex;
     flex-direction: column;
