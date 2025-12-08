@@ -71,12 +71,15 @@ public class ChefDaoJPA implements ChefDao {
     }
 
     @Override
-    public List<Chef> queryBuilder(int[] neighborhoods, int[] categories, User user, int page, int size, int orderBy,
+    public List<Chef> queryBuilder(String searchText, int[] neighborhoods, int[] categories, User user, int page,
+            int size, int orderBy,
             int minRating) {
-        return getChefsById(idsQueryBuilder(neighborhoods, categories, user, page, size, orderBy, minRating), orderBy);
+        return getChefsById(
+                idsQueryBuilder(searchText, neighborhoods, categories, user, page, size, orderBy, minRating), orderBy);
     }
 
-    private List<Integer> idsQueryBuilder(int[] neighborhoods, int[] categories, User user, int page, int size,
+    private List<Integer> idsQueryBuilder(String searchText, int[] neighborhoods, int[] categories, User user, int page,
+            int size,
             int orderBy, int minRating) {
         // order = 0 -> sin orden
         // order = 2 -> asc rating
@@ -89,10 +92,15 @@ public class ChefDaoJPA implements ChefDao {
         StringBuilder stringQuery;
         if (orderBy == 3) {
             stringQuery = new StringBuilder(
-                    "SELECT id_chef, MAX(c.rating) AS max_rating, sum(od.quantity) as cant FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef INNER JOIN orders o ON c.id_chef = o.fk_chef INNER JOIN order_detail od ON od.id_order = o.id_order WHERE deleted = false AND status = true AND stock > 0 AND id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+                    "SELECT c.id_chef, MAX(c.rating) AS max_rating, sum(od.quantity) as cant FROM chef c INNER JOIN users u ON u.id_user = c.id_chef INNER JOIN dish d ON d.fk_user = c.id_chef INNER JOIN orders o ON c.id_chef = o.fk_chef INNER JOIN order_detail od ON od.id_order = o.id_order WHERE deleted = false AND status = true AND stock > 0 AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
         } else {
             stringQuery = new StringBuilder(
-                    "SELECT id_chef, MAX(c.rating) AS max_rating FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+                    "SELECT c.id_chef, MAX(c.rating) AS max_rating FROM chef c INNER JOIN users u ON u.id_user = c.id_chef INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+        }
+        if (searchText != null && !searchText.trim().isEmpty()) {
+            String escapedSearch = SQLEscape.escapeSql(searchText.trim().toLowerCase());
+            stringQuery.append(" AND LOWER(CONCAT(u.first_name, ' ', u.last_name)) LIKE '%").append(escapedSearch)
+                    .append("%' ");
         }
         if (neighborhoods != null) {
             stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
@@ -152,10 +160,15 @@ public class ChefDaoJPA implements ChefDao {
     }
 
     @Override
-    public long getTotalCount(int[] neighborhoods, int[] categories, User user, int minRating) {
+    public long getTotalCount(String searchText, int[] neighborhoods, int[] categories, User user, int minRating) {
         StringBuilder stringQuery = new StringBuilder(
-                "SELECT COUNT(DISTINCT id_chef) FROM chef c INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
+                "SELECT COUNT(DISTINCT c.id_chef) FROM chef c INNER JOIN users u ON u.id_user = c.id_chef INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
 
+        if (searchText != null && !searchText.trim().isEmpty()) {
+            String escapedSearch = SQLEscape.escapeSql(searchText.trim().toLowerCase());
+            stringQuery.append(" AND LOWER(CONCAT(u.first_name, ' ', u.last_name)) LIKE '%").append(escapedSearch)
+                    .append("%' ");
+        }
         if (neighborhoods != null) {
             stringQuery.append(" AND c.fk_neighborhood IN ").append(arrayToFormatString(neighborhoods));
         }
@@ -212,7 +225,7 @@ public class ChefDaoJPA implements ChefDao {
     @Override
     public boolean nextPage(int[] neighborhoods, int[] categories, User user, int page, int size, int orderBy,
             int minRating) {
-        return !idsQueryBuilder(neighborhoods, categories, user, page + 1, size, orderBy, minRating).isEmpty();
+        return !idsQueryBuilder(null, neighborhoods, categories, user, page + 1, size, orderBy, minRating).isEmpty();
     }
 
     private String arrayToFormatString(int[] array) {

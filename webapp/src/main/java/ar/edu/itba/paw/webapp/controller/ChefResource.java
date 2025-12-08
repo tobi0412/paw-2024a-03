@@ -64,17 +64,7 @@ public class ChefResource {
             neigh = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
         }
 
-        List<Chef> chefs = chefService.getChefs(null, neigh, null, page, size, order, minRating);
-
-        if (searchText != null && !searchText.trim().isEmpty()) {
-            String searchLower = searchText.toLowerCase().trim();
-            chefs = chefs.stream()
-                    .filter(chef -> {
-                        String fullName = (chef.getFirstName() + " " + chef.getLastName()).toLowerCase();
-                        return fullName.contains(searchLower);
-                    })
-                    .collect(Collectors.toList());
-        }
+        List<Chef> chefs = chefService.getChefs(searchText, null, neigh, null, page, size, order, minRating);
 
         String etagValue = CacheUtils.buildEtagForList(chefs,
                 (c1, c2) -> Integer.compare(c1.getId(), c2.getId()),
@@ -95,11 +85,7 @@ public class ChefResource {
             return chefDto;
         }).collect(Collectors.toList());
 
-        long totalElements = chefService.getTotalCount(null, neigh, null, minRating);
-
-        if (searchText != null && !searchText.trim().isEmpty()) {
-            totalElements = chefs.size();
-        }
+        long totalElements = chefService.getTotalCount(searchText, null, neigh, null, minRating);
 
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
 

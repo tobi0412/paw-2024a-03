@@ -106,9 +106,7 @@ const BecomeChef = ({ user, onBack }) => {
     }
 
     if (formData.transfer && !formData.cbu.trim()) {
-      errors.cbu = 'El CBU es requerido para transferencias bancarias';
-    } else if (formData.transfer && formData.cbu.trim() && !/^\d{22}$/.test(formData.cbu.trim())) {
-      errors.cbu = 'El CBU debe tener exactamente 22 dígitos';
+      errors.cbu = 'El Alias o CBU es requerido para transferencias bancarias';
     }
 
     setValidationErrors(errors);
@@ -326,7 +324,7 @@ const BecomeChef = ({ user, onBack }) => {
 
           {formData.transfer && (
             <div className="form-group">
-              <label htmlFor="cbu">CBU (para transferencias)</label>
+              <label htmlFor="cbu">Alias o CBU (para transferencias)</label>
               <input
                 type="text"
                 id="cbu"
@@ -335,7 +333,6 @@ const BecomeChef = ({ user, onBack }) => {
                 onChange={handleChange}
                 className={validationErrors.cbu ? 'error' : ''}
                 disabled={isLoading}
-                maxLength="22"
               />
               {validationErrors.cbu && (
                 <span className="field-error">{validationErrors.cbu}</span>

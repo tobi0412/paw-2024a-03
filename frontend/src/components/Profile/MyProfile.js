@@ -40,12 +40,12 @@ const MyProfile = ({ user, onBack }) => {
     const loadData = async () => {
       try {
         const currentUser = await apiService.getCurrentUser();
-        
+
         if (currentUser && (currentUser.chef || currentUser.isChef)) {
           const neighborhoodsData = await apiService.getNeighborhoods();
           const correctedNeighborhoods = fixEncodingArray(neighborhoodsData, 'name');
           setNeighborhoods(correctedNeighborhoods);
-          
+
           try {
             const chefData = await apiService.getCurrentChef();
             setFormData({
@@ -104,7 +104,7 @@ const MyProfile = ({ user, onBack }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
-    
+
     if (type === 'file') {
       setFormData(prev => ({
         ...prev,
@@ -159,8 +159,6 @@ const MyProfile = ({ user, onBack }) => {
 
       if (!formData.description.trim()) {
         errors.description = t('profile.errors.descriptionRequired');
-      } else if (formData.description.trim().length < 20) {
-        errors.description = t('profile.errors.descriptionShort');
       }
 
       if (!formData.cash && !formData.transfer) {
@@ -169,8 +167,6 @@ const MyProfile = ({ user, onBack }) => {
 
       if (formData.transfer && !formData.cbu.trim()) {
         errors.cbu = t('profile.errors.cbuRequired');
-      } else if (formData.transfer && formData.cbu.trim() && !/^\d{22}$/.test(formData.cbu.trim())) {
-        errors.cbu = t('profile.errors.cbuInvalid');
       }
     }
 
@@ -180,7 +176,7 @@ const MyProfile = ({ user, onBack }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -190,7 +186,7 @@ const MyProfile = ({ user, onBack }) => {
 
     try {
       let result;
-      
+
       if (user && (user.isChef || user.chef)) {
         result = await apiService.editChef(formData);
       } else {
@@ -200,14 +196,14 @@ const MyProfile = ({ user, onBack }) => {
           phone: formData.phone
         });
       }
-      
+
       if (result) {
         setSuccess(true);
-        
+
         if (window.updateUserState) {
           window.updateUserState({ ...user, ...result });
         }
-        
+
         setTimeout(() => {
           window.location.hash = '#/';
         }, 2000);
@@ -261,7 +257,7 @@ const MyProfile = ({ user, onBack }) => {
 
           <div className="form-section">
             <h3>{t('profile.personalInfo')}</h3>
-            
+
             <div className="form-group">
               <label htmlFor="firstName">{t('profile.firstName')}</label>
               <input
@@ -317,7 +313,7 @@ const MyProfile = ({ user, onBack }) => {
           {user && (user.isChef || user.chef) && (
             <div className="form-section">
               <h3>{t('profile.chefInfo')}</h3>
-              
+
               <div className="form-group">
                 <label htmlFor="neighborhood">{t('profile.neighborhood')}</label>
                 <select
@@ -433,7 +429,6 @@ const MyProfile = ({ user, onBack }) => {
                     onChange={handleChange}
                     className={validationErrors.cbu ? 'error' : ''}
                     disabled={isLoading}
-                    maxLength="22"
                   />
                   {validationErrors.cbu && (
                     <span className="field-error">{validationErrors.cbu}</span>

@@ -52,7 +52,8 @@ public class ChefServiceImpl implements ChefService {
     @Override
     public Chef registerChefComplete(User user, Neighborhood neighborhood, String address, MultipartFile image,
             String description, boolean cash, boolean transfer, String cbu) throws IOException {
-        LOGGER.atDebug().setMessage("Register complete (chef + user flag) for user with ID: {}").addArgument(user.getId()).log();
+        LOGGER.atDebug().setMessage("Register complete (chef + user flag) for user with ID: {}")
+                .addArgument(user.getId()).log();
         Chef chef = registerChef(user, neighborhood, address, image, description, cash, transfer, cbu);
         if (chef != null) {
             userService.setIsChef(user.getId());
@@ -103,15 +104,16 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Chef> getChefs(int[] icategories, int[] ineighborhoods, User current, int page, int size, int orderBy,
+    public List<Chef> getChefs(String searchText, int[] icategories, int[] ineighborhoods, User current, int page,
+            int size, int orderBy,
             int minRating) {
-        return chefDao.queryBuilder(ineighborhoods, icategories, current, page, size, orderBy, minRating);
+        return chefDao.queryBuilder(searchText, ineighborhoods, icategories, current, page, size, orderBy, minRating);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public long getTotalCount(int[] categories, int[] neighborhoods, User current, int minRating) {
-        return chefDao.getTotalCount(neighborhoods, categories, current, minRating);
+    public long getTotalCount(String searchText, int[] categories, int[] neighborhoods, User current, int minRating) {
+        return chefDao.getTotalCount(searchText, neighborhoods, categories, current, minRating);
     }
 
     @Transactional(readOnly = false)
