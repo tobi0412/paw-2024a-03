@@ -8,7 +8,6 @@ const Navigation = ({ currentView }) => {
   const user = authService.getCurrentUser();
   const isAuthenticated = authService.isAuthenticated();
 
-  // Mostrar navegación solo en páginas principales
   if (currentView !== 'dishes' && currentView !== 'chefs') {
     return null;
   }

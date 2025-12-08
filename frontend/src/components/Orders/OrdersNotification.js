@@ -28,18 +28,15 @@ const formatDate = (dateValue) => {
   try {
     let date;
 
-    // Si es un array (formato LocalDateTime de Jackson)
     if (Array.isArray(dateValue)) {
       const [year, month, day] = dateValue;
       date = new Date(year, month - 1, day);
     }
-    // Si es un string ISO
     else if (typeof dateValue === 'string') {
       let isoString = dateValue;
       if (isoString.includes(' ') && !isoString.includes('T')) {
         isoString = isoString.replace(' ', 'T');
       }
-      // Si no tiene zona horaria, tratarlo como local
       if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
         const parts = isoString.split(/[-T:.]/);
         if (parts.length >= 3) {
@@ -114,7 +111,7 @@ const OrdersNotification = ({ user }) => {
     try {
       const response = await apiService.getUserOrders(userRef, 1, 5);
       const data = Array.isArray(response.data) ? response.data : [];
-      // Mostrar solo pedidos en progreso (no completados)
+      // Mostrar solo pedidos en progreso
       setOrders(data.filter(order =>
         order.status !== 'READY_FOR_PICKUP' && order.status !== 'REJECTED'
       ));

@@ -10,7 +10,6 @@ const UserDropdown = ({ user, onLogout }) => {
   const dropdownRef = useRef(null);
   const toggleRef = useRef(null);
 
-  // Calcular posición del dropdown cuando se abre
   useEffect(() => {
     if (isOpen && toggleRef.current) {
       const rect = toggleRef.current.getBoundingClientRect();
@@ -21,7 +20,6 @@ const UserDropdown = ({ user, onLogout }) => {
     }
   }, [isOpen]);
 
-  // Cerrar dropdown al hacer click fuera
   useEffect(() => {
     if (!isOpen) return;
 
@@ -33,7 +31,6 @@ const UserDropdown = ({ user, onLogout }) => {
       }
     };
 
-    // Pequeño delay para evitar que el click que abre el dropdown lo cierre inmediatamente
     const timeoutId = setTimeout(() => {
       document.addEventListener('mousedown', handleClickOutside);
     }, 0);

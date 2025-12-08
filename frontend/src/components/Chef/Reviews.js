@@ -9,7 +9,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [orderBy, setOrderBy] = useState(0); // 0: default, -1: rating asc, 1: rating desc, 2: date desc
+  const [orderBy, setOrderBy] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -43,11 +43,9 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
         }
       });
 
-      // El backend devuelve un array directamente
       const reviewsData = Array.isArray(response.data) ? response.data : [];
       setReviews(reviewsData);
 
-      // Obtener información de paginación de los headers
       const totalCountHeader = response.headers['x-total-count'] || response.headers['X-Total-Count'];
       const totalPagesHeader = response.headers['x-total-pages'] || response.headers['X-Total-Pages'];
 
@@ -78,18 +76,15 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
     try {
       let date;
 
-      // Si es un array (formato LocalDateTime de Jackson)
       if (Array.isArray(dateValue)) {
         const [year, month, day] = dateValue;
         date = new Date(year, month - 1, day);
       }
-      // Si es un string ISO
       else if (typeof dateValue === 'string') {
         let isoString = dateValue;
         if (isoString.includes(' ') && !isoString.includes('T')) {
           isoString = isoString.replace(' ', 'T');
         }
-        // Si no tiene zona horaria, tratarlo como local
         if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
           const parts = isoString.split(/[-T:.]/);
           if (parts.length >= 3) {
