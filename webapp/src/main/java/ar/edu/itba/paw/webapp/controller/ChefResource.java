@@ -12,9 +12,7 @@ import org.springframework.stereotype.Component;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,7 +21,6 @@ public class ChefResource {
 
     private static final int CACHE_MAX_AGE = 0;
     private final ChefService chefService;
-    private final OrderService orderService;
     private final UserService userService;
     private final DishService dishService;
 
@@ -31,10 +28,9 @@ public class ChefResource {
     private UriInfo uriInfo;
 
     @Autowired
-    public ChefResource(ChefService chefService, OrderService orderService, UserService userService,
+    public ChefResource(ChefService chefService, UserService userService,
             DishService dishService) {
         this.chefService = chefService;
-        this.orderService = orderService;
         this.userService = userService;
         this.dishService = dishService;
     }
@@ -189,138 +185,6 @@ public class ChefResource {
 
         return Response.ok(new GenericEntity<List<DishDto>>(dishes) {
         }).build();
-    }
-
-    // Sales
-    @GET
-    @Path("/{chefId}")
-    @Produces(CustomMediaType.APPLICATION_CHEFS_SALES)
-    public Response listByUser(@PathParam("chefId") int chefId,
-            @QueryParam("status") int status,
-            @QueryParam("page") @DefaultValue("1") int page,
-            @QueryParam("size") @DefaultValue("16") final int size) {
-        User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null || user.getId() != chefId) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}")
-                    .build();
-        }
-        // Validate pagination parameters
-        if (page < 1) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page number must be greater than 0")
-                    .build();
-        }
-        List<Order> listSales;
-        OrderStatus orderStatus;
-        if (status == 1) {
-            orderStatus = OrderStatus.PENDING_CONFIRMATION;
-        } else if (status == 2) {
-            orderStatus = OrderStatus.PENDING_PAYMENT;
-        } else if (status == 3) {
-            orderStatus = OrderStatus.PAYMENT_MADE;
-        } else if (status == 4) {
-            orderStatus = OrderStatus.REJECTED;
-        } else if (status == 5) {
-            orderStatus = OrderStatus.READY_FOR_PICKUP;
-        } else if (status == 6) {
-            orderStatus = OrderStatus.DELIVERED;
-        } else {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Status not valid")
-                    .build();
-        }
-        // Obtener el Chef del usuario
-        Chef chef = chefService.findChefById(chefId).orElse(null);
-        if (chef == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\": \"Chef not found\"}")
-                    .build();
-        }
-
-        listSales = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
-
-        List<OrderDto> sales = listSales.stream().map(s -> OrderDto.fromOrder(uriInfo, s)).collect(Collectors.toList());
-
-        // Get total count for pagination metadata - contar solo las ventas del estado
-        // específico
-        // Primero obtenemos el total de todas las páginas para este estado
-        boolean hasNextPage = orderService.nextPage(chef, orderStatus, page, size);
-        long totalElements;
-        if (hasNextPage) {
-            // Si hay más páginas, estimamos el total (aproximado)
-            totalElements = (long) page * size + (hasNextPage ? size : listSales.size());
-        } else {
-            // Si no hay más páginas, el total es exacto
-            totalElements = (long) (page - 1) * size + listSales.size();
-        }
-        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
-
-        // Build pagination links
-        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
-
-        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
-        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
-
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(sales) {
-        })
-                .header("X-Total-Count", totalElements)
-                .header("X-Total-Pages", totalPages)
-                .header("X-Current-Page", page)
-                .header("X-Page-Size", size)
-                .link(firstPageUri, "first")
-                .link(lastPageUri, "last");
-
-        // Add previous page link if not on first page
-        if (page > 1) {
-            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
-            responseBuilder.link(prevPageUri, "prev");
-        }
-
-        // Add next page link if not on last page
-        if (page < totalPages) {
-            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
-            responseBuilder.link(nextPageUri, "next");
-        }
-
-        return responseBuilder.build();
-    }
-
-    @GET
-    @Path("/{chefId}")
-    @Produces(CustomMediaType.APPLICATION_CHEFS_SALES_COUNTS)
-    public Response getSalesCounts(@PathParam("chefId") int chefId) {
-        User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null || user.getId() != chefId) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}")
-                    .build();
-        }
-
-        Chef chef = chefService.findChefById(chefId).orElse(null);
-        if (chef == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\": \"Chef not found\"}")
-                    .build();
-        }
-
-        int[] counts = orderService.getCantSales(chef);
-
-        Map<Integer, Integer> countsMap = new HashMap<>();
-        if (counts.length > 0) {
-            countsMap.put(1, counts[0]);
-            countsMap.put(2, counts.length > 2 ? counts[2] : 0);
-            countsMap.put(3, counts.length > 3 ? counts[3] : 0); // PAYMENT_MADE (código 4, índice 3) -> frontend id 3
-            countsMap.put(4, counts.length > 1 ? counts[1] : 0); // REJECTED (código 2, índice 1) -> frontend id 4
-            countsMap.put(5, counts.length > 4 ? counts[4] : 0); // READY_FOR_PICKUP (código 5, índice 4) -> frontend id
-                                                                 // 5
-        } else {
-            countsMap.put(1, 0);
-            countsMap.put(2, 0);
-            countsMap.put(3, 0);
-            countsMap.put(4, 0);
-            countsMap.put(5, 0);
-        }
-
-        return Response.ok(countsMap).build();
     }
 
 }

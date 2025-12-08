@@ -289,7 +289,7 @@ export const apiService = {
     if (!chefId) {
       throw new Error('No se pudo obtener el ID del chef');
     }
-    const url = `/chefs/${chefId}?status=${status}&page=${page}&size=${size}`;
+    const url = `/orders/${chefId}?status=${status}&page=${page}&size=${size}`;
     const config = {
       headers: {
         'Accept': 'application/vnd.lunchbox.chefs.sales.v1+json',
@@ -305,7 +305,7 @@ export const apiService = {
 
   async getChefSalesCounts(chefRef) {
     const chefId = resolveChefId(chefRef);
-    return await apiClient.get(`/chefs/${chefId}`, {
+    return await apiClient.get(`/orders/${chefId}`, {
       headers: {
         'Accept': 'application/vnd.lunchbox.chefs.sales.counts.v1+json'
       }
