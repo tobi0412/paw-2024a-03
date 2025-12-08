@@ -21,7 +21,6 @@ const MyProfile = ({ user, onBack }) => {
     firstName: '',
     lastName: '',
     phone: '',
-    // Campos específicos de chef
     address: '',
     description: '',
     neighborhood: '',
@@ -37,20 +36,16 @@ const MyProfile = ({ user, onBack }) => {
   const [success, setSuccess] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
 
-  // Cargar datos del usuario y barrios al montar el componente
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Cargar datos del usuario actual
         const currentUser = await apiService.getCurrentUser();
         
-        // Cargar barrios si es chef
         if (currentUser && (currentUser.chef || currentUser.isChef)) {
           const neighborhoodsData = await apiService.getNeighborhoods();
           const correctedNeighborhoods = fixEncodingArray(neighborhoodsData, 'name');
           setNeighborhoods(correctedNeighborhoods);
           
-          // Cargar datos completos del chef
           try {
             const chefData = await apiService.getCurrentChef();
             setFormData({
@@ -69,7 +64,6 @@ const MyProfile = ({ user, onBack }) => {
             });
           } catch (chefError) {
             console.error('Error loading chef data:', chefError);
-            // Si falla cargar datos del chef, usar solo datos básicos del usuario
             setFormData({
               firstName: fixEncoding(currentUser.firstName || ''),
               lastName: fixEncoding(currentUser.lastName || ''),
@@ -84,7 +78,6 @@ const MyProfile = ({ user, onBack }) => {
             });
           }
         } else {
-          // Usuario normal, solo datos básicos
           setFormData({
             firstName: fixEncoding(currentUser.firstName || ''),
             lastName: fixEncoding(currentUser.lastName || ''),
@@ -124,7 +117,6 @@ const MyProfile = ({ user, onBack }) => {
       }));
     }
 
-    // Limpiar errores de validación cuando el usuario modifica el campo
     if (validationErrors[name]) {
       setValidationErrors(prev => ({
         ...prev,
@@ -154,7 +146,6 @@ const MyProfile = ({ user, onBack }) => {
       errors.phone = t('profile.errors.phoneInvalid');
     }
 
-    // Validaciones específicas para chef
     if (user && (user.isChef || user.chef)) {
       if (!formData.neighborhood) {
         errors.neighborhood = t('profile.errors.neighborhoodRequired');
@@ -201,10 +192,8 @@ const MyProfile = ({ user, onBack }) => {
       let result;
       
       if (user && (user.isChef || user.chef)) {
-        // Editar perfil de chef
         result = await apiService.editChef(formData);
       } else {
-        // Editar perfil de usuario básico
         result = await apiService.editUser({
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -215,12 +204,10 @@ const MyProfile = ({ user, onBack }) => {
       if (result) {
         setSuccess(true);
         
-        // Actualizar el estado del usuario
         if (window.updateUserState) {
           window.updateUserState({ ...user, ...result });
         }
         
-        // Redirigir después de 2 segundos
         setTimeout(() => {
           window.location.hash = '#/';
         }, 2000);
@@ -272,7 +259,6 @@ const MyProfile = ({ user, onBack }) => {
             </div>
           )}
 
-          {/* Información básica */}
           <div className="form-section">
             <h3>{t('profile.personalInfo')}</h3>
             
@@ -328,7 +314,6 @@ const MyProfile = ({ user, onBack }) => {
             </div>
           </div>
 
-          {/* Información específica de chef */}
           {user && (user.isChef || user.chef) && (
             <div className="form-section">
               <h3>{t('profile.chefInfo')}</h3>

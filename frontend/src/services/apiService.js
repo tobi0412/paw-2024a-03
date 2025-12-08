@@ -13,7 +13,6 @@ import {
   getNeighborhoodIdFromEntity
 } from '../utils/resourceHelpers';
 
-// Crear instancia de axios con configuración base
 // En producción usa URL relativa, en desarrollo usa localhost
 const apiClient = axios.create({
   baseURL: process.env.NODE_ENV === 'production' ? '/paw-2024a-03/api' : 'http://localhost:8081/api',
@@ -23,7 +22,6 @@ const apiClient = axios.create({
   }
 });
 
-// Interceptor para agregar token de autorización a las peticiones
 apiClient.interceptors.request.use(
   (config) => {
     const token = authService.getAccessToken();
@@ -37,7 +35,6 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Interceptor para manejar respuestas y renovación de tokens
 apiClient.interceptors.response.use(
   (response) => {
     const newAccessToken = response.headers['access-token'];
@@ -57,16 +54,13 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Si recibimos 401 y no hemos intentado renovar el token
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
-        // Intentar renovar el token
         const refreshSuccess = await authService.refreshTokens();
 
         if (refreshSuccess) {
-          // Reintentar la petición original con el nuevo token
           const newToken = authService.getAccessToken();
           if (newToken) {
             originalRequest.headers.Authorization = `Bearer ${newToken}`;
@@ -75,7 +69,6 @@ apiClient.interceptors.response.use(
         }
       } catch (refreshError) {
         console.error('Error renovando token:', refreshError);
-        // Si no se puede renovar, limpiar autenticación y redirigir
         authService.logout();
         window.location.hash = '#/login';
       }
@@ -92,28 +85,26 @@ const ensureUserId = () => {
   return token ? authService.getUserIdFromToken(token) : null;
 };
 
-// Sistema de caché para datos estáticos con soporte para ETags
 const cache = {
   categories: {
     data: null,
     timestamp: null,
     etag: null,
-    ttl: 3600000 // 1 hora en milisegundos
+    ttl: 3600000 // 1 hora en ms
   },
   neighborhoods: {
     data: null,
     timestamp: null,
     etag: null,
-    ttl: 3600000 // 1 hora en milisegundos
+    ttl: 3600000 // 1 hora
   },
   currentUser: {
     data: null,
     timestamp: null,
-    ttl: 60000 // 1 minuto en milisegundos
+    ttl: 60000 // 1 minuto
   }
 };
 
-// Función auxiliar para verificar si el caché es válido
 const isCacheValid = (cacheEntry) => {
   if (!cacheEntry.data || !cacheEntry.timestamp) {
     return false;
@@ -122,21 +113,17 @@ const isCacheValid = (cacheEntry) => {
   return (now - cacheEntry.timestamp) < cacheEntry.ttl;
 };
 
-// Función auxiliar para obtener datos del caché o hacer la petición con ETags
 const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
   const cacheEntry = cache[cacheKey];
 
-  // Si hay un ETag guardado, siempre hacer la petición HTTP para validar con el servidor
-  // Esto permite que el navegador use su caché HTTP y veamos respuestas 304 en Network
+
   const hasEtag = cacheEntry.etag && !forceRefresh;
   const shouldUseMemoryCache = !forceRefresh && isCacheValid(cacheEntry) && !hasEtag;
 
-  // Solo usar caché en memoria si no hay ETag (primera vez o después de mucho tiempo)
   if (shouldUseMemoryCache) {
     return cacheEntry.data;
   }
 
-  // Preparar headers con ETag si existe
   const config = {};
   if (hasEtag) {
     config.headers = {
@@ -147,17 +134,13 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
   try {
     const response = await fetchFunction(config);
 
-    // Si el servidor responde 304 Not Modified, usar datos del caché
     if (response.status === 304) {
-      // Actualizar timestamp del caché ya que el servidor confirmó que sigue siendo válido
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
     }
 
-    // Extraer ETag de la respuesta (axios normaliza los headers a lowercase)
     const etag = response.headers['etag'] || response.headers['ETag'];
 
-    // Actualizar caché con nuevos datos y ETag
     cache[cacheKey] = {
       data: response.data,
       timestamp: Date.now(),
@@ -167,13 +150,11 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
 
     return response.data;
   } catch (error) {
-    // Axios puede lanzar error para 304, pero también puede ser otro error
     if (error.response && error.response.status === 304) {
       cacheEntry.timestamp = Date.now();
       return cacheEntry.data;
     }
 
-    // Si hay error pero tenemos datos en caché válidos, devolverlos como fallback
     if (cacheEntry.data && isCacheValid(cacheEntry)) {
       return cacheEntry.data;
     }
@@ -181,9 +162,7 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
   }
 };
 
-// Métodos de API específicos
 export const apiService = {
-  // Métodos para platos
   async getDishes(page = 1, size = 10) {
     const response = await apiClient.get(`/dishes?page=${page}&size=${size}`);
     return response.data;
@@ -265,7 +244,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Métodos para chefs
   async getChefs(page = 1, size = 10) {
     const response = await apiClient.get(`/chefs/?page=${page}&size=${size}`);
     return response.data;
@@ -286,12 +264,10 @@ export const apiService = {
     params.append('page', page);
     params.append('size', size);
 
-    // Agregar filtro de búsqueda por texto
     if (filters.searchText && filters.searchText.trim()) {
       params.append('search', filters.searchText.trim());
     }
 
-    // Agregar filtros de barrios usando 'neighborhoods' como en el backend
     if (filters.neighborhoods && filters.neighborhoods.length > 0) {
       const resolvedNeighborhoods = filters.neighborhoods
         .map((neighborhoodRef) => getNeighborhoodIdFromEntity(neighborhoodRef))
@@ -336,21 +312,17 @@ export const apiService = {
     });
   },
 
-  // Métodos para barrios (requieren autenticación)
   async getNeighborhoods(forceRefresh = false) {
     if (forceRefresh) {
-      // Invalidar caché y obtener datos frescos
       cache.neighborhoods.data = null;
       cache.neighborhoods.timestamp = null;
       cache.neighborhoods.etag = null;
     }
 
     return getCachedData('neighborhoods', async (config = {}) => {
-      // Configurar para que axios no trate 304 como error
       const axiosConfig = {
         ...config,
         validateStatus: (status) => {
-          // Aceptar 2xx y 304 como respuestas válidas
           return (status >= 200 && status < 300) || status === 304;
         }
       };
@@ -359,21 +331,17 @@ export const apiService = {
     }, forceRefresh);
   },
 
-  // Métodos para categorías
   async getCategories(forceRefresh = false) {
     if (forceRefresh) {
-      // Invalidar caché y obtener datos frescos
       cache.categories.data = null;
       cache.categories.timestamp = null;
       cache.categories.etag = null;
     }
 
     return getCachedData('categories', async (config = {}) => {
-      // Configurar para que axios no trate 304 como error
       const axiosConfig = {
         ...config,
         validateStatus: (status) => {
-          // Aceptar 2xx y 304 como respuestas válidas
           return (status >= 200 && status < 300) || status === 304;
         }
       };
@@ -382,7 +350,6 @@ export const apiService = {
     }, forceRefresh);
   },
 
-  // Método para invalidar el caché de categories, neighborhoods y currentUser
   clearStaticCache() {
     cache.categories.data = null;
     cache.categories.timestamp = null;
@@ -394,7 +361,6 @@ export const apiService = {
     cache.currentUser.timestamp = null;
   },
 
-  // Métodos de autenticación
   async signup(userData) {
     const formData = new FormData();
     formData.append('firstName', userData.firstName);
@@ -418,14 +384,12 @@ export const apiService = {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
 
-    // Verificar cache si no se fuerza el refresh
     if (!forceRefresh && cache.currentUser.data && isCacheValid(cache.currentUser)) {
       return cache.currentUser.data;
     }
 
     const response = await apiClient.get(`/users/${userId}`);
 
-    // Actualizar cache
     cache.currentUser = {
       data: response.data,
       timestamp: Date.now(),
@@ -435,7 +399,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para obtener datos completos del chef actual
   async getCurrentChef() {
     const userId = ensureUserId();
     if (!userId) {
@@ -446,7 +409,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para editar perfil de usuario
   async editUser(userData) {
     const userId = ensureUserId();
     if (!userId) {
@@ -457,7 +419,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para editar perfil de chef
   async editChef(chefData) {
     const userId = ensureUserId();
     if (!userId) {
@@ -466,7 +427,6 @@ export const apiService = {
 
     const formData = new FormData();
 
-    // Agregar campos del chef
     formData.append('firstName', chefData.firstName);
     formData.append('lastName', chefData.lastName);
     formData.append('phone', chefData.phone);
@@ -481,12 +441,10 @@ export const apiService = {
     formData.append('cash', chefData.cash);
     formData.append('transfer', chefData.transfer);
 
-    // Solo agregar CBU si transfer es true y hay CBU
     if (chefData.transfer && chefData.cbu && chefData.cbu.trim()) {
       formData.append('cbu', chefData.cbu.trim());
     }
 
-    // Solo agregar imagen si existe
     if (chefData.image) {
       formData.append('image', chefData.image);
     }
@@ -499,7 +457,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para registrar chef
   async registerChef(userRef, chefData) {
     const userId = resolveUserId(userRef) || ensureUserId();
     if (!userId) {
@@ -507,7 +464,6 @@ export const apiService = {
     }
     const formData = new FormData();
 
-    // Agregar campos exactamente como los espera el backend
     const neighborhoodId =
       getNeighborhoodIdFromEntity(chefData.neighborhood ?? chefData.neighborhoodId);
     if (!neighborhoodId) {
@@ -519,12 +475,10 @@ export const apiService = {
     formData.append('cash', chefData.cash);
     formData.append('transfer', chefData.transfer);
 
-    // Solo agregar CBU si transfer es true y hay CBU
     if (chefData.transfer && chefData.cbu && chefData.cbu.trim()) {
       formData.append('cbu', chefData.cbu.trim());
     }
 
-    // Solo agregar imagen si existe
     if (chefData.image) {
       formData.append('image', chefData.image);
     }
@@ -537,7 +491,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para crear una orden
   async createOrder(chefRef, dishRefs, quantities, paymentMethod = null) {
     const chefId = resolveChefId(chefRef);
     const dishIds = Array.isArray(dishRefs)
@@ -549,7 +502,6 @@ export const apiService = {
       quantities
     };
 
-    // Agregar método de pago si se proporciona
     if (paymentMethod) {
       requestBody.paymentMethod = paymentMethod;
     }
@@ -562,7 +514,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para obtener pedidos del usuario
   async getUserOrders(userRef, page = 1, size = 10, noCache = false) {
     const userId = resolveUserId(userRef) || ensureUserId();
     const url = `/orders/${userId}?page=${page}&size=${size}`;
@@ -579,7 +530,6 @@ export const apiService = {
     return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
   },
 
-  // Método para actualizar el estado de un pedido (solo chef)
   async updateOrderStatus(orderRef, status) {
     const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.patch(
@@ -594,7 +544,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para subir comprobante de pago
   async uploadPaymentReceipt(orderRef, imageFile) {
     const orderId = extractIdFromUri(orderRef, 'orders');
     const formData = new FormData();
@@ -612,7 +561,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para rechazar el pago (resetea el comprobante)
   async rejectPayment(orderRef) {
     const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.post(
@@ -627,7 +575,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método para calificar una orden (dejar review)
   async rateOrder(orderRef, rating, comment) {
     const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.post(
@@ -645,7 +592,6 @@ export const apiService = {
     return response.data;
   },
 
-  // Método genérico para peticiones personalizadas
   async request(config) {
     return await apiClient(config);
   }
