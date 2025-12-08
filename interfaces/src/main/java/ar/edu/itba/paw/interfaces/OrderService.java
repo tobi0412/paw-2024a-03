@@ -32,42 +32,34 @@ public interface OrderService {
 
     List<Order> getFinishedOrdersByUser(User user);
 
-    List <Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
+    List<Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
 
     Order getOrderByIdWithDetail(int id);
 
-    void finishOrder(int orderId, PaymentMethod paymentMethod, User user,String baseUrl, Locale locale);
+    void finishOrder(int orderId, PaymentMethod paymentMethod, User user, String baseUrl, Locale locale);
 
     List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, OrderStatus status, int page, int size);
 
-    boolean nextPage (Chef chef, OrderStatus status, int page, int size);
+    boolean nextPage(Chef chef, OrderStatus status, int page, int size);
 
-    boolean nextPage (User user, int page);
+    boolean nextPage(User user, int page);
 
-    Order uploadPaymentReceipt(int orderId, MultipartFile image,String baseUrl,Locale locale) throws IOException;
+    Order uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl, Locale locale) throws IOException;
 
-    void rejectPayment(int orderId,String baseUrl,Locale locale);
+    void rejectPayment(int orderId, String baseUrl, Locale locale);
 
     Optional<Order> getOrderById(int id);
 
-    void updatePaymentStatus (int idOrder, OrderStatus newStatus, String baseUrl,Locale locale, boolean isChef);
+    void updatePaymentStatus(int idOrder, OrderStatus newStatus, String baseUrl, Locale locale, boolean isChef);
 
     void setRated(Order order);
 
-    List <Order> getCurrentOrders(User user, int page);
+    List<Order> getCurrentOrders(User user, int page);
 
     boolean currentOrderNextPage(User user, int page);
 
     long getTotalSalesCount(Chef chef);
 
     long getTotalOrdersCount(User user);
-
-//    List<Order> getOrdersPendingConfByChef(Chef chef);
-//
-//    List<Order> getOrdersPendingPaymentByChef(Chef chef);
-//
-//    List<Order> getPaidOrdersByChef(Chef chef);
-//
-//    List<Order> getFinishedOrdersByChef(Chef chef);
 
 }

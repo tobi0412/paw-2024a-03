@@ -35,37 +35,28 @@ const DishList = ({ dishes, onDishClick }) => {
     }).format(price);
   };
 
-  // Check if a dish belongs to the current user
   const isOwnDish = (dish) => {
     const currentUser = authService.getCurrentUser();
 
-    // Check if user is logged in and is a chef
     if (!currentUser || !(currentUser.isChef || currentUser.chef)) {
       return false;
     }
 
-    // Extract chef ID from the dish
     const dishChefId = resolveChefId(dish.chef);
 
-    // Extract user ID from current user
     const userId = resolveUserId(currentUser);
 
-    // Compare IDs directly (works in both dev and production)
-    // This avoids URI comparison issues between absolute and relative paths
     return dishChefId !== null && userId !== null && dishChefId === userId;
   };
 
   const handleDishClick = (dish, dishRef) => {
     if (isOwnDish(dish)) {
-      // Redirect to chef panel for own dishes
       window.location.hash = '#/chef-panel';
     } else {
-      // Normal behavior for other dishes
       onDishClick && onDishClick(dishRef);
     }
   };
 
-  // El backend ya filtra los platos sin stock, no necesitamos filtrar aquí
   if (dishes.length === 0) {
     return (
       <div className="no-dishes">

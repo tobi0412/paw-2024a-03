@@ -92,61 +92,28 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/steps/**").permitAll()
 
                 // ========== CHEFS ENDPOINTS ==========
-                .antMatchers(HttpMethod.POST, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // registrarse
-                                                                                                                     // como
-                                                                                                                     // chef
-                .antMatchers(HttpMethod.PUT, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)") // editar
-                                                                                                                    // chef
-                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}").permitAll() // ver perfil del chef (incluye sales,
-                                                                                // reviews y dishes con MediaType)
-                .antMatchers(HttpMethod.GET, "/api/chefs/").permitAll() // listar chefs
+                .antMatchers(HttpMethod.POST, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)")
+                .antMatchers(HttpMethod.PUT, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)")
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/chefs/").permitAll()
 
                 // ========== DISHES ENDPOINTS ==========
-                .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)") // editar
-                                                                                                                       // plato
-                                                                                                                       // (incluye
-                                                                                                                       // stock
-                                                                                                                       // y
-                                                                                                                       // availability
-                                                                                                                       // con
-                                                                                                                       // MediaType)
-                .antMatchers(HttpMethod.GET, "/api/dishes/{dishId}").permitAll() // ver plato específico
-                .antMatchers(HttpMethod.POST, "/api/dishes/").authenticated() // crear plato (requiere ser chef)
-                .antMatchers(HttpMethod.GET, "/api/dishes/").permitAll() // listar platos
+                .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)")
+                .antMatchers(HttpMethod.GET, "/api/dishes/{dishId}").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/dishes/").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/dishes/").permitAll()
 
                 // ========== ORDERS ENDPOINTS ==========
                 .antMatchers(HttpMethod.POST, "/api/orders/{orderId}")
-                .access("@accessValidator.orderBelongs(#orderId) or @accessValidator.saleBelongs(#orderId)") // permite
-                                                                                                             // comprador
-                                                                                                             // (pago/calificar)
-                                                                                                             // y chef
-                                                                                                             // (rechazar
-                                                                                                             // pago)
-                .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}").access("@accessValidator.saleBelongs(#orderId)") // actualizar
-                                                                                                                         // estado
-                                                                                                                         // del
-                                                                                                                         // pedido
-                                                                                                                         // (solo
-                                                                                                                         // chef,
-                                                                                                                         // con
-                                                                                                                         // MediaType)
-                .antMatchers(HttpMethod.POST, "/api/orders").authenticated() // crear orden (requiere autenticación)
-                .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated() // ver órdenes (autorización con
-                                                                               // @PreAuthorize en el método)
-                // ========== USERS ENDPOINTS ==========
-                // Rutas específicas con múltiples segmentos primero
-
-                // Rutas con userId
-                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)") // editar
-                                                                                                                    // usuario
-                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").permitAll() // reset password con token (validado
-                                                                                  // en el controller)
-                .antMatchers(HttpMethod.GET, "/api/users/{userId}").authenticated() // ver usuario específico
-                // Rutas sin parámetros - POST y GET con diferentes mime types
-                .antMatchers(HttpMethod.POST, "/api/users/").permitAll() // registro de usuario + solicitar password
-                                                                         // reset (diferenciado por mime type)
-                .antMatchers(HttpMethod.GET, "/api/users/").permitAll() // validar token de reset (diferenciado por mime
-                                                                        // type y query param)
+                .access("@accessValidator.orderBelongs(#orderId) or @accessValidator.saleBelongs(#orderId)")
+                .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}").access("@accessValidator.saleBelongs(#orderId)")
+                .antMatchers(HttpMethod.POST, "/api/orders").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
+                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)")
+                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/users/{userId}").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/users/").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/users/").permitAll()
 
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
@@ -213,16 +180,4 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
             throw new UncheckedIOException(e);
         }
     }
-
-    // private WebExpressionAuthorizationManager getAuthManager(final String
-    // expression) {
-    // final DefaultHttpSecurityExpressionHandler expressionHandler = new
-    // DefaultHttpSecurityExpressionHandler();
-    // expressionHandler.setApplicationContext(applicationContext);
-    // final WebExpressionAuthorizationManager authorizationManager = new
-    // WebExpressionAuthorizationManager(expression);
-    // authorizationManager.setExpressionHandler(expressionHandler);
-    // return authorizationManager;
-    // }
-
 }
