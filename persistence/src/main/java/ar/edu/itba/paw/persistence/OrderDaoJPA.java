@@ -201,8 +201,12 @@ public class OrderDaoJPA implements OrderDao {
         Order o = getOrderById(idOrder).orElse(null);
         if (o != null) {
             o.setStatus(newStatus);
-            if (newStatus == OrderStatus.PAYMENT_MADE && o.getPaymentMethod() == PaymentMethod.CASH) {
+            // Cuando el chef confirma el pago, marcamos la orden como paga sin importar el método
+            if (newStatus == OrderStatus.PAYMENT_MADE) {
                 o.setPaid(true);
+            } else if (newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.REJECTED) {
+                // Si el pago vuelve a revisión o se rechaza, quitamos la marca de pago
+                o.setPaid(false);
             }
         }
     }
@@ -211,9 +215,10 @@ public class OrderDaoJPA implements OrderDao {
     public Order uploadPaymentReceipt(int orderId, int image) {
         Order o = getOrderById(orderId).orElse(null);
         if (o != null) {
-            o.setPaid(true);
+            // El comprobante queda pendiente de revisión: mantener estado y pago en espera
+            o.setPaid(false);
             o.setFkImagePayment(image);
-            o.setStatus(OrderStatus.PAYMENT_MADE);
+            o.setStatus(OrderStatus.PENDING_PAYMENT);
         }
         return o;
     }

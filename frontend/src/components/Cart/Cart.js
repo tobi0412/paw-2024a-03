@@ -140,7 +140,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
           <strong>{t('common.total')}: {formatPrice(getCartTotal())}</strong>
         </div>
         <button className="order-btn" onClick={onOrder}>
-          {t('cart.checkout')}
+          <ShoppingCart size={18} className="inline-icon" /> {t('cart.checkout')}
         </button>
       </div>
     </>

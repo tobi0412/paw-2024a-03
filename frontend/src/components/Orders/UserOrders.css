@@ -157,6 +157,9 @@
   border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .payment-badge.success {
@@ -177,6 +180,12 @@
 .pending-badge {
   background-color: #fff3cd;
   color: #856404;
+}
+
+.payment-method-chip {
+  background-color: #eef2ff;
+  color: #1f2a44;
+  border: 1px solid #dde3f8;
 }
 
 .user-order-cbu {

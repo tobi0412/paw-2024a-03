@@ -83,12 +83,13 @@ const CheckoutModal = ({
         </div>
 
         <div className="checkout-modal-body">
-          {loadingChef ? (
-            <div className="checkout-loading">{t('checkout.loadingChefInfo')}...</div>
-          ) : error ? (
+          {error ? (
             <div className="checkout-error">{error}</div>
           ) : (
             <>
+              {loadingChef && !chef && (
+                <div className="checkout-loading">{t('checkout.loadingChefInfo')}...</div>
+              )}
               {/* Resumen del pedido */}
               <div className="checkout-section">
                 <h3>{t('checkout.orderSummary')}</h3>

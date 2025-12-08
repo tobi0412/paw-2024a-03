@@ -964,8 +964,7 @@
 }
 
 .cart-header h3::before {
-  content: '🛒';
-  font-size: var(--font-size-xl);
+  content: '';
 }
 
 .cart-close-btn {
@@ -1165,8 +1164,7 @@
 }
 
 .order-btn::before {
-  content: '🚀';
-  font-size: var(--font-size-xl);
+  content: '';
 }
 
 /* ===== PÁGINA DE DETALLE DEL PLATO ===== */

@@ -328,6 +328,7 @@ const ChefPanel = ({ user, onBack }) => {
     totalCount: 0,
     pageSize: 10
   });
+  const [orderActionLoading, setOrderActionLoading] = useState({});
   const [statusTotals, setStatusTotals] = useState({});
   const [viewingReceipt, setViewingReceipt] = useState(null);
   const [dishNames, setDishNames] = useState({});
@@ -833,7 +834,16 @@ const ChefPanel = ({ user, onBack }) => {
     });
   };
 
+  const setOrderActionState = (orderKey, actionOrNull) => {
+    setOrderActionLoading((prev) => ({
+      ...prev,
+      [orderKey]: actionOrNull
+    }));
+  };
+
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
+    const actionKey = orderId || 'unknown-order';
+    setOrderActionState(actionKey, newStatus);
     try {
       await apiService.updateOrderStatus(orderId, newStatus);
       fetchSales(salesStatus, salesPage);
@@ -841,10 +851,14 @@ const ChefPanel = ({ user, onBack }) => {
     } catch (error) {
       console.error('Error actualizando estado del pedido:', error);
       setSalesError('No pudimos actualizar el estado del pedido. Intenta nuevamente.');
+    } finally {
+      setOrderActionState(actionKey, null);
     }
   };
 
   const handleRejectPayment = async (orderId) => {
+    const actionKey = orderId || 'unknown-order';
+    setOrderActionState(actionKey, 'REJECT_PAYMENT');
     try {
       await apiService.rejectPayment(orderId);
       fetchSales(salesStatus, salesPage, true);
@@ -852,6 +866,8 @@ const ChefPanel = ({ user, onBack }) => {
     } catch (error) {
       console.error('Error rechazando el pago:', error);
       setSalesError('No pudimos rechazar el pago. Intenta nuevamente.');
+    } finally {
+      setOrderActionState(actionKey, null);
     }
   };
 
@@ -1408,6 +1424,9 @@ const ChefPanel = ({ user, onBack }) => {
                 const saleKey = getSaleKey(sale) || idx;
                 const orderUri = getSaleOrderUri(sale);
                 const orderNumber = getSaleOrderNumber(sale) || '—';
+                const actionKey = orderUri || saleKey;
+                const loadingAction = orderActionLoading[actionKey];
+                const isAnyLoading = !!loadingAction;
 
                 return (
                   <tr key={saleKey}>
@@ -1476,15 +1495,17 @@ const ChefPanel = ({ user, onBack }) => {
                                 <>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'PENDING_PAYMENT')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, 'PENDING_PAYMENT')}
+                                    disabled={isAnyLoading}
                                   >
-                                    Aceptar
+                                    {loadingAction === 'PENDING_PAYMENT' ? 'Procesando...' : 'Aceptar'}
                                   </button>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'REJECTED')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, 'REJECTED')}
+                                    disabled={isAnyLoading}
                                   >
-                                    Rechazar
+                                    {loadingAction === 'REJECTED' ? 'Procesando...' : 'Rechazar'}
                                   </button>
                                 </>
                               )}
@@ -1501,25 +1522,23 @@ const ChefPanel = ({ user, onBack }) => {
                                             : sale.paymentImage?.toString() || '';
                                           setViewingReceipt(imageUrl);
                                         }}
+                                        disabled={isAnyLoading}
                                       >
                                         Ver comprobante
                                       </button>
                                       <button
                                         className="panel-button secondary"
-                                        onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'PAYMENT_MADE')}
+                                        onClick={() => handleUpdateOrderStatus(actionKey, 'PAYMENT_MADE')}
+                                        disabled={isAnyLoading}
                                       >
-                                        Aceptar pago
+                                        {loadingAction === 'PAYMENT_MADE' ? 'Procesando...' : 'Aceptar pago'}
                                       </button>
                                       <button
                                         className="panel-button secondary"
-                                        onClick={() => {
-                                          const confirmed = window.confirm('¿Confirmás que querés rechazar este comprobante y solicitar al comprador que suba uno nuevo?');
-                                          if (confirmed) {
-                                            handleRejectPayment(orderUri || saleKey);
-                                          }
-                                        }}
+                                        onClick={() => handleRejectPayment(actionKey)}
+                                        disabled={isAnyLoading}
                                       >
-                                        Rechazar pago
+                                        {loadingAction === 'REJECT_PAYMENT' ? 'Procesando...' : 'Rechazar pago'}
                                       </button>
                                     </>
                                   ) : (
@@ -1533,9 +1552,10 @@ const ChefPanel = ({ user, onBack }) => {
                                 <>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'READY_FOR_PICKUP')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, 'READY_FOR_PICKUP')}
+                                    disabled={isAnyLoading}
                                   >
-                                    Marcar como listo
+                                    {loadingAction === 'READY_FOR_PICKUP' ? 'Procesando...' : 'Marcar como listo'}
                                   </button>
                                 </>
                               )}
@@ -1543,9 +1563,10 @@ const ChefPanel = ({ user, onBack }) => {
                                 <>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(orderUri || saleKey, 'DELIVERED')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, 'DELIVERED')}
+                                    disabled={isAnyLoading}
                                   >
-                                    Entregado
+                                    {loadingAction === 'DELIVERED' ? 'Procesando...' : 'Entregado'}
                                   </button>
                                 </>
                               )}

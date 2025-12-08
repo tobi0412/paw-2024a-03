@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star, Package, CheckCircle, Clock, Check } from 'lucide-react';
+import { Star, Package, CheckCircle, Clock, Check, CreditCard, Banknote } from 'lucide-react';
 import './UserOrders.css';
 import { apiService } from '../../services/apiService';
 import {
@@ -116,6 +116,20 @@ const UserOrders = ({ user }) => {
   const fileInputRefs = useRef({});
   const chefFetchTracker = useRef({});
   const dishFetchTracker = useRef({});
+
+  const getPaymentMethodCode = (method) => {
+    if (!method) return null;
+    if (typeof method === 'string') return method;
+    if (typeof method === 'object') return method.name || method.code || method.toString();
+    return String(method);
+  };
+
+  const getPaymentMethodLabel = (code) => {
+    if (!code) return null;
+    if (code.includes('CASH')) return t('checkout.cash');
+    if (code.includes('TRANSFER')) return t('checkout.transfer');
+    return code;
+  };
 
   const statusMap = {
     PENDING_CONFIRMATION: t('orders.status.PENDING_CONFIRMATION'),
@@ -412,7 +426,8 @@ const UserOrders = ({ user }) => {
                   className="review-submit-button"
                   onClick={async () => {
                     if (reviewRating === 0) {
-                      alert(t('orders.ratingRequired'));
+                      setUploadMessage({ show: true, type: 'error', text: t('orders.ratingRequired') });
+                      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
                       return;
                     }
 
@@ -476,6 +491,13 @@ const UserOrders = ({ user }) => {
                 const chefDisplayName = chefData
                   ? `${chefData.firstName || ''} ${chefData.lastName || ''}`.trim() || null
                   : null;
+                const orderStatus = typeof order.status === 'string'
+                  ? order.status
+                  : order.status?.name || String(order.status || '');
+                const isRejected = orderStatus === 'REJECTED';
+                const paymentMethodCode = getPaymentMethodCode(order.paymentMethod || order.payment_method);
+                const paymentMethodLabel = getPaymentMethodLabel(paymentMethodCode);
+                const PaymentIcon = paymentMethodCode === 'CASH' ? Banknote : CreditCard;
 
                 return (
                   <div key={orderKey} className="user-order-card">
@@ -525,23 +547,27 @@ const UserOrders = ({ user }) => {
                     )}
 
                     <div className="user-order-footer">
-                      <div className="user-order-payment-info">
-                        <span className={`payment-badge ${order.paid ? 'success' : 'warning'}`}>
-                          {order.paid ? <><CheckCircle size={14} className="inline-icon" /> {t('orders.paymentConfirmed')}</> : <><Clock size={14} className="inline-icon" /> {t('orders.paymentPending')}</>}
+                      {paymentMethodLabel && (
+                        <span className="payment-badge neutral payment-method-chip">
+                          <PaymentIcon size={14} className="inline-icon" /> {paymentMethodLabel}
                         </span>
-                        {order.confirmed && (
-                          <span className="confirmed-badge"><Check size={14} className="inline-icon" /> {t('orders.confirmed')}</span>
-                        )}
-                        {!order.confirmed && (
-                          <span className="pending-badge"><Clock size={14} className="inline-icon" /> {t('orders.awaitingChefConfirmation')}</span>
-                        )}
-                      </div>
+                      )}
+                      {!isRejected && (
+                        <div className="user-order-payment-info">
+                          <span className={`payment-badge ${order.paid ? 'success' : 'warning'}`}>
+                            {order.paid ? <><CheckCircle size={14} className="inline-icon" /> {t('orders.paymentConfirmed')}</> : <><Clock size={14} className="inline-icon" /> {t('orders.paymentPending')}</>}
+                          </span>
+                          {order.confirmed && (
+                            <span className="confirmed-badge"><Check size={14} className="inline-icon" /> {t('orders.confirmed')}</span>
+                          )}
+                          {!order.confirmed && (
+                            <span className="pending-badge"><Clock size={14} className="inline-icon" /> {t('orders.awaitingChefConfirmation')}</span>
+                          )}
+                        </div>
+                      )}
 
                       {(() => {
                         try {
-                          const orderStatus = typeof order.status === 'string'
-                            ? order.status
-                            : order.status?.name || String(order.status || '');
                           const isPendingPayment = orderStatus === 'PENDING_PAYMENT';
                           const isConfirmed = order.confirmed;
                           const hasCbu = chefData?.cbu;
@@ -657,10 +683,7 @@ const UserOrders = ({ user }) => {
                       )}
 
                       {(() => {
-                        const orderStatus = typeof order.status === 'string'
-                          ? order.status
-                          : order.status?.name || String(order.status || '');
-                        const canRate = (orderStatus === 'READY_FOR_PICKUP' || orderStatus === 'DELIVERED') && !order.rated;
+                        const canRate = orderStatus === 'DELIVERED' && !order.rated;
 
                         if (!canRate) return null;
 
