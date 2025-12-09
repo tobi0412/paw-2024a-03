@@ -135,6 +135,44 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       }
     }
     
+    if (initialFilters.categories && initialFilters.categories.length > 0) {
+      const categoryNames = initialFilters.categories
+        .map(id => {
+          const category = categories.find(c => {
+            const cId = getCategoryIdFromEntity(c);
+            return String(cId) === String(id) || getResourceUri(c) === id;
+          });
+          return category ? translateCategory(fixEncoding(category.name), t) : null;
+        })
+        .filter(Boolean);
+      
+      if (categoryNames.length > 0) {
+        filters.push(categoryNames.join(', '));
+      }
+    }
+    
+    if (initialFilters.minPrice > 0 || initialFilters.maxPrice > 0) {
+      if (initialFilters.minPrice > 0 && initialFilters.maxPrice > 0) {
+        filters.push(`$${initialFilters.minPrice} - $${initialFilters.maxPrice}`);
+      } else if (initialFilters.minPrice > 0) {
+        filters.push(`${t('common.price')} > $${initialFilters.minPrice}`);
+      } else if (initialFilters.maxPrice > 0) {
+        filters.push(`${t('common.price')} < $${initialFilters.maxPrice}`);
+      }
+    }
+    
+    if (initialFilters.orderBy && initialFilters.orderBy !== 0) {
+      const sortOption = initialFilters.orderBy === 1 
+        ? t('dishes.filters.sortOptions.priceLowToHigh')
+        : initialFilters.orderBy === -1 
+        ? t('dishes.filters.sortOptions.priceHighToLow')
+        : null;
+      
+      if (sortOption) {
+        filters.push(sortOption);
+      }
+    }
+    
     return filters.length > 0 ? filters.join(` ${t('dishes.filters.and')} `) : null;
   };
 
