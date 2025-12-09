@@ -41,18 +41,20 @@ public class ImageResource {
 
     @GET
     @Path("/{imageId:\\d+}")
-    @Produces({"image/*"})
-    public Response getImageById(@PathParam("imageId") int imageId,  @Context final Request request) throws IOException {
+    @Produces({ "image/jpeg", "image/png", "image/gif", "image/webp" })
+    public Response getImageById(@PathParam("imageId") int imageId, @Context final Request request) throws IOException {
         LOGGER.info("getImageById called with imageId: {}", imageId);
 
         Image img = new Image(imageService.getImage(imageId));
         EntityTag etag = new EntityTag(CacheUtils.buildEtagForObject(img, "|images"));
 
-        // Cache condicional: si el cliente tiene el mismo ETag, devolver 304 Not Modified
+        // Cache condicional: si el cliente tiene el mismo ETag, devolver 304 Not
+        // Modified
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
             LOGGER.debug("Image {} not modified, returning 304", imageId);
             return rb.tag(etag)
+                    .type("image/jpeg") // Set Content-Type to satisfy Accept: image/* header
                     .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
                     .build();
         }
@@ -70,19 +72,19 @@ public class ImageResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response postImage(@FormDataParam("image") final InputStream imageInputStream) throws IOException {
         LOGGER.info("postImage called");
-        
+
         byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
-        
+
         int imageId = imageDao.uploadImage(imageBytes);
-        
+
         URI createdUri = uriInfo.getBaseUriBuilder().path("/api/images").path(String.valueOf(imageId)).build();
-        
+
         ImageDto dto = createImageDto(imageId);
-        
+
         return Response.created(createdUri).entity(dto).build();
     }
 
-//    todo ver que onda esto
+    // todo ver que onda esto
     private ImageDto createImageDto(int imageId) {
         // Use reflection to create DTO since Image constructor doesn't set ID
         ImageDto dto = new ImageDto();
@@ -90,7 +92,7 @@ public class ImageResource {
             java.lang.reflect.Field idField = dto.getClass().getDeclaredField("id");
             idField.setAccessible(true);
             idField.set(dto, imageId);
-            
+
             java.lang.reflect.Field urlField = dto.getClass().getDeclaredField("contentUrl");
             urlField.setAccessible(true);
             urlField.set(dto, "/api/images/" + imageId);
@@ -101,5 +103,3 @@ public class ImageResource {
         return dto;
     }
 }
-
-

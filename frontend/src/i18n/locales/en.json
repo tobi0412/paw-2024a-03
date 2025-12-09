@@ -649,9 +649,6 @@
       }
     },
     "orders": {
-      "viewDelivered": "View delivered orders"
-    },
-    "sales": {
       "title": "My sales",
       "subtitle": "Real-time tracking of your orders and their status.",
       "totalOrders": "Total orders: {{count}}",

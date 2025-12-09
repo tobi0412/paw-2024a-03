@@ -24,11 +24,23 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
 
                 // Get stored ETag for this image URL
                 const storedETag = sessionStorage.getItem(`etag_${src}`);
+                console.log(`[CachedImage] DEBUG - Retrieved ETag from storage:`, storedETag);
+                console.log(`[CachedImage] DEBUG - Storage key:`, `etag_${src}`);
 
-                const headers = {};
+                const headers = {
+                    'Accept': 'image/*' // Required to match server's @Produces annotation
+                };
+
+                // TEMPORARY: Disable ETag caching until backend is fixed
+                // TODO: Re-enable after backend deployment
+                /*
                 if (storedETag) {
                     headers['If-None-Match'] = storedETag;
+                    console.log(`[CachedImage] Sending If-None-Match: ${storedETag}`);
                 }
+                */
+                console.log(`[CachedImage] ETag caching temporarily disabled`);
+
 
                 const response = await fetch(src, {
                     method: 'GET',
@@ -44,9 +56,16 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
                 } else if (response.ok) {
                     // New image or updated image
                     const newETag = response.headers.get('ETag');
+                    console.log(`[CachedImage] DEBUG - All response headers:`, Array.from(response.headers.entries()));
+                    console.log(`[CachedImage] DEBUG - ETag header value:`, newETag);
+                    console.log(`[CachedImage] DEBUG - ETag type:`, typeof newETag);
+
                     if (newETag) {
                         sessionStorage.setItem(`etag_${src}`, newETag);
                         console.log(`[CachedImage] Stored ETag for ${src}: ${newETag}`);
+                        console.log(`[CachedImage] DEBUG - Verified stored value:`, sessionStorage.getItem(`etag_${src}`));
+                    } else {
+                        console.warn(`[CachedImage] No ETag received for ${src}`);
                     }
 
                     // Create object URL from blob for display
