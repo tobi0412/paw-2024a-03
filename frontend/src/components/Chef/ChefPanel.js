@@ -1074,10 +1074,10 @@ const ChefPanel = ({ user, onBack }) => {
                     <td>
                       <div className="dish-info-cell">
                         <img
-                          src={dish.image || '/media/plato.png'}
+                          src={dish.image || '/media/default-dish.png'}
                           alt={dish.name}
                           onError={(e) => {
-                            e.target.src = '/media/plato.png';
+                            e.target.src = '/media/default-dish.png';
                           }}
                         />
                         <div>

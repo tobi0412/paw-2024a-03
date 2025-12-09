@@ -11,8 +11,20 @@ public class CorsResponseFilter implements ContainerResponseFilter {
         @Override
         public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext)
                         throws IOException {
-                // TODO: CHECK IPS
-                responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", "*");
+                // Get the origin from the request
+                String origin = requestContext.getHeaderString("Origin");
+                
+                // List of allowed origins
+                String allowedOrigin = "http://localhost:3000"; // Default for development
+                
+                // If origin is present and matches allowed origins, use it
+                if (origin != null && (origin.equals("http://localhost:3000") || 
+                                       origin.equals("http://pawserver.it.itba.edu.ar") ||
+                                       origin.equals("https://pawserver.it.itba.edu.ar"))) {
+                    allowedOrigin = origin;
+                }
+                
+                responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", allowedOrigin);
                 responseContext.getHeaders().putSingle("Access-Control-Allow-Credentials", "true");
                 responseContext.getHeaders().putSingle("Access-Control-Allow-Headers",
                                 "origin, content-type, accept, authorization, if-none-match");

@@ -12,7 +12,7 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
 
     useEffect(() => {
         if (!src) {
-            setImageSrc('/media/plato.png');
+            setImageSrc('/media/default-dish.png');
             setLoading(false);
             return;
         }
@@ -59,7 +59,7 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
                 }
             } catch (err) {
                 setError(true);
-                setImageSrc('/media/plato.png');
+                setImageSrc('/media/default-dish.png');
                 if (onError) {
                     onError(err);
                 }
@@ -81,12 +81,12 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
 
     return (
         <img
-            src={imageSrc || '/media/plato.png'}
+            src={imageSrc || '/media/default-dish.png'}
             alt={alt}
             className={className}
             onError={(e) => {
                 if (!error) {
-                    e.target.src = '/media/plato.png';
+                    e.target.src = '/media/default-dish.png';
                     setError(true);
                     if (onError) {
                         onError(new Error('Image load error'));
