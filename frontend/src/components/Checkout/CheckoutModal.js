@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, ChefHat, MapPin, Map, Phone, Banknote, CreditCard, Clock } from 'lucide-react';
 import './CheckoutModal.css';
@@ -17,12 +17,41 @@ const CheckoutModal = ({
   const [loadingChef, setLoadingChef] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
   const [error, setError] = useState(null);
+  const [previousBodyOverflow, setPreviousBodyOverflow] = useState('');
+  const modalBodyRef = useRef(null);
 
   useEffect(() => {
     if (isOpen && chefRef) {
       loadChefData();
     }
   }, [isOpen, chefRef]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setPreviousBodyOverflow(document.body.style.overflow);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = previousBodyOverflow || '';
+    }
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow || '';
+    };
+  }, [isOpen, previousBodyOverflow]);
+
+  const handleOverlayWheel = (event) => {
+    const bodyEl = modalBodyRef.current;
+    if (!bodyEl) return;
+
+    const delta = event.deltaY;
+    const maxScroll = bodyEl.scrollHeight - bodyEl.clientHeight;
+    const nextScroll = Math.min(Math.max(bodyEl.scrollTop + delta, 0), maxScroll);
+
+    if (nextScroll !== bodyEl.scrollTop) {
+      event.preventDefault();
+      bodyEl.scrollTop = nextScroll;
+    }
+  };
 
   const loadChefData = async () => {
     if (!chefRef) return;
@@ -73,7 +102,7 @@ const CheckoutModal = ({
   if (chef?.transfer) availablePaymentMethods.push({ code: 'TRANSFER', name: t('checkout.transfer'), label: t('checkout.transfer') });
 
   return (
-    <div className="checkout-modal-overlay" onClick={onClose}>
+    <div className="checkout-modal-overlay" onClick={onClose} onWheel={handleOverlayWheel}>
       <div className="checkout-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="checkout-modal-header">
           <h2>{t('checkout.title')}</h2>
@@ -82,7 +111,7 @@ const CheckoutModal = ({
           </button>
         </div>
 
-        <div className="checkout-modal-body">
+        <div className="checkout-modal-body" ref={modalBodyRef}>
           {error ? (
             <div className="checkout-error">{error}</div>
           ) : (
