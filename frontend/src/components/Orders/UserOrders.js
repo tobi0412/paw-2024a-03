@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star, Package, CheckCircle, Clock, Check, CreditCard, Banknote } from 'lucide-react';
 import './UserOrders.css';
+import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';
 import {
   resolveDishId,
@@ -382,7 +383,7 @@ const UserOrders = ({ user }) => {
               </button>
             </div>
             <div className="receipt-modal-body">
-              <img src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
+              <CachedImage src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
             </div>
           </div>
         </div>
@@ -634,7 +635,7 @@ const UserOrders = ({ user }) => {
                                         <span>{t('orders.preview')}</span>
                                       </div>
                                       {imagePreview[orderKey] ? (
-                                        <img src={imagePreview[orderKey]} alt={t('messages.paymentReceiptImage')} />
+                                        <CachedImage src={imagePreview[orderKey]} alt={t('messages.paymentReceiptImage')} />
                                       ) : (
                                         <div className="image-placeholder">{t('orders.noReceipt')}</div>
                                       )}

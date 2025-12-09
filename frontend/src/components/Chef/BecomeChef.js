@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import './BecomeChef.css';
+import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';
 import { fixEncodingArray } from '../../utils/encodingUtils';
 import { getResourceKey, ensureNeighborhoodUri } from '../../utils/resourceHelpers';
@@ -259,7 +260,7 @@ const BecomeChef = ({ user, onBack }) => {
             {imagePreview && (
               <div className="image-preview-container">
                 <div className="image-preview-wrapper">
-                  <img src={imagePreview} alt={t('becomeChef.profileImagePreview')} />
+                  <CachedImage src={imagePreview} alt={t('becomeChef.profileImagePreview')} />
                   <button
                     type="button"
                     className="remove-image-btn"

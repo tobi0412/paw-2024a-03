@@ -5,6 +5,7 @@ import {
   Search, X, Plus, ArrowLeft, ArrowRight, DollarSign, UtensilsCrossed
 } from 'lucide-react';
 import './ChefPanel.css';
+import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';
 import { translateCategory } from '../../utils/categoryUtils';
 import {
@@ -169,8 +170,8 @@ const getPaymentMethodBadgeClass = (paymentMethod) => {
     ? paymentMethod
     : paymentMethod.name || paymentMethod.toString();
 
-  if (method === 'CASH' || method === 'cash') return 'success'; 
-  if (method === 'TRANSFER' || method === 'transfer') return 'info'; 
+  if (method === 'CASH' || method === 'cash') return 'success';
+  if (method === 'TRANSFER' || method === 'transfer') return 'info';
   return 'neutral';
 };
 
@@ -1060,7 +1061,7 @@ const ChefPanel = ({ user, onBack }) => {
                     ? translateCategory(categoryMatch.name, t)
                     : t('chefPanel.dishes.table.noCategory');
                 const stepValue = dish.step ? stepToValue[dish.step] : null;
-                const translatedStep = stepValue 
+                const translatedStep = stepValue
                   ? stepOptions.find((opt) => opt.value === stepValue)?.label || dish.step
                   : dish.step;
                 const draftValue = stockDrafts[dishKey];
@@ -1328,7 +1329,7 @@ const ChefPanel = ({ user, onBack }) => {
               <span>{t('chefPanel.dishForm.preview')}</span>
             </div>
             {imagePreview ? (
-              <img src={imagePreview} alt={t('messages.dishImagePreview')} />
+              <CachedImage src={imagePreview} alt={t('messages.dishImagePreview')} />
             ) : (
               <div className="image-placeholder">{t('chefPanel.dishForm.noImage')}</div>
             )}
@@ -1437,7 +1438,7 @@ const ChefPanel = ({ user, onBack }) => {
                           ? sale.items.map((item, index) => {
                             const dishUri = normalizeDishUri(getResourceUri(item.dish));
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
-                            
+
                             if (!dishName && dishUri && dishFetchTracker.current[dishUri]) {
                             }
                             return (
@@ -1749,7 +1750,7 @@ const ChefPanel = ({ user, onBack }) => {
               </button>
             </div>
             <div className="receipt-modal-body">
-              <img src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
+              <CachedImage src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
             </div>
           </div>
         </div>
