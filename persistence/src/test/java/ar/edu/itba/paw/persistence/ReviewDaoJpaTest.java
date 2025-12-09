@@ -55,7 +55,7 @@ public class ReviewDaoJpaTest {
     public void testGetReviewsByChef(){
         Chef chef = InstanceProvider.getChef();
 
-        List<Review> reviews = reviewDao.getReviewsByChef(chef, 0, 1);
+        List<Review> reviews = reviewDao.getReviewsByChef(chef, 0, 1, 10);
 
         Assert.assertNotNull(reviews);
         Assert.assertTrue(reviews.isEmpty());

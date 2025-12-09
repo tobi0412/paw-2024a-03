@@ -32,7 +32,7 @@ public interface DishService {
 
     int decreaseStock(int dishId, int stock);
 
-    void updateStock(int userId,int newStock,int dishId);
+    void updateStock(int newStock,int dishId);
 
     boolean isValid(Chef chef, int idDish, int cant);
 
@@ -40,11 +40,13 @@ public interface DishService {
 
     void deleteDish(int userId,int dishId);
 
-    boolean nextPage(int[] category, int [] neighborhood, int currentPage, User user,int min,int max,int order/*, int minRating*/);
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user,int min,int max,int order/*, int minRating*/);
 
     List<Dish> getTopDishes(int cant);
 
-    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int minPrice, int maxPrice, int order/*, int minRating*/);
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order, String searchText/*, int minRating*/);
+
+    long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice, String searchText/*, int minRating*/);
 
 }
 

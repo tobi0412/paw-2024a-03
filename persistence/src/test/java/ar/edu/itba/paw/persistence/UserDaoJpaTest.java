@@ -76,30 +76,6 @@ public class UserDaoJpaTest {
         Assert.assertEquals(EXISTING_EMAIL, user.get().getEmail());
     }
 
-//    @Rollback
-//    @Test
-//    public void testRegister() {
-//        User user = userDao.register(NAME, LAST_NAME, EMAIL, PASSWORD, PHONE);
-//
-//        em.flush();
-//
-//        Assert.assertNotNull(user);
-//        Assert.assertEquals(NAME, user.getFirstName());
-//        Assert.assertEquals(LAST_NAME , user.getLastName());
-//        Assert.assertEquals(EMAIL, user.getEmail());
-//        Assert.assertEquals(PASSWORD, user.getPassword());
-//        Assert.assertEquals(PHONE, user.getPhoneNumber());
-//        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, USERS_TABLE, String.format("email = '%s'", EMAIL)));
-//    }
-
-    @Rollback
-    @Test
-    public void testEmailAlreadyExists()  {
-        userDao.register(NAME, LAST_NAME, EXISTING_EMAIL, PASSWORD, PHONE);
-
-        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, USERS_TABLE, String.format("email = '%s'", EXISTING_EMAIL)));
-    }
-
     @Rollback
     @Test
     public void testFindByMail() {

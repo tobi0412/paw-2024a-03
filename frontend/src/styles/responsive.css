@@ -1,0 +1,267 @@
+/* ===== MEDIA QUERIES Y DISEÑO RESPONSIVE ===== */
+
+/* ===== RESPONSIVE GENERAL ===== */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 1.5rem 1rem;
+  }
+  
+  .app-header h1 {
+    font-size: 2rem;
+  }
+  
+  .dishes-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .dish-card {
+    padding: 1rem;
+  }
+  
+  .pagination {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  
+  .pagination-numbers {
+    margin: 0 auto;
+    order: 0;
+    flex: 1;
+    justify-content: center;
+  }
+  
+  .pagination-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  
+  .pagination-btn.page-number {
+    min-width: 35px;
+    padding: 0.5rem 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .pagination-info {
+    width: 100%;
+    text-align: center;
+    padding: 0.5rem 0;
+    order: -1;
+  }
+}
+
+/* ===== CATALOG BUTTONS RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .catalog-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== CHEFS RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .chefs-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .chef-card {
+    margin: 0 0.5rem;
+  }
+  
+  .chef-info {
+    padding: 1.25rem;
+  }
+  
+  .chef-info h3 {
+    font-size: 1.25rem;
+  }
+}
+
+/* ===== CHEF DETAIL RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .chef-sidebar {
+    width: 250px;
+  }
+  
+  .menu-content {
+    margin-left: 250px;
+  }
+  
+  .cart-sidebar {
+    width: 250px;
+  }
+}
+
+@media (max-width: 768px) {
+  .chef-detail-container {
+    flex-direction: column;
+  }
+  
+  .chef-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+  }
+  
+  .menu-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+  
+  .menu-tabs {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .menu-tab {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .menu-section .dishes-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .cart-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+    margin-top: 2rem;
+  }
+}
+
+/* ===== DISH DETAIL RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .dish-detail-container {
+    padding: 1rem;
+  }
+  
+  .dish-detail-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .dish-detail-image {
+    min-height: 250px;
+  }
+  
+  .dish-detail-image img {
+    min-height: 250px;
+  }
+  
+  .dish-detail-info {
+    padding: 1.5rem;
+  }
+  
+  .dish-detail-title {
+    font-size: 1.5rem;
+  }
+  
+  .dish-detail-price {
+    font-size: 1.25rem;
+  }
+  
+  .dish-action-buttons {
+    flex-direction: column;
+  }
+  
+  .dish-action-btn {
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+  
+  .dish-action-btn:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ===== PRODUCT DETAIL RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .product-detail-container {
+    padding: 1rem;
+  }
+  
+  .product-detail-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .product-detail-image {
+    aspect-ratio: 1 / 1;
+    max-height: 300px;
+  }
+  
+  .product-image {
+    width: 100%;
+    height: 100%;
+  }
+  
+  .product-detail-info {
+    padding: 1.5rem;
+  }
+  
+  .product-title {
+    font-size: 1.8rem;
+  }
+  
+  .product-price {
+    font-size: 1.5rem;
+  }
+  
+  .product-order-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .quantity-selector {
+    align-self: center;
+  }
+  
+  .add-to-cart-btn {
+    min-width: auto;
+  }
+  
+  .product-action-buttons {
+    flex-direction: column;
+  }
+  
+  .product-action-btn {
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+  
+  .product-action-btn:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-detail-info {
+    padding: 1rem;
+  }
+  
+  .product-title {
+    font-size: 1.5rem;
+  }
+  
+  .product-description {
+    font-size: 1rem;
+  }
+  
+  .product-price {
+    font-size: 1.3rem;
+  }
+  
+  .chef-info-link {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
+  }
+  
+  .chef-avatar-small {
+    width: 60px;
+    height: 60px;
+  }
+}

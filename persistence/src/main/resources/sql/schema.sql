@@ -123,3 +123,11 @@ CREATE TABLE reviews (
     CONSTRAINT fk_chef FOREIGN KEY (fk_chef) REFERENCES chef(id_chef),
     CONSTRAINT fk_user FOREIGN KEY (fk_user) REFERENCES users(id_user)
 );
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id BIGSERIAL PRIMARY KEY,
+    token VARCHAR(255) UNIQUE NOT NULL,
+    user_id INTEGER NOT NULL,
+    expiry_date TIMESTAMP NOT NULL,
+    CONSTRAINT fk_password_reset_user FOREIGN KEY (user_id) REFERENCES users(id_user) ON DELETE CASCADE
+);

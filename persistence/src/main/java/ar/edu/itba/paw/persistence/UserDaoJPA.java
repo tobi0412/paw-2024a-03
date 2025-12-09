@@ -25,6 +25,7 @@ public class UserDaoJPA implements UserDao {
     public User register(String firstName, String lastName, String email, String password, String phone) {
         final User user = new User(SQLEscape.escapeSql(firstName), SQLEscape.escapeSql(lastName), SQLEscape.escapeSql(email), SQLEscape.escapeSql(phone), password, false);
         em.persist(user);
+        em.flush(); // Ensure the ID is generated before returning
         return user;
     }
 
@@ -52,6 +53,8 @@ public class UserDaoJPA implements UserDao {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setPassword(password);
+            em.merge(user);
+            em.flush();
         }
     }
 
@@ -66,11 +69,19 @@ public class UserDaoJPA implements UserDao {
     @Override
     public User editUser(int id, String firstName, String lastName, String phone){
         User user = em.find(User.class, id);
-        if (user != null) {
+        if (user == null) {
+            throw new IllegalArgumentException("User with id " + id + " not found");
+        }
+        if (firstName != null) {
             user.setFirstName(SQLEscape.escapeSql(firstName));
+        }
+        if (lastName != null) {
             user.setLastName(SQLEscape.escapeSql(lastName));
+        }
+        if (phone != null) {
             user.setPhoneNumber(SQLEscape.escapeSql(phone));
         }
+        // El EntityManager automáticamente sincroniza los cambios en la transacción
         return user;
     }
     @Override

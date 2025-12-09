@@ -1,0 +1,370 @@
+import { getUserIdFromUri } from '../utils/resourceHelpers';
+import i18n from '../i18n/config';
+
+class AuthService {
+  constructor() {
+    // Usar URL relativa en producción, localhost en desarrollo
+    this.baseURL = process.env.NODE_ENV === 'production' ? '/paw-2024a-03/api' : 'http://localhost:8081/api';
+    this.accessToken = null;
+    this.refreshToken = null;
+    this.user = null;
+    this.loadFromStorage();
+  }
+
+  loadFromStorage() {
+    try {
+      const storedUser = localStorage.getItem('user');
+      const storedAccessToken = localStorage.getItem('accessToken');
+      const storedRefreshToken = localStorage.getItem('refreshToken');
+
+      if (storedUser) {
+        this.user = JSON.parse(storedUser);
+      }
+      if (storedAccessToken) {
+        this.accessToken = storedAccessToken;
+      }
+      if (storedRefreshToken) {
+        this.refreshToken = storedRefreshToken;
+      }
+    } catch (error) {
+      console.error('Error loading auth data from storage:', error);
+      this.clearAuth();
+    }
+  }
+
+  async updateUserInfo() {
+    if (!this.accessToken || !this.user) {
+      return false;
+    }
+
+    try {
+      const { apiService } = await import('./apiService');
+      const userData = await apiService.getCurrentUser();
+
+      const updatedUser = {
+        self: userData.self,
+        name: userData.firstName,
+        email: userData.email,
+        isChef: userData.chef || userData.isChef || false
+      };
+
+      this.user = updatedUser;
+      this.saveToStorage();
+      return true;
+    } catch (error) {
+      console.warn('No se pudo actualizar la información del usuario:', error);
+      return false;
+    }
+  }
+
+  // Guardar datos en localStorage
+  saveToStorage() {
+    try {
+      if (this.user) {
+        localStorage.setItem('user', JSON.stringify(this.user));
+      }
+      if (this.accessToken) {
+        localStorage.setItem('accessToken', this.accessToken);
+      }
+      if (this.refreshToken) {
+        localStorage.setItem('refreshToken', this.refreshToken);
+      }
+    } catch (error) {
+      console.error('Error saving auth data to storage:', error);
+    }
+  }
+
+  // Limpiar datos de autenticación
+  clearAuth() {
+    this.user = null;
+    this.accessToken = null;
+    this.refreshToken = null;
+    localStorage.removeItem('user');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+  
+    import('./apiService')
+      .then(({ apiService }) => {
+        if (apiService?.clearStaticCache) {
+          apiService.clearStaticCache();
+        }
+      })
+      .catch((err) => console.warn('No se pudo limpiar cache de apiService', err));
+  }
+
+  // Verificar si el usuario está autenticado
+  isAuthenticated() {
+    return !!(this.user && this.accessToken);
+  }
+
+  getAccessToken() {
+    return this.accessToken;
+  }
+
+  getRefreshToken() {
+    return this.refreshToken;
+  }
+  getCurrentUser() {
+    return this.user;
+  }
+
+  getCurrentUserUri() {
+    return this.user?.self || null;
+  }
+
+  getCurrentUserId() {
+    return getUserIdFromUri(this.user?.self);
+  }
+
+  getUserIdFromToken(token) {
+    if (!token) return null;
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        console.warn('Token no tiene el formato JWT correcto');
+        return null;
+      }
+
+      const base64Url = parts[1];
+      if (!base64Url) {
+        return null;
+      }
+
+      let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) {
+        base64 += '=';
+      }
+
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(function (c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+          })
+          .join('')
+      );
+
+      const decoded = JSON.parse(jsonPayload);
+
+      return decoded.userId || null;
+    } catch (error) {
+      console.error('Error decodificando token:', error);
+      return null;
+    }
+  }
+
+  setAuthData(user, accessToken, refreshToken) {
+    this.user = user;
+    this.accessToken = accessToken;
+    this.refreshToken = refreshToken;
+    this.saveToStorage();
+  }
+
+  async login(email, password) {
+    try {
+
+      this.clearAuth();
+
+      if (this.user || this.accessToken) {
+        console.error('⚠️ ADVERTENCIA: Estado no limpio después de clearAuth');
+        this.user = null;
+        this.accessToken = null;
+        this.refreshToken = null;
+      }
+
+      const credentials = btoa(`${email}:${password}`);
+
+      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1&_t=${Date.now()}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${credentials}`,
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Credenciales inválidas');
+      }
+
+      const accessToken = response.headers.get('access-token');
+      const refreshToken = response.headers.get('refresh-token');
+      const userIdFromHeader = response.headers.get('x-user-id');
+
+      let userId = null;
+      if (userIdFromHeader) {
+        userId = parseInt(userIdFromHeader, 10);
+      } else {
+        userId = this.getUserIdFromToken(accessToken);
+      }
+
+      if (!userId) {
+        throw new Error(i18n.t('errors.authenticationFailed'));
+      }
+
+      const userResponse = await fetch(`${this.baseURL}/users/${userId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        }
+      });
+
+      if (!userResponse.ok) {
+        throw new Error(i18n.t('errors.userInfoFailed'));
+      }
+
+      const userData = await userResponse.json();
+      const user = {
+        self: userData.self,
+        name: userData.firstName,
+        email: userData.email,
+        isChef: userData.chef || userData.isChef || false
+      };
+
+      this.setAuthData(user, accessToken, refreshToken);
+      return { success: true, user };
+    } catch (error) {
+      console.error('Login error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async signup(userData) {
+    try {
+      const formData = new FormData();
+      formData.append('firstName', userData.firstName);
+      formData.append('lastName', userData.lastName);
+      formData.append('email', userData.email);
+      formData.append('phone', userData.phone);
+      formData.append('password', userData.password);
+      formData.append('repeatPassword', userData.repeatPassword);
+
+      const response = await fetch(`${this.baseURL}/users/`, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          throw new Error('Este email ya está registrado');
+        }
+        throw new Error('Error al crear la cuenta');
+      }
+
+      const newUserData = await response.json();
+      return { success: true, user: newUserData };
+    } catch (error) {
+      console.error('Signup error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async refreshTokens() {
+    if (!this.refreshToken) {
+      throw new Error('No hay refresh token disponible');
+    }
+
+    try {
+      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.refreshToken}`,
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al renovar tokens');
+      }
+
+      const newAccessToken = response.headers.get('access-token');
+      const newRefreshToken = response.headers.get('refresh-token');
+
+      if (newAccessToken) {
+        this.accessToken = newAccessToken;
+      }
+      if (newRefreshToken) {
+        this.refreshToken = newRefreshToken;
+      }
+
+      if (newAccessToken && this.user?.self) {
+        try {
+          const userResponse = await fetch(this.user.self, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${newAccessToken}`,
+              'Content-Type': 'application/json',
+            }
+          });
+
+          if (userResponse.ok) {
+            const userData = await userResponse.json();
+            this.user = {
+              self: userData.self,
+              name: userData.firstName,
+              email: userData.email,
+              isChef: userData.chef || userData.isChef || false
+            };
+          }
+        } catch (userError) {
+          console.warn('No se pudo actualizar la información del usuario:', userError);
+        }
+      }
+
+      this.saveToStorage();
+      return true;
+    } catch (error) {
+      console.error('Token refresh error:', error);
+      this.clearAuth();
+      return false;
+    }
+  }
+
+  async authenticatedRequest(url, options = {}) {
+    const defaultOptions = {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+      }
+    };
+
+    if (this.accessToken) {
+      defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
+    }
+
+    try {
+      const response = await fetch(url, { ...options, ...defaultOptions });
+
+      if (response.status === 401 && this.refreshToken) {
+        const refreshSuccess = await this.refreshTokens();
+
+        if (refreshSuccess && this.accessToken) {
+          defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
+          return await fetch(url, { ...options, ...defaultOptions });
+        } else {
+          this.clearAuth();
+          window.location.hash = '#/login';
+          throw new Error('Sesión expirada');
+        }
+      }
+
+      return response;
+    } catch (error) {
+      console.error('Authenticated request error:', error);
+      throw error;
+    }
+  }
+
+  logout() {
+    this.clearAuth();
+    const basePath = process.env.NODE_ENV === 'production' ? '/paw-2024a-03' : '';
+    window.location.replace(window.location.origin + basePath + '/#/');
+  }
+}
+
+const authService = new AuthService();
+export default authService;

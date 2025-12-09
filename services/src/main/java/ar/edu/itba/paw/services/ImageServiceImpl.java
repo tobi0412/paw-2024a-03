@@ -30,6 +30,10 @@ public class ImageServiceImpl implements ImageService {
     @Transactional(readOnly = false)
     @Override
     public int uploadImage(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            LOGGER.atDebug().setMessage("No image provided, returning default image ID").log();
+            return -1; // Return -1 to indicate no image
+        }
         return imageDao.uploadImage(convertMultipartFileToByteArray(file));
     }
     @Transactional (readOnly = true)

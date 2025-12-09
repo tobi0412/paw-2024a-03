@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
+import javax.persistence.Convert;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,7 +29,7 @@ public class Order {
     private LocalDateTime date;
 
     @Column(name="fk_code_payment", nullable = false)
-    @Enumerated(EnumType.ORDINAL)
+    @Convert(converter = OrderStatusConverter.class)
     private OrderStatus status;
 
     @Column(name="fk_method_payment")

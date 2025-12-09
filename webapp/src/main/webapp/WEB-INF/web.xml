@@ -5,21 +5,12 @@
   xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
   <display-name>LunchBox</display-name>
 
-  <error-page>
-    <error-code>403</error-code>
-    <location>/errors/403</location>
-  </error-page>
-
-  <error-page>
-    <error-code>404</error-code>
-    <location>/errors/404</location>
-  </error-page>
-
-  <error-page>
-    <error-code>500</error-code>
-    <location>/errors/500</location>
-  </error-page>
-
+  <!-- 
+    Spring ApplicationContext initialization using ContextLoaderListener.
+    IMPORTANT: ContextLoaderListener is part of spring-web, NOT spring-webmvc.
+    It's the standard Spring way to initialize ApplicationContext in web applications
+    and is fully compatible with Jersey (JAX-RS). This is NOT Spring MVC.
+  -->
   <context-param>
     <param-name>contextClass</param-name>
     <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
@@ -32,44 +23,15 @@
         ar.edu.itba.paw.webapp.config.WebAuthConfig
     </param-value>
   </context-param>
-
   <listener>
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
   </listener>
 
-<servlet>
-  <servlet-name>dispatcher</servlet-name>
-  <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-  
-  <init-param>
-    <param-name>contextClass</param-name>
-    <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
-  </init-param>
-  
-  <load-on-startup>1</load-on-startup>
-</servlet>
-  
-  <servlet-mapping>
-    <servlet-name>dispatcher</servlet-name>
-    <url-pattern>/</url-pattern>
-  </servlet-mapping>
-  <filter>
-    <filter-name>characterEncodingFilter</filter-name>
-    <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
-    <init-param>
-      <param-name>encoding</param-name>
-      <param-value>UTF-8</param-value>
-    </init-param>
-    <init-param>
-      <param-name>forceEncoding</param-name>
-      <param-value>true</param-value>
-    </init-param>
-  </filter>
-  <filter-mapping>
-    <filter-name>characterEncodingFilter</filter-name>
-    <url-pattern>/*</url-pattern>
-  </filter-mapping>
-
+  <!-- 
+    Spring Security Filter Chain - Required for JWT authentication.
+    Note: This uses DelegatingFilterProxy which requires Spring context to be initialized.
+    ContextLoaderListener ensures Spring is initialized before filters execute.
+  -->
   <filter>
     <filter-name>springSecurityFilterChain</filter-name>
     <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
@@ -79,6 +41,10 @@
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
+  <!-- 
+    OpenEntityManagerInView Filter - Keeps JPA EntityManager open for the duration of the request.
+    This is necessary for lazy loading in JPA entities.
+  -->
   <filter>
     <filter-name>openEntityManagerInView</filter-name>
     <filter-class>org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter</filter-class>
@@ -87,5 +53,68 @@
     <filter-name>openEntityManagerInView</filter-name>
     <url-pattern>/*</url-pattern>
   </filter-mapping>
+
+  <!-- 
+    Jersey Servlet Container - RESTful API framework.
+    jersey-spring5 integration automatically initializes Spring ApplicationContext
+    and enables dependency injection in Jersey resources.
+  -->
+  <filter>
+    <filter-name>jersey</filter-name>
+    <filter-class>org.glassfish.jersey.servlet.ServletContainer</filter-class>
+    <init-param>
+      <param-name>jersey.config.server.provider.packages</param-name>
+      <param-value>
+        ar.edu.itba.paw.webapp.controller,
+        ar.edu.itba.paw.webapp.mapper,
+        ar.edu.itba.paw.webapp.config,
+        ar.edu.itba.paw.webapp.dto,
+        ar.edu.itba.paw.webapp.form.converter
+      </param-value>
+    </init-param>
+    <init-param>
+      <param-name>jersey.config.servlet.filter.forwardOn404</param-name>
+      <param-value>true</param-value>
+    </init-param>
+    <init-param>
+      <param-name>jersey.config.server.provider.classnames</param-name>
+      <param-value>org.glassfish.jersey.media.multipart.MultiPartFeature</param-value>
+    </init-param>
+  </filter>
+  <filter-mapping>
+    <filter-name>jersey</filter-name>
+    <url-pattern>/api/*</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>jersey</filter-name>
+    <url-pattern>/</url-pattern>
+  </filter-mapping>
+
+  <servlet>
+    <servlet-name>spaFallback</servlet-name>
+    <servlet-class>ar.edu.itba.paw.webapp.config.SpaFallbackServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>spaFallback</servlet-name>
+    <url-pattern>/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/assets/*</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/static/*</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/app/*</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/favicon.ico</url-pattern>
+  </servlet-mapping>
+
 
 </web-app>

@@ -1,0 +1,433 @@
+/* Estilos para el formulario "Quiero ser Chef" */
+.become-chef-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.become-chef-content {
+  background: var(--color-background);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-8);
+  width: 100%;
+  max-width: 700px;
+}
+
+.become-chef-header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.become-chef-header h1 {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-3xl);
+  margin-bottom: var(--space-3);
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.become-chef-header p {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.become-chef-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-group label {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  margin-bottom: 0;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-base);
+  font-size: var(--font-size-base);
+  transition: all var(--transition-base);
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  color: var(--color-text-primary);
+}
+
+.form-group input[type="file"] {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border);
+  background: var(--color-background-soft);
+  cursor: pointer;
+  border-radius: var(--border-radius-base);
+}
+
+.form-group input[type="file"]:hover {
+  border-color: var(--color-primary);
+  background: var(--color-background-muted);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(255, 1, 1, 0.1);
+}
+
+.form-group input.error,
+.form-group textarea.error,
+.form-group select.error {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.form-group input:disabled,
+.form-group textarea:disabled,
+.form-group select:disabled {
+  background: var(--color-background-soft);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.field-error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  margin-top: var(--space-1);
+  display: block;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+  font-family: inherit;
+}
+
+.form-group small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  margin-top: var(--space-1);
+}
+
+.image-preview-container {
+  margin-top: var(--space-3);
+}
+
+.image-preview-wrapper {
+  position: relative;
+  display: inline-block;
+  border-radius: var(--border-radius-base);
+  overflow: hidden;
+  border: 2px solid var(--color-border);
+  background: var(--color-background-soft);
+  max-width: 300px;
+  width: 100%;
+}
+
+.image-preview-wrapper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  transition: all var(--transition-base);
+  z-index: 1;
+}
+
+.remove-image-btn:hover {
+  background: rgba(220, 53, 69, 0.9);
+  transform: scale(1.1);
+}
+
+.remove-image-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.payment-methods {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-weight: var(--font-weight-normal);
+  margin-bottom: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--border-radius-base);
+  transition: all var(--transition-base);
+  user-select: none;
+}
+
+.checkbox-label:hover {
+  background: var(--color-background-soft);
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.checkbox-label span {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.cancel-button,
+.submit-button {
+  padding: var(--space-3) var(--space-6);
+  border: none;
+  border-radius: var(--border-radius-base);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  font-family: inherit;
+  min-width: 140px;
+}
+
+.cancel-button {
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+}
+
+.cancel-button:hover {
+  background: var(--color-border);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-base);
+}
+
+.submit-button {
+  background: var(--color-primary);
+  color: white;
+  box-shadow: var(--shadow-primary);
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #e00000;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.submit-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Estilos para la página de éxito */
+.become-chef-success {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-content {
+  background: var(--color-background);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-8);
+  width: 100%;
+}
+
+.success-icon {
+  font-size: 5rem;
+  margin-bottom: var(--space-4);
+  display: block;
+}
+
+.success-content h2 {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--space-4);
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.success-content p {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+  margin-bottom: var(--space-3);
+}
+
+.back-button {
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--border-radius-base);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  margin-top: var(--space-6);
+  transition: all var(--transition-base);
+  font-family: inherit;
+  box-shadow: var(--shadow-primary);
+}
+
+.back-button:hover {
+  background: #e00000;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Estilos para la pantalla de éxito mejorada */
+.success-loading {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e9ecef;
+  border-top: 3px solid #ff0101;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.success-loading p {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .become-chef-container {
+    padding: var(--space-4) var(--space-3);
+  }
+  
+  .become-chef-content {
+    padding: var(--space-6) var(--space-4);
+  }
+  
+  .become-chef-header {
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-4);
+  }
+  
+  .become-chef-header h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .become-chef-header p {
+    font-size: var(--font-size-base);
+  }
+  
+  .become-chef-form {
+    gap: var(--space-5);
+  }
+  
+  .payment-methods {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  
+  .cancel-button,
+  .submit-button {
+    width: 100%;
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .become-chef-container {
+    padding: var(--space-3) var(--space-2);
+  }
+  
+  .become-chef-content {
+    padding: var(--space-5) var(--space-3);
+  }
+  
+  .become-chef-header h1 {
+    font-size: var(--font-size-xl);
+  }
+  
+  .become-chef-header p {
+    font-size: var(--font-size-sm);
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    font-size: 16px; /* Evita zoom en iOS */
+    padding: var(--space-2) var(--space-3);
+  }
+}

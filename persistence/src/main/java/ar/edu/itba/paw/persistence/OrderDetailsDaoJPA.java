@@ -29,9 +29,6 @@ public class OrderDetailsDaoJPA implements OrderDetailsDao {
 
     @Override
     public OrderDetails create(Order order, Dish dish, int quantity) {
-//        final OrderDetails orderDetails = new OrderDetails(order,dish,quantity);
-//        em.persist(orderDetails);
-//        return orderDetails;
         String sql = "INSERT INTO order_detail (id_order, id_dish, quantity) VALUES (?, ?, ?)";
         Query query = em.createNativeQuery(sql);
 
@@ -39,18 +36,20 @@ public class OrderDetailsDaoJPA implements OrderDetailsDao {
         query.setParameter(2, dish.getId());
         query.setParameter(3, quantity);
         query.executeUpdate();
-        return new OrderDetails(order,dish,quantity);
+        return new OrderDetails(order, dish, quantity);
     }
+
     @Override
     public void create(Order order, Dish[] dish, int[] quantity) {
-        for(int i = 0; i< dish.length;i++){
-            create(order,dish[i],quantity[i]);
+        for (int i = 0; i < dish.length; i++) {
+            create(order, dish[i], quantity[i]);
         }
     }
 
     @Override
     public List<OrderDetails> getOrderDetails(int idOrder) {
-        TypedQuery<OrderDetails> query = em.createQuery("FROM OrderDetails o WHERE o.order.idOrder = :orderId", OrderDetails.class);
+        TypedQuery<OrderDetails> query = em.createQuery(
+                "SELECT o FROM OrderDetails o JOIN FETCH o.dish WHERE o.order.idOrder = :orderId", OrderDetails.class);
         query.setParameter("orderId", idOrder);
         return query.getResultList();
     }

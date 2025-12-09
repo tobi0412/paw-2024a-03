@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
+import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -10,15 +11,16 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 public interface OrderService {
     Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants);
 
+    Order create(User user, Chef chef, LocalDateTime date, int[] idDish, int[] cants, PaymentMethod paymentMethod);
+
     Order create(User user, Chef chef, LocalDateTime date, int idDish, int cant);
 
-    List<Order> getOrders(User user, int page);
+    List<Order> getOrders(User user, int page, int size);
 
     Order lastUnfinishedOrder(User user, Chef chef);
 
@@ -30,38 +32,34 @@ public interface OrderService {
 
     List<Order> getFinishedOrdersByUser(User user);
 
-    List <Order> getOrdersFromChefByStatus(Chef chef, int status, int page);
+    List<Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
 
     Order getOrderByIdWithDetail(int id);
 
-    void finishOrder(int orderId, int code, User user,String baseUrl, Locale locale);
+    void finishOrder(int orderId, PaymentMethod paymentMethod, User user, String baseUrl, Locale locale);
 
-    List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, int status, int page);
+    List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, OrderStatus status, int page, int size);
 
-    boolean nextPage (Chef chef, int status, int page);
+    boolean nextPage(Chef chef, OrderStatus status, int page, int size);
 
-    boolean nextPage (User user, int page);
+    boolean nextPage(User user, int page);
 
-    void uploadPaymentReceipt(int orderId, MultipartFile image,String baseUrl,Locale locale) throws IOException;
+    Order uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl, Locale locale) throws IOException;
 
-    void rejectPayment(int orderId,String baseUrl,Locale locale);
+    void rejectPayment(int orderId, String baseUrl, Locale locale);
 
     Optional<Order> getOrderById(int id);
 
-    void updatePaymentStatus (int idOrder, int newStatus, String baseUrl,Locale locale, boolean isChef);
+    void updatePaymentStatus(int idOrder, OrderStatus newStatus, String baseUrl, Locale locale, boolean isChef);
 
     void setRated(Order order);
 
-    List <Order> getCurrentOrders(User user, int page);
+    List<Order> getCurrentOrders(User user, int page);
 
     boolean currentOrderNextPage(User user, int page);
 
-//    List<Order> getOrdersPendingConfByChef(Chef chef);
-//
-//    List<Order> getOrdersPendingPaymentByChef(Chef chef);
-//
-//    List<Order> getPaidOrdersByChef(Chef chef);
-//
-//    List<Order> getFinishedOrdersByChef(Chef chef);
+    long getTotalSalesCount(Chef chef);
+
+    long getTotalOrdersCount(User user);
 
 }

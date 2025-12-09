@@ -215,5 +215,12 @@ public class EmailServiceImpl implements EmailService {
         sendMessageUsingThymeleafTemplate("userDeliveredOrder", to, messageSource.getMessage(MAIL + DOT + DELIVEREDORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
-
+    @Override
+    @Async
+    public void sendPasswordResetEmail(String to, String token, Locale locale) {
+        Map<String, Object> params = new HashMap<>();
+        // El método sendMessageUsingThymeleafTemplate automáticamente agrega basePath al "link"
+        params.put("link", "/#/reset-password?token=" + token);
+        sendMessageUsingThymeleafTemplate("passwordReset", to, "Password Reset", locale, params);
+    }
 }

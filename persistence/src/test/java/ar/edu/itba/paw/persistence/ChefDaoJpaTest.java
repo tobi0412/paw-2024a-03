@@ -49,19 +49,6 @@ public class ChefDaoJpaTest {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
-//    @Rollback
-//    @Test
-//    public void testRegisterChef() {
-//        User user = InstanceProvider.getUser();
-//        Neighborhood neighborhood = InstanceProvider.getNeighborhood();
-//
-//        chefDao.registerChef(user, neighborhood, ADDRESS, FK_IMAGE, DESCRIPTION, true, true, CBU);
-//
-//        em.flush();
-//
-//        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "chef", "user_id = 1"));
-//    }
-
     @Rollback
     @Test
     public void testFindChefById() {

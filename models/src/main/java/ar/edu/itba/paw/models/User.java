@@ -4,33 +4,32 @@ import javax.persistence.*;
 import java.io.Serializable;
 
 @Entity
-@Table(name="users")
+@Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)
-//todo ver si esta bien el implements Serializable (sin eso falla el test)
-public class User implements Serializable{
+public class User implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_user_seq")
-    @Column(name="id_user", nullable = false)
+    @Column(name = "id_user", nullable = false)
     @SequenceGenerator(sequenceName = "users_id_user_seq", name = "users_id_user_seq", allocationSize = 1)
     private int id;
 
-    @Column(name="first_name", nullable = false, length = 255)
+    @Column(name = "first_name", nullable = false, length = 255)
     private String firstName;
 
-    @Column(name="last_name", nullable = false, length = 255)
+    @Column(name = "last_name", nullable = false, length = 255)
     private String lastName;
 
     @Column(nullable = false, length = 255)
     private String email;
 
-    @Column(name="phone_number", nullable = false, length = 32)
+    @Column(name = "phone_number", nullable = false, length = 32)
     private String phoneNumber;
 
     @Column(nullable = false, length = 255)
     private String password;
 
-    @Column(name="is_chef", nullable = false)
+    @Column(name = "is_chef", nullable = false)
     private boolean isChef;
 
     public User() {
@@ -42,7 +41,7 @@ public class User implements Serializable{
         this.lastName = lastName;
         this.email = email;
         this.phoneNumber = phoneNumber;
-        this.password =  password;
+        this.password = password;
         this.isChef = isChef;
     }
 
@@ -58,7 +57,7 @@ public class User implements Serializable{
         return lastName;
     }
 
-    public String getName(){
+    public String getName() {
         return firstName + " " + lastName;
     }
 
@@ -82,6 +81,7 @@ public class User implements Serializable{
     public void setPassword(String password) {
         this.password = password;
     }
+
     public boolean isIsChef() {
         return isChef;
     }
@@ -119,7 +119,8 @@ public class User implements Serializable{
         private boolean isChef;
         private int userId;
 
-        public Builder(String email, String firstName, String lastName, String password, String phoneNumber, boolean isChef) {
+        public Builder(String email, String firstName, String lastName, String password, String phoneNumber,
+                boolean isChef) {
             this.email = email;
             this.firstName = firstName;
             this.lastName = lastName;
