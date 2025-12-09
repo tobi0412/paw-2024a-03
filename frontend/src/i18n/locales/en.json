@@ -284,8 +284,10 @@
   },
   "orders": {
     "title": "My Orders",
-
     "subtitle": "Manage and track your orders",
+    "filters": {
+      "all": "All"
+    },
     "empty": "You have no orders",
     "noOrders": "You don't have any orders yet.",
     "orders": "orders",
