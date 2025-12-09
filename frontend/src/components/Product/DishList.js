@@ -94,7 +94,7 @@ const DishList = ({ dishes, onDishClick }) => {
               )}
             </div>
             <div className="dish-info">
-              <h3 className="dish-title">{dish.name}</h3>
+              <h3 className="dish-title" title={dish.name}>{dish.name}</h3>
               {dish.description && (
                 <p className="dish-description">{dish.description}</p>
               )}

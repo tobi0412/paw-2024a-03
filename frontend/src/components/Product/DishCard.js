@@ -52,7 +52,7 @@ const DishCard = ({ dish, onAddToCart }) => {
         )}
       </div>
       <div className="dish-info">
-        <h4>{dish.name}</h4>
+        <h4 title={dish.name}>{dish.name}</h4>
         <p className="dish-price">{formatPrice(dish.price)}</p>
         <div className="dish-actions">
           <input 
