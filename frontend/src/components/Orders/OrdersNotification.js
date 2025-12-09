@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Package } from 'lucide-react';
 import './OrdersNotification.css';
 import { apiService } from '../../services/apiService';
@@ -76,6 +77,7 @@ const formatDate = (dateValue) => {
 };
 
 const OrdersNotification = ({ user }) => {
+  const { t } = useTranslation();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [chefDetails, setChefDetails] = useState({});
