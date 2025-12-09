@@ -1,5 +1,6 @@
 {
   "common": {
+    "cu": "p/u",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",

@@ -91,7 +91,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
               <div key={dishKey} className="cart-item">
                 <div className="cart-item-info">
                   <div className="cart-item-name">{item.dish.name}</div>
-                  <div className="cart-item-price-unit">{formatPrice(item.dish.price)} c/u</div>
+                  <div className="cart-item-price-unit">{formatPrice(item.dish.price)} {t('common.cu')}</div>
                 </div>
                 <div className="cart-item-controls">
                   <div className="cart-item-quantity-controls">

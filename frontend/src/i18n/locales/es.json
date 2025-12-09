@@ -1,5 +1,6 @@
 {
   "common": {
+    "cu":"c/u",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
