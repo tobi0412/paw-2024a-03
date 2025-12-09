@@ -1363,16 +1363,17 @@ const App = () => {
           currentView !== 'become-chef' &&
           currentView !== 'profile' &&
           currentView !== 'chef-panel' &&
-          currentView !== 'settings' && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onGoToPage={goToPage}
-              onGoToFirst={goToFirst}
-              onGoToPrev={goToPrev}
-              onGoToNext={goToNext}
-              onGoToLast={goToLast}
-            />
+          currentView !== 'settings' &&
+          currentView !== 'orders' &&
+          (<Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onGoToPage={goToPage}
+            onGoToFirst={goToFirst}
+            onGoToPrev={goToPrev}
+            onGoToNext={goToNext}
+            onGoToLast={goToLast}
+          />
           )}
       </main>
 

@@ -179,7 +179,7 @@ const UserOrders = ({ user }) => {
       })
       .filter(({ dishUri }) => dishUri && !dishNames[dishUri] && !dishFetchTracker.current[dishUri]);
 
-    
+
     dishUrisToFetch.forEach(({ dishRef, dishUri }) => {
       if (!dishUri) {
         console.warn('UserOrders - No dish URI available:', { dishRef });
@@ -221,7 +221,7 @@ const UserOrders = ({ user }) => {
     setError(null);
     try {
       const response = await apiService.getUserOrders(userRef, page, 10);
-      
+
       let data = [];
       if (Array.isArray(response.data)) {
         data = response.data;
@@ -233,8 +233,22 @@ const UserOrders = ({ user }) => {
 
       setOrders(data);
 
-      const totalPages = parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
-      const totalCount = parseInt(response.headers['x-total-count'] || data.length || '0', 10) || 0;
+      // Handle both lowercase and uppercase headers (some browsers/proxies normalize differently)
+      const totalPagesHeader = response.headers['x-total-pages'] || response.headers['X-Total-Pages'];
+      const totalCountHeader = response.headers['x-total-count'] || response.headers['X-Total-Count'];
+
+      const totalPages = parseInt(totalPagesHeader || '1', 10) || 1;
+      const totalCount = parseInt(totalCountHeader || data.length || '0', 10) || 0;
+
+      console.log('UserOrders - Pagination Debug:', {
+        totalPagesHeader,
+        totalCountHeader,
+        totalPages,
+        totalCount,
+        dataLength: data.length,
+        page,
+        allHeaders: response.headers
+      });
 
       setTotalPages(totalPages);
       setTotalCount(totalCount);
@@ -313,8 +327,12 @@ const UserOrders = ({ user }) => {
       const data = Array.isArray(response.data) ? response.data : [];
       setOrders(data);
 
-      const totalPages = parseInt(response.headers['x-total-pages'] || '1', 10) || 1;
-      const totalCount = parseInt(response.headers['x-total-count'] || data.length || '0', 10) || 0;
+      // Handle both lowercase and uppercase headers
+      const totalPagesHeader = response.headers['x-total-pages'] || response.headers['X-Total-Pages'];
+      const totalCountHeader = response.headers['x-total-count'] || response.headers['X-Total-Count'];
+
+      const totalPages = parseInt(totalPagesHeader || '1', 10) || 1;
+      const totalCount = parseInt(totalCountHeader || data.length || '0', 10) || 0;
 
       setTotalPages(totalPages);
       setTotalCount(totalCount);
@@ -515,7 +533,7 @@ const UserOrders = ({ user }) => {
 
                     {order.items && order.items.length > 0 ? (
                       <div className="user-order-items">
-                        <strong>{t('orders.dishes')}</strong>
+                        <strong>{t('orders.dishes')}:</strong>
                         <ul>
                           {order.items.map((item, index) => {
                             const itemPrice = Number(item.price) || 0;
