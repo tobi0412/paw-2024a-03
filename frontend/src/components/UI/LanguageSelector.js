@@ -4,13 +4,13 @@ import { ChevronDown, Check } from 'lucide-react';
 import './LanguageSelector.css';
 
 const LanguageSelector = () => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   const languages = [
-    { value: 'es', label: 'Español' },
-    { value: 'en', label: 'English' }
+    { value: 'es', label: t('settings.language.spanish') },
+    { value: 'en', label: t('settings.language.english') }
   ];
 
   const currentLanguage = languages.find(lang => lang.value === i18n.language) || languages[0];

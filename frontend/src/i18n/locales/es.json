@@ -34,7 +34,10 @@
     "name": "Nombre",
     "lastName": "Apellido",
     "send": "Enviar",
-    "update": "Actualizar"
+    "update": "Actualizar",
+    "decreaseQuantity": "Disminuir cantidad",
+    "increaseQuantity": "Aumentar cantidad",
+    "removeFromCart": "Eliminar del carrito"
   },
   "nav": {
     "home": "Inicio",
@@ -54,7 +57,9 @@
     "title": "Configuración",
     "language": {
       "title": "Idioma",
-      "description": "Selecciona tu idioma preferido para la interfaz."
+      "description": "Selecciona tu idioma preferido para la interfaz.",
+      "spanish": "Español",
+      "english": "English"
     }
   },
   "auth": {
@@ -262,6 +267,7 @@
     "selectFileError": "Por favor selecciona un archivo",
     "uploadSuccess": "Comprobante subido correctamente",
     "uploadError": "Error al subir el comprobante. Intenta nuevamente.",
+    "pickupAt": "Retirar en:",
     "status": {
       "PENDING_CONFIRMATION": "Pendiente de confirmación",
       "PENDING_PAYMENT": "Pendiente de pago",
@@ -448,16 +454,44 @@
       }
     },
     "sales": {
+      "title": "Mis ventas",
+      "loading": "Cargando ventas...",
       "subtitle": "Seguimiento en tiempo real de tus pedidos y su estado.",
-      "totalOrders": "Total de pedidos",
-      "noOrders": "No hay pedidos en este estado."
-    },
-    "orders": {
-      "cancel": "Cancelar pedido",
-      "delivered": "Pedidos entregados",
-      "deliveredSubtitle": "Historial de todos los pedidos que ya fueron entregados.",
+      "totalOrders": "Total de pedidos: {{count}}",
+      "page": "Página {{current}} de {{total}}",
       "viewDelivered": "Ver pedidos entregados",
-      "noDelivered": "No hay pedidos entregados aún."
+      "noOrders": "No hay pedidos en este estado.",
+      "table": {
+        "order": "Pedido",
+        "dateTime": "Fecha y hora",
+        "status": "Estado",
+        "payment": "Pago",
+        "actions": "Acciones"
+      },
+      "orderNumber": "Pedido #{{number}}",
+      "noStatus": "Sin estado",
+      "actions": {
+        "accept": "Aceptar",
+        "reject": "Rechazar",
+        "receipt": "Comprobante de pago",
+        "viewReceipt": "Ver comprobante",
+        "acceptPayment": "Aceptar pago",
+        "rejectPayment": "Rechazar pago",
+        "waitingReceipt": "Esperando comprobante de pago",
+        "markReady": "Marcar como listo",
+        "delivered": "Entregado",
+        "cancelOrder": "Cancelar pedido",
+        "updateFailed": "No pudimos actualizar el estado del pedido. Intenta nuevamente.",
+        "rejectFailed": "No pudimos rechazar el pago. Intenta nuevamente."
+      },
+      "loadingError": "No pudimos cargar tus ventas. Intenta nuevamente."
+    },
+    "delivered": {
+      "title": "Pedidos entregados",
+      "subtitle": "Historial de todos los pedidos que ya fueron entregados.",
+      "backToSales": "Volver a mis ventas",
+      "noOrders": "No hay pedidos entregados aún.",
+      "loadingError": "No pudimos cargar los pedidos entregados. Intenta nuevamente."
     },
     "orderStatus": {
       "toConfirm": "Por confirmar",
@@ -546,8 +580,18 @@
       "clearFilters": "Limpiar filtros",
       "loadingError": "No pudimos cargar tus platos. Intenta nuevamente.",
       "updateStockError": "No pudimos actualizar el stock. Intenta nuevamente.",
-      "updateAvailabilityError": "No pudimos actualizar la disponibilidad. Intenta nuevamente."
-    },
+      "updateAvailabilityError": "No pudimos actualizar la disponibilidad. Intenta nuevamente.",
+      "errors": {
+        "nameRequired": "El nombre es obligatorio",
+        "descriptionRequired": "La descripción es obligatoria",
+        "categoryRequired": "Selecciona una categoría",
+        "stepRequired": "Selecciona la etapa del menú",
+        "priceRequired": "Ingresa un precio mayor a 0",
+        "stockInvalid": "El stock no puede ser negativo",
+        "imageRequired": "La imagen es obligatoria",
+        "updateFailed": "No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.",
+        "createFailed": "No pudimos crear el plato. Revisa los datos e intenta nuevamente."
+      }
     "createDish": {
       "title": "Crear nuevo plato",
       "subtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
@@ -678,5 +722,37 @@
     "dishMessage": "El plato que estás buscando no existe o ha sido eliminado.",
     "chefMessage": "El chef que estás buscando no existe o ha sido eliminado.",
     "goHome": "Volver al inicio"
+  },
+  "countries": {
+    "mexico": "México",
+    "peru": "Perú",
+    "spain": "España",
+    "argentina": "Argentina",
+    "brasil": "Brasil",
+    "chile": "Chile",
+    "colombia": "Colombia",
+    "uruguay": "Uruguay",
+    "estadosUnidos": "Estados Unidos",
+    "italia": "Italia",
+    "francia": "Francia",
+    "alemania": "Alemania",
+    "reinoUnido": "Reino Unido"
+  },
+  "messages": {
+    "addressNotAvailable": "Dirección no disponible",
+    "pendingConfirmation": "Pendiente de confirmación",
+    "invalidReference": "Referencia de chef no válida",
+    "errorLoadingReviews": "Error al cargar las reseñas",
+    "invalidDate": "Fecha inválida",
+    "errorLoadingNeighborhoods": "Error al cargar los barrios. Intenta recargar la página.",
+    "errorLoadingCategories": "Error al cargar categorías",
+    "errorLoadingChef": "No se pudo cargar la información del chef",
+    "invalidStep": "Step inválido",
+    "portion": "porción",
+    "portions": "porciones",
+    "dishNumber": "Plato #",
+    "noDetailsAvailable": "Sin detalles disponibles",
+    "selectReceipt": "Seleccionar comprobante",
+    "changeReceipt": "Cambiar comprobante"
   }
 }

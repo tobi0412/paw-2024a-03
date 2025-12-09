@@ -343,7 +343,7 @@ const UserOrders = ({ user }) => {
           <button
             className="upload-notification-close"
             onClick={() => setUploadMessage({ show: false, type: '', text: '' })}
-            aria-label="Cerrar"
+            aria-label={t('common.close')}
           >
             <CheckCircle size={14} />
           </button>
@@ -630,7 +630,7 @@ const UserOrders = ({ user }) => {
                                         }}
                                         disabled={uploadingReceipt[orderKey]}
                                       >
-                                        {imagePreview[orderKey] ? 'Cambiar comprobante' : 'Seleccionar comprobante'}
+                                        {imagePreview[orderKey] ? t('messages.changeReceipt') : t('messages.selectReceipt')}
                                       </button>
                                       {selectedFile[orderKey] && (
                                         <button
@@ -674,8 +674,8 @@ const UserOrders = ({ user }) => {
                       })()}
                       {order.confirmed && chefData && (
                         <div className="user-order-pickup-info">
-                          <strong>Retirar en:</strong>
-                          <span>{chefData.address || 'Dirección no disponible'}</span>
+                          <strong>{t('orders.pickupAt')}</strong>
+                          <span>{chefData.address || t('messages.addressNotAvailable')}</span>
                           {chefData.phone && (
                             <span>Tel: {chefData.phone}</span>
                           )}

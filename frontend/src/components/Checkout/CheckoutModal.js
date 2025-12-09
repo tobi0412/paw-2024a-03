@@ -39,7 +39,7 @@ const CheckoutModal = ({
       }
     } catch (err) {
       console.error('Error loading chef data:', err);
-      setError('No se pudo cargar la información del chef');
+      setError(t('messages.errorLoadingChef'));
     } finally {
       setLoadingChef(false);
     }
@@ -60,7 +60,7 @@ const CheckoutModal = ({
 
   const handleConfirm = () => {
     if (!selectedPaymentMethod) {
-      setError('Por favor, selecciona un método de pago');
+      setError(t('checkout.errors.paymentMethodRequired'));
       return;
     }
     onConfirmOrder(selectedPaymentMethod);

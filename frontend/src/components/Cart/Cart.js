@@ -50,7 +50,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
       <button
         className="cart-toggle-btn"
         onClick={() => setIsExpanded(!isExpanded)}
-        aria-label="Ver carrito"
+        aria-label={t('cart.title')}
       >
         <div className="cart-toggle-content">
           <ShoppingCart size={24} className="cart-icon" />
@@ -76,7 +76,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
           <button
             className="cart-close-btn"
             onClick={() => setIsExpanded(false)}
-            aria-label="Cerrar carrito"
+            aria-label={t('common.close')}
           >
             <X size={24} />
           </button>
@@ -105,7 +105,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
                           onUpdateQuantity(dishRef, newQuantity);
                         }
                       }}
-                      aria-label="Disminuir cantidad"
+                      aria-label={t('common.decreaseQuantity')}
                     >
                       <Minus size={14} />
                     </button>
@@ -114,7 +114,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
                       className="cart-quantity-btn cart-quantity-btn--increment"
                       onClick={() => onUpdateQuantity(dishRef, item.quantity + 1)}
                       disabled={item.quantity >= item.dish.stock}
-                      aria-label="Aumentar cantidad"
+                      aria-label={t('common.increaseQuantity')}
                     >
                       <Plus size={14} />
                     </button>
@@ -126,7 +126,7 @@ const Cart = ({ cart, onRemoveFromCart, onOrder, onUpdateQuantity, openTrigger =
                 <button
                   className="cart-item-remove"
                   onClick={() => onRemoveFromCart(dishRef)}
-                  aria-label="Eliminar del carrito"
+                  aria-label={t('common.removeFromCart')}
                   title={t('cart.remove')}
                 >
                   <X size={18} />

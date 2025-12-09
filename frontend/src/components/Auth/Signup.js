@@ -21,19 +21,19 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
   const [showRepeatPassword, setShowRepeatPassword] = useState(false);
 
   const countryCodes = [
-    { code: '+54', country: 'Argentina' },
-    { code: '+55', country: 'Brasil' },
-    { code: '+56', country: 'Chile' },
-    { code: '+57', country: 'Colombia' },
-    { code: '+52', country: 'México' },
-    { code: '+51', country: 'Perú' },
-    { code: '+598', country: 'Uruguay' },
-    { code: '+1', country: 'Estados Unidos' },
-    { code: '+34', country: 'España' },
-    { code: '+39', country: 'Italia' },
-    { code: '+33', country: 'Francia' },
-    { code: '+49', country: 'Alemania' },
-    { code: '+44', country: 'Reino Unido' }
+    { code: '+54', countryKey: 'argentina' },
+    { code: '+55', countryKey: 'brasil' },
+    { code: '+56', countryKey: 'chile' },
+    { code: '+57', countryKey: 'colombia' },
+    { code: '+52', countryKey: 'mexico' },
+    { code: '+51', countryKey: 'peru' },
+    { code: '+598', countryKey: 'uruguay' },
+    { code: '+1', countryKey: 'estadosUnidos' },
+    { code: '+34', countryKey: 'spain' },
+    { code: '+39', countryKey: 'italia' },
+    { code: '+33', countryKey: 'francia' },
+    { code: '+49', countryKey: 'alemania' },
+    { code: '+44', countryKey: 'reinoUnido' }
   ];
 
   const handleChange = (e) => {
@@ -205,7 +205,7 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
               >
                 {countryCodes.map((country) => (
                   <option key={country.code} value={country.code}>
-                    {country.code}
+                    {country.code} - {t(`countries.${country.countryKey}`)}
                   </option>
                 ))}
               </select>

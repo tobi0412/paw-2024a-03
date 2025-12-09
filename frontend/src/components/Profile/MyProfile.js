@@ -325,7 +325,7 @@ const MyProfile = ({ user, onBack }) => {
                   disabled={isLoading || isLoadingNeighborhoods}
                   required
                 >
-                  <option value="">Selecciona un barrio</option>
+                  <option value="">{t('profile.selectNeighborhood')}</option>
                   {neighborhoods.map((neighborhood, idx) => {
                     const optionValue =
                       ensureNeighborhoodUri(neighborhood) ||

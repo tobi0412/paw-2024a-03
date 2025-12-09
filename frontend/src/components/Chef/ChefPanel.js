@@ -163,17 +163,6 @@ const formatDateTime = (dateValue) => {
   }
 };
 
-const getPaymentMethodLabel = (paymentMethod) => {
-  if (!paymentMethod) return null;
-  const method = typeof paymentMethod === 'string'
-    ? paymentMethod
-    : paymentMethod.name || paymentMethod.toString();
-
-  if (method === 'CASH' || method === 'cash') return 'Efectivo';
-  if (method === 'TRANSFER' || method === 'transfer') return 'Transferencia';
-  return method;
-};
-
 const getPaymentMethodBadgeClass = (paymentMethod) => {
   if (!paymentMethod) return 'neutral';
   const method = typeof paymentMethod === 'string'
@@ -229,6 +218,17 @@ const getOrderStatus = (status) => {
 
 const ChefPanel = ({ user, onBack }) => {
   const { t } = useTranslation();
+
+  const getPaymentMethodLabel = (paymentMethod) => {
+    if (!paymentMethod) return null;
+    const method = typeof paymentMethod === 'string'
+      ? paymentMethod
+      : paymentMethod.name || paymentMethod.toString();
+
+    if (method === 'CASH' || method === 'cash') return t('checkout.cash');
+    if (method === 'TRANSFER' || method === 'transfer') return t('checkout.transfer');
+    return method;
+  };
 
 
   const isChef = user?.chef === true || user?.isChef === true;
@@ -349,9 +349,9 @@ const ChefPanel = ({ user, onBack }) => {
       const data = await apiService.getCategories();
       setCategories(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error('Error al cargar categorías:', error);
+      console.error(t('messages.errorLoadingCategories'), error);
     }
-  }, []);
+  }, [t]);
 
   const fetchDishes = useCallback(async () => {
     if (!chefResource) return;
@@ -362,7 +362,7 @@ const ChefPanel = ({ user, onBack }) => {
       setDishes(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
-      setDishesError('No pudimos cargar tus platos. Intenta nuevamente.');
+      setDishesError(t('chefPanel.dishes.loadingError'));
     } finally {
       setDishesLoading(false);
     }
@@ -404,7 +404,7 @@ const ChefPanel = ({ user, onBack }) => {
         }));
       } catch (error) {
         console.error(error);
-        setSalesError('No pudimos cargar tus ventas. Intenta nuevamente.');
+        setSalesError(t('chefPanel.sales.loadingError'));
         setSales([]);
       } finally {
         setSalesLoading(false);
@@ -478,7 +478,7 @@ const ChefPanel = ({ user, onBack }) => {
         });
       } catch (error) {
         console.error(error);
-        setDeliveredError('No pudimos cargar los pedidos entregados. Intenta nuevamente.');
+        setDeliveredError(t('chefPanel.delivered.loadingError'));
         setDeliveredOrders([]);
       } finally {
         setDeliveredLoading(false);
@@ -646,7 +646,7 @@ const ChefPanel = ({ user, onBack }) => {
       );
     } catch (error) {
       console.error(error);
-      setDishesError('No pudimos actualizar la disponibilidad. Intenta nuevamente.');
+      setDishesError(t('chefPanel.dishes.updateAvailabilityError'));
     } finally {
       setUpdatingAvailabilityId(null);
     }
@@ -767,7 +767,7 @@ const ChefPanel = ({ user, onBack }) => {
 
     const stepNumber = parseInt(createForm.step, 10);
     if (isNaN(stepNumber)) {
-      throw new Error('Step inválido');
+      throw new Error(t('messages.invalidStep'));
     }
 
     const formData = new FormData();
@@ -809,8 +809,8 @@ const ChefPanel = ({ user, onBack }) => {
       const message =
         error?.response?.data?.error ||
         (editingDish
-          ? 'No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.'
-          : 'No pudimos crear el plato. Revisa los datos e intenta nuevamente.');
+          ? t('chefPanel.dishForm.errors.updateFailed') || 'No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.'
+          : t('chefPanel.dishForm.errors.createFailed') || 'No pudimos crear el plato. Revisa los datos e intenta nuevamente.');
       setCreateFeedback({ type: 'error', message });
     } finally {
       setCreateLoading(false);
@@ -850,7 +850,7 @@ const ChefPanel = ({ user, onBack }) => {
       fetchSalesCounts();
     } catch (error) {
       console.error('Error actualizando estado del pedido:', error);
-      setSalesError('No pudimos actualizar el estado del pedido. Intenta nuevamente.');
+      setSalesError(t('chefPanel.sales.actions.updateFailed'));
     } finally {
       setOrderActionState(actionKey, null);
     }
@@ -865,7 +865,7 @@ const ChefPanel = ({ user, onBack }) => {
       fetchSalesCounts();
     } catch (error) {
       console.error('Error rechazando el pago:', error);
-      setSalesError('No pudimos rechazar el pago. Intenta nuevamente.');
+      setSalesError(t('chefPanel.sales.actions.rejectFailed'));
     } finally {
       setOrderActionState(actionKey, null);
     }
@@ -944,14 +944,14 @@ const ChefPanel = ({ user, onBack }) => {
                 type="text"
                 value={dishFilters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
-                aria-label="Buscar plato por nombre o descripción"
+                aria-label={t('chefPanel.dishes.filters.searchHint')}
               />
               {dishFilters.search && (
                 <button
                   type="button"
                   className="clear-search"
                   onClick={() => handleFilterChange('search', '')}
-                  aria-label="Limpiar búsqueda"
+                  aria-label={t('common.clear')}
                 >
                   <X size={16} />
                 </button>
@@ -1401,7 +1401,7 @@ const ChefPanel = ({ user, onBack }) => {
 
       <div className="panel-table-wrapper">
         {salesLoading ? (
-          <div className="panel-loader">Cargando ventas...</div>
+          <div className="panel-loader">{t('chefPanel.sales.loading')}</div>
         ) : salesError ? (
           <div className="panel-error">{salesError}</div>
         ) : sales.length === 0 ? (
@@ -1412,11 +1412,11 @@ const ChefPanel = ({ user, onBack }) => {
           <table className="panel-table sales-table">
             <thead>
               <tr>
-                <th>Pedido</th>
-                <th>Fecha y hora</th>
-                <th>Estado</th>
-                <th>Pago</th>
-                <th>Acciones</th>
+                <th>{t('chefPanel.sales.table.order')}</th>
+                <th>{t('chefPanel.sales.table.dateTime')}</th>
+                <th>{t('chefPanel.sales.table.status')}</th>
+                <th>{t('chefPanel.sales.table.payment')}</th>
+                <th>{t('chefPanel.sales.table.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1431,7 +1431,7 @@ const ChefPanel = ({ user, onBack }) => {
                 return (
                   <tr key={saleKey}>
                     <td>
-                      <strong>Pedido #{orderNumber}</strong>
+                      <strong>{t('chefPanel.sales.orderNumber', { number: orderNumber })}</strong>
                       <ul className="sale-items">
                         {sale.items?.length
                           ? sale.items.map((item, index) => {
@@ -1442,11 +1442,11 @@ const ChefPanel = ({ user, onBack }) => {
                             }
                             return (
                               <li key={`${saleKey}-${index}`}>
-                                {dishName || `Plato #${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
+                                {dishName || `${t('messages.dishNumber')}${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? t('messages.portion') : t('messages.portions')}
                               </li>
                             );
                           })
-                          : <li>Sin detalles disponibles</li>}
+                          : <li>{t('messages.noDetailsAvailable')}</li>}
                       </ul>
                     </td>
                     <td>{formatDateTime(sale.date)}</td>
@@ -1455,7 +1455,7 @@ const ChefPanel = ({ user, onBack }) => {
                         className={`status-badge ${statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
                           }`}
                       >
-                        {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
+                        {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || t('chefPanel.sales.noStatus')}
                       </span>
                     </td>
                     <td>
@@ -1478,7 +1478,7 @@ const ChefPanel = ({ user, onBack }) => {
                                 alt="Comprobante"
                                 className="payment-thumbnail"
                                 onClick={() => setViewingReceipt(imgUrl)}
-                                title="Ver comprobante"
+                                title={t('chefPanel.sales.actions.viewReceipt')}
                               />
                             </div>
                           );
@@ -1498,14 +1498,14 @@ const ChefPanel = ({ user, onBack }) => {
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'PENDING_PAYMENT')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'PENDING_PAYMENT' ? 'Procesando...' : 'Aceptar'}
+                                    {loadingAction === 'PENDING_PAYMENT' ? 'Procesando...' : t('chefPanel.sales.actions.accept')}
                                   </button>
                                   <button
                                     className="panel-button secondary"
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'REJECTED')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'REJECTED' ? 'Procesando...' : 'Rechazar'}
+                                    {loadingAction === 'REJECTED' ? 'Procesando...' : t('chefPanel.sales.actions.reject')}
                                   </button>
                                 </>
                               )}
@@ -1524,26 +1524,26 @@ const ChefPanel = ({ user, onBack }) => {
                                         }}
                                         disabled={isAnyLoading}
                                       >
-                                        Ver comprobante
+                                        {t('chefPanel.sales.actions.viewReceipt')}
                                       </button>
                                       <button
                                         className="panel-button secondary"
                                         onClick={() => handleUpdateOrderStatus(actionKey, 'PAYMENT_MADE')}
                                         disabled={isAnyLoading}
                                       >
-                                        {loadingAction === 'PAYMENT_MADE' ? 'Procesando...' : 'Aceptar pago'}
+                                        {loadingAction === 'PAYMENT_MADE' ? 'Procesando...' : t('chefPanel.sales.actions.acceptPayment')}
                                       </button>
                                       <button
                                         className="panel-button secondary"
                                         onClick={() => handleRejectPayment(actionKey)}
                                         disabled={isAnyLoading}
                                       >
-                                        {loadingAction === 'REJECT_PAYMENT' ? 'Procesando...' : 'Rechazar pago'}
+                                        {loadingAction === 'REJECT_PAYMENT' ? 'Procesando...' : t('chefPanel.sales.actions.rejectPayment')}
                                       </button>
                                     </>
                                   ) : (
                                     <span className="waiting-receipt-message">
-                                      <Clock size={14} className="inline-icon" /> Esperando comprobante de pago
+                                      <Clock size={14} className="inline-icon" /> {t('chefPanel.sales.actions.waitingReceipt')}
                                     </span>
                                   )}
                                 </>
@@ -1555,7 +1555,7 @@ const ChefPanel = ({ user, onBack }) => {
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'READY_FOR_PICKUP')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'READY_FOR_PICKUP' ? 'Procesando...' : 'Marcar como listo'}
+                                    {loadingAction === 'READY_FOR_PICKUP' ? 'Procesando...' : t('chefPanel.sales.actions.markReady')}
                                   </button>
                                 </>
                               )}
@@ -1566,7 +1566,7 @@ const ChefPanel = ({ user, onBack }) => {
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'DELIVERED')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'DELIVERED' ? 'Procesando...' : 'Entregado'}
+                                    {loadingAction === 'DELIVERED' ? 'Procesando...' : t('chefPanel.sales.actions.delivered')}
                                   </button>
                                 </>
                               )}
@@ -1615,7 +1615,7 @@ const ChefPanel = ({ user, onBack }) => {
           <p>{t('chefPanel.orders.deliveredSubtitle')}</p>
         </div>
         <button className="panel-button ghost" onClick={() => setActiveTab('sales')}>
-          <ArrowLeft size={16} /> Volver a mis ventas
+          <ArrowLeft size={16} /> {t('chefPanel.delivered.backToSales')}
         </button>
       </div>
 
@@ -1632,10 +1632,10 @@ const ChefPanel = ({ user, onBack }) => {
           <table className="panel-table sales-table">
             <thead>
               <tr>
-                <th>Pedido</th>
-                <th>Fecha y hora</th>
-                <th>Estado</th>
-                <th>Pago</th>
+                <th>{t('chefPanel.sales.table.order')}</th>
+                <th>{t('chefPanel.sales.table.dateTime')}</th>
+                <th>{t('chefPanel.sales.table.status')}</th>
+                <th>{t('chefPanel.sales.table.payment')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1645,7 +1645,7 @@ const ChefPanel = ({ user, onBack }) => {
                 return (
                   <tr key={saleKey}>
                     <td>
-                      <strong>Pedido #{orderNumber}</strong>
+                      <strong>{t('chefPanel.sales.orderNumber', { number: orderNumber })}</strong>
                       <ul className="sale-items">
                         {sale.items?.length
                           ? sale.items.map((item, index) => {
@@ -1653,11 +1653,11 @@ const ChefPanel = ({ user, onBack }) => {
                             const dishName = item.dishName || (dishUri ? dishNames[dishUri] : null);
                             return (
                               <li key={`${saleKey}-${index}`}>
-                                {dishName || `Plato #${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? 'porción' : 'porciones'}
+                                {dishName || `${t('messages.dishNumber')}${resolveDishId(item.dish) || '—'}`} · {item.quantity} {item.quantity === 1 ? t('messages.portion') : t('messages.portions')}
                               </li>
                             );
                           })
-                          : <li>Sin detalles disponibles</li>}
+                          : <li>{t('messages.noDetailsAvailable')}</li>}
                       </ul>
                     </td>
                     <td>{formatDateTime(sale.date)}</td>
@@ -1666,7 +1666,7 @@ const ChefPanel = ({ user, onBack }) => {
                         className={`status-badge ${statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
                           }`}
                       >
-                        {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || 'Sin estado'}
+                        {statusLabels[getOrderStatus(sale.status)] || getOrderStatus(sale.status) || t('chefPanel.sales.noStatus')}
                       </span>
                     </td>
                     <td>
@@ -1695,7 +1695,7 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={deliveredPage === 1}
             onClick={() => setDeliveredPage(prev => Math.max(1, prev - 1))}
           >
-            <ArrowLeft size={16} /> Anterior
+            <ArrowLeft size={16} /> {t('common.previous')}
           </button>
           <span>
             {t('common.page')} {deliveredPage} {t('common.of')} {deliveredPagination.totalPages}
@@ -1705,7 +1705,7 @@ const ChefPanel = ({ user, onBack }) => {
             disabled={deliveredPage === deliveredPagination.totalPages}
             onClick={() => setDeliveredPage(prev => Math.min(deliveredPagination.totalPages, prev + 1))}
           >
-            Siguiente <ArrowRight size={16} />
+            {t('common.next')} <ArrowRight size={16} />
           </button>
         </div>
       )}
@@ -1719,13 +1719,13 @@ const ChefPanel = ({ user, onBack }) => {
           <div className="chef-panel-header">
             <h1><ChefHat size={32} className="inline-icon" /> {t('chefPanel.title')}</h1>
             <p>
-              Necesitás completar el registro de chef para acceder a estas herramientas.
+              {t('chefPanel.needsRegistration')}
             </p>
             <button
               className="panel-button"
               onClick={() => (window.location.hash = '#/become-chef')}
             >
-              Registrarme como chef
+              {t('chefPanel.registerAsChef')}
             </button>
           </div>
         </div>
@@ -1739,11 +1739,11 @@ const ChefPanel = ({ user, onBack }) => {
         <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
           <div className="receipt-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="receipt-modal-header">
-              <h3>Comprobante de pago</h3>
+              <h3>{t('chefPanel.sales.actions.receipt')}</h3>
               <button
                 className="receipt-modal-close"
                 onClick={() => setViewingReceipt(null)}
-                aria-label="Cerrar"
+                aria-label={t('common.close')}
               >
                 <X size={24} />
               </button>

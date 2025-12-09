@@ -1,6 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const QuantitySelector = ({ quantity, onQuantityChange, maxStock, disabled = false }) => {
+  const { t } = useTranslation();
+  
   const handleIncrement = () => {
     if (quantity < maxStock) {
       onQuantityChange(quantity + 1);
@@ -20,7 +23,7 @@ const QuantitySelector = ({ quantity, onQuantityChange, maxStock, disabled = fal
         className="quantity-btn quantity-btn--decrement"
         onClick={handleDecrement}
         disabled={quantity <= 1 || disabled}
-        aria-label="Disminuir cantidad"
+        aria-label={t('common.decreaseQuantity')}
       >
         −
       </button>
@@ -31,7 +34,7 @@ const QuantitySelector = ({ quantity, onQuantityChange, maxStock, disabled = fal
         className="quantity-btn quantity-btn--increment"
         onClick={handleIncrement}
         disabled={quantity >= maxStock || disabled}
-        aria-label="Aumentar cantidad"
+        aria-label={t('common.increaseQuantity')}
       >
         +
       </button>

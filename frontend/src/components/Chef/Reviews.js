@@ -20,7 +20,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
       fetchReviews();
     } else {
       console.error('No chef reference provided to Reviews component');
-      setError('Referencia de chef no válida');
+      setError(t('messages.invalidReference'));
       setLoading(false);
     }
   }, [chefRef, orderBy, currentPage]);
@@ -63,7 +63,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
         setTotalPages(1);
       }
     } catch (err) {
-      setError('Error al cargar las reseñas: ' + (err.response?.data?.message || err.message || 'Error desconocido'));
+      setError(t('messages.errorLoadingReviews') + ': ' + (err.response?.data?.message || err.message || 'Error desconocido'));
       setReviews([]);
     } finally {
       setLoading(false);
@@ -110,7 +110,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
       }
 
       if (isNaN(date.getTime())) {
-        return 'Fecha inválida';
+        return t('messages.invalidDate');
       }
 
       return date.toLocaleDateString('es-AR', {
@@ -119,8 +119,8 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
         day: 'numeric'
       });
     } catch (e) {
-      console.error('Error formatting date:', dateString, e);
-      return 'Fecha inválida';
+      console.error('Error formatting date:', dateValue, e);
+      return t('messages.invalidDate');
     }
   };
 

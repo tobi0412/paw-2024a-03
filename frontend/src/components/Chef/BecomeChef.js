@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import './BecomeChef.css';
 import { apiService } from '../../services/apiService';
 import { fixEncodingArray } from '../../utils/encodingUtils';
@@ -14,6 +15,7 @@ const getNeighborhoodValue = (neighborhood, fallback = '') => {
 };
 
 const BecomeChef = ({ user, onBack }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     neighborhood: '',
     address: '',
@@ -40,7 +42,7 @@ const BecomeChef = ({ user, onBack }) => {
         setNeighborhoods(correctedData);
       } catch (error) {
         console.error('Error loading neighborhoods:', error);
-        setError('Error al cargar los barrios. Intenta recargar la página.');
+        setError(t('messages.errorLoadingNeighborhoods'));
       } finally {
         setIsLoadingNeighborhoods(false);
       }
@@ -86,11 +88,11 @@ const BecomeChef = ({ user, onBack }) => {
     const errors = {};
 
     if (!formData.neighborhood) {
-      errors.neighborhood = 'Debes seleccionar un barrio';
+      errors.neighborhood = t('becomeChef.errors.neighborhoodRequired');
     }
 
     if (!formData.address.trim()) {
-      errors.address = 'La dirección es requerida';
+      errors.address = t('becomeChef.errors.addressRequired');
     }
 
     if (!formData.image) {
@@ -98,15 +100,15 @@ const BecomeChef = ({ user, onBack }) => {
     }
 
     if (!formData.description.trim()) {
-      errors.description = 'La descripción es requerida';
+      errors.description = t('becomeChef.errors.descriptionRequired');
     }
 
     if (!formData.cash && !formData.transfer) {
-      errors.payment = 'Debes seleccionar al menos un método de pago';
+      errors.payment = t('becomeChef.errors.paymentRequired');
     }
 
     if (formData.transfer && !formData.cbu.trim()) {
-      errors.cbu = 'El Alias o CBU es requerido para transferencias bancarias';
+      errors.cbu = t('becomeChef.errors.cbuRequired');
     }
 
     setValidationErrors(errors);
@@ -202,7 +204,7 @@ const BecomeChef = ({ user, onBack }) => {
               disabled={isLoading || isLoadingNeighborhoods}
               required
             >
-              <option value="">Selecciona un barrio</option>
+              <option value="">{t('becomeChef.selectNeighborhood')}</option>
               {neighborhoods.map((neighborhood, idx) => {
                 const optionValue =
                   ensureNeighborhoodUri(neighborhood) ||

@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import './Toast.css';
 
 const Toast = ({ message, type = 'info', onClose, duration = 4000 }) => {
+  const { t } = useTranslation();
   useEffect(() => {
     if (duration > 0) {
       const timer = setTimeout(() => {
@@ -34,7 +36,7 @@ const Toast = ({ message, type = 'info', onClose, duration = 4000 }) => {
           <button
             className="toast-close"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t('common.close')}
           >
             <X size={16} />
           </button>

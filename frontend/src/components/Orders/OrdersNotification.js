@@ -138,14 +138,14 @@ const OrdersNotification = ({ user }) => {
   };
 
   const getPaymentMethodLabel = (method) => {
-    if (method === 'CASH') return 'Efectivo';
-    if (method === 'TRANSFER') return 'Transferencia';
+    if (method === 'CASH') return t('checkout.cash');
+    if (method === 'TRANSFER') return t('checkout.transfer');
     return '—';
   };
 
   const getStatusLabel = (status) => {
     const labels = {
-      PENDING_CONFIRMATION: 'Pendiente de confirmación',
+      PENDING_CONFIRMATION: t('messages.pendingConfirmation'),
       PENDING_PAYMENT: 'Pendiente de pago',
       PAYMENT_MADE: 'Pago realizado',
       READY_FOR_PICKUP: 'Listo para entrega',
