@@ -157,6 +157,7 @@
     "myDishes": "My dishes",
     "subtitle": "Manage the stock and availability of all your preparations.",
     "create": "Create dish",
+    "updateDish": "Update dish",
     "createNew": "Create new dish",
     "createSubtitle": "Fill in the fields to add a new dish to your menu.",
     "backToList": "Back to list",
@@ -170,7 +171,6 @@
     "pause": "Pause",
     "publish": "Publish dish",
     "edit": "Edit dish",
-    "updateDish": "Update dish",
     "title": "Available Dishes",
     "ownDish": "Your dish",
     "filters": {
