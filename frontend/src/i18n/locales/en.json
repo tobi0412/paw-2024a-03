@@ -187,7 +187,10 @@
       "categories": "Categories",
       "neighborhoods": "Neighborhoods",
       "apply": "Apply Filters",
-      "clearAll": "Clear All"
+      "clearAll": "Clear All",
+      "activeFilters": "Showing results for:",
+      "searchFor": "\"{{text}}\"",
+      "and": "and"
     },
     "card": {
       "addToCart": "Add",
@@ -224,7 +227,10 @@
       "neighborhoods": "Neighborhoods",
       "apply": "Apply Filters",
       "clearAll": "Clear All",
-      "loadingNeighborhoods": "Loading neighborhoods..."
+      "loadingNeighborhoods": "Loading neighborhoods...",
+      "activeFilters": "Showing results for:",
+      "searchFor": "\"{{text}}\"",
+      "and": "and"
     },
     "noResults": "No chefs found",
     "loadingError": "Failed to load chefs. Please try again.",
@@ -277,6 +283,7 @@
   },
   "orders": {
     "title": "My Orders",
+
     "subtitle": "Manage and track your orders",
     "empty": "You have no orders",
     "noOrders": "You don't have any orders yet.",
