@@ -257,6 +257,8 @@
     "processing": "Procesando...",
     "successMessage": "¡Pedido realizado con éxito!",
     "errorMessage": "Error al procesar el pedido. Intenta nuevamente.",
+    "cbuHint": "El CBU se mostrará después de que el chef acepte tu pedido.",
+    "cbuNotification": "Recibirás una notificación cuando esto ocurra.",
     "errors": {
       "paymentMethodRequired": "Debes seleccionar un método de pago",
       "receiptRequired": "Debes subir el comprobante de transferencia"
@@ -477,7 +479,7 @@
         "imageRequired": "La imagen es obligatoria"
       }
     },
-    "sales": {
+    "orders": {
       "title": "Mis ventas",
       "loading": "Cargando ventas...",
       "subtitle": "Seguimiento en tiempo real de tus pedidos y su estado.",
@@ -508,7 +510,10 @@
         "updateFailed": "No pudimos actualizar el estado del pedido. Intenta nuevamente.",
         "rejectFailed": "No pudimos rechazar el pago. Intenta nuevamente."
       },
-      "loadingError": "No pudimos cargar tus ventas. Intenta nuevamente."
+      "loadingError": "No pudimos cargar tus ventas. Intenta nuevamente.",
+      "delivered": "Pedidos entregados",
+      "deliveredSubtitle": "Historial de todos los pedidos que ya fueron entregados.",
+      "noDelivered": "No hay pedidos entregados aún."
     },
     "delivered": {
       "title": "Pedidos entregados",
@@ -649,13 +654,9 @@
       }
     },
     "sales": {
-      "title": "Mis ventas",
-      "loading": "Cargando ventas...",
-      "subtitle": "Seguimiento en tiempo real de tus pedidos y su estado.",
-      "totalOrders": "Total de pedidos: {{count}}",
-      "page": "Página {{current}} de {{total}}",
-      "viewDelivered": "Ver pedidos entregados",
-      "noOrders": "No hay pedidos en este estado.",
+      "delivered": "Pedidos entregados",
+      "deliveredSubtitle": "Historial de todos los pedidos que ya fueron entregados.",
+      "noDelivered": "No hay pedidos entregados aún.",
       "table": {
         "order": "Pedido",
         "dateTime": "Fecha y hora",

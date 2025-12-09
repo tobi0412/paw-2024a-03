@@ -268,6 +268,8 @@
     "processing": "Processing...",
     "successMessage": "Order placed successfully!",
     "errorMessage": "Failed to process order. Please try again.",
+    "cbuHint": "The CBU will be displayed after the chef accepts your order.",
+    "cbuNotification": "You will receive a notification when this happens.",
     "errors": {
       "paymentMethodRequired": "You must select a payment method",
       "receiptRequired": "You must upload the transfer receipt"
@@ -561,6 +563,7 @@
       "paused": "Paused",
       "edit": "Edit dish",
       "pause": "Pause",
+      "filterHint": "Filter by name or description",
       "publish": "Publish dish",
       "subtitle": "Manage the stock and availability of all your preparations.",
       "myDishes": "My dishes",
@@ -686,7 +689,10 @@
       "noOrders": "No orders in this status.",
       "previous": "Previous",
       "next": "Next",
-      "loadingError": "Failed to load your sales. Please try again."
+      "loadingError": "Failed to load your sales. Please try again.",
+      "delivered": "Delivered orders",
+      "deliveredSubtitle": "History of all orders that have been delivered.",
+      "noDelivered": "No delivered orders yet."
     },
     "delivered": {
       "title": "Delivered orders",

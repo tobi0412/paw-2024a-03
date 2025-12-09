@@ -174,8 +174,8 @@ const CheckoutModal = ({
                 {selectedPaymentMethod === 'TRANSFER' && (
                   <div className="cbu-info">
                     <div className="cbu-hint">
-                      <Clock size={16} className="inline-icon" /> El CBU se mostrará después de que el chef acepte tu pedido.
-                      Recibirás una notificación cuando esto ocurra.
+                      <Clock size={16} className="inline-icon" /> {t('checkout.cbuHint')}
+                      {' '}{t('checkout.cbuNotification')}
                     </div>
                   </div>
                 )}
