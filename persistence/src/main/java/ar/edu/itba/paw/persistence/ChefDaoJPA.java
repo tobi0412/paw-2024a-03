@@ -98,9 +98,9 @@ public class ChefDaoJPA implements ChefDao {
                     "SELECT c.id_chef, MAX(c.rating) AS max_rating FROM chef c INNER JOIN users u ON u.id_user = c.id_chef INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
         }
         if (searchText != null && !searchText.trim().isEmpty()) {
-            String escapedSearch = SQLEscape.escapeSql(searchText.trim().toLowerCase());
+            String escapedSearch = SQLEscape.escapeLikePattern(searchText.trim().toLowerCase());
             stringQuery.append(" AND LOWER(CONCAT(u.first_name, ' ', u.last_name)) LIKE '%").append(escapedSearch)
-                    .append("%' ");
+                    .append("%' ESCAPE '\\' ");
         }
         if (neighborhoods != null) {
             stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
@@ -165,9 +165,9 @@ public class ChefDaoJPA implements ChefDao {
                 "SELECT COUNT(DISTINCT c.id_chef) FROM chef c INNER JOIN users u ON u.id_user = c.id_chef INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
 
         if (searchText != null && !searchText.trim().isEmpty()) {
-            String escapedSearch = SQLEscape.escapeSql(searchText.trim().toLowerCase());
+            String escapedSearch = SQLEscape.escapeLikePattern(searchText.trim().toLowerCase());
             stringQuery.append(" AND LOWER(CONCAT(u.first_name, ' ', u.last_name)) LIKE '%").append(escapedSearch)
-                    .append("%' ");
+                    .append("%' ESCAPE '\\' ");
         }
         if (neighborhoods != null) {
             stringQuery.append(" AND c.fk_neighborhood IN ").append(arrayToFormatString(neighborhoods));
@@ -195,9 +195,9 @@ public class ChefDaoJPA implements ChefDao {
     @Override
     public List<Chef> searchChefsByName(String text) {
         TypedQuery<Chef> query = em.createQuery(
-                "SELECT c FROM Chef c WHERE LOWER( c.firstName) LIKE LOWER(:text) OR LOWER(c.lastName)  LIKE LOWER(:text)",
+                "SELECT c FROM Chef c WHERE LOWER( c.firstName) LIKE LOWER(:text) ESCAPE '\\' OR LOWER(c.lastName)  LIKE LOWER(:text) ESCAPE '\\'",
                 Chef.class);
-        query.setParameter("text", "%" + text + "%");
+        query.setParameter("text", "%" + SQLEscape.escapeLikePattern(text) + "%");
         return query.getResultList();
     }
 

@@ -17,17 +17,16 @@ public class DishDaoJPA implements DishDao {
     @PersistenceContext
     private EntityManager em;
 
-    private String arrayToFormatString(int[] array) {
-        StringBuilder string = new StringBuilder("(");
-        for (int i = 0; i < array.length; i++) {
-            string.append(array[i]);
-            if (i < array.length - 1) {
-                string.append(", ");
-            }
+    // Helper method to convert int array to List for safe parameter binding
+    private List<Integer> arrayToList(int[] array) {
+        if (array == null) {
+            return null;
         }
-        string.append(")");
-
-        return string.toString();
+        List<Integer> list = new ArrayList<>();
+        for (int value : array) {
+            list.add(value);
+        }
+        return list;
     }
 
     private List<Integer> idsQueryBuilder(int[] neighborhoods, int[] categories, User user, int page, int pageSize,
@@ -39,25 +38,36 @@ public class DishDaoJPA implements DishDao {
         // order = -2 -> desc rating
         StringBuilder stringQuery = new StringBuilder(
                 "SELECT id_dish FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND stock > 0 ");
-        if (neighborhoods != null) {
-            stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
+
+        int paramIndex = 1;
+        List<Object> parameters = new ArrayList<>();
+
+        if (neighborhoods != null && neighborhoods.length > 0) {
+            stringQuery.append(" AND c.fk_neighborhood IN (?").append(paramIndex++).append(")");
+            parameters.add(arrayToList(neighborhoods));
         }
-        if (categories != null) {
-            stringQuery.append(" AND fk_category IN ").append(arrayToFormatString(categories));
+        if (categories != null && categories.length > 0) {
+            stringQuery.append(" AND fk_category IN (?").append(paramIndex++).append(")");
+            parameters.add(arrayToList(categories));
         }
         if (minPrice >= 0 && maxPrice > 0 && maxPrice > minPrice) {
-            stringQuery.append(" AND price BETWEEN ").append(minPrice).append(" AND ").append(maxPrice);
+            stringQuery.append(" AND price BETWEEN ?").append(paramIndex++).append(" AND ?").append(paramIndex++);
+            parameters.add(minPrice);
+            parameters.add(maxPrice);
         } else if (minPrice > 0 && maxPrice <= 0) {
-            stringQuery.append(" AND price > ").append(minPrice);
+            stringQuery.append(" AND price > ?").append(paramIndex++);
+            parameters.add(minPrice);
         } else if (minPrice <= 0 && maxPrice > 0) {
-            stringQuery.append(" AND price < ").append(maxPrice);
+            stringQuery.append(" AND price < ?").append(paramIndex++);
+            parameters.add(maxPrice);
         }
         if (user != null) {
-            stringQuery.append(" AND fk_user = ").append(user.getId());
+            stringQuery.append(" AND fk_user = ?").append(paramIndex++);
+            parameters.add(user.getId());
         }
         if (searchText != null && !searchText.trim().isEmpty()) {
-            String escapedSearch = SQLEscape.escapeSql(searchText.trim());
-            stringQuery.append(" AND LOWER(d.name) LIKE LOWER('%").append(escapedSearch).append("%') ");
+            stringQuery.append(" AND LOWER(d.name) LIKE LOWER(?").append(paramIndex++).append(") ESCAPE '\\' ");
+            parameters.add("%" + SQLEscape.escapeLikePattern(searchText.trim()) + "%");
         }
         if (order == -1) {
             stringQuery.append(" ORDER BY d.price DESC ");
@@ -65,7 +75,22 @@ public class DishDaoJPA implements DishDao {
         if (order == 1) {
             stringQuery.append(" ORDER BY d.price ASC ");
         }
+
         Query query = em.createNativeQuery(stringQuery.toString());
+
+        // Set all parameters
+        for (int i = 0; i < parameters.size(); i++) {
+            Object param = parameters.get(i);
+            if (param instanceof List) {
+                // For IN clauses, we need to set each value individually
+                @SuppressWarnings("unchecked")
+                List<Integer> list = (List<Integer>) param;
+                query.setParameter(i + 1, list);
+            } else {
+                query.setParameter(i + 1, param);
+            }
+        }
+
         query.setFirstResult((page - 1) * pageSize);
         query.setMaxResults(pageSize);
 
@@ -89,28 +114,52 @@ public class DishDaoJPA implements DishDao {
             String searchText/* , int minRating */) {
         StringBuilder stringQuery = new StringBuilder(
                 "SELECT COUNT(*) FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND stock > 0 ");
-        if (neighborhoods != null) {
-            stringQuery.append(" AND c.fk_neighborhood IN  ").append(arrayToFormatString(neighborhoods));
+
+        int paramIndex = 1;
+        List<Object> parameters = new ArrayList<>();
+
+        if (neighborhoods != null && neighborhoods.length > 0) {
+            stringQuery.append(" AND c.fk_neighborhood IN (?").append(paramIndex++).append(")");
+            parameters.add(arrayToList(neighborhoods));
         }
-        if (categories != null) {
-            stringQuery.append(" AND fk_category IN ").append(arrayToFormatString(categories));
+        if (categories != null && categories.length > 0) {
+            stringQuery.append(" AND fk_category IN (?").append(paramIndex++).append(")");
+            parameters.add(arrayToList(categories));
         }
         if (minPrice >= 0 && maxPrice > 0 && maxPrice > minPrice) {
-            stringQuery.append(" AND price BETWEEN ").append(minPrice).append(" AND ").append(maxPrice);
+            stringQuery.append(" AND price BETWEEN ?").append(paramIndex++).append(" AND ?").append(paramIndex++);
+            parameters.add(minPrice);
+            parameters.add(maxPrice);
         } else if (minPrice > 0 && maxPrice <= 0) {
-            stringQuery.append(" AND price > ").append(minPrice);
+            stringQuery.append(" AND price > ?").append(paramIndex++);
+            parameters.add(minPrice);
         } else if (minPrice <= 0 && maxPrice > 0) {
-            stringQuery.append(" AND price < ").append(maxPrice);
+            stringQuery.append(" AND price < ?").append(paramIndex++);
+            parameters.add(maxPrice);
         }
         if (user != null) {
-            stringQuery.append(" AND fk_user = ").append(user.getId());
+            stringQuery.append(" AND fk_user = ?").append(paramIndex++);
+            parameters.add(user.getId());
         }
         if (searchText != null && !searchText.trim().isEmpty()) {
-            String escapedSearch = SQLEscape.escapeSql(searchText.trim());
-            stringQuery.append(" AND LOWER(d.name) LIKE LOWER('%").append(escapedSearch).append("%') ");
+            stringQuery.append(" AND LOWER(d.name) LIKE LOWER(?").append(paramIndex++).append(") ESCAPE '\\' ");
+            parameters.add("%" + SQLEscape.escapeLikePattern(searchText.trim()) + "%");
         }
 
         Query query = em.createNativeQuery(stringQuery.toString());
+
+        // Set all parameters
+        for (int i = 0; i < parameters.size(); i++) {
+            Object param = parameters.get(i);
+            if (param instanceof List) {
+                @SuppressWarnings("unchecked")
+                List<Integer> list = (List<Integer>) param;
+                query.setParameter(i + 1, list);
+            } else {
+                query.setParameter(i + 1, param);
+            }
+        }
+
         return ((Number) query.getSingleResult()).longValue();
     }
 
@@ -241,9 +290,9 @@ public class DishDaoJPA implements DishDao {
     @Override
     public List<Dish> searchDishesByName(String text) {
         TypedQuery<Dish> query = em.createQuery(
-                "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ",
+                "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ESCAPE '\\' ",
                 Dish.class);
-        query.setParameter("text", "%" + text + "%");
+        query.setParameter("text", "%" + SQLEscape.escapeLikePattern(text) + "%");
         return query.getResultList();
     }
 
@@ -251,9 +300,9 @@ public class DishDaoJPA implements DishDao {
     public List<Dish> searchDishesByNameAndChef(String text, Chef chef) {
 
         TypedQuery<Dish> query = em.createQuery(
-                "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text)  AND d.chef != :chef",
+                "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ESCAPE '\\' AND d.chef != :chef",
                 Dish.class);
-        query.setParameter("text", "%" + SQLEscape.escapeSql(text) + "%");
+        query.setParameter("text", "%" + SQLEscape.escapeLikePattern(text) + "%");
         query.setParameter("chef", chef);
         return query.getResultList();
     }
