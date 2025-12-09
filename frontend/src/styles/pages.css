@@ -1388,10 +1388,14 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .product-info {
   margin-bottom: 1rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .product-title {
@@ -1402,6 +1406,10 @@
   line-height: 1.2;
   border-bottom: 3px solid #ff0101;
   padding-bottom: 0.5rem;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
 }
 
 .product-description {
