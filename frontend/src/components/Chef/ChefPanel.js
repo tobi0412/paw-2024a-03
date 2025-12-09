@@ -810,7 +810,7 @@ const ChefPanel = ({ user, onBack }) => {
         error?.response?.data?.error ||
         (editingDish
           ? (t('chefPanel.dishForm.errors.updateFailed') || t('messages.noDetailsAvailable'))
-          : (t('chefPanel.dishForm.errors.createFailed') || t('messages.noDetailsAvailable'));
+          : (t('chefPanel.dishForm.errors.createFailed') || t('messages.noDetailsAvailable')));
       setCreateFeedback({ type: 'error', message });
     } finally {
       setCreateLoading(false);
