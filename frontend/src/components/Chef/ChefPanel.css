@@ -628,6 +628,8 @@
 .field-error {
     font-size: var(--font-size-sm);
     color: var(--color-danger);
+    font-weight: 600;
+    margin-top: 0.25rem;
 }
 
 .field-hint {
