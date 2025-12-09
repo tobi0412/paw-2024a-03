@@ -22,24 +22,11 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
                 setLoading(true);
                 setError(false);
 
-                // Get stored ETag for this image URL
                 const storedETag = sessionStorage.getItem(`etag_${src}`);
-                console.log(`[CachedImage] DEBUG - Retrieved ETag from storage:`, storedETag);
-                console.log(`[CachedImage] DEBUG - Storage key:`, `etag_${src}`);
 
                 const headers = {
-                    'Accept': 'image/*' // Required to match server's @Produces annotation
+                    'Accept': 'image/*'
                 };
-
-                // TEMPORARY: Disable ETag caching until backend is fixed
-                // TODO: Re-enable after backend deployment
-                /*
-                if (storedETag) {
-                    headers['If-None-Match'] = storedETag;
-                    console.log(`[CachedImage] Sending If-None-Match: ${storedETag}`);
-                }
-                */
-                console.log(`[CachedImage] ETag caching temporarily disabled`);
 
 
                 const response = await fetch(src, {
@@ -49,21 +36,13 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
                 });
 
                 if (response.status === 304) {
-                    // Image hasn't changed, browser cache is valid
-                    // Just use the URL directly, browser will serve from cache
-                    console.log(`[CachedImage] 304 Not Modified for ${src}`);
                     setImageSrc(src);
                 } else if (response.ok) {
                     // New image or updated image
                     const newETag = response.headers.get('ETag');
-                    console.log(`[CachedImage] DEBUG - All response headers:`, Array.from(response.headers.entries()));
-                    console.log(`[CachedImage] DEBUG - ETag header value:`, newETag);
-                    console.log(`[CachedImage] DEBUG - ETag type:`, typeof newETag);
 
                     if (newETag) {
                         sessionStorage.setItem(`etag_${src}`, newETag);
-                        console.log(`[CachedImage] Stored ETag for ${src}: ${newETag}`);
-                        console.log(`[CachedImage] DEBUG - Verified stored value:`, sessionStorage.getItem(`etag_${src}`));
                     } else {
                         console.warn(`[CachedImage] No ETag received for ${src}`);
                     }
@@ -79,7 +58,6 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
                     throw new Error(`HTTP ${response.status}`);
                 }
             } catch (err) {
-                console.error(`[CachedImage] Error loading image ${src}:`, err);
                 setError(true);
                 setImageSrc('/media/plato.png');
                 if (onError) {
