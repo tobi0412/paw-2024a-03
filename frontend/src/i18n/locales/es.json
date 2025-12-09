@@ -807,5 +807,8 @@
       "defaultUser": "Usuario",
       "profileImageRequired": "La imagen de perfil es obligatoria"
     }
+  },
+  "alerts": {
+    "orderSuccess": "¡Pedido #{{orderId}} creado exitosamente!"
   }
 }

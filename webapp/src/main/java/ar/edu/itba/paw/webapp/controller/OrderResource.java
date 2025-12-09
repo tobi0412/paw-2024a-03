@@ -248,6 +248,7 @@ public class OrderResource {
     @Produces(CustomMediaType.APPLICATION_USERS_ORDERS)
     @PreAuthorize("@accessValidator.userBelongs(#userId)")
     public Response listByUser(@PathParam("userId") int userId,
+            @QueryParam("status") @DefaultValue("0") int status,
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") final int size,
             @Context Request request) {
@@ -261,24 +262,77 @@ public class OrderResource {
                     .entity("Page number must be greater than 0")
                     .build();
         }
-        // Obtener órdenes con detalles cargados
-        List<Order> listOrders = orderService.getOrders(user, page, size);
-        // Cargar detalles para cada orden
-        for (Order order : listOrders) {
+
+        // Map status code to OrderStatus enum (0 = all orders)
+        OrderStatus orderStatus = null;
+        if (status != 0) {
+            if (status == 1) {
+                orderStatus = OrderStatus.PENDING_CONFIRMATION;
+            } else if (status == 2) {
+                orderStatus = OrderStatus.PENDING_PAYMENT;
+            } else if (status == 3) {
+                orderStatus = OrderStatus.PAYMENT_MADE;
+            } else if (status == 4) {
+                orderStatus = OrderStatus.REJECTED;
+            } else if (status == 5) {
+                orderStatus = OrderStatus.READY_FOR_PICKUP;
+            } else if (status == 6) {
+                orderStatus = OrderStatus.DELIVERED;
+            } else {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid status code")
+                        .build();
+            }
+        }
+
+        // Get all orders for the user (we'll filter in memory since OrderService
+        // doesn't have a method for this)
+        List<Order> allOrders = orderService.getOrders(user, page, size);
+
+        // Load details for each order
+        for (Order order : allOrders) {
             if (order.getDetails() == null) {
                 order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
             }
         }
 
-        List<OrderDto> orders = listOrders.stream().map(o -> OrderDto.fromOrder(uriInfo, o))
+        // Filter by status if specified
+        List<Order> filteredOrders;
+        if (orderStatus != null) {
+            final OrderStatus finalStatus = orderStatus;
+            filteredOrders = allOrders.stream()
+                    .filter(o -> o.getStatus() == finalStatus)
+                    .collect(Collectors.toList());
+        } else {
+            filteredOrders = allOrders;
+        }
+
+        List<OrderDto> orders = filteredOrders.stream()
+                .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(Collectors.toList());
 
         // Get total count for pagination metadata
-        long totalElements = orderService.getTotalOrdersCount(user);
+        long totalElements;
+        if (orderStatus != null) {
+            // Count only orders with the specified status
+            final OrderStatus finalStatus = orderStatus;
+            totalElements = orderService.getOrders(user, 1, Integer.MAX_VALUE).stream()
+                    .filter(o -> o.getStatus() == finalStatus)
+                    .count();
+        } else {
+            totalElements = orderService.getTotalOrdersCount(user);
+        }
+
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
 
         // Build pagination links
-        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder()
+                .replaceQueryParam("page")
+                .replaceQueryParam("status");
+
+        if (status != 0) {
+            baseUri.queryParam("status", status);
+        }
 
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();

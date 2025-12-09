@@ -518,9 +518,16 @@ export const apiService = {
     return response.data;
   },
 
-  async getUserOrders(userRef, page = 1, size = 10, noCache = false) {
+  async getUserOrders(userRef, page = 1, size = 10, status = 0, noCache = false) {
     const userId = resolveUserId(userRef) || ensureUserId();
-    const url = `/orders/${userId}?page=${page}&size=${size}`;
+    const params = new URLSearchParams();
+    params.append('page', page);
+    params.append('size', size);
+    if (status !== 0) {
+      params.append('status', status);
+    }
+
+    const url = `/orders/${userId}?${params.toString()}`;
     const config = {
       headers: {
         'Accept': 'application/vnd.lunchbox.users.orders.v1+json',

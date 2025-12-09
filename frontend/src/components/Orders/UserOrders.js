@@ -103,6 +103,7 @@ const UserOrders = ({ user }) => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [statusFilter, setStatusFilter] = useState(0); // 0 = ALL
   const [uploadingReceipt, setUploadingReceipt] = useState({});
   const [selectedFile, setSelectedFile] = useState({});
   const [imagePreview, setImagePreview] = useState({});
@@ -149,7 +150,7 @@ const UserOrders = ({ user }) => {
     if (user && getResourceUri(user)) {
       fetchOrders();
     }
-  }, [user, page]);
+  }, [user, page, statusFilter]); // Add statusFilter dependency
 
   // Bloquear scroll de fondo cuando hay modal de review o recibo
   useEffect(() => {
@@ -236,6 +237,11 @@ const UserOrders = ({ user }) => {
     });
   }, [orders]);
 
+  const handleStatusFilterChange = (newStatus) => {
+    setStatusFilter(newStatus);
+    setPage(1); // Reset to page 1 when filter changes
+  };
+
   const fetchOrders = async () => {
     if (!user) return;
     const userRef = getResourceUri(user);
@@ -243,7 +249,7 @@ const UserOrders = ({ user }) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiService.getUserOrders(userRef, page, 10);
+      const response = await apiService.getUserOrders(userRef, page, 10, statusFilter, true);
 
       let data = [];
       if (Array.isArray(response.data)) {
@@ -511,6 +517,51 @@ const UserOrders = ({ user }) => {
         <div className="user-orders-header">
           <h2><Package size={24} className="inline-icon" /> {t('orders.title')}</h2>
           <p>{t('orders.subtitle')}</p>
+        </div>
+
+        <div className="user-orders-filters">
+          <button
+            className={`filter-tab ${statusFilter === 0 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(0)}
+          >
+            {t('orders.filters.all')}
+          </button>
+          <button
+            className={`filter-tab ${statusFilter === 1 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(1)}
+          >
+            {t('orders.status.PENDING_CONFIRMATION')}
+          </button>
+          <button
+            className={`filter-tab ${statusFilter === 2 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(2)}
+          >
+            {t('orders.status.PENDING_PAYMENT')}
+          </button>
+          <button
+            className={`filter-tab ${statusFilter === 3 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(3)}
+          >
+            {t('orders.status.PAYMENT_MADE')}
+          </button>
+          <button
+            className={`filter-tab ${statusFilter === 5 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(5)}
+          >
+            {t('orders.status.READY_FOR_PICKUP')}
+          </button>
+          <button
+            className={`filter-tab ${statusFilter === 6 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(6)}
+          >
+            {t('orders.status.DELIVERED')}
+          </button>
+          <button
+            className={`filter-tab ${statusFilter === 4 ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(4)}
+          >
+            {t('orders.status.REJECTED')}
+          </button>
         </div>
 
         {loading ? (
