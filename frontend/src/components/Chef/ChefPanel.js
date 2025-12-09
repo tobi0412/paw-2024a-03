@@ -737,7 +737,7 @@ const ChefPanel = ({ user, onBack }) => {
       console.error('Error loading dish for editing:', error);
       setCreateFeedback({
         type: 'error',
-        message: 'No se pudieron cargar los datos del plato para editar.'
+        message: t('messages.dishLoadingError')
       });
     }
   };
@@ -789,7 +789,7 @@ const ChefPanel = ({ user, onBack }) => {
         await apiService.updateDish(editingDish, formData);
         setCreateFeedback({
           type: 'success',
-          message: t('chefPanel.dishes.updateSuccess') || 'Plato actualizado correctamente'
+          message: t('chefPanel.dishes.updateSuccess') || t('messages.dishUpdatedSuccess')
         });
       } else {
         await apiService.createDish(formData);
@@ -809,8 +809,8 @@ const ChefPanel = ({ user, onBack }) => {
       const message =
         error?.response?.data?.error ||
         (editingDish
-          ? t('chefPanel.dishForm.errors.updateFailed') || 'No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.'
-          : t('chefPanel.dishForm.errors.createFailed') || 'No pudimos crear el plato. Revisa los datos e intenta nuevamente.');
+          ? (t('chefPanel.dishForm.errors.updateFailed') || t('messages.noDetailsAvailable'))
+          : (t('chefPanel.dishForm.errors.createFailed') || t('messages.noDetailsAvailable'));
       setCreateFeedback({ type: 'error', message });
     } finally {
       setCreateLoading(false);
@@ -1328,7 +1328,7 @@ const ChefPanel = ({ user, onBack }) => {
               <span>{t('chefPanel.dishForm.preview')}</span>
             </div>
             {imagePreview ? (
-              <img src={imagePreview} alt="Vista previa del plato" />
+              <img src={imagePreview} alt={t('messages.dishImagePreview')} />
             ) : (
               <div className="image-placeholder">{t('chefPanel.dishForm.noImage')}</div>
             )}
@@ -1351,7 +1351,7 @@ const ChefPanel = ({ user, onBack }) => {
             {createLoading
               ? t('chefPanel.dishes.saving')
               : editingDish
-                ? (t('chefPanel.dishes.updateDish') || 'Actualizar plato')
+                ? t('chefPanel.dishes.updateDish')
                 : t('chefPanel.dishes.publish')}
           </button>
         </div>
@@ -1749,7 +1749,7 @@ const ChefPanel = ({ user, onBack }) => {
               </button>
             </div>
             <div className="receipt-modal-body">
-              <img src={viewingReceipt} alt="Comprobante de pago" />
+              <img src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
             </div>
           </div>
         </div>

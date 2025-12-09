@@ -146,10 +146,10 @@ const OrdersNotification = ({ user }) => {
   const getStatusLabel = (status) => {
     const labels = {
       PENDING_CONFIRMATION: t('messages.pendingConfirmation'),
-      PENDING_PAYMENT: 'Pendiente de pago',
-      PAYMENT_MADE: 'Pago realizado',
-      READY_FOR_PICKUP: 'Listo para entrega',
-      REJECTED: 'Rechazado'
+      PENDING_PAYMENT: t('messages.pendingPaymentStatus'),
+      PAYMENT_MADE: t('messages.paymentMadeStatus'),
+      READY_FOR_PICKUP: t('messages.readyForPickupStatus'),
+      REJECTED: t('messages.rejectedStatus')
     };
     return labels[status] || status;
   };
@@ -174,7 +174,7 @@ const OrdersNotification = ({ user }) => {
       </div>
       {orders.length > 0 && (
         <div className="orders-notification-tooltip">
-          <div className="tooltip-header">Pedidos en progreso</div>
+          <div className="tooltip-header">{t('messages.inProgressOrders')}</div>
           {orders.slice(0, 3).map((order, idx) => {
             const dishCount = getDishCount(order);
             const chefUri = order.chef;
@@ -193,13 +193,13 @@ const OrdersNotification = ({ user }) => {
                   </span>
                 </div>
                 <div className="tooltip-order-info">
-                  {dishCount} {dishCount === 1 ? 'plato' : 'platos'} · {formatCurrency(getOrderTotal(order))}
+                  {dishCount} {dishCount === 1 ? t('messages.dish') : t('messages.dishes')} · {formatCurrency(getOrderTotal(order))}
                 </div>
               </div>
             );
           })}
           {orders.length > 3 && (
-            <div className="tooltip-footer">Ver todos los pedidos →</div>
+            <div className="tooltip-footer">{t('messages.viewAllOrders')}</div>
           )}
         </div>
       )}

@@ -762,6 +762,25 @@
     "dishNumber": "Dish #",
     "noDetailsAvailable": "No details available",
     "selectReceipt": "Select receipt",
-    "changeReceipt": "Change receipt"
+    "changeReceipt": "Change receipt",
+    "starter": "Starter",
+    "mainCourse": "Main course",
+    "dessert": "Dessert",
+    "dishLoadingError": "Could not load the dish data for editing.",
+    "dishUpdatedSuccess": "Dish updated successfully",
+    "dishImagePreview": "Dish image preview",
+    "receiptImage": "Receipt",
+    "paymentReceiptImage": "Payment receipt",
+    "closeButton": "Close",
+    "pendingPaymentStatus": "Pending payment",
+    "paymentMadeStatus": "Payment made",
+    "readyForPickupStatus": "Ready for pickup",
+    "rejectedStatus": "Rejected",
+    "inProgressOrders": "Orders in progress",
+    "dish": "dish",
+    "dishes": "dishes",
+    "viewAllOrders": "View all orders →",
+    "defaultUser": "User",
+    "profileImageRequired": "Profile image is required"
   }
 }

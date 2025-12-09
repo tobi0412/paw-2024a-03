@@ -592,6 +592,7 @@
         "updateFailed": "No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.",
         "createFailed": "No pudimos crear el plato. Revisa los datos e intenta nuevamente."
       }
+    },
     "createDish": {
       "title": "Crear nuevo plato",
       "subtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
@@ -625,17 +626,12 @@
     },
     "sales": {
       "title": "Mis ventas",
+      "loading": "Cargando ventas...",
       "subtitle": "Seguimiento en tiempo real de tus pedidos y su estado.",
       "totalOrders": "Total de pedidos: {{count}}",
       "page": "Página {{current}} de {{total}}",
       "viewDelivered": "Ver pedidos entregados",
-      "statusTabs": {
-        "pending": "Por confirmar",
-        "awaitingPayment": "Pendiente de pago",
-        "preparing": "En preparación",
-        "rejected": "Rechazados",
-        "readyForPickup": "Listo para entrega"
-      },
+      "noOrders": "No hay pedidos en este estado.",
       "table": {
         "order": "Pedido",
         "dateTime": "Fecha y hora",
@@ -644,19 +640,20 @@
         "actions": "Acciones"
       },
       "orderNumber": "Pedido #{{number}}",
-      "portions": "{{count}} porciones",
-      "portions_one": "{{count}} porción",
-      "noDetails": "Sin detalles disponibles",
+      "noStatus": "Sin estado",
       "actions": {
         "accept": "Aceptar",
         "reject": "Rechazar",
+        "receipt": "Comprobante de pago",
         "viewReceipt": "Ver comprobante",
         "acceptPayment": "Aceptar pago",
         "rejectPayment": "Rechazar pago",
         "waitingReceipt": "Esperando comprobante de pago",
         "markReady": "Marcar como listo",
         "delivered": "Entregado",
-        "cancelOrder": "Cancelar pedido"
+        "cancelOrder": "Cancelar pedido",
+        "updateFailed": "No pudimos actualizar el estado del pedido. Intenta nuevamente.",
+        "rejectFailed": "No pudimos rechazar el pago. Intenta nuevamente."
       },
       "noOrders": "No hay pedidos en este estado.",
       "previous": "Anterior",
@@ -667,7 +664,8 @@
       "title": "Pedidos entregados",
       "subtitle": "Historial de todos los pedidos que ya fueron entregados.",
       "backToSales": "Volver a mis ventas",
-      "noOrders": "No hay pedidos entregados aún."
+      "noOrders": "No hay pedidos entregados aún.",
+      "loadingError": "No pudimos cargar los pedidos entregados. Intenta nuevamente."
     }
   },
   "paymentMethods": {
@@ -753,6 +751,25 @@
     "dishNumber": "Plato #",
     "noDetailsAvailable": "Sin detalles disponibles",
     "selectReceipt": "Seleccionar comprobante",
-    "changeReceipt": "Cambiar comprobante"
+    "changeReceipt": "Cambiar comprobante",
+    "starter": "Entrada",
+    "mainCourse": "Plato principal",
+    "dessert": "Postre",
+    "dishLoadingError": "No se pudieron cargar los datos del plato para editar.",
+    "dishUpdatedSuccess": "Plato actualizado correctamente",
+    "dishImagePreview": "Vista previa del plato",
+    "receiptImage": "Comprobante",
+    "paymentReceiptImage": "Comprobante de pago",
+    "closeButton": "Cerrar",
+    "pendingPaymentStatus": "Pendiente de pago",
+    "paymentMadeStatus": "Pago realizado",
+    "readyForPickupStatus": "Listo para entrega",
+    "rejectedStatus": "Rechazado",
+    "inProgressOrders": "Pedidos en progreso",
+    "dish": "plato",
+    "dishes": "platos",
+    "viewAllOrders": "Ver todos los pedidos →",
+    "defaultUser": "Usuario",
+    "profileImageRequired": "La imagen de perfil es obligatoria"
   }
 }

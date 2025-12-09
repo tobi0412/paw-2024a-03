@@ -354,17 +354,17 @@ const UserOrders = ({ user }) => {
         <div className="receipt-modal-overlay" onClick={() => setViewingReceipt(null)}>
           <div className="receipt-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="receipt-modal-header">
-              <h3>Comprobante de pago</h3>
+              <h3>{t('messages.paymentReceiptImage')}</h3>
               <button
                 className="receipt-modal-close"
                 onClick={() => setViewingReceipt(null)}
-                aria-label="Cerrar"
+                aria-label={t('messages.closeButton')}
               >
                 ×
               </button>
             </div>
             <div className="receipt-modal-body">
-              <img src={viewingReceipt} alt="Comprobante de pago" />
+              <img src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
             </div>
           </div>
         </div>
@@ -594,7 +594,7 @@ const UserOrders = ({ user }) => {
                                 <div className="user-order-upload-section">
                                   <div className="form-row image-row">
                                     <div className="form-field">
-                                      <label>Comprobante de pago</label>
+                                      <label>{t('messages.paymentReceiptImage')}</label>
                                       <input
                                         type="file"
                                         accept="image/*"
@@ -616,7 +616,7 @@ const UserOrders = ({ user }) => {
                                         <span>{t('orders.preview')}</span>
                                       </div>
                                       {imagePreview[orderKey] ? (
-                                        <img src={imagePreview[orderKey]} alt="Vista previa del comprobante" />
+                                        <img src={imagePreview[orderKey]} alt={t('messages.paymentReceiptImage')} />
                                       ) : (
                                         <div className="image-placeholder">{t('orders.noReceipt')}</div>
                                       )}
@@ -650,7 +650,7 @@ const UserOrders = ({ user }) => {
                                 </div>
                               ) : (
                                 <div className="user-order-receipt-uploaded">
-                                  <span><CheckCircle size={14} className="inline-icon" /> Comprobante subido</span>
+                                  <span><CheckCircle size={14} className="inline-icon" /> {t('messages.receiptUploaded')}</span>
                                   <button
                                     type="button"
                                     className="view-receipt-link"
