@@ -332,6 +332,7 @@ const ChefPanel = ({ user, onBack }) => {
   const [orderActionLoading, setOrderActionLoading] = useState({});
   const [statusTotals, setStatusTotals] = useState({});
   const [viewingReceipt, setViewingReceipt] = useState(null);
+  const [previousBodyOverflow, setPreviousBodyOverflow] = useState('');
   const [dishNames, setDishNames] = useState({});
   const dishFetchTracker = useRef({});
 
@@ -344,6 +345,26 @@ const ChefPanel = ({ user, onBack }) => {
     totalCount: 0,
     pageSize: 10
   });
+
+  // Bloquear scroll de fondo cuando el modal de recibo está abierto
+  useEffect(() => {
+    if (viewingReceipt) {
+      setPreviousBodyOverflow(document.body.style.overflow);
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('modal-open');
+      document.documentElement.classList.add('modal-open');
+    } else {
+      document.body.style.overflow = previousBodyOverflow || '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
+    }
+    return () => {
+      document.body.style.overflow = previousBodyOverflow || '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewingReceipt]);
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -1074,10 +1095,10 @@ const ChefPanel = ({ user, onBack }) => {
                     <td>
                       <div className="dish-info-cell">
                         <img
-                          src={dish.image || '/media/default-dish.png'}
+                          src={dish.image || '/media/plato.png'}
                           alt={dish.name}
                           onError={(e) => {
-                            e.target.src = '/media/default-dish.png';
+                            e.target.src = '/media/plato.png';
                           }}
                         />
                         <div>

@@ -30,12 +30,18 @@ const CheckoutModal = ({
     if (isOpen) {
       setPreviousBodyOverflow(document.body.style.overflow);
       document.body.style.overflow = 'hidden';
+      document.body.classList.add('modal-open');
+      document.documentElement.classList.add('modal-open');
     } else {
       document.body.style.overflow = previousBodyOverflow || '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
     }
 
     return () => {
       document.body.style.overflow = previousBodyOverflow || '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
     };
   }, [isOpen, previousBodyOverflow]);
 

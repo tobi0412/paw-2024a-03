@@ -126,6 +126,12 @@ body,
   background-color: var(--color-background-soft);
 }
 
+body.modal-open,
+html.modal-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
 #root {
   display: block;
   max-width: 100vw;

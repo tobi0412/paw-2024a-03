@@ -103,7 +103,6 @@ const UserOrders = ({ user }) => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const [statusFilter, setStatusFilter] = useState('ALL');
   const [uploadingReceipt, setUploadingReceipt] = useState({});
   const [selectedFile, setSelectedFile] = useState({});
   const [imagePreview, setImagePreview] = useState({});
@@ -113,6 +112,7 @@ const UserOrders = ({ user }) => {
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [previousBodyOverflow, setPreviousBodyOverflow] = useState('');
   const [chefDetails, setChefDetails] = useState({});
   const [dishNames, setDishNames] = useState({});
   const fileInputRefs = useRef({});
@@ -150,6 +150,27 @@ const UserOrders = ({ user }) => {
       fetchOrders();
     }
   }, [user, page]);
+
+  // Bloquear scroll de fondo cuando hay modal de review o recibo
+  useEffect(() => {
+    const anyModalOpen = reviewModal.open || !!viewingReceipt;
+    if (anyModalOpen) {
+      setPreviousBodyOverflow(document.body.style.overflow);
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('modal-open');
+      document.documentElement.classList.add('modal-open');
+    } else {
+      document.body.style.overflow = previousBodyOverflow || '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
+    }
+    return () => {
+      document.body.style.overflow = previousBodyOverflow || '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewModal.open, viewingReceipt]);
 
   useEffect(() => {
     const chefUris = orders
@@ -492,51 +513,6 @@ const UserOrders = ({ user }) => {
           <p>{t('orders.subtitle')}</p>
         </div>
 
-        <div className="user-orders-filters">
-          <button
-            className={`filter-tab ${statusFilter === 'ALL' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('ALL')}
-          >
-            {t('orders.filters.all')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'PENDING_CONFIRMATION' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('PENDING_CONFIRMATION')}
-          >
-            {t('orders.status.PENDING_CONFIRMATION')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'PENDING_PAYMENT' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('PENDING_PAYMENT')}
-          >
-            {t('orders.status.PENDING_PAYMENT')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'PAYMENT_MADE' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('PAYMENT_MADE')}
-          >
-            {t('orders.status.PAYMENT_MADE')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'READY_FOR_PICKUP' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('READY_FOR_PICKUP')}
-          >
-            {t('orders.status.READY_FOR_PICKUP')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'DELIVERED' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('DELIVERED')}
-          >
-            {t('orders.status.DELIVERED')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'REJECTED' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('REJECTED')}
-          >
-            {t('orders.status.REJECTED')}
-          </button>
-        </div>
-
         {loading ? (
           <div className="user-orders-loading">{t('common.loading')}...</div>
         ) : error ? (
@@ -548,15 +524,7 @@ const UserOrders = ({ user }) => {
         ) : (
           <>
             <div className="user-orders-list">
-              {orders
-                .filter(order => {
-                  if (statusFilter === 'ALL') return true;
-                  const orderStatus = typeof order.status === 'string'
-                    ? order.status
-                    : order.status?.name || String(order.status || '');
-                  return orderStatus === statusFilter;
-                })
-                .map((order, idx) => {
+              {orders.map((order, idx) => {
                 const orderKey = getOrderKey(order) || idx;
                 const orderNumber = getOrderNumber(order) || '—';
                 const chefUri = order.chef;

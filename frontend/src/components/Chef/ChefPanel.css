@@ -891,6 +891,8 @@
     justify-content: center;
     z-index: 10000;
     padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .receipt-modal-content {
