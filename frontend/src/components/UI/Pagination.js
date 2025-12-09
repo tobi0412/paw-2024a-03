@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const Pagination = ({
   currentPage,
@@ -9,6 +10,7 @@ const Pagination = ({
   onGoToNext,
   onGoToLast
 }) => {
+  const { t } = useTranslation();
   const getPageNumbers = () => {
     const pages = [];
     const maxVisiblePages = 5;
@@ -37,7 +39,7 @@ const Pagination = ({
         onClick={onGoToFirst}
         disabled={currentPage === 1}
       >
-        « Primera
+        « {t('pagination.first')}
       </button>
 
       <button
@@ -45,10 +47,9 @@ const Pagination = ({
         onClick={onGoToPrev}
         disabled={currentPage === 1}
       >
-        ‹ Anterior
+        ‹ {t('pagination.previous')}
       </button>
 
-      {/* Números de página y información centrados */}
       <div className="pagination-center">
         <div className="pagination-numbers">
           {getPageNumbers().map((pageNum) => (
@@ -62,7 +63,7 @@ const Pagination = ({
           ))}
         </div>
         <span className="pagination-info">
-          Página {currentPage} de {totalPages}
+          {t('pagination.pageInfo', { current: currentPage, total: totalPages })}
         </span>
       </div>
 
@@ -71,7 +72,7 @@ const Pagination = ({
         onClick={onGoToNext}
         disabled={currentPage === totalPages}
       >
-        Siguiente ›
+        {t('pagination.next')} ›
       </button>
 
       <button
@@ -79,7 +80,7 @@ const Pagination = ({
         onClick={onGoToLast}
         disabled={currentPage === totalPages}
       >
-        Última »
+        {t('pagination.last')} »
       </button>
     </div>
   );

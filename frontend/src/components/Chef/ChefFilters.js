@@ -27,7 +27,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                 const neighborhoodsData = await apiService.getNeighborhoods();
                 setNeighborhoods(Array.isArray(neighborhoodsData) ? neighborhoodsData : []);
             } catch (error) {
-                console.error('Error cargando barrios:', error);
+                console.error('Error loading neighborhoods:', error);
             } finally {
                 setLoadingFilters(false);
             }
@@ -147,7 +147,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                             )}
                         </label>
                         {loadingFilters ? (
-                            <div className="filter-loading">Cargando barrios...</div>
+                            <div className="filter-loading">{t('chefs.filters.loadingNeighborhoods')}</div>
                         ) : (
                             <div className="filter-options scrollable">
                                 {neighborhoods.map((neighborhood, idx) => {

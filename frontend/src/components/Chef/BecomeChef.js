@@ -96,7 +96,7 @@ const BecomeChef = ({ user, onBack }) => {
     }
 
     if (!formData.image) {
-      errors.image = 'La imagen de perfil es obligatoria';
+      errors.image = t('messages.profileImageRequired');
     }
 
     if (!formData.description.trim()) {
@@ -139,13 +139,13 @@ const BecomeChef = ({ user, onBack }) => {
           window.location.hash = '#/';
         }, 2000);
       } else {
-        setError('Error al registrarse como chef. Intenta nuevamente.');
+        setError(t('becomeChef.errors.registrationFailed'));
       }
     } catch (err) {
       if (err.response?.data?.error) {
         setError(err.response.data.error);
       } else {
-        setError('Error al registrarse como chef. Intenta nuevamente.');
+        setError(t('becomeChef.errors.registrationFailed'));
       }
     } finally {
       setIsLoading(false);
@@ -157,12 +157,12 @@ const BecomeChef = ({ user, onBack }) => {
       <div className="become-chef-success">
         <div className="success-content">
           <div className="success-icon">🎉</div>
-          <h2>¡Felicidades!</h2>
-          <p>Te has convertido en chef exitosamente.</p>
-          <p>Ahora puedes comenzar a vender tus deliciosos platos.</p>
+          <h2>{t('becomeChef.successTitle')}</h2>
+          <p>{t('becomeChef.successMessage1')}</p>
+          <p>{t('becomeChef.successMessage2')}</p>
           <div className="success-loading">
             <div className="loading-spinner"></div>
-            <p>Redirigiendo al inicio...</p>
+            <p>{t('becomeChef.redirecting')}</p>
           </div>
         </div>
       </div>
@@ -173,8 +173,8 @@ const BecomeChef = ({ user, onBack }) => {
     <div className="become-chef-container">
       <div className="become-chef-content">
         <div className="become-chef-header">
-          <h1>👨‍🍳 Convertirse en Chef</h1>
-          <p>Completa el formulario para convertirte en chef y comenzar a vender tus platos</p>
+          <h1>👨‍🍳 {t('becomeChef.title')}</h1>
+          <p>{t('becomeChef.subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="become-chef-form">
@@ -194,7 +194,7 @@ const BecomeChef = ({ user, onBack }) => {
           )}
 
           <div className="form-group">
-            <label htmlFor="neighborhood">Barrio</label>
+            <label htmlFor="neighborhood">{t('becomeChef.neighborhood')}</label>
             <select
               id="neighborhood"
               name="neighborhood"
@@ -222,7 +222,7 @@ const BecomeChef = ({ user, onBack }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="address">Dirección de cocina</label>
+            <label htmlFor="address">{t('becomeChef.address')}</label>
             <input
               type="text"
               id="address"
@@ -239,7 +239,7 @@ const BecomeChef = ({ user, onBack }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="image">Foto de perfil *</label>
+            <label htmlFor="image">{t('becomeChef.profileImage')}</label>
             <input
               type="file"
               id="image"
@@ -251,7 +251,7 @@ const BecomeChef = ({ user, onBack }) => {
               required
             />
             <small style={{ color: '#666', fontSize: '0.85rem' }}>
-              Formatos aceptados: JPG, PNG. Tamaño máximo: 5MB
+              {t('becomeChef.imageHint')}
             </small>
             {validationErrors.image && (
               <span className="field-error">{validationErrors.image}</span>
@@ -259,7 +259,7 @@ const BecomeChef = ({ user, onBack }) => {
             {imagePreview && (
               <div className="image-preview-container">
                 <div className="image-preview-wrapper">
-                  <img src={imagePreview} alt="Vista previa de la foto de perfil" />
+                  <img src={imagePreview} alt={t('becomeChef.profileImagePreview')} />
                   <button
                     type="button"
                     className="remove-image-btn"
@@ -279,7 +279,7 @@ const BecomeChef = ({ user, onBack }) => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="description">Descripción de tu cocina</label>
+            <label htmlFor="description">{t('becomeChef.description')}</label>
             <textarea
               id="description"
               name="description"
@@ -296,7 +296,7 @@ const BecomeChef = ({ user, onBack }) => {
           </div>
 
           <div className="form-group">
-            <label>Métodos de pago</label>
+            <label>{t('becomeChef.paymentMethods')}</label>
             <div className="payment-methods">
               <label className="checkbox-label">
                 <input
@@ -306,7 +306,7 @@ const BecomeChef = ({ user, onBack }) => {
                   onChange={handleChange}
                   disabled={isLoading}
                 />
-                <span>Efectivo</span>
+                <span>{t('becomeChef.cash')}</span>
               </label>
               <label className="checkbox-label">
                 <input
@@ -316,7 +316,7 @@ const BecomeChef = ({ user, onBack }) => {
                   onChange={handleChange}
                   disabled={isLoading}
                 />
-                <span>Transferencia bancaria</span>
+                <span>{t('becomeChef.transfer')}</span>
               </label>
             </div>
             {validationErrors.payment && (
@@ -326,7 +326,7 @@ const BecomeChef = ({ user, onBack }) => {
 
           {formData.transfer && (
             <div className="form-group">
-              <label htmlFor="cbu">Alias o CBU (para transferencias)</label>
+              <label htmlFor="cbu">{t('becomeChef.cbu')}</label>
               <input
                 type="text"
                 id="cbu"
@@ -358,7 +358,7 @@ const BecomeChef = ({ user, onBack }) => {
                 marginRight: '10px'
               }}
             >
-              Cancelar
+              {t('becomeChef.cancel')}
             </button>
             <button
               type="submit"
@@ -375,7 +375,7 @@ const BecomeChef = ({ user, onBack }) => {
                 opacity: isLoading ? 0.7 : 1
               }}
             >
-              {isLoading ? 'Convirtiendo en chef...' : 'Convertirse en Chef'}
+              {isLoading ? t('becomeChef.submitting') : t('becomeChef.submit')}
             </button>
           </div>
         </form>

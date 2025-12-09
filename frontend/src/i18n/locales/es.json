@@ -39,6 +39,13 @@
     "increaseQuantity": "Aumentar cantidad",
     "removeFromCart": "Eliminar del carrito"
   },
+  "pagination": {
+    "first": "Primera",
+    "last": "Última",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageInfo": "Página {{current}} de {{total}}"
+  },
   "nav": {
     "home": "Inicio",
     "dishes": "Platos",
@@ -199,7 +206,8 @@
       "searchByName": "Buscar por nombre",
       "neighborhoods": "Barrios",
       "apply": "Aplicar Filtros",
-      "clearAll": "Limpiar Todo"
+      "clearAll": "Limpiar Todo",
+      "loadingNeighborhoods": "Cargando barrios..."
     },
     "noResults": "No se encontraron chefs",
     "loadingError": "Error al cargar los chefs. Intenta nuevamente.",
@@ -268,6 +276,13 @@
     "uploadSuccess": "Comprobante subido correctamente",
     "uploadError": "Error al subir el comprobante. Intenta nuevamente.",
     "pickupAt": "Retirar en:",
+    "loginRequired": "Inicia sesión para ver tus pedidos",
+    "receiptHint": "Recomendado: JPG o PNG, máximo 2MB.",
+    "uploading": "Subiendo...",
+    "starLabel": "{{count}} estrella",
+    "starLabel_plural": "{{count}} estrellas",
+    "cbuForTransfer": "CBU para transferencia",
+    "receiptUploaded": "Comprobante subido",
     "status": {
       "PENDING_CONFIRMATION": "Pendiente de confirmación",
       "PENDING_PAYMENT": "Pendiente de pago",
@@ -381,7 +396,7 @@
     "subtitle": "Completa el formulario para convertirte en chef y comenzar a vender tus platos",
     "neighborhood": "Barrio",
     "address": "Dirección de cocina",
-    "profileImage": "Foto de perfil (opcional)",
+    "profileImage": "Foto de perfil *",
     "imageHint": "Formatos aceptados: JPG, PNG. Tamaño máximo: 5MB",
     "description": "Descripción de tu cocina",
     "paymentMethods": "Métodos de pago",
@@ -396,13 +411,16 @@
     "successMessage1": "Te has convertido en chef exitosamente.",
     "successMessage2": "Ahora puedes comenzar a vender tus deliciosos platos.",
     "redirecting": "Redirigiendo al inicio...",
+    "profileImagePreview": "Vista previa de la foto de perfil",
     "errors": {
       "neighborhoodRequired": "Debes seleccionar un barrio",
       "addressRequired": "La dirección es requerida",
       "addressShort": "La dirección debe tener al menos 10 caracteres",
       "descriptionRequired": "La descripción es requerida",
+      "descriptionShort": "La descripción debe tener al menos 20 caracteres",
       "paymentRequired": "Debes seleccionar al menos un método de pago",
       "cbuRequired": "El Alias o CBU es requerido para transferencias bancarias",
+      "cbuInvalid": "El CBU debe tener exactamente 22 dígitos",
       "registrationFailed": "Error al registrarse como chef. Intenta nuevamente."
     }
   },

@@ -24,7 +24,6 @@
     "price": "Price",
     "total": "Total",
     "page": "Page",
-    "of": "of",
     "retry": "Retry",
     "confirm": "Confirm",
     "email": "Email",
@@ -39,6 +38,13 @@
     "decreaseQuantity": "Decrease quantity",
     "increaseQuantity": "Increase quantity",
     "removeFromCart": "Remove from cart"
+  },
+  "pagination": {
+    "first": "First",
+    "last": "Last",
+    "previous": "Previous",
+    "next": "Next",
+    "pageInfo": "Page {{current}} of {{total}}"
   },
   "nav": {
     "home": "Home",
@@ -217,7 +223,8 @@
       "searchByName": "Search by name",
       "neighborhoods": "Neighborhoods",
       "apply": "Apply Filters",
-      "clearAll": "Clear All"
+      "clearAll": "Clear All",
+      "loadingNeighborhoods": "Loading neighborhoods..."
     },
     "noResults": "No chefs found",
     "loadingError": "Failed to load chefs. Please try again.",
@@ -286,6 +293,13 @@
     "uploadSuccess": "Receipt uploaded successfully",
     "uploadError": "Error uploading receipt. Please try again.",
     "pickupAt": "Pick up at:",
+    "loginRequired": "Log in to view your orders",
+    "receiptHint": "Recommended: JPG or PNG, maximum 2MB.",
+    "uploading": "Uploading...",
+    "starLabel": "{{count}} star",
+    "starLabel_plural": "{{count}} stars",
+    "cbuForTransfer": "CBU for transfer",
+    "receiptUploaded": "Receipt uploaded",
     "status": {
       "PENDING_CONFIRMATION": "Pending confirmation",
       "PENDING_PAYMENT": "Pending payment",
@@ -401,13 +415,13 @@
     "subtitle": "Complete the form to become a chef and start selling your dishes",
     "neighborhood": "Neighborhood",
     "address": "Kitchen address",
-    "profileImage": "Profile photo (optional)",
+    "profileImage": "Profile photo *",
     "imageHint": "Accepted formats: JPG, PNG. Maximum size: 5MB",
     "description": "Description of your kitchen",
     "paymentMethods": "Payment methods",
     "cash": "Cash",
     "transfer": "Bank transfer",
-    "cbu": "CBU (for transfers)",
+    "cbu": "Alias or CBU (for transfers)",
     "submit": "Become a Chef",
     "submitting": "Becoming a chef...",
     "cancel": "Cancel",
@@ -416,6 +430,7 @@
     "successMessage1": "You have successfully become a chef.",
     "successMessage2": "Now you can start selling your delicious dishes.",
     "redirecting": "Redirecting to home...",
+    "profileImagePreview": "Profile photo preview",
     "errors": {
       "neighborhoodRequired": "You must select a neighborhood",
       "addressRequired": "Address is required",

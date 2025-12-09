@@ -93,7 +93,7 @@ const MyProfile = ({ user, onBack }) => {
         }
       } catch (error) {
         console.error('Error loading user data:', error);
-        setError('Error al cargar los datos del usuario.');
+        setError(t('errors.userInfoFailed'));
       } finally {
         setIsLoadingNeighborhoods(false);
       }
@@ -208,13 +208,13 @@ const MyProfile = ({ user, onBack }) => {
           window.location.hash = '#/';
         }, 2000);
       } else {
-        setError('Error al actualizar el perfil. Intenta nuevamente.');
+        setError(t('profile.errors.updateFailed'));
       }
     } catch (err) {
       if (err.response?.data?.error) {
         setError(err.response.data.error);
       } else {
-        setError('Error al actualizar el perfil. Intenta nuevamente.');
+        setError(t('profile.errors.updateFailed'));
       }
     } finally {
       setIsLoading(false);
@@ -226,11 +226,11 @@ const MyProfile = ({ user, onBack }) => {
       <div className="profile-success">
         <div className="success-content">
           <div className="success-icon">✅</div>
-          <h2>¡Perfil actualizado!</h2>
-          <p>Tu perfil ha sido actualizado exitosamente.</p>
+          <h2>{t('profile.successTitle')}</h2>
+          <p>{t('profile.successMessage')}</p>
           <div className="success-loading">
             <div className="loading-spinner"></div>
-            <p>Redirigiendo...</p>
+            <p>{t('profile.redirecting')}</p>
           </div>
         </div>
       </div>
@@ -369,7 +369,7 @@ const MyProfile = ({ user, onBack }) => {
                   accept="image/*"
                   disabled={isLoading}
                 />
-                <small>Formatos aceptados: JPG, PNG. Tamaño máximo: 5MB</small>
+                <small>{t('profile.imageHint')}</small>
               </div>
 
               <div className="form-group">

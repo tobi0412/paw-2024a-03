@@ -83,7 +83,7 @@ const ChefDetail = ({
         setShowShareNotification(false);
       }, 3000);
     } catch (err) {
-      console.error('Error al copiar URL:', err);
+      console.error('Error copying URL:', err);
       const textArea = document.createElement('textarea');
       textArea.value = window.location.href;
       document.body.appendChild(textArea);

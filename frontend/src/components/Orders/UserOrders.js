@@ -294,7 +294,7 @@ const UserOrders = ({ user }) => {
       setUploadMessage({ show: true, type: 'success', text: t('orders.uploadSuccess') });
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
     } catch (err) {
-      console.error('Error subiendo comprobante:', err);
+      console.error('Error uploading receipt:', err);
       setUploadMessage({ show: true, type: 'error', text: t('orders.uploadError') });
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 5000);
     } finally {
@@ -330,7 +330,7 @@ const UserOrders = ({ user }) => {
   if (!user) {
     return (
       <div className="user-orders-section">
-        <p>Inicia sesión para ver tus pedidos</p>
+        <p>{t('orders.loginRequired')}</p>
       </div>
     );
   }
@@ -378,7 +378,7 @@ const UserOrders = ({ user }) => {
               <button
                 className="review-modal-close"
                 onClick={() => !submittingReview && setReviewModal({ open: false, orderUri: null, chefName: '' })}
-                aria-label="Cerrar"
+                aria-label={t('common.close')}
                 disabled={submittingReview}
               >
                 ×
@@ -397,7 +397,7 @@ const UserOrders = ({ user }) => {
                     className={`star-button ${reviewRating >= star ? 'active' : ''}`}
                     onClick={() => setReviewRating(star)}
                     disabled={submittingReview}
-                    aria-label={`${star} estrella${star !== 1 ? 's' : ''}`}
+                    aria-label={t('orders.starLabel', { count: star })}
                   >
                     <Star size={20} fill={reviewRating >= star ? "currentColor" : "none"} />
                   </button>
@@ -586,7 +586,7 @@ const UserOrders = ({ user }) => {
                           return (
                             <div className="user-order-payment-section">
                               <div className="user-order-cbu">
-                                <strong>CBU para transferencia:</strong>
+                                <strong>{t('orders.cbuForTransfer')}:</strong>
                                 <span className="cbu-value">{cbuValue}</span>
                               </div>
 
@@ -608,7 +608,7 @@ const UserOrders = ({ user }) => {
                                         disabled={uploadingReceipt[orderKey]}
                                       />
                                       <span className="field-hint">
-                                        Recomendado: JPG o PNG, máximo 2MB.
+                                        {t('orders.receiptHint')}
                                       </span>
                                     </div>
                                     <div className={`image-preview ${imagePreview[orderKey] ? '' : 'empty'}`}>
@@ -641,7 +641,7 @@ const UserOrders = ({ user }) => {
                                           style={{ marginTop: '8px' }}
                                         >
                                           {uploadingReceipt[orderKey]
-                                            ? 'Subiendo...'
+                                            ? t('orders.uploading')
                                             : t('orders.uploadReceipt')}
                                         </button>
                                       )}
@@ -650,7 +650,7 @@ const UserOrders = ({ user }) => {
                                 </div>
                               ) : (
                                 <div className="user-order-receipt-uploaded">
-                                  <span><CheckCircle size={14} className="inline-icon" /> {t('messages.receiptUploaded')}</span>
+                                  <span><CheckCircle size={14} className="inline-icon" /> {t('orders.receiptUploaded')}</span>
                                   <button
                                     type="button"
                                     className="view-receipt-link"
@@ -726,7 +726,7 @@ const UserOrders = ({ user }) => {
                   disabled={page === 1}
                   onClick={() => setPage(page - 1)}
                 >
-                  ← Anterior
+                  ← {t('pagination.previous')}
                 </button>
                 <span>
                   {t('common.page')} {page} {t('common.of')} {totalPages} ({totalCount} {t('orders.orders')})
@@ -736,7 +736,7 @@ const UserOrders = ({ user }) => {
                   disabled={page === totalPages}
                   onClick={() => setPage(page + 1)}
                 >
-                  Siguiente →
+                  {t('pagination.next')} →
                 </button>
               </div>
             )}

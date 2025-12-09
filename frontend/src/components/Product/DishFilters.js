@@ -38,7 +38,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
         setCategories(Array.isArray(categoriesData) ? categoriesData : []);
         setNeighborhoods(Array.isArray(neighborhoodsData) ? neighborhoodsData : []);
       } catch (error) {
-        console.error('Error cargando filtros:', error);
+        console.error('Error loading filters:', error);
       } finally {
         setLoadingFilters(false);
       }
