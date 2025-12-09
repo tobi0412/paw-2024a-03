@@ -39,10 +39,10 @@ const DishCard = ({ dish, onAddToCart }) => {
     <div className="dish-card">
       <div className="dish-image">
         <img 
-          src={dish.image || "/media/plato.png"} 
+          src={dish.image || "/media/default-dish.png"} 
           alt={dish.name}
           onError={(e) => {
-            e.target.src = "/media/plato.png";
+            e.target.src = "/media/default-dish.png";
           }}
         />
         {dish.categoryName && (
