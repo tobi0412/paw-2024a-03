@@ -111,26 +111,40 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     });
   };
 
-  const getActiveFiltersCount = () => {
-    let count = 0;
-    if (searchText.trim()) count++;
-    if (selectedCategories.length > 0) count++;
-    if (selectedNeighborhoods.length > 0) count++;
-    if (minPrice || maxPrice) count++;
-    if (orderBy !== '0') count++;
-    return count;
+  const getActiveFiltersText = () => {
+    const filters = [];
+    
+    // Use initialFilters to show what's actually applied
+    if (initialFilters.searchText && initialFilters.searchText.trim()) {
+      filters.push(t('dishes.filters.searchFor', { text: initialFilters.searchText.trim() }));
+    }
+    
+    if (initialFilters.neighborhoods && initialFilters.neighborhoods.length > 0) {
+      const neighborhoodNames = initialFilters.neighborhoods
+        .map(id => {
+          const neighborhood = neighborhoods.find(n => {
+            const nId = getNeighborhoodIdFromEntity(n);
+            return String(nId) === String(id) || getResourceUri(n) === id;
+          });
+          return neighborhood ? fixEncoding(neighborhood.name) : null;
+        })
+        .filter(Boolean);
+      
+      if (neighborhoodNames.length > 0) {
+        filters.push(neighborhoodNames.join(', '));
+      }
+    }
+    
+    return filters.length > 0 ? filters.join(` ${t('dishes.filters.and')} `) : null;
   };
 
-  const activeFiltersCount = getActiveFiltersCount();
+  const activeFiltersText = getActiveFiltersText();
 
   return (
     <div className="dish-filters">
       <div className="filters-header">
         <div className="filters-title">
           <h3><Search size={20} className="inline-icon" /> {t('dishes.filters.title')}</h3>
-          {activeFiltersCount > 0 && (
-            <span className="active-filters-badge">{activeFiltersCount}</span>
-          )}
         </div>
         <button
           className="toggle-filters-btn"
@@ -139,6 +153,12 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
           {showFilters ? <><ChevronUp size={16} /> {t('dishes.filters.hide')}</> : <><ChevronDown size={16} /> {t('dishes.filters.show')}</>}
         </button>
       </div>
+
+      {activeFiltersText && (
+        <div className="active-filters-text">
+          <span className="filter-label-text">{t('dishes.filters.activeFilters')}</span> {activeFiltersText}
+        </div>
+      )}
 
       {showFilters && (
         <div className="filters-content">

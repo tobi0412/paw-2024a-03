@@ -170,7 +170,10 @@
       "categories": "Categorías",
       "neighborhoods": "Barrios",
       "apply": "Aplicar Filtros",
-      "clearAll": "Limpiar Todo"
+      "clearAll": "Limpiar Todo",
+      "activeFilters": "Mostrando resultados para:",
+      "searchFor": "\"{{text}}\"",
+      "and": "y"
     },
     "card": {
       "addToCart": "Agregar",
@@ -207,7 +210,10 @@
       "neighborhoods": "Barrios",
       "apply": "Aplicar Filtros",
       "clearAll": "Limpiar Todo",
-      "loadingNeighborhoods": "Cargando barrios..."
+      "loadingNeighborhoods": "Cargando barrios...",
+      "activeFilters": "Mostrando resultados para:",
+      "searchFor": "\"{{text}}\"",
+      "and": "y"
     },
     "noResults": "No se encontraron chefs",
     "loadingError": "Error al cargar los chefs. Intenta nuevamente.",

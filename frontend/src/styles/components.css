@@ -820,6 +820,21 @@
   text-align: center;
 }
 
+.active-filters-text {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-base);
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.active-filters-text .filter-label-text {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
 .toggle-filters-btn {
   background: var(--color-primary);
   color: white;
