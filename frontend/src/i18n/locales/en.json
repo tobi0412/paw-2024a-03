@@ -231,7 +231,13 @@
       "loadingNeighborhoods": "Loading neighborhoods...",
       "activeFilters": "Showing results for:",
       "searchFor": "\"{{text}}\"",
-      "and": "and"
+      "and": "and",
+      "sortBy": "Sort by",
+      "sortOptions": {
+        "ratingDesc": "Highest rated",
+        "ratingAsc": "Lowest rated",
+        "salesDesc": "Most sales"
+      }
     },
     "noResults": "No chefs found",
     "loadingError": "Failed to load chefs. Please try again.",

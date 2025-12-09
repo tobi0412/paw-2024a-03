@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, FileText, MapPin, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, FileText, MapPin, ChevronUp, ChevronDown, ArrowUpDown } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { fixEncoding } from '../../utils/encodingUtils';
 import {
@@ -14,6 +14,7 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
     const [searchText, setSearchText] = useState(initialFilters.searchText || '');
     const normalizeSelection = (values = []) => values.map((value) => String(value));
     const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(normalizeSelection(initialFilters.neighborhoods || []));
+    const [order, setOrder] = useState(initialFilters.order !== undefined ? initialFilters.order : -2);
 
     const [neighborhoods, setNeighborhoods] = useState([]);
     const [loadingFilters, setLoadingFilters] = useState(true);
@@ -40,7 +41,8 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
     const handleApplyFilters = () => {
         const filters = {
             searchText: searchText.trim(),
-            neighborhoods: selectedNeighborhoods
+            neighborhoods: selectedNeighborhoods,
+            order: order
         };
         onFilterChange(filters);
     };
@@ -49,10 +51,12 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
     const handleClearFilters = () => {
         setSearchText('');
         setSelectedNeighborhoods([]);
+        setOrder(-2);
 
         onFilterChange({
             searchText: '',
-            neighborhoods: []
+            neighborhoods: [],
+            order: -2
         });
     };
 
@@ -75,12 +79,12 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
 
     const getActiveFiltersText = () => {
         const filters = [];
-        
+
         // Use initialFilters to show what's actually applied
         if (initialFilters.searchText && initialFilters.searchText.trim()) {
             filters.push(t('chefs.filters.searchFor', { text: initialFilters.searchText.trim() }));
         }
-        
+
         if (initialFilters.neighborhoods && initialFilters.neighborhoods.length > 0) {
             const neighborhoodNames = initialFilters.neighborhoods
                 .map(id => {
@@ -91,12 +95,12 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                     return neighborhood ? fixEncoding(neighborhood.name) : null;
                 })
                 .filter(Boolean);
-            
+
             if (neighborhoodNames.length > 0) {
                 filters.push(neighborhoodNames.join(', '));
             }
         }
-        
+
         return filters.length > 0 ? filters.join(` ${t('chefs.filters.and')} `) : null;
     };
 
@@ -156,6 +160,25 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                                 }
                             }}
                         />
+                    </div>
+
+                    {/* Ordenamiento */}
+                    <div className="filter-group filter-group-full">
+                        <label className="filter-label">
+                            <span className="filter-icon">
+                                <ArrowUpDown size={18} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
+                            </span>
+                            {t('chefs.filters.sortBy')}
+                        </label>
+                        <select
+                            className="filter-select"
+                            value={order}
+                            onChange={(e) => setOrder(parseInt(e.target.value))}
+                        >
+                            <option value={-2}>{t('chefs.filters.sortOptions.ratingDesc')}</option>
+                            <option value={2}>{t('chefs.filters.sortOptions.ratingAsc')}</option>
+                            <option value={3}>{t('chefs.filters.sortOptions.salesDesc')}</option>
+                        </select>
                     </div>
 
                     {/* Filtros por barrios - Ocupa todo el ancho */}

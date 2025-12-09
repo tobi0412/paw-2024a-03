@@ -278,6 +278,10 @@ export const apiService = {
       });
     }
 
+    // Add order parameter (default -2 for rating descending)
+    const orderValue = filters.order !== undefined ? filters.order : -2;
+    params.append('order', orderValue);
+
     const finalUrl = `/chefs/?${params.toString()}`;
 
     const response = await apiClient.get(finalUrl);

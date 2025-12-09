@@ -77,7 +77,8 @@ const App = () => {
 
   const [chefFilters, setChefFilters] = useState({
     searchText: '',
-    neighborhoods: []
+    neighborhoods: [],
+    order: -2
   });
   const [toast, setToast] = useState(null);
   const [checkoutChefRef, setCheckoutChefRef] = useState(null);

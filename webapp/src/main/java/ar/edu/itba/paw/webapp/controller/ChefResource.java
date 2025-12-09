@@ -42,7 +42,7 @@ public class ChefResource {
             @QueryParam("search") String searchText,
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") final int size,
-            @QueryParam("order") @DefaultValue("0") int order,
+            @QueryParam("order") @DefaultValue("-2") int order,
             @QueryParam("minRating") @DefaultValue("0") int minRating,
             @Context Request request) {
 
