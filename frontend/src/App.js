@@ -935,7 +935,7 @@ const App = () => {
     setUser(null);
     setUser(userData);
     try {
-      const fullUser = await apiService.getCurrentUser();
+      const fullUser = await apiService.getCurrentUser(true);
       setUser(fullUser);
       authService.setAuthData(
         fullUser,
@@ -961,7 +961,7 @@ const App = () => {
 
         if (loginResult.success) {
           try {
-            const fullUser = await apiService.getCurrentUser();
+            const fullUser = await apiService.getCurrentUser(true);
             setUser(fullUser);
             authService.setAuthData(
               fullUser,
@@ -989,6 +989,7 @@ const App = () => {
     setSelectedDish(null);
     setChefMenu({ entrada: [], principal: [], postre: [] });
     setCart([]);
+    apiService.clearStaticCache();
     authService.logout();
   };
 
