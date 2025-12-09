@@ -476,7 +476,9 @@
         "stepRequired": "Selecciona la etapa del menú",
         "priceRequired": "Ingresa un precio mayor a 0",
         "stockInvalid": "El stock no puede ser negativo",
-        "imageRequired": "La imagen es obligatoria"
+        "imageRequired": "La imagen es obligatoria",
+        "createFailed": "No pudimos crear el plato. Revisa los datos e intenta nuevamente.",
+        "updateFailed": "No pudimos actualizar el plato. Revisa los datos e intenta nuevamente."
       }
     },
     "orders": {

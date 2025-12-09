@@ -500,7 +500,9 @@
         "stepRequired": "Select the menu stage",
         "priceRequired": "Enter a price greater than 0",
         "stockInvalid": "Stock cannot be negative",
-        "imageRequired": "Image is required"
+        "imageRequired": "Image is required",
+        "createFailed": "Failed to create dish. Check the data and try again.",
+        "updateFailed": "Failed to update dish. Check the data and try again."
       }
     },
     "sales": {
