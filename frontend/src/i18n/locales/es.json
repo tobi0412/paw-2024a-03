@@ -825,8 +825,5 @@
     "dishNumber": "Plato #",
     "portion": "porción",
     "portions": "porciones"
-  },
-  "alerts": {
-    "orderSuccess": "¡Pedido #{{orderId}} creado exitosamente!"
   }
 }

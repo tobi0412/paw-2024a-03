@@ -22,7 +22,7 @@ public class EditChefForm {
     private String phone;
 
     @NotEmpty
-    @Size(min=3, max = 255)
+    @Size(max = 255)
     private String address;
 
     private int fkNeighborhood;

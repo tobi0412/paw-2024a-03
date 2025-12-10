@@ -153,8 +153,6 @@ const MyProfile = ({ user, onBack }) => {
 
       if (!formData.address.trim()) {
         errors.address = t('profile.errors.addressRequired');
-      } else if (formData.address.trim().length < 10) {
-        errors.address = t('profile.errors.addressShort');
       }
 
       if (!formData.description.trim()) {

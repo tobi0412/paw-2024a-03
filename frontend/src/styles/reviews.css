@@ -22,6 +22,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -32,6 +33,7 @@
     transform: translateY(20px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -46,7 +48,7 @@
   border-bottom: 2px solid var(--color-border-light);
   background: var(--color-background);
   position: sticky;
-  top: 64px;
+  top: 0;
   z-index: 10;
 }
 
@@ -266,7 +268,7 @@
 
   .reviews-header {
     padding: var(--space-4);
-    top: 56px;
+    top: 0;
   }
 
   .reviews-header h2 {
@@ -300,4 +302,3 @@
     align-items: flex-start;
   }
 }
-

@@ -826,8 +826,5 @@
     "viewAllOrders": "View all orders →",
     "defaultUser": "User",
     "profileImageRequired": "Profile image is required"
-  },
-  "alerts": {
-    "orderSuccess": "Order #{{orderId}} created successfully!"
   }
 }
