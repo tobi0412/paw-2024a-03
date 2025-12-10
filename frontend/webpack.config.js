@@ -65,6 +65,7 @@ module.exports = (env, argv) => {
       extensions: ['.js', '.jsx'],
     },
     optimization: isProduction ? {
+      minimize: true,
       splitChunks: {
         chunks: 'all',
         cacheGroups: {
