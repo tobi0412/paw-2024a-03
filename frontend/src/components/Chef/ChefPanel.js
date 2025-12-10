@@ -1404,10 +1404,10 @@ const ChefPanel = ({ user, onBack }) => {
                             disabled={isUpdatingAvailability}
                           >
                             {isUpdatingAvailability
-                              ? 'Actualizando...'
+                              ? t('chefPanel.dishes.table.updating_status')
                               : dish.available
                                 ? t('chefPanel.dishes.pause')
-                                : 'Publicar'}
+                                : t('chefPanel.dishes.table.publish')}
                           </button>
                         </div>
                       </div>
