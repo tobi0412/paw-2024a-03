@@ -373,8 +373,17 @@ const UserOrders = ({ user }) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiService.getUserOrders(userRef, page, 10, true);
-      const data = Array.isArray(response.data) ? response.data : [];
+      const response = await apiService.getUserOrders(userRef, page, 10, statusFilter, true);
+
+      let data = [];
+      if (Array.isArray(response.data)) {
+        data = response.data;
+      } else if (response.data && Array.isArray(response.data.data)) {
+        data = response.data.data;
+      } else if (response.data && typeof response.data === 'object') {
+        data = Object.values(response.data);
+      }
+
       setOrders(data);
 
       // Handle both lowercase and uppercase headers
