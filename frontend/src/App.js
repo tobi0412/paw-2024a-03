@@ -422,7 +422,7 @@ const App = () => {
         setCurrentView('chefs');
         return;
       }
-      
+
       // Verificar si es el propio chef y no está yendo a reviews
       const currentUser = authService.getCurrentUser();
       if (currentUser && (currentUser.chef || currentUser.isChef) && extraSegment !== 'reviews') {
@@ -433,7 +433,7 @@ const App = () => {
           return;
         }
       }
-      
+
       if (extraSegment === 'reviews') {
         setCurrentView('reviews');
       } else {
@@ -851,20 +851,20 @@ const App = () => {
 
   const handleOrder = () => {
     if (!user) {
-      alert(t('alerts.loginRequired'));
+      showToast(t('alerts.loginRequired'), 'error');
       window.location.hash = '#/login';
       return;
     }
 
     if (!cart || cart.length === 0) {
-      alert(t('alerts.cartEmpty'));
+      showToast(t('alerts.cartEmpty'), 'error');
       return;
     }
     const firstDish = cart[0].dish;
     const chefRef = getChefRefFromDish(firstDish);
 
     if (!chefRef) {
-      alert(t('errors.identifyChef'));
+      showToast(t('errors.identifyChef'), 'error');
       return;
     }
 
@@ -874,7 +874,7 @@ const App = () => {
     });
 
     if (!allSameChef) {
-      alert(t('alerts.allSameChef'));
+      showToast(t('alerts.allSameChef'), 'error');
       return;
     }
 
@@ -887,7 +887,7 @@ const App = () => {
 
   const handleConfirmOrder = async (paymentMethod) => {
     if (!cart || cart.length === 0) {
-      alert(t('alerts.cartEmpty'));
+      showToast(t('alerts.cartEmpty'), 'error');
       setShowCheckoutModal(false);
       return;
     }
@@ -897,7 +897,7 @@ const App = () => {
       checkoutChefRef || getChefRefFromDish(firstDish);
 
     if (!chefRef) {
-      alert(t('errors.identifyChef'));
+      showToast(t('errors.identifyChef'), 'error');
       setShowCheckoutModal(false);
       setCheckoutChefRef(null);
       return;
@@ -996,7 +996,7 @@ const App = () => {
       });
     } else {
       navigator.clipboard.writeText(window.location.href);
-      alert(t('alerts.linkCopied'));
+      showToast(t('alerts.linkCopied'), 'success');
     }
   };
 
