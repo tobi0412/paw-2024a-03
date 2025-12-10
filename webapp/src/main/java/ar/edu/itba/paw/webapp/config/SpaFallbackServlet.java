@@ -11,8 +11,12 @@ public class SpaFallbackServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         resp.setContentType("text/html");
+        if (req.getRequestURI().startsWith(req.getContextPath() + "/api/")) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
         try (InputStream in = this.getServletContext().getResourceAsStream("/app/index.html");
-             OutputStream out = resp.getOutputStream()) {
+                OutputStream out = resp.getOutputStream()) {
             if (in == null) {
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
@@ -24,4 +28,4 @@ public class SpaFallbackServlet extends HttpServlet {
             }
         }
     }
-} 
+}
