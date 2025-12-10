@@ -18,6 +18,7 @@ const CheckoutModal = ({
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
   const [error, setError] = useState(null);
   const [previousBodyOverflow, setPreviousBodyOverflow] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
   const modalBodyRef = useRef(null);
 
   useEffect(() => {
@@ -36,6 +37,8 @@ const CheckoutModal = ({
       document.body.style.overflow = previousBodyOverflow || '';
       document.body.classList.remove('modal-open');
       document.documentElement.classList.remove('modal-open');
+      // Reset processing state when modal closes
+      setIsProcessing(false);
     }
 
     return () => {
@@ -98,8 +101,13 @@ const CheckoutModal = ({
       setError(t('checkout.errors.paymentMethodRequired'));
       return;
     }
+    if (isProcessing) {
+      return; // Prevent multiple submissions
+    }
+    setIsProcessing(true);
     onConfirmOrder(selectedPaymentMethod);
   };
+
 
   if (!isOpen) return null;
 
@@ -222,15 +230,15 @@ const CheckoutModal = ({
         </div>
 
         <div className="checkout-modal-footer">
-          <button className="checkout-btn-cancel" onClick={onClose}>
+          <button className="checkout-btn-cancel" onClick={onClose} disabled={isProcessing}>
             {t('checkout.cancel')}
           </button>
           <button
             className="checkout-btn-confirm"
             onClick={handleConfirm}
-            disabled={!selectedPaymentMethod || loadingChef || availablePaymentMethods.length === 0}
+            disabled={!selectedPaymentMethod || loadingChef || availablePaymentMethods.length === 0 || isProcessing}
           >
-            {t('checkout.confirm')}
+            {isProcessing ? t('checkout.processing') : t('checkout.confirm')}
           </button>
         </div>
       </div>

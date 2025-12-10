@@ -35,17 +35,16 @@ public class ReviewServiceImpl implements ReviewService {
         return reviewDao.getReviewsByChef(chef, orderBy);
     }
 
-
     @Transactional(readOnly = true)
     @Override
-    public boolean nextPage(Chef chef, int page, int size){
+    public boolean nextPage(Chef chef, int page, int size) {
         return reviewDao.nextPage(chef, page, size);
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<Review> getReviewsByChef(Chef chef, int orderBy, int page, int size) {
-        return reviewDao.getReviewsByChef(chef, orderBy,page, size);
+        return reviewDao.getReviewsByChef(chef, orderBy, page, size);
     }
 
     @Transactional(readOnly = true)
@@ -56,7 +55,13 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = true)
     @Override
-    public int[] getRatingQuantity(Chef chef){
+    public int[] getRatingQuantity(Chef chef) {
         return reviewDao.getRatingQuantity(chef);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public int getTotalReviewCount(Chef chef) {
+        return reviewDao.getTotalReviewCount(chef);
     }
 }

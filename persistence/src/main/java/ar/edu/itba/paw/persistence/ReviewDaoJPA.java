@@ -53,7 +53,7 @@ public class ReviewDaoJPA implements ReviewDao {
 
     private List<Integer> idsQueryBuilder(int orderBy, Chef chef, int page, int size) {
         StringBuilder stringQuery = new StringBuilder(
-                "SELECT reviewid FROM review WHERE comment IS NOT NULL AND comment != '' AND LENGTH(comment) > 3 AND fk_chef = ?1");
+                "SELECT reviewid FROM review WHERE comment IS NOT NULL AND comment != '' AND fk_chef = ?1");
         if (orderBy == -1) {
             stringQuery.append(" order by rating asc");
         } else if (orderBy == 1) {
@@ -94,6 +94,13 @@ public class ReviewDaoJPA implements ReviewDao {
         return toReturn;
     }
 
+    @Override
+    public int getTotalReviewCount(Chef chef) {
+        return em.createQuery("select count(*) from Review r where r.chef = :chef", Long.class)
+                .setParameter("chef", chef)
+                .getSingleResult().intValue();
+    }
+
     // Creo q no se usa
     @Override
     public List<Review> getReviewsByChef(Chef chef, int orderBy) {
@@ -103,18 +110,18 @@ public class ReviewDaoJPA implements ReviewDao {
         TypedQuery<Review> query;
         if (orderBy == -1) {
             query = em.createQuery(
-                    "from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating asc",
+                    "from Review r where r.chef = :chef order by r.rating asc",
                     Review.class);
         } else if (orderBy == 1) {
             query = em.createQuery(
-                    "from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.rating desc",
+                    "from Review r where r.chef = :chef order by r.rating desc",
                     Review.class);
         } else if (orderBy == 2) {
             query = em.createQuery(
-                    "from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != '' order by r.date desc",
+                    "from Review r where r.chef = :chef order by r.date desc",
                     Review.class);
         } else {
-            query = em.createQuery("from Review r where r.chef = :chef AND r.comment IS NOT NULL AND r.comment != ''",
+            query = em.createQuery("from Review r where r.chef = :chef",
                     Review.class);
         }
         return query.setParameter("chef", chef).getResultList();

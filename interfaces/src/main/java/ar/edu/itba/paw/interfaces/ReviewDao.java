@@ -20,4 +20,6 @@ public interface ReviewDao {
     boolean nextPage(Chef chef, int page, int size);
 
     int[] getRatingQuantity(Chef chef);
+
+    int getTotalReviewCount(Chef chef);
 }

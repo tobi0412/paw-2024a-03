@@ -19,7 +19,10 @@ public interface ReviewService {
     boolean nextPage(Chef chef, int page, int size);
 
     /*
-        * Returns the quantity of each rating for a chef, in the following order: 1,2,3,4,5
+     * Returns the quantity of each rating for a chef, in the following order:
+     * 1,2,3,4,5
      */
     int[] getRatingQuantity(Chef chef);
+
+    int getTotalReviewCount(Chef chef);
 }

@@ -6,7 +6,7 @@ import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
 import { translateCategory } from '../../utils/categoryUtils';
 import { fixEncoding } from '../../utils/encodingUtils';
-import { getResourceKey, ensureChefUri } from '../../utils/resourceHelpers';
+import { getResourceKey, ensureChefUri, resolveChefId } from '../../utils/resourceHelpers';
 
 const ChefDetail = ({
   selectedChef,
@@ -137,9 +137,9 @@ const ChefDetail = ({
                 <button
                   className="reviews-btn"
                   onClick={() => {
-                    const chefRef = ensureChefUri(selectedChef);
-                    if (chefRef) {
-                      window.location.hash = `#/chef/${encodeURIComponent(chefRef)}/reviews`;
+                    const chefId = resolveChefId(selectedChef);
+                    if (chefId) {
+                      window.location.hash = `#/chef/${chefId}/reviews`;
                     }
                   }}
                 >

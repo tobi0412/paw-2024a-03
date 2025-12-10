@@ -40,7 +40,8 @@ public class ReviewResource {
     private UriInfo uriInfo;
 
     @Autowired
-    public ReviewResource(ReviewService reviewService, ChefService chefService, OrderService orderService, UserService userService) {
+    public ReviewResource(ReviewService reviewService, ChefService chefService, OrderService orderService,
+            UserService userService) {
         this.reviewService = reviewService;
         this.chefService = chefService;
         this.orderService = orderService;
@@ -82,8 +83,7 @@ public class ReviewResource {
         List<ReviewDto> dto = reviews.stream().map(r -> ReviewDto.fromReview(uriInfo, r)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
-        int[] ratingQuantity = reviewService.getRatingQuantity(chef);
-        int totalElements = Arrays.stream(ratingQuantity).sum();
+        int totalElements = reviewService.getTotalReviewCount(chef);
         long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
 
         // Build pagination links
@@ -125,17 +125,19 @@ public class ReviewResource {
     @Consumes(CustomMediaType.APPLICATION_ORDERS_RATE)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rateOrder(@PathParam("orderId") int orderId, @Valid @NotNull RatingForm ratingForm) {
-        if(ratingForm.getRating() < 1 || ratingForm.getRating() > 5) {
+        if (ratingForm.getRating() < 1 || ratingForm.getRating() > 5) {
             return Response.status(Response.Status.BAD_REQUEST).entity("Rate must be between 1 and 5").build();
         }
 
         User user = SecurityUtils.getCurrentUser(userService);
         if (user == null) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}").build();
+            return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}")
+                    .build();
         }
 
         Order order = orderService.getOrderById(orderId).orElse(null);
-        if(order == null) return Response.status(Response.Status.NOT_FOUND).build();
+        if (order == null)
+            return Response.status(Response.Status.NOT_FOUND).build();
 
         chefService.rateChef(order.getChef(), ratingForm.getRating(), ratingForm.getComment(), user);
         orderService.setRated(order);
