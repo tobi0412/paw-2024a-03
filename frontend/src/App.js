@@ -45,6 +45,13 @@ import {
   resolveChefId,
   getNeighborhoodIdFromEntity
 } from './utils/resourceHelpers';
+import {
+  serializeDishFilters,
+  parseDishFilters,
+  serializeChefFilters,
+  parseChefFilters
+} from './utils/urlUtils';
+
 
 const App = () => {
   const { t } = useTranslation();
@@ -446,14 +453,48 @@ const App = () => {
       if (!currentDishId || currentDishId !== newDishId) {
         fetchDishDetail(dishRef);
       }
-    } else if (hash === '#/chefs') {
+    } else if (hash.startsWith('#/chefs')) {
       setCurrentView('chefs');
       setCurrentPage(1);
       localStorage.setItem('lastMainView', 'chefs');
-    } else if (hash === '#/dishes' || hash === '#/' || hash === '') {
+
+      // Parse query parameters for chef filters
+      const queryStart = hash.indexOf('?');
+      if (queryStart !== -1) {
+        const queryString = hash.substring(queryStart);
+        const parsedFilters = parseChefFilters(queryString);
+        setChefFilters(parsedFilters);
+      } else {
+        // Reset to default filters if no query params
+        setChefFilters({
+          searchText: '',
+          neighborhoods: [],
+          order: -2
+        });
+      }
+    } else if (hash.startsWith('#/dishes') || hash === '#/' || hash === '') {
       setCurrentView('dishes');
       setCurrentPage(1);
       localStorage.setItem('lastMainView', 'dishes');
+
+      // Parse query parameters for dish filters
+      const queryStart = hash.indexOf('?');
+      if (queryStart !== -1) {
+        const queryString = hash.substring(queryStart);
+        const parsedFilters = parseDishFilters(queryString);
+        setFilters(parsedFilters);
+      } else {
+        // Reset to default filters if no query params
+        setFilters({
+          searchText: '',
+          categories: [],
+          neighborhoods: [],
+          minPrice: 0,
+          maxPrice: 0,
+          orderBy: 0
+        });
+      }
+
     } else if (hash === '#/login') {
       setCurrentView('login');
     } else if (hash === '#/signup') {
@@ -568,11 +609,23 @@ const App = () => {
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
     setCurrentPage(1);
+
+    // Update URL with query parameters
+    const queryString = serializeDishFilters(newFilters);
+    const newHash = queryString ? `#/dishes?${queryString}` : '#/dishes';
+    window.location.hash = newHash;
   };
+
   const handleChefFilterChange = (newFilters) => {
     setChefFilters(newFilters);
     setCurrentPage(1);
+
+    // Update URL with query parameters
+    const queryString = serializeChefFilters(newFilters);
+    const newHash = queryString ? `#/chefs?${queryString}` : '#/chefs';
+    window.location.hash = newHash;
   };
+
 
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) {
