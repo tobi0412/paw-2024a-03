@@ -91,11 +91,11 @@ const formatDateTime = (dateValue, locale = 'es-AR') => {
 
     return new Intl.DateTimeFormat(locale, {
       day: '2-digit',
-      month: 'short',
+      month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'America/Argentina/Buenos_Aires'
+      hour12: true
     }).format(date);
   } catch (error) {
     console.error('Error parsing date:', dateValue, error);

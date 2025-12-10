@@ -245,8 +245,8 @@
     "noRating": "No ratings",
     "defaultName": "Chef",
     "anonymous": "Anonymous",
-    "dishSingular": "dish",
-    "dishPlural": "dishes"
+    "dishSingular": "created dish",
+    "dishPlural": "created dishes"
   },
   "cart": {
     "title": "Shopping Cart",
