@@ -319,11 +319,11 @@ public class OrderServiceImpl implements OrderService {
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
                 } else if (newStatus == OrderStatus.READY_FOR_PICKUP) {
                     // mail al usuario que el pedido esta listo para retirar
-                    emailService.sendUserDeliveredOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
+                    emailService.sendUserReadyOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
                 } else if (newStatus == OrderStatus.DELIVERED) {
-                    // mail al usuario que el pago fue entregado
-                    emailService.sendUserReadyOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
+                    // mail al usuario que el pedido fue entregado
+                    emailService.sendUserDeliveredOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
                 }
             } else {

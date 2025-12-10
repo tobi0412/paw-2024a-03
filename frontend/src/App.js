@@ -41,6 +41,7 @@ import {
   ensureDishUri,
   ensureUserUri,
   resolveDishId,
+  resolveChefId,
   getNeighborhoodIdFromEntity
 } from './utils/resourceHelpers';
 
@@ -113,15 +114,15 @@ const App = () => {
   const getDishComparisonRef = (dish) => getDishRef(dish) || resolveDishId(dish);
 
   const navigateToChef = (chefRef) => {
-    const uri = getChefRef(chefRef);
-    if (!uri) return;
-    window.location.hash = `#/chef/${encodeHashSegment(uri)}`;
+    const chefId = resolveChefId(chefRef);
+    if (!chefId) return;
+    window.location.hash = `#/chef/${chefId}`;
   };
 
   const navigateToDish = (dishRef) => {
-    const uri = getDishRef(dishRef);
-    if (!uri) return;
-    window.location.hash = `#/dish/${encodeHashSegment(uri)}`;
+    const dishId = resolveDishId(dishRef);
+    if (!dishId) return;
+    window.location.hash = `#/dish/${dishId}`;
   };
 
   //Guarda la última combinación de request para evitar duplicados
@@ -418,15 +419,20 @@ const App = () => {
       } else {
         setCurrentView('chef-detail');
       }
-      const currentChefUri = getChefRef(selectedChef);
-      if (!currentChefUri || chefRef !== currentChefUri) {
+      const currentChefId = resolveChefId(selectedChef);
+      const newChefId = resolveChefId(chefRef);
+      if (!currentChefId || currentChefId !== newChefId) {
         fetchChefDetail(chefRef);
       }
     } else if (hash.startsWith('#/dish/')) {
       const dishSegment = hash.replace('#/dish/', '').split('/')[0];
       const dishRef = decodeHashSegment(dishSegment);
       setCurrentView('dish-detail');
-      fetchDishDetail(dishRef);
+      const currentDishId = resolveDishId(selectedDish);
+      const newDishId = resolveDishId(dishRef);
+      if (!currentDishId || currentDishId !== newDishId) {
+        fetchDishDetail(dishRef);
+      }
     } else if (hash === '#/chefs') {
       setCurrentView('chefs');
       setCurrentPage(1);

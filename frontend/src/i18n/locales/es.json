@@ -273,6 +273,7 @@
   },
   "orders": {
     "title": "Mis Pedidos",
+    "processing": "Procesando...",
     "subtitle": "Gestiona y sigue el estado de tus pedidos",
     "filters": {
       "all": "Todos"

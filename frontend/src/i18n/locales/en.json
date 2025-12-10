@@ -298,6 +298,7 @@
     "empty": "You have no orders",
     "noOrders": "You don't have any orders yet.",
     "orders": "orders",
+    "processing": "Processing...",
     "orderId": "Order",
     "dishes": "Dishes",
     "portion": "portion",
@@ -823,18 +824,6 @@
     "viewAllOrders": "View all orders →",
     "defaultUser": "User",
     "profileImageRequired": "Profile image is required"
-  },
-  "messages": {
-    "inProgressOrders": "Orders in progress",
-    "dish": "dish",
-    "dishes": "dishes",
-    "viewAllOrders": "View all orders →",
-    "dishLoadingError": "Could not load dish data for editing.",
-    "dishUpdatedSuccess": "Dish updated successfully",
-    "dishImagePreview": "Dish preview",
-    "dishNumber": "Dish #",
-    "portion": "portion",
-    "portions": "portions"
   },
   "alerts": {
     "orderSuccess": "Order #{{orderId}} created successfully!"

@@ -236,15 +236,11 @@ export const apiService = {
   },
 
   async getDishById(dishRef) {
-    const dishUri = getResourceUri(dishRef);
-    if (!dishUri) {
-      throw new Error(`No se pudo obtener la URI del plato desde: ${JSON.stringify(dishRef)}`);
+    const resolvedDishId = resolveDishId(dishRef);
+    if (!resolvedDishId) {
+      throw new Error('Dish identifier is required');
     }
-    const apiPath = toApiPath(dishUri);
-    if (!apiPath) {
-      throw new Error(`No se pudo convertir la URI a ruta del API: ${dishUri}`);
-    }
-    const response = await apiClient.get(apiPath);
+    const response = await apiClient.get(`/dishes/${resolvedDishId}`);
     return response.data;
   },
 

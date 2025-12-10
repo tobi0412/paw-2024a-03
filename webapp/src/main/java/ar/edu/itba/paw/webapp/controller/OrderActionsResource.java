@@ -12,7 +12,10 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
+
+import java.util.Locale;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -27,9 +30,9 @@ import java.util.logging.Logger;
 @Path("/api/orders")
 public class OrderActionsResource {
 
-    public static class CreateOrderRequest { 
-        public int chefId; 
-        public int[] dishIds; 
+    public static class CreateOrderRequest {
+        public int chefId;
+        public int[] dishIds;
         public int[] quantities;
         public String paymentMethod; // Puede ser "CASH" o "TRANSFER"
     }
@@ -45,7 +48,8 @@ public class OrderActionsResource {
     private Logger logger = Logger.getLogger(OrderActionsResource.class.getName());
 
     @Autowired
-    public OrderActionsResource(OrderService orderService, UserService userService, ChefService chefService, DishService dishService) {
+    public OrderActionsResource(OrderService orderService, UserService userService, ChefService chefService,
+            DishService dishService) {
         this.orderService = orderService;
         this.userService = userService;
         this.chefService = chefService;
@@ -69,10 +73,10 @@ public class OrderActionsResource {
                     .entity("{\"error\": \"invalid chefId\"}")
                     .build();
         }
-        
-        if (req.dishIds == null || req.quantities == null || 
-            req.dishIds.length != req.quantities.length || 
-            req.dishIds.length == 0) {
+
+        if (req.dishIds == null || req.quantities == null ||
+                req.dishIds.length != req.quantities.length ||
+                req.dishIds.length == 0) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"invalid items\"}")
                     .build();
@@ -82,27 +86,27 @@ public class OrderActionsResource {
         for (int i = 0; i < req.dishIds.length; i++) {
             int dishId = req.dishIds[i];
             int quantity = req.quantities[i];
-            
+
             if (quantity <= 0) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("{\"error\": \"Quantity must be greater than 0 for dish ID: " + dishId + "\"}")
                         .build();
             }
-            
+
             Dish dish = dishService.getDishById(dishId).orElse(null);
             if (dish == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("{\"error\": \"Dish not found with ID: " + dishId + "\"}")
                         .build();
             }
-            
+
             // Verificar que el plato pertenece al chef
             if (dish.getChef().getId() != chef.getId()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("{\"error\": \"Dish ID " + dishId + " does not belong to the specified chef\"}")
                         .build();
             }
-            
+
             // Verificar que hay stock suficiente
             if (dish.getStock() < quantity) {
                 String dishName = dish.getName() != null ? dish.getName() : "el plato";
@@ -110,15 +114,18 @@ public class OrderActionsResource {
                 if (dish.getStock() == 0) {
                     message = "Lo sentimos, " + dishName + " ya no está disponible. El stock se ha agotado.";
                 } else if (dish.getStock() == 1) {
-                    message = "Lo sentimos, solo queda 1 unidad disponible de " + dishName + ". Has solicitado " + quantity + ".";
+                    message = "Lo sentimos, solo queda 1 unidad disponible de " + dishName + ". Has solicitado "
+                            + quantity + ".";
                 } else {
-                    message = "Lo sentimos, solo quedan " + dish.getStock() + " unidades disponibles de " + dishName + ". Has solicitado " + quantity + ".";
+                    message = "Lo sentimos, solo quedan " + dish.getStock() + " unidades disponibles de " + dishName
+                            + ". Has solicitado " + quantity + ".";
                 }
                 // Escapar comillas dobles para JSON
                 message = message.replace("\"", "\\\"");
                 dishName = dishName.replace("\"", "\\\"");
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"" + message + "\", \"dishName\": \"" + dishName + "\", \"available\": " + dish.getStock() + ", \"requested\": " + quantity + "}")
+                        .entity("{\"error\": \"" + message + "\", \"dishName\": \"" + dishName + "\", \"available\": "
+                                + dish.getStock() + ", \"requested\": " + quantity + "}")
                         .build();
             }
         }
@@ -133,22 +140,27 @@ public class OrderActionsResource {
                 paymentMethod = PaymentMethod.UNDEFINED;
             }
         }
-        
+
         Order order;
         if (paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED) {
             order = orderService.create(user, chef, LocalDateTime.now(), req.dishIds, req.quantities, paymentMethod);
         } else {
             order = orderService.create(user, chef, LocalDateTime.now(), req.dishIds, req.quantities);
         }
-        
+
+        // Enviar email al chef notificando la nueva orden
+        String baseUrl = "http://pawserver.it.itba.edu.ar/paw-2024a-03";
+        Locale locale = LocaleContextHolder.getLocale();
+        orderService.finishOrder(order.getIdOrder(), paymentMethod, user, baseUrl, locale);
+
         // Construir URI del recurso creado para el header Location
         URI location = uriInfo.getBaseUriBuilder()
                 .path("api/orders")
                 .path(String.valueOf(order.getIdOrder()))
                 .build();
-        
+
         return Response.status(Response.Status.CREATED)
-                .location(location)  
+                .location(location)
                 .entity(OrderDto.fromOrder(uriInfo, order))
                 .build();
     }

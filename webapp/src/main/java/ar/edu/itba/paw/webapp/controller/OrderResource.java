@@ -18,11 +18,14 @@ import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Locale;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -38,10 +41,11 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 @Component
-@Path("/api")
+@Path("/api/orders")
 public class OrderResource {
 
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
+    private static final String FRONTEND_BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024a-03";
 
     private final OrderService orderService;
     private final UserService userService;
@@ -61,7 +65,7 @@ public class OrderResource {
     private UriInfo uriInfo;
 
     @GET
-    @Path("/orders/{orderId}")
+    @Path("/{orderId}")
     @Produces(MediaType.APPLICATION_JSON)
     @PreAuthorize("@accessValidator.orderBelongs(#orderId)")
     public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
@@ -94,7 +98,7 @@ public class OrderResource {
     }
 
     @POST
-    @Path("/orders/{orderId}")
+    @Path("/{orderId}")
     @Consumes(CustomMediaType.APPLICATION_ORDERS_UPLOAD_PAYMENT)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updatePayment(@PathParam("orderId") int orderId,
@@ -103,13 +107,13 @@ public class OrderResource {
         if (o == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        // todo check email
-        orderService.uploadPaymentReceipt(orderId, uploadPaymentForm.getImage(), null, null);
+        Locale locale = LocaleContextHolder.getLocale();
+        orderService.uploadPaymentReceipt(orderId, uploadPaymentForm.getImage(), FRONTEND_BASE_URL, locale);
         return Response.noContent().build();
     }
 
     @POST
-    @Path("/orders/{orderId}")
+    @Path("/{orderId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response uploadPayment(@PathParam("orderId") int orderId,
@@ -126,8 +130,8 @@ public class OrderResource {
                 imageFile = new SimpleMultipartFile("image", "payment.jpg", "image/jpeg", imageBytes);
             }
         }
-        // todo check email
-        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile, null, null);
+        Locale locale = LocaleContextHolder.getLocale();
+        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile, FRONTEND_BASE_URL, locale);
 
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
         uploaded.setDetails(orderDetailsService.getOrderDetails(orderId));
@@ -137,7 +141,7 @@ public class OrderResource {
     }
 
     @PATCH
-    @Path("/orders/{orderId}")
+    @Path("/{orderId}")
     @Consumes(CustomMediaType.APPLICATION_ORDERS_UPDATE_STATUS)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateOrderStatus(@PathParam("orderId") int orderId, UpdateStatusRequest request) {
@@ -186,7 +190,8 @@ public class OrderResource {
         }
 
         // Actualizar el estado
-        orderService.updatePaymentStatus(orderId, newStatus, null, null, true);
+        Locale locale = LocaleContextHolder.getLocale();
+        orderService.updatePaymentStatus(orderId, newStatus, FRONTEND_BASE_URL, locale, true);
 
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
         Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
@@ -202,7 +207,7 @@ public class OrderResource {
     }
 
     @POST
-    @Path("/orders/{orderId}")
+    @Path("/{orderId}")
     @Consumes(CustomMediaType.APPLICATION_ORDERS_REJECT_PAYMENT)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rejectPayment(@PathParam("orderId") int orderId, @Context UriInfo uriInfo) {
@@ -228,7 +233,8 @@ public class OrderResource {
         }
 
         // Rechazar el pago (resetea el comprobante y mantiene PENDING_PAYMENT)
-        orderService.rejectPayment(orderId, uriInfo.getBaseUri().toString(), null);
+        Locale locale = LocaleContextHolder.getLocale();
+        orderService.rejectPayment(orderId, FRONTEND_BASE_URL, locale);
 
         // Retornar la orden actualizada sin cache
         Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
@@ -244,7 +250,7 @@ public class OrderResource {
     }
 
     @GET
-    @Path("/orders/{userId}")
+    @Path("/{userId}")
     @Produces(CustomMediaType.APPLICATION_USERS_ORDERS)
     @PreAuthorize("@accessValidator.userBelongs(#userId)")
     public Response listByUser(@PathParam("userId") int userId,
@@ -366,7 +372,7 @@ public class OrderResource {
 
     // Chef Orders Endpoints
     @GET
-    @Path("/orders/{chefId}")
+    @Path("/{chefId}")
     @Produces(CustomMediaType.APPLICATION_CHEFS_SALES)
     @PreAuthorize("@accessValidator.chefBelongs(#chefId)")
     public Response listChefOrders(@PathParam("chefId") int chefId,
@@ -455,7 +461,7 @@ public class OrderResource {
     }
 
     @GET
-    @Path("/orders/{chefId}")
+    @Path("/{chefId}")
     @Produces(CustomMediaType.APPLICATION_CHEFS_SALES_COUNTS)
     @PreAuthorize("@accessValidator.chefBelongs(#chefId)")
     public Response getChefOrdersCounts(@PathParam("chefId") int chefId) {
