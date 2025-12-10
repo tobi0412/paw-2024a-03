@@ -809,6 +809,18 @@
       "profileImageRequired": "La imagen de perfil es obligatoria"
     }
   },
+  "messages": {
+    "inProgressOrders": "Pedidos en progreso",
+    "dish": "plato",
+    "dishes": "platos",
+    "viewAllOrders": "Ver todos los pedidos →",
+    "dishLoadingError": "No se pudieron cargar los datos del plato para editar.",
+    "dishUpdatedSuccess": "Plato actualizado correctamente",
+    "dishImagePreview": "Vista previa del plato",
+    "dishNumber": "Plato #",
+    "portion": "porción",
+    "portions": "porciones"
+  },
   "alerts": {
     "orderSuccess": "¡Pedido #{{orderId}} creado exitosamente!"
   }

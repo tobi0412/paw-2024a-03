@@ -716,12 +716,6 @@
       "delivered": "Delivered orders",
       "deliveredSubtitle": "History of all orders that have been delivered.",
       "noDelivered": "No delivered orders yet."
-    },
-    "delivered": {
-      "title": "Delivered orders",
-      "subtitle": "History of all orders that have been delivered.",
-      "backToSales": "Back to my sales",
-      "noOrders": "No delivered orders yet."
     }
   },
   "paymentMethods": {
@@ -827,6 +821,18 @@
     "viewAllOrders": "View all orders →",
     "defaultUser": "User",
     "profileImageRequired": "Profile image is required"
+  },
+  "messages": {
+    "inProgressOrders": "Orders in progress",
+    "dish": "dish",
+    "dishes": "dishes",
+    "viewAllOrders": "View all orders →",
+    "dishLoadingError": "Could not load dish data for editing.",
+    "dishUpdatedSuccess": "Dish updated successfully",
+    "dishImagePreview": "Dish preview",
+    "dishNumber": "Dish #",
+    "portion": "portion",
+    "portions": "portions"
   },
   "alerts": {
     "orderSuccess": "Order #{{orderId}} created successfully!"
