@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import './ChefPanel.css';
 import CachedImage from '../Common/CachedImage';
+import Toast from '../UI/Toast';
 import { apiService } from '../../services/apiService';
 import { translateCategory } from '../../utils/categoryUtils';
 import {
@@ -681,6 +682,28 @@ const ChefPanel = ({ user, onBack }) => {
     }));
   };
 
+  const handlePriceChange = (e) => {
+    const inputValue = e.target.value;
+    // Si está vacío, permitir que se borre
+    if (inputValue === '' || inputValue === null || inputValue === undefined) {
+      handleCreateInputChange('price', '');
+      return;
+    }
+    // Remover cualquier carácter que no sea dígito
+    const cleanedValue = inputValue.toString().replace(/[^0-9]/g, '');
+    // Si después de limpiar hay algo, convertir a entero
+    if (cleanedValue !== '') {
+      const numValue = parseInt(cleanedValue, 10);
+      if (!isNaN(numValue) && numValue >= 0) {
+        handleCreateInputChange('price', numValue.toString());
+      } else {
+        handleCreateInputChange('price', '0');
+      }
+    } else {
+      handleCreateInputChange('price', '');
+    }
+  };
+
   const handleFileChange = (file) => {
     handleCreateInputChange('image', file || null);
     if (file) {
@@ -702,7 +725,8 @@ const ChefPanel = ({ user, onBack }) => {
       errors.image = t('chefPanel.dishForm.errors.imageRequired');
     }
 
-    if (!createForm.price || Number(createForm.price) <= 0) {
+    const priceValue = parseInt(createForm.price, 10);
+    if (!createForm.price || isNaN(priceValue) || priceValue <= 0 || priceValue !== parseFloat(createForm.price)) {
       errors.price = t('chefPanel.dishForm.errors.priceRequired');
     }
 
@@ -713,11 +737,34 @@ const ChefPanel = ({ user, onBack }) => {
     return errors;
   };
 
+  const handleFormKeyDown = (e) => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
+      e.preventDefault();
+      const form = e.target.form;
+      if (!form) return;
+      
+      const inputs = Array.from(form.querySelectorAll('input, select, textarea'));
+      const currentIndex = inputs.indexOf(e.target);
+      
+      if (currentIndex < inputs.length - 1) {
+        const nextInput = inputs[currentIndex + 1];
+        nextInput.focus();
+      }
+    }
+  };
+
   const handleEditDish = async (dish) => {
     try {
       const dishData = await apiService.getDishById(dish);
 
-      const stepOption = stepOptions.find(opt => opt.label === dishData.step);
+      // Mapeo de los nombres del enum Step del backend a los valores del stepOption
+      const stepNameToValue = {
+        'Entrada': '1',
+        'Plato principal': '2',
+        'Postre': '3'
+      };
+      
+      const stepValue = stepNameToValue[dishData.step] || '';
 
       const categoryUri = getResourceUri(dishData.category);
 
@@ -725,7 +772,7 @@ const ChefPanel = ({ user, onBack }) => {
         name: dishData.name || '',
         description: dishData.description || '',
         category: categoryUri || '',
-        step: stepOption?.value || '',
+        step: stepValue,
         stock: dishData.stock?.toString() || '0',
         price: dishData.price?.toString() || '0',
         image: null,
@@ -792,13 +839,19 @@ const ChefPanel = ({ user, onBack }) => {
       throw new Error(t('messages.invalidStep'));
     }
 
+    // Asegurar que el precio sea un entero
+    const priceValue = parseInt(createForm.price, 10);
+    if (isNaN(priceValue) || priceValue < 0) {
+      throw new Error(t('chefPanel.dishForm.errors.priceRequired'));
+    }
+
     const formData = new FormData();
     formData.append('name', createForm.name.trim());
     formData.append('description', createForm.description.trim());
     formData.append('category', categoryId);
     formData.append('step', stepNumber);
     formData.append('stock', createForm.stock || 0);
-    formData.append('price', createForm.price);
+    formData.append('price', priceValue);
     formData.append('available', createForm.available !== undefined ? createForm.available : true);
 
     if (createForm.image) {
@@ -811,13 +864,13 @@ const ChefPanel = ({ user, onBack }) => {
         await apiService.updateDish(editingDish, formData);
         setCreateFeedback({
           type: 'success',
-          message: t('chefPanel.dishes.updateSuccess') || t('messages.dishUpdatedSuccess')
+          translationKey: 'chefPanel.dishes.updateSuccess'
         });
       } else {
         await apiService.createDish(formData);
         setCreateFeedback({
           type: 'success',
-          message: t('chefPanel.dishes.createSuccess')
+          translationKey: 'chefPanel.dishes.createSuccess'
         });
       }
       setCreateForm(initialCreateForm);
@@ -828,12 +881,17 @@ const ChefPanel = ({ user, onBack }) => {
       fetchDishes();
     } catch (error) {
       console.error(error);
-      const message =
-        error?.response?.data?.error ||
-        (editingDish
-          ? (t('chefPanel.dishForm.errors.updateFailed') || t('messages.noDetailsAvailable'))
-          : (t('chefPanel.dishForm.errors.createFailed') || t('messages.noDetailsAvailable')));
-      setCreateFeedback({ type: 'error', message });
+      const errorMessage = error?.response?.data?.error;
+      if (errorMessage) {
+        setCreateFeedback({ type: 'error', message: errorMessage });
+      } else {
+        setCreateFeedback({
+          type: 'error',
+          translationKey: editingDish
+            ? 'chefPanel.dishForm.errors.updateFailed'
+            : 'chefPanel.dishForm.errors.createFailed'
+        });
+      }
     } finally {
       setCreateLoading(false);
     }
@@ -1211,13 +1269,8 @@ const ChefPanel = ({ user, onBack }) => {
         </button>
       </div>
 
-      {createFeedback && (
-        <div className={`alert ${createFeedback.type}`}>
-          {createFeedback.message}
-        </div>
-      )}
 
-      <form className="create-dish-form" onSubmit={handleCreateDish}>
+      <form className="create-dish-form" onSubmit={handleCreateDish} onKeyDown={handleFormKeyDown}>
         <div className="form-row multi compact">
           <div className="form-field name-field">
             <label>{t('chefPanel.dishForm.name')}</label>
@@ -1233,18 +1286,20 @@ const ChefPanel = ({ user, onBack }) => {
             <input
               type="number"
               min="0"
-              step="50"
+              step="1"
               value={createForm.price}
-              onChange={(e) => handleCreateInputChange('price', e.target.value)}
+              onChange={handlePriceChange}
               onKeyDown={(e) => {
-                if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '.' || e.key === ',' || e.key === '+') {
                   e.preventDefault();
                 }
               }}
               onBlur={(e) => {
-                const value = parseFloat(e.target.value);
-                if (isNaN(value) || value < 0) {
+                const value = parseInt(e.target.value, 10);
+                if (isNaN(value) || value < 0 || e.target.value === '') {
                   handleCreateInputChange('price', '0');
+                } else {
+                  handleCreateInputChange('price', value.toString());
                 }
               }}
             />
@@ -1818,6 +1873,15 @@ const ChefPanel = ({ user, onBack }) => {
           </div>
         </div>
       </div>
+
+      {createFeedback && (
+        <Toast
+          message={createFeedback.translationKey ? t(createFeedback.translationKey) : createFeedback.message}
+          type={createFeedback.type}
+          onClose={() => setCreateFeedback(null)}
+          duration={5000}
+        />
+      )}
     </>
   );
 };

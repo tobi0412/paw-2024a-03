@@ -162,6 +162,7 @@
     "createSubtitle": "Fill in the fields to add a new dish to your menu.",
     "backToList": "Back to list",
     "createSuccess": "Dish created successfully. It now appears in your list.",
+    "updateSuccess": "Dish updated successfully. Changes have been saved.",
     "updateStockError": "We couldn't update the stock. Please try again.",
     "filterHint": "Filter by name or description",
     "update": "Update",
@@ -588,6 +589,10 @@
       "createNew": "Create new dish",
       "createSubtitle": "Fill in the fields to add a new dish to your menu.",
       "backToList": "Back to list",
+      "createSuccess": "Dish created successfully. It now appears in your list.",
+      "updateSuccess": "Dish updated successfully. Changes have been saved.",
+      "updateDish": "Update dish",
+      "saving": "Saving...",
       "metrics": {
         "totalDishes": "Total dishes",
         "active": "Active",

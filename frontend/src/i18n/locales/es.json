@@ -571,6 +571,7 @@
       "createSubtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
       "backToList": "Volver al listado",
       "createSuccess": "Plato creado correctamente. Ya aparece en tu listado.",
+      "updateSuccess": "Plato actualizado correctamente. Los cambios ya están guardados.",
       "saving": "Guardando...",
       "filterHint": "Filtra por nombre o descripción",
       "myDishes": "Mis platos",
