@@ -644,7 +644,18 @@
       "clearFilters": "Clear filters",
       "loadingError": "Failed to load your dishes. Please try again.",
       "updateStockError": "Failed to update stock. Please try again.",
-      "updateAvailabilityError": "Failed to update availability. Please try again."
+      "updateAvailabilityError": "Failed to update availability. Please try again.",
+      "errors": {
+        "nameRequired": "Name is required",
+        "descriptionRequired": "Description is required",
+        "categoryRequired": "Select a category",
+        "stepRequired": "Select the menu stage",
+        "priceRequired": "Enter a price greater than 0",
+        "stockInvalid": "Stock cannot be negative",
+        "imageRequired": "Image is required",
+        "updateFailed": "We couldn't update the dish. Review the data and try again.",
+        "createFailed": "We couldn't create the dish. Review the data and try again."
+      }
     },
     "createDish": {
       "title": "Create new dish",
