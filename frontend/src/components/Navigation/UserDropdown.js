@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, User, Package, Settings, LogOut } from 'lucide-react';
+import { ChevronDown, User, Package, Settings, LogOut, MessageSquare } from 'lucide-react';
+import { resolveUserId } from '../../utils/resourceHelpers';
 
 const UserDropdown = ({ user, onLogout }) => {
   const { t } = useTranslation();
@@ -55,6 +56,16 @@ const UserDropdown = ({ user, onLogout }) => {
     setIsOpen(false);
     window.location.hash = '#/settings';
   };
+
+  const handleReviewsClick = () => {
+    setIsOpen(false);
+    const chefId = resolveUserId(user);
+    if (chefId) {
+      window.location.hash = `#/chef/${chefId}/reviews`;
+    }
+  };
+
+  const isChef = user?.chef === true || user?.isChef === true;
 
   return (
     <div className="user-dropdown" ref={dropdownRef}>
@@ -169,6 +180,30 @@ const UserDropdown = ({ user, onLogout }) => {
             >
               <Package size={16} /> {t('nav.orders')}
             </button>
+
+            {isChef && (
+              <button
+                className="dropdown-item"
+                onClick={handleReviewsClick}
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: 'none',
+                  background: 'none',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  color: '#333',
+                  transition: 'background-color 0.2s'
+                }}
+                onMouseEnter={(e) => e.target.style.backgroundColor = '#f8f9fa'}
+                onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
+              >
+                <MessageSquare size={16} /> {t('nav.myReviews')}
+              </button>
+            )}
 
             <button
               className="dropdown-item"

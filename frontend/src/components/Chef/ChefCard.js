@@ -3,11 +3,27 @@ import { useTranslation } from 'react-i18next';
 import ChefImage from './ChefImage';
 import { MapPin, Star, UtensilsCrossed, Banknote, CreditCard } from 'lucide-react';
 import { fixEncoding } from '../../utils/encodingUtils';
-import { resolveChefId } from '../../utils/resourceHelpers';
+import { resolveChefId, resolveUserId } from '../../utils/resourceHelpers';
+import authService from '../../services/authService';
 
 const ChefCard = ({ chef, onChefClick }) => {
   const { t } = useTranslation();
+  
+  const isOwnChef = () => {
+    const currentUser = authService.getCurrentUser();
+    if (!currentUser || !(currentUser.isChef || currentUser.chef)) {
+      return false;
+    }
+    const chefId = resolveChefId(chef);
+    const userId = resolveUserId(currentUser);
+    return chefId !== null && userId !== null && chefId === userId;
+  };
+
   const handleClick = () => {
+    if (isOwnChef()) {
+      window.location.hash = '#/chef-panel';
+      return;
+    }
     if (!onChefClick) return;
     const chefId = resolveChefId(chef);
     if (chefId) {
@@ -41,6 +57,11 @@ const ChefCard = ({ chef, onChefClick }) => {
     >
       <div className="chef-image">
         <ChefImage chef={chef} />
+        {isOwnChef() && (
+          <span className="own-chef-badge">
+            {t('chefs.ownChef')}
+          </span>
+        )}
       </div>
       <div className="chef-info">
         <h3 className="chef-title">

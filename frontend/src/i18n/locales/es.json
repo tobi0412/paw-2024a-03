@@ -59,7 +59,8 @@
     "profile": "Mi Perfil",
     "becomeChef": "Ser Chef",
     "chefPanel": "Panel de Chef",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "myReviews": "Mis Reseñas"
   },
   "settings": {
     "title": "Configuración",
@@ -227,8 +228,9 @@
     "noRating": "Sin calificaciones",
     "defaultName": "Chef",
     "anonymous": "Anónimo",
-    "dishSingular": "plato creado",
-    "dishPlural": "platos creados"
+    "dishSingular": "plato",
+    "dishPlural": "platos",
+    "ownChef": "Yo"
   },
   "cart": {
     "title": "Carrito de Compras",
@@ -399,10 +401,10 @@
   "reviews": {
     "title": "Reseñas de {{chef}}",
     "sortBy": "Ordenar por",
-    "reviewSingular": "reseña",
-    "reviewPlural": "reseñas",
-    "noReviewsYet": "Sin reseñas",
-    "noReviews": "No hay reseñas disponibles para este chef.",
+    "reviewSingular": "comentario",
+    "reviewPlural": "comentarios",
+    "noReviewsYet": "Sin comentarios",
+    "noReviews": "No hay comentarios disponibles para este chef.",
     "sortOptions": {
       "default": "Orden por defecto",
       "mostRecent": "Más Recientes",
@@ -779,7 +781,7 @@
       "addressNotAvailable": "Dirección no disponible",
       "pendingConfirmation": "Pendiente de confirmación",
       "invalidReference": "Referencia de chef no válida",
-      "errorLoadingReviews": "Error al cargar las reseñas",
+      "errorLoadingReviews": "Error al cargar los comentarios",
       "invalidDate": "Fecha inválida",
       "errorLoadingNeighborhoods": "Error al cargar los barrios. Intenta recargar la página.",
       "errorLoadingCategories": "Error al cargar categorías",

@@ -59,7 +59,8 @@
     "logout": "Logout",
     "profile": "My Profile",
     "becomeChef": "Become a Chef",
-    "chefPanel": "Chef Panel"
+    "chefPanel": "Chef Panel",
+    "myReviews": "My Reviews"
   },
   "settings": {
     "title": "Settings",
@@ -245,8 +246,9 @@
     "noRating": "No ratings",
     "defaultName": "Chef",
     "anonymous": "Anonymous",
-    "dishSingular": "created dish",
-    "dishPlural": "created dishes"
+    "dishSingular": "dish",
+    "dishPlural": "dishes",
+    "ownChef": "You"
   },
   "cart": {
     "title": "Shopping Cart",
@@ -417,12 +419,12 @@
     }
   },
   "reviews": {
-    "title": "Reviews of {{chef}}",
+    "title": "Reviews from {{chef}}",
     "sortBy": "Sort by",
-    "reviewSingular": "review",
-    "reviewPlural": "reviews",
-    "noReviewsYet": "No reviews yet",
-    "noReviews": "No reviews available for this chef.",
+    "reviewSingular": "comment",
+    "reviewPlural": "comments",
+    "noReviewsYet": "No comments yet",
+    "noReviews": "No comments available for this chef.",
     "sortOptions": {
       "default": "Default order",
       "mostRecent": "Most Recent",
@@ -793,7 +795,7 @@
     "addressNotAvailable": "Address not available",
     "pendingConfirmation": "Pending confirmation",
     "invalidReference": "Invalid chef reference",
-    "errorLoadingReviews": "Error loading reviews",
+    "errorLoadingReviews": "Error loading comments",
     "invalidDate": "Invalid date",
     "errorLoadingNeighborhoods": "Error loading neighborhoods. Please reload the page.",
     "errorLoadingCategories": "Error loading categories",

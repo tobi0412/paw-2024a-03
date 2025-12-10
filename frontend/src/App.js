@@ -41,6 +41,7 @@ import {
   ensureDishUri,
   ensureUserUri,
   resolveDishId,
+  resolveUserId,
   resolveChefId,
   getNeighborhoodIdFromEntity
 } from './utils/resourceHelpers';
@@ -414,6 +415,18 @@ const App = () => {
         setCurrentView('chefs');
         return;
       }
+      
+      // Verificar si es el propio chef y no está yendo a reviews
+      const currentUser = authService.getCurrentUser();
+      if (currentUser && (currentUser.chef || currentUser.isChef) && extraSegment !== 'reviews') {
+        const currentUserId = resolveUserId(currentUser);
+        const targetChefId = resolveChefId(chefRef);
+        if (currentUserId !== null && targetChefId !== null && currentUserId === targetChefId) {
+          window.location.hash = '#/chef-panel';
+          return;
+        }
+      }
+      
       if (extraSegment === 'reviews') {
         setCurrentView('reviews');
       } else {
