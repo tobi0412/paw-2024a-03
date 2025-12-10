@@ -178,7 +178,7 @@ const BecomeChef = ({ user, onBack }) => {
           <p>{t('becomeChef.subtitle')}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="become-chef-form">
+        <form onSubmit={handleSubmit} className="become-chef-form" noValidate>
           {error && (
             <div className="error-message" style={{
               color: 'var(--color-danger)',
@@ -203,7 +203,6 @@ const BecomeChef = ({ user, onBack }) => {
               onChange={handleChange}
               className={validationErrors.neighborhood ? 'error' : ''}
               disabled={isLoading || isLoadingNeighborhoods}
-              required
             >
               <option value="">{t('becomeChef.selectNeighborhood')}</option>
               {neighborhoods.map((neighborhood, idx) => {
@@ -232,7 +231,6 @@ const BecomeChef = ({ user, onBack }) => {
               onChange={handleChange}
               className={validationErrors.address ? 'error' : ''}
               disabled={isLoading}
-              required
             />
             {validationErrors.address && (
               <span className="field-error">{validationErrors.address}</span>
@@ -249,7 +247,6 @@ const BecomeChef = ({ user, onBack }) => {
               accept="image/*"
               disabled={isLoading}
               className={validationErrors.image ? 'error' : ''}
-              required
             />
             <small style={{ color: '#666', fontSize: '0.85rem' }}>
               {t('becomeChef.imageHint')}
@@ -289,7 +286,6 @@ const BecomeChef = ({ user, onBack }) => {
               className={validationErrors.description ? 'error' : ''}
               rows="4"
               disabled={isLoading}
-              required
             />
             {validationErrors.description && (
               <span className="field-error">{validationErrors.description}</span>
