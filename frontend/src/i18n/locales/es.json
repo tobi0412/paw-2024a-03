@@ -569,6 +569,8 @@
       "subtitle": "Gestioná el stock y la disponibilidad de todas tus preparaciones.",
       "createNew": "Crear nuevo plato",
       "createSubtitle": "Completá los campos para sumar una nueva preparación a tu menú.",
+      "editNew": "Editar plato",
+      "editSubtitle": "Modificá los campos para actualizar este plato.",
       "backToList": "Volver al listado",
       "createSuccess": "Plato creado correctamente. Ya aparece en tu listado.",
       "updateSuccess": "Plato actualizado correctamente. Los cambios ya están guardados.",

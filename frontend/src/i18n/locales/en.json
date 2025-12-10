@@ -588,6 +588,8 @@
       "myDishes": "My dishes",
       "createNew": "Create new dish",
       "createSubtitle": "Fill in the fields to add a new dish to your menu.",
+      "editNew": "Edit dish",
+      "editSubtitle": "Update the fields to modify this dish.",
       "backToList": "Back to list",
       "createSuccess": "Dish created successfully. It now appears in your list.",
       "updateSuccess": "Dish updated successfully. Changes have been saved.",
