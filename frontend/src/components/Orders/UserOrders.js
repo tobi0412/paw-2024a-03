@@ -4,6 +4,7 @@ import { Star, Package, CheckCircle, Clock, Check, CreditCard, Banknote } from '
 import './UserOrders.css';
 import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';
+import { chefCache, dishCache, cachedFetch } from '../../utils/cacheUtils';
 import {
   resolveDishId,
   getOrderNumber,
@@ -201,13 +202,18 @@ const UserOrders = ({ user }) => {
 
     chefUris.forEach((uri) => {
       chefFetchTracker.current[uri] = true;
-      apiService
-        .request({ method: 'GET', url: toApiPath(uri) })
-        .then((res) => {
-          setChefDetails((prev) => ({ ...prev, [uri]: res.data }));
+
+      // Use cached fetch to avoid duplicate requests
+      cachedFetch(chefCache, uri, () =>
+        apiService.request({ method: 'GET', url: toApiPath(uri) })
+          .then((res) => res.data)
+      )
+        .then((chefData) => {
+          setChefDetails((prev) => ({ ...prev, [uri]: chefData }));
         })
         .catch((err) => {
           console.error('Error fetching chef info:', err);
+          delete chefFetchTracker.current[uri];
         });
     });
   }, [orders]);
@@ -232,8 +238,11 @@ const UserOrders = ({ user }) => {
       }
 
       dishFetchTracker.current[dishUri] = true;
-      apiService
-        .getDishById(dishRef)
+
+      // Use cached fetch to avoid duplicate requests
+      cachedFetch(dishCache, dishUri, () =>
+        apiService.getDishById(dishRef)
+      )
         .then((dish) => {
           if (dish && dish.name) {
             setDishNames((prev) => {

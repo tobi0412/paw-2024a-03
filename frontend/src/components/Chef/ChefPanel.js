@@ -8,6 +8,7 @@ import './ChefPanel.css';
 import CachedImage from '../Common/CachedImage';
 import Toast from '../UI/Toast';
 import { apiService } from '../../services/apiService';
+import { dishCache, cachedFetch } from '../../utils/cacheUtils';
 import { translateCategory } from '../../utils/categoryUtils';
 import {
   getChefIdFromUri,
@@ -567,8 +568,11 @@ const ChefPanel = ({ user, onBack }) => {
       }
 
       dishFetchTracker.current[dishUri] = true;
-      apiService
-        .getDishById(dishRef)
+
+      // Use cached fetch to avoid duplicate requests
+      cachedFetch(dishCache, dishUri, () =>
+        apiService.getDishById(dishRef)
+      )
         .then((dish) => {
           if (dish && dish.name) {
             setDishNames((prev) => {
@@ -848,10 +852,10 @@ const ChefPanel = ({ user, onBack }) => {
       e.preventDefault();
       const form = e.target.form;
       if (!form) return;
-      
+
       const inputs = Array.from(form.querySelectorAll('input, select, textarea'));
       const currentIndex = inputs.indexOf(e.target);
-      
+
       if (currentIndex < inputs.length - 1) {
         const nextInput = inputs[currentIndex + 1];
         nextInput.focus();
@@ -869,7 +873,7 @@ const ChefPanel = ({ user, onBack }) => {
         'Plato principal': '2',
         'Postre': '3'
       };
-      
+
       const stepValue = stepNameToValue[dishData.step] || '';
 
       const categoryUri = getResourceUri(dishData.category);

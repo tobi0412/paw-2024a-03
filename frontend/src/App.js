@@ -607,23 +607,25 @@ const App = () => {
   }, [currentPage, currentView, filters, chefFilters]);
 
   const handleFilterChange = (newFilters) => {
-    setFilters(newFilters);
+    // Don't update state here - let handleHashChange do it to avoid double requests
     setCurrentPage(1);
 
     // Update URL with query parameters
     const queryString = serializeDishFilters(newFilters);
     const newHash = queryString ? `#/dishes?${queryString}` : '#/dishes';
     window.location.hash = newHash;
+    // handleHashChange will parse the URL and update filters state
   };
 
   const handleChefFilterChange = (newFilters) => {
-    setChefFilters(newFilters);
+    // Don't update state here - let handleHashChange do it to avoid double requests
     setCurrentPage(1);
 
     // Update URL with query parameters
     const queryString = serializeChefFilters(newFilters);
     const newHash = queryString ? `#/chefs?${queryString}` : '#/chefs';
     window.location.hash = newHash;
+    // handleHashChange will parse the URL and update filters state
   };
 
 
