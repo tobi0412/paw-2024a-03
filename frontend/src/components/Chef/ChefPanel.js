@@ -342,6 +342,14 @@ const ChefPanel = ({ user, onBack }) => {
   const fileInputRef = useRef(null);
   const [editingDish, setEditingDish] = useState(null);
 
+  // Estados para el modal de edición (separados del formulario de crear)
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editForm, setEditForm] = useState(initialCreateForm);
+  const [editErrors, setEditErrors] = useState({});
+  const [editLoading, setEditLoading] = useState(false);
+  const [editImagePreview, setEditImagePreview] = useState(null);
+  const editFileInputRef = useRef(null);
+
   const [salesStatus, setSalesStatus] = useState(1);
   const [sales, setSales] = useState([]);
   const [salesLoading, setSalesLoading] = useState(false);
@@ -743,7 +751,7 @@ const ChefPanel = ({ user, onBack }) => {
     if (!createForm.description.trim()) errors.description = t('chefPanel.dishForm.errors.descriptionRequired');
     if (!createForm.category) errors.category = t('chefPanel.dishForm.errors.categoryRequired');
     if (!createForm.step) errors.step = t('chefPanel.dishForm.errors.stepRequired');
-    if (!editingDish && !createForm.image) {
+    if (!createForm.image) {
       errors.image = t('chefPanel.dishForm.errors.imageRequired');
     }
 
@@ -758,6 +766,82 @@ const ChefPanel = ({ user, onBack }) => {
 
     return errors;
   };
+
+  // Funciones para el modal de edición
+  const handleEditInputChange = (field, value) => {
+    setEditForm((prev) => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleEditPriceChange = (e) => {
+    const inputValue = e.target.value;
+    if (inputValue === '' || inputValue === null || inputValue === undefined) {
+      handleEditInputChange('price', '');
+      return;
+    }
+    const cleanedValue = inputValue.toString().replace(/[^0-9]/g, '');
+    if (cleanedValue !== '') {
+      const numValue = parseInt(cleanedValue, 10);
+      if (!isNaN(numValue) && numValue >= 0) {
+        handleEditInputChange('price', numValue.toString());
+      } else {
+        handleEditInputChange('price', '0');
+      }
+    } else {
+      handleEditInputChange('price', '');
+    }
+  };
+
+  const handleEditFileChange = (file) => {
+    handleEditInputChange('image', file || null);
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => setEditImagePreview(event.target.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const validateEditForm = () => {
+    const errors = {};
+    if (!editForm.name.trim()) errors.name = t('chefPanel.dishForm.errors.nameRequired');
+    if (!editForm.description.trim()) errors.description = t('chefPanel.dishForm.errors.descriptionRequired');
+    if (!editForm.category) errors.category = t('chefPanel.dishForm.errors.categoryRequired');
+    if (!editForm.step) errors.step = t('chefPanel.dishForm.errors.stepRequired');
+
+    const priceValue = parseInt(editForm.price, 10);
+    if (!editForm.price || isNaN(priceValue) || priceValue <= 0 || priceValue !== parseFloat(editForm.price)) {
+      errors.price = t('chefPanel.dishForm.errors.priceRequired');
+    }
+
+    if (editForm.stock === '' || Number(editForm.stock) < 0) {
+      errors.stock = t('chefPanel.dishForm.errors.stockInvalid');
+    }
+
+    return errors;
+  };
+
+  const closeEditModal = () => {
+    setShowEditModal(false);
+    setEditingDish(null);
+    setEditForm(initialCreateForm);
+    setEditImagePreview(null);
+    setEditErrors({});
+  };
+
+  // Bloquear scroll cuando el modal de edición está abierto
+  useEffect(() => {
+    if (showEditModal) {
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('modal-open');
+      document.documentElement.classList.add('modal-open');
+    } else if (!viewingReceipt) {
+      document.body.style.overflow = '';
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('modal-open');
+    }
+  }, [showEditModal, viewingReceipt]);
 
   const handleFormKeyDown = (e) => {
     if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
@@ -790,7 +874,7 @@ const ChefPanel = ({ user, onBack }) => {
 
       const categoryUri = getResourceUri(dishData.category);
 
-      setCreateForm({
+      setEditForm({
         name: dishData.name || '',
         description: dishData.description || '',
         category: categoryUri || '',
@@ -805,31 +889,101 @@ const ChefPanel = ({ user, onBack }) => {
         const imageUri = getResourceUri(dishData.image);
         if (imageUri) {
           if (imageUri.startsWith('http://') || imageUri.startsWith('https://')) {
-            setImagePreview(imageUri);
+            setEditImagePreview(imageUri);
           } else {
             const apiPath = toApiPath(imageUri);
             if (apiPath) {
               const baseUrl = process.env.NODE_ENV === 'production'
                 ? '/paw-2024a-03/api'
                 : 'http://localhost:8081/api';
-              setImagePreview(baseUrl + apiPath);
+              setEditImagePreview(baseUrl + apiPath);
             }
           }
         }
       } else {
-        setImagePreview(null);
+        setEditImagePreview(null);
       }
 
       setEditingDish(dish);
-      setCreateErrors({});
-      setCreateFeedback(null);
-      setActiveTab('create');
+      setEditErrors({});
+      setShowEditModal(true);
     } catch (error) {
       console.error('Error loading dish for editing:', error);
       setCreateFeedback({
         type: 'error',
         message: t('messages.dishLoadingError')
       });
+    }
+  };
+
+  const handleEditSubmit = async (event) => {
+    event.preventDefault();
+    setCreateFeedback(null);
+    const errors = validateEditForm();
+    setEditErrors(errors);
+    if (Object.keys(errors).length) return;
+
+    let categoryId = editForm.category;
+    if (categoryId) {
+      if (typeof categoryId === 'string' && categoryId.includes('/categories/')) {
+        const extractedId = extractIdFromUri(categoryId, 'categories');
+        if (extractedId) {
+          categoryId = extractedId;
+        }
+      }
+      if (typeof categoryId !== 'number') {
+        const parsed = parseInt(categoryId, 10);
+        if (!isNaN(parsed)) {
+          categoryId = parsed;
+        }
+      }
+    }
+
+    const stepNumber = parseInt(editForm.step, 10);
+    if (isNaN(stepNumber)) {
+      throw new Error(t('messages.invalidStep'));
+    }
+
+    const priceValue = parseInt(editForm.price, 10);
+    if (isNaN(priceValue) || priceValue < 0) {
+      throw new Error(t('chefPanel.dishForm.errors.priceRequired'));
+    }
+
+    const formData = new FormData();
+    formData.append('name', editForm.name.trim());
+    formData.append('description', editForm.description.trim());
+    formData.append('category', categoryId);
+    formData.append('step', stepNumber);
+    formData.append('stock', editForm.stock || 0);
+    formData.append('price', priceValue);
+    formData.append('available', editForm.available !== undefined ? editForm.available : true);
+
+    if (editForm.image) {
+      formData.append('image', editForm.image);
+    }
+
+    setEditLoading(true);
+    try {
+      await apiService.updateDish(editingDish, formData);
+      setCreateFeedback({
+        type: 'success',
+        translationKey: 'chefPanel.dishes.updateSuccess'
+      });
+      closeEditModal();
+      fetchDishes();
+    } catch (error) {
+      console.error(error);
+      const errorMessage = error?.response?.data?.error;
+      if (errorMessage) {
+        setCreateFeedback({ type: 'error', message: errorMessage });
+      } else {
+        setCreateFeedback({
+          type: 'error',
+          translationKey: 'chefPanel.dishForm.errors.updateFailed'
+        });
+      }
+    } finally {
+      setEditLoading(false);
     }
   };
 
@@ -882,23 +1036,14 @@ const ChefPanel = ({ user, onBack }) => {
 
     setCreateLoading(true);
     try {
-      if (editingDish) {
-        await apiService.updateDish(editingDish, formData);
-        setCreateFeedback({
-          type: 'success',
-          translationKey: 'chefPanel.dishes.updateSuccess'
-        });
-      } else {
-        await apiService.createDish(formData);
-        setCreateFeedback({
-          type: 'success',
-          translationKey: 'chefPanel.dishes.createSuccess'
-        });
-      }
+      await apiService.createDish(formData);
+      setCreateFeedback({
+        type: 'success',
+        translationKey: 'chefPanel.dishes.createSuccess'
+      });
       setCreateForm(initialCreateForm);
       setImagePreview(null);
       setCreateErrors({});
-      setEditingDish(null);
       setActiveTab('dishes');
       fetchDishes();
     } catch (error) {
@@ -909,9 +1054,7 @@ const ChefPanel = ({ user, onBack }) => {
       } else {
         setCreateFeedback({
           type: 'error',
-          translationKey: editingDish
-            ? 'chefPanel.dishForm.errors.updateFailed'
-            : 'chefPanel.dishForm.errors.createFailed'
+          translationKey: 'chefPanel.dishForm.errors.createFailed'
         });
       }
     } finally {
@@ -1407,7 +1550,7 @@ const ChefPanel = ({ user, onBack }) => {
 
         <div className="form-row image-row">
           <div className="form-field">
-            <label>{t('chefPanel.dishForm.image')} {!editingDish && <span className="required">*</span>}</label>
+            <label>{t('chefPanel.dishForm.image')} <span className="required">*</span></label>
             <input
               type="file"
               accept="image/*"
@@ -1447,11 +1590,7 @@ const ChefPanel = ({ user, onBack }) => {
             className="panel-button"
             disabled={createLoading}
           >
-            {createLoading
-              ? t('chefPanel.dishes.saving')
-              : editingDish
-                ? t('chefPanel.dishes.updateDish')
-                : t('chefPanel.dishes.publish')}
+            {createLoading ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.publish')}
           </button>
         </div>
       </form>
@@ -1849,6 +1988,194 @@ const ChefPanel = ({ user, onBack }) => {
             </div>
             <div className="receipt-modal-body">
               <CachedImage src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showEditModal && (
+        <div className="edit-dish-modal-overlay">
+          <div className="edit-dish-modal-content">
+            <div className="edit-dish-modal-header">
+              <div>
+                <h2>{t('chefPanel.dishes.editNew')}</h2>
+                <p>{t('chefPanel.dishes.editSubtitle')}</p>
+              </div>
+              <button
+                className="edit-dish-modal-close"
+                onClick={closeEditModal}
+                aria-label={t('common.close')}
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className="edit-dish-modal-body">
+              <form className="create-dish-form" onSubmit={handleEditSubmit} onKeyDown={handleFormKeyDown}>
+                <div className="form-row multi compact">
+                  <div className="form-field name-field">
+                    <label>{t('chefPanel.dishForm.name')}</label>
+                    <input
+                      type="text"
+                      value={editForm.name}
+                      onChange={(e) => handleEditInputChange('name', e.target.value)}
+                    />
+                    {editErrors.name && <span className="field-error">{editErrors.name}</span>}
+                  </div>
+                  <div className="form-field price-field">
+                    <label>{t('chefPanel.dishForm.price')}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={editForm.price}
+                      onChange={handleEditPriceChange}
+                      onKeyDown={(e) => {
+                        if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '.' || e.key === ',' || e.key === '+') {
+                          e.preventDefault();
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const value = parseInt(e.target.value, 10);
+                        if (isNaN(value) || value < 0 || e.target.value === '') {
+                          handleEditInputChange('price', '0');
+                        } else {
+                          handleEditInputChange('price', value.toString());
+                        }
+                      }}
+                    />
+                    {editErrors.price && <span className="field-error">{editErrors.price}</span>}
+                  </div>
+                </div>
+
+                <div className="form-row multi">
+                  <div className="form-field">
+                    <label>{t('chefPanel.dishForm.stock')}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={editForm.stock}
+                      onChange={(e) => handleEditInputChange('stock', e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '.') {
+                          e.preventDefault();
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const value = parseInt(e.target.value);
+                        if (isNaN(value) || value < 0) {
+                          handleEditInputChange('stock', '0');
+                        }
+                      }}
+                    />
+                    {editErrors.stock && <span className="field-error">{editErrors.stock}</span>}
+                  </div>
+                  <div className="form-field">
+                    <label>{t('chefPanel.dishForm.category')}</label>
+                    <select
+                      value={editForm.category}
+                      onChange={(e) => handleEditInputChange('category', e.target.value)}
+                    >
+                      <option value="">{t('chefPanel.dishForm.selectCategory')}</option>
+                      {categories.map((category, idx) => {
+                        const categoryUri = getResourceUri(category);
+                        const value = categoryUri || idx;
+                        return (
+                          <option key={categoryUri || idx} value={value}>
+                            {translateCategory(category.name, t)}
+                          </option>
+                        );
+                      })}
+                    </select>
+                    {editErrors.category && (
+                      <span className="field-error">{editErrors.category}</span>
+                    )}
+                  </div>
+                  <div className="form-field">
+                    <label>{t('chefPanel.dishForm.step')}</label>
+                    <select
+                      value={editForm.step}
+                      onChange={(e) => handleEditInputChange('step', e.target.value)}
+                    >
+                      <option value="">{t('chefPanel.dishForm.selectOption')}</option>
+                      {stepOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    {editErrors.step && (
+                      <span className="field-error">{editErrors.step}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="form-row single">
+                  <div className="form-field full-width">
+                    <label>{t('chefPanel.dishForm.description')}</label>
+                    <textarea
+                      value={editForm.description}
+                      onChange={(e) => handleEditInputChange('description', e.target.value)}
+                      rows={2}
+                    />
+                    {editErrors.description && (
+                      <span className="field-error">{editErrors.description}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="form-row image-row">
+                  <div className="form-field">
+                    <label>{t('chefPanel.dishForm.image')}</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={editFileInputRef}
+                      className="file-input-hidden"
+                      onChange={(e) => handleEditFileChange(e.target.files?.[0] || null)}
+                    />
+                    <span className="field-hint">
+                      {t('chefPanel.dishForm.imageHint')}
+                    </span>
+                    {editErrors.image && (
+                      <span className="field-error">{editErrors.image}</span>
+                    )}
+                  </div>
+                  <div className={`image-preview ${editImagePreview ? '' : 'empty'}`}>
+                    <div className="image-preview-header">
+                      <span>{t('chefPanel.dishForm.preview')}</span>
+                    </div>
+                    {editImagePreview ? (
+                      <CachedImage src={editImagePreview} alt={t('messages.dishImagePreview')} />
+                    ) : (
+                      <div className="image-placeholder">{t('chefPanel.dishForm.noImage')}</div>
+                    )}
+                    <button
+                      type="button"
+                      className="panel-button secondary image-upload-trigger"
+                      onClick={() => editFileInputRef.current?.click()}
+                    >
+                      {editImagePreview ? t('chefPanel.dishForm.changeImage') : t('chefPanel.dishForm.selectImage')}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-actions">
+                  <button
+                    type="button"
+                    className="panel-button ghost"
+                    onClick={closeEditModal}
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    className="panel-button"
+                    disabled={editLoading}
+                  >
+                    {editLoading ? t('chefPanel.dishes.saving') : t('chefPanel.dishes.updateDish')}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

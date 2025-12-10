@@ -22,6 +22,10 @@ const apiClient = axios.create({
   }
 });
 
+// In-memory cache for chef data to prevent duplicate requests
+const chefCache = new Map();
+const CHEF_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
 apiClient.interceptors.request.use(
   (config) => {
     const token = authService.getAccessToken();
@@ -254,7 +258,22 @@ export const apiService = {
     if (!resolvedChefId) {
       throw new Error('Chef identifier is required');
     }
+
+    // Check cache first
+    const cacheKey = `chef-${resolvedChefId}`;
+    const cached = chefCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CHEF_CACHE_TTL) {
+      return cached.data;
+    }
+
     const response = await apiClient.get(`/chefs/${resolvedChefId}`);
+
+    // Store in cache
+    chefCache.set(cacheKey, {
+      data: response.data,
+      timestamp: Date.now()
+    });
+
     return response.data;
   },
 
