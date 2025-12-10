@@ -101,17 +101,35 @@ const formatCurrency = (value) => {
   }
 };
 
-const formatDateTime = (dateValue) => {
+const formatDateTime = (dateValue, locale = 'es-AR') => {
   if (!dateValue) return '—';
 
   try {
     let date;
 
-    // Si es un array (formato LocalDateTime: [año, mes, día, hora, minuto, segundo, nanosegundos])
+    // Si es un array (LocalDateTime: [año, mes, día, hora, minuto, segundo, nanos])
     if (Array.isArray(dateValue)) {
-      const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
-      // Los meses en LocalDateTime son 1-12, pero Date usa 0-11
-      date = new Date(year, month - 1, day, hour, minute, second);
+      const [year, month, day, hour = 0, minute = 0, second = 0, nano = 0] = dateValue;
+      date = new Date(year, (month ?? 1) - 1, day ?? 1, hour, minute, second, Math.floor(nano / 1_000_000));
+    }
+    // String con comas: "2025,11,26,15,39,14,941740000"
+    else if (typeof dateValue === 'string' && dateValue.includes(',')) {
+      const parts = dateValue.split(',').map((p) => parseInt(p.trim(), 10));
+      if (parts.length >= 3 && !parts.some(isNaN)) {
+        const [year, month, day, hour = 0, minute = 0, second = 0, nano = 0] = parts;
+        date = new Date(year, (month ?? 1) - 1, day ?? 1, hour, minute, second, Math.floor(nano / 1_000_000));
+      }
+    }
+    // Objeto con campos de fecha (posible serialización)
+    else if (dateValue && typeof dateValue === 'object' && ('year' in dateValue)) {
+      const year = dateValue.year;
+      const month = dateValue.monthValue ?? dateValue.month ?? 1;
+      const day = dateValue.dayOfMonth ?? dateValue.day ?? 1;
+      const hour = dateValue.hour ?? 0;
+      const minute = dateValue.minute ?? 0;
+      const second = dateValue.second ?? 0;
+      const nano = dateValue.nano ?? 0;
+      date = new Date(year, month - 1, day, hour, minute, second, Math.floor(nano / 1_000_000));
     }
     // Si es un string ISO (2025-11-21T16:05:12 o 2025-11-21T16:05:12.084)
     else if (typeof dateValue === 'string') {
@@ -151,7 +169,7 @@ const formatDateTime = (dateValue) => {
       return String(dateValue);
     }
 
-    return new Intl.DateTimeFormat('es-AR', {
+    return new Intl.DateTimeFormat(locale, {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -219,7 +237,11 @@ const getOrderStatus = (status) => {
 };
 
 const ChefPanel = ({ user, onBack }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = useMemo(() => {
+    const lang = i18n.resolvedLanguage || i18n.language || 'es';
+    return lang.startsWith('en') ? 'en-US' : 'es-AR';
+  }, [i18n.resolvedLanguage, i18n.language]);
 
   const getPaymentMethodLabel = (paymentMethod) => {
     if (!paymentMethod) return null;
@@ -1526,7 +1548,7 @@ const ChefPanel = ({ user, onBack }) => {
                           : <li>{t('messages.noDetailsAvailable')}</li>}
                       </ul>
                     </td>
-                    <td>{formatDateTime(sale.date)}</td>
+                    <td>{formatDateTime(sale.date, locale)}</td>
                     <td>
                       <span
                         className={`status-badge ${statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'
@@ -1575,14 +1597,14 @@ const ChefPanel = ({ user, onBack }) => {
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'PENDING_PAYMENT')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'PENDING_PAYMENT' ? 'Procesando...' : t('chefPanel.sales.actions.accept')}
+                                    {loadingAction === 'PENDING_PAYMENT' ? t('orders.processing') : t('chefPanel.sales.actions.accept')}
                                   </button>
                                   <button
                                     className="panel-button secondary"
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'REJECTED')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'REJECTED' ? 'Procesando...' : t('chefPanel.sales.actions.reject')}
+                                    {loadingAction === 'REJECTED' ? t('orders.processing') : t('chefPanel.sales.actions.reject')}
                                   </button>
                                 </>
                               )}
@@ -1608,14 +1630,14 @@ const ChefPanel = ({ user, onBack }) => {
                                         onClick={() => handleUpdateOrderStatus(actionKey, 'PAYMENT_MADE')}
                                         disabled={isAnyLoading}
                                       >
-                                        {loadingAction === 'PAYMENT_MADE' ? 'Procesando...' : t('chefPanel.sales.actions.acceptPayment')}
+                                        {loadingAction === 'PAYMENT_MADE' ? t('orders.processing') : t('chefPanel.sales.actions.acceptPayment')}
                                       </button>
                                       <button
                                         className="panel-button secondary"
                                         onClick={() => handleRejectPayment(actionKey)}
                                         disabled={isAnyLoading}
                                       >
-                                        {loadingAction === 'REJECT_PAYMENT' ? 'Procesando...' : t('chefPanel.sales.actions.rejectPayment')}
+                                        {loadingAction === 'REJECT_PAYMENT' ? t('orders.processing') : t('chefPanel.sales.actions.rejectPayment')}
                                       </button>
                                     </>
                                   ) : (
@@ -1632,7 +1654,7 @@ const ChefPanel = ({ user, onBack }) => {
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'READY_FOR_PICKUP')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'READY_FOR_PICKUP' ? 'Procesando...' : t('chefPanel.sales.actions.markReady')}
+                                    {loadingAction === 'READY_FOR_PICKUP' ? t('orders.processing') : t('chefPanel.sales.actions.markReady')}
                                   </button>
                                 </>
                               )}
@@ -1643,7 +1665,7 @@ const ChefPanel = ({ user, onBack }) => {
                                     onClick={() => handleUpdateOrderStatus(actionKey, 'DELIVERED')}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'DELIVERED' ? 'Procesando...' : t('chefPanel.sales.actions.delivered')}
+                                    {loadingAction === 'DELIVERED' ? t('orders.processing') : t('chefPanel.sales.actions.delivered')}
                                   </button>
                                 </>
                               )}
@@ -1737,7 +1759,7 @@ const ChefPanel = ({ user, onBack }) => {
                           : <li>{t('messages.noDetailsAvailable')}</li>}
                       </ul>
                     </td>
-                    <td>{formatDateTime(sale.date)}</td>
+                    <td>{formatDateTime(sale.date, locale)}</td>
                     <td>
                       <span
                         className={`status-badge ${statusBadgeClass[getOrderStatus(sale.status)] || 'neutral'

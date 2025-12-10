@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star, Package, CheckCircle, Clock, Check, CreditCard, Banknote } from 'lucide-react';
 import './UserOrders.css';
@@ -26,15 +26,32 @@ const formatCurrency = (value) => {
   }
 };
 
-const formatDateTime = (dateValue) => {
+const formatDateTime = (dateValue, locale = 'es-AR') => {
   if (!dateValue) return '—';
 
   try {
     let date;
 
     if (Array.isArray(dateValue)) {
-      const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
-      date = new Date(year, month - 1, day, hour, minute, second);
+      const [year, month, day, hour = 0, minute = 0, second = 0, nano = 0] = dateValue;
+      date = new Date(year, (month ?? 1) - 1, day ?? 1, hour, minute, second, Math.floor(nano / 1_000_000));
+    }
+    else if (typeof dateValue === 'string' && dateValue.includes(',')) {
+      const parts = dateValue.split(',').map((p) => parseInt(p.trim(), 10));
+      if (parts.length >= 3 && !parts.some(isNaN)) {
+        const [year, month, day, hour = 0, minute = 0, second = 0, nano = 0] = parts;
+        date = new Date(year, (month ?? 1) - 1, day ?? 1, hour, minute, second, Math.floor(nano / 1_000_000));
+      }
+    }
+    else if (dateValue && typeof dateValue === 'object' && ('year' in dateValue)) {
+      const year = dateValue.year;
+      const month = dateValue.monthValue ?? dateValue.month ?? 1;
+      const day = dateValue.dayOfMonth ?? dateValue.day ?? 1;
+      const hour = dateValue.hour ?? 0;
+      const minute = dateValue.minute ?? 0;
+      const second = dateValue.second ?? 0;
+      const nano = dateValue.nano ?? 0;
+      date = new Date(year, month - 1, day, hour, minute, second, Math.floor(nano / 1_000_000));
     }
     else if (typeof dateValue === 'string') {
       let isoString = dateValue;
@@ -72,7 +89,7 @@ const formatDateTime = (dateValue) => {
       return String(dateValue);
     }
 
-    return new Intl.DateTimeFormat('es-AR', {
+    return new Intl.DateTimeFormat(locale, {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -96,7 +113,11 @@ const statusBadgeClass = {
 };
 
 const UserOrders = ({ user }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = useMemo(() => {
+    const lang = i18n.resolvedLanguage || i18n.language || 'es';
+    return lang.startsWith('en') ? 'en-US' : 'es-AR';
+  }, [i18n.resolvedLanguage, i18n.language]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -596,7 +617,7 @@ const UserOrders = ({ user }) => {
                     <div className="user-order-header">
                       <div className="user-order-id">
                         <strong>{t('orders.orderId')} #{orderNumber}</strong>
-                        <span className="user-order-date">{formatDateTime(order.date)}</span>
+                        <span className="user-order-date">{formatDateTime(order.date, locale)}</span>
                       </div>
                       <span
                         className={`user-order-status ${statusBadgeClass[order.status] || 'neutral'}`}

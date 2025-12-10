@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Package } from 'lucide-react';
 import './OrdersNotification.css';
@@ -23,7 +23,7 @@ const formatCurrency = (value) => {
   }
 };
 
-const formatDate = (dateValue) => {
+const formatDate = (dateValue, locale = 'es-AR') => {
   if (!dateValue) return '—';
 
   try {
@@ -66,10 +66,12 @@ const formatDate = (dateValue) => {
       return String(dateValue);
     }
 
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${month}-${day}-${year}`;
+    return new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      timeZone: 'America/Argentina/Buenos_Aires'
+    }).format(date);
   } catch (error) {
     console.error('Error parsing date:', dateValue, error);
     return String(dateValue);
@@ -77,7 +79,11 @@ const formatDate = (dateValue) => {
 };
 
 const OrdersNotification = ({ user }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = useMemo(() => {
+    const lang = i18n.resolvedLanguage || i18n.language || 'es';
+    return lang.startsWith('en') ? 'en-US' : 'es-AR';
+  }, [i18n.language, i18n.resolvedLanguage]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [chefDetails, setChefDetails] = useState({});
@@ -191,7 +197,7 @@ const OrdersNotification = ({ user }) => {
                 <div className="tooltip-order-header">
                   <span className="tooltip-chef-name">{chefName}</span>
                   <span className="tooltip-order-date">
-                    #{orderNumber} · {formatDate(order.date)}
+                    #{orderNumber} · {formatDate(order.date, locale)}
                   </span>
                 </div>
                 <div className="tooltip-order-info">

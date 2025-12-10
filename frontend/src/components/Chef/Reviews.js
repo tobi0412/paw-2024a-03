@@ -1,11 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { resolveChefId } from '../../utils/resourceHelpers';
 
 const Reviews = ({ chefRef, chefName, onClose }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = useMemo(() => {
+    const lang = i18n.resolvedLanguage || i18n.language || 'es';
+    return lang.startsWith('en') ? 'en-US' : 'es-AR';
+  }, [i18n.resolvedLanguage, i18n.language]);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -113,7 +117,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
         return t('messages.invalidDate');
       }
 
-      return date.toLocaleDateString('es-AR', {
+      return date.toLocaleDateString(locale, {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
