@@ -45,6 +45,32 @@ public final class CacheUtils {
         }
     }
 
+    /**
+     * Genera un ETag hash directamente desde un array de bytes.
+     * Útil para generar ETags consistentes basados en el contenido binario.
+     * 
+     * @param bytes Array de bytes del contenido
+     * @param prefix Prefijo para el ETag (ej: "|images|")
+     * @return String con el hash MD5 en formato hexadecimal
+     */
+    public static String generateEtagFromBytes(byte[] bytes, String prefix) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            if (prefix != null && !prefix.isEmpty()) {
+                md.update(prefix.getBytes(StandardCharsets.UTF_8));
+            }
+            md.update(bytes);
+            byte[] digest = md.digest();
+            StringBuilder hex = new StringBuilder();
+            for (byte b : digest) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating ETag from bytes", e);
+        }
+    }
+
     public static <T> String serializeListUsingHashCode(List<T> list, Comparator<T> comparator) {
         list.sort(comparator);
         StringBuilder builder = new StringBuilder();
@@ -70,6 +96,21 @@ public final class CacheUtils {
         }
         
         return generateEtagHash(etagPrefix + serialized.toString());
+    }
+
+    /**
+     * Crea un string de Cache-Control header para cache no condicional.
+     * Útil para recursos estáticos con cache busting o recursos con IDs únicos.
+     * 
+     * @param maxAge Tiempo de cache en segundos
+     * @param isPrivate Si es true, agrega "private", si es false agrega "public"
+     * @return String con el valor del header Cache-Control
+     */
+    public static String createCacheControlHeader(int maxAge, boolean isPrivate) {
+        StringBuilder header = new StringBuilder();
+        header.append(isPrivate ? "private" : "public");
+        header.append(", max-age=").append(maxAge);
+        return header.toString();
     }
 
 

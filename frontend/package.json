@@ -33,7 +33,7 @@
     "baseline-browser-mapping": "^2.8.30",
     "css-loader": "^6.8.1",
     "html-webpack-plugin": "^5.5.3",
-    "jsdom": "^27.3.0",
+    "jsdom": "^24.0.0",
     "style-loader": "^3.3.3",
     "vitest": "^4.0.15",
     "webpack": "^5.88.0",

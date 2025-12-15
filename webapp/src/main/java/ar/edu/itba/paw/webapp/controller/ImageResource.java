@@ -2,8 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.interfaces.ImageService;
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ImageDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.apache.commons.io.IOUtils;
@@ -45,25 +43,31 @@ public class ImageResource {
     public Response getImageById(@PathParam("imageId") int imageId, @Context final Request request) throws IOException {
         LOGGER.info("getImageById called with imageId: {}", imageId);
 
-        Image img = new Image(imageService.getImage(imageId));
-        EntityTag etag = new EntityTag(CacheUtils.buildEtagForObject(img, "|images"));
+        byte[] imageBytes = imageService.getImage(imageId);
 
-        // Cache condicional: si el cliente tiene el mismo ETag, devolver 304 Not
-        // Modified
+        // Cache condicional: generar ETag basado en el contenido de la imagen (bytes)
+        // Usamos el hash de los bytes para garantizar que el mismo contenido siempre produzca el mismo ETag
+        // Incluimos el imageId en el prefijo para que diferentes imágenes tengan ETags diferentes
+        String etagValue = CacheUtils.generateEtagFromBytes(imageBytes, "|images|" + imageId + "|");
+        EntityTag etag = new EntityTag(etagValue);
+
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
         Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
         if (rb != null) {
             LOGGER.debug("Image {} not modified, returning 304", imageId);
             return rb.tag(etag)
                     .type("image/jpeg") // Set Content-Type to satisfy Accept: image/* header
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                     .build();
         }
 
-        // Cache incondicional: las imágenes son inmutables, cache agresivo
-        LOGGER.debug("Returning image {} with cache headers", imageId);
-        return Response.ok(img.getBytes())
+        // Cache no condicional + condicional: las imágenes tienen IDs únicos y ETags
+        // El cache no condicional permite cache agresivo, el ETag permite validación cuando sea necesario
+        LOGGER.debug("Returning image {} with cache headers (conditional + unconditional)", imageId);
+        return Response.ok(imageBytes)
                 .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                .type("image/jpeg")
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                 .build();
     }
 

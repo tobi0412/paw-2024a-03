@@ -28,7 +28,7 @@ import java.util.Properties;
 //@EnableCaching
 @Configuration
 @EnableTransactionManagement
-@ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence" })
+@ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.webapp.config", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence" })
 @PropertySource("classpath:application.properties")
 public class WebConfig {
 
@@ -86,14 +86,14 @@ public class WebConfig {
         ds.setDriverClass(org.postgresql.Driver.class);
         
         // PRODUCCIÓN - Base de datos de la cátedra
-        ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-03");
-        ds.setUsername("paw-2024a-03");
-        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
+//        ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-03");
+//        ds.setUsername("paw-2024a-03");
+//        ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
         
 //         DESARROLLO LOCAL (comentado para deployment)
-//         ds.setUrl("jdbc:postgresql://localhost/paw");
-//         ds.setUsername("root");
-//         ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
+         ds.setUrl("jdbc:postgresql://localhost/paw");
+         ds.setUsername("root");
+         ds.setPassword(System.getenv("PAW_DB_PASSWORD"));
         
         return ds;
     }

@@ -55,6 +55,23 @@
   </filter-mapping>
 
   <!-- 
+    Static Resource Cache Filter - Configura cache no condicional para recursos estáticos
+    con cache busting (archivos con hash en el nombre).
+  -->
+  <filter>
+    <filter-name>staticResourceCacheFilter</filter-name>
+    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+    <init-param>
+      <param-name>targetBeanName</param-name>
+      <param-value>staticResourceCacheFilter</param-value>
+    </init-param>
+  </filter>
+  <filter-mapping>
+    <filter-name>staticResourceCacheFilter</filter-name>
+    <url-pattern>/app/*</url-pattern>
+  </filter-mapping>
+
+  <!-- 
     Jersey Servlet Container - RESTful API framework.
     jersey-spring5 integration automatically initializes Spring ApplicationContext
     and enables dependency injection in Jersey resources.

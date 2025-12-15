@@ -1,11 +1,21 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export default defineConfig({
     test: {
         globals: true,
         environment: 'jsdom',
         setupFiles: './src/tests/setup.js',
+        pool: 'forks',
+        poolOptions: {
+            forks: {
+                singleFork: true
+            }
+        },
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],
@@ -16,6 +26,7 @@ export default defineConfig({
                 '**/*.spec.js',
                 'webpack.config.js',
                 'vitest.config.js',
+                'vitest.config.mjs',
                 'dist/',
                 'public/'
             ],
@@ -34,3 +45,4 @@ export default defineConfig({
         }
     }
 });
+
