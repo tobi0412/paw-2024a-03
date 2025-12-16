@@ -1,31 +1,21 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.EmailService;
-import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.OrderDetailsService;
-import ar.edu.itba.paw.interfaces.PasswordResetTokenService;
+import ar.edu.itba.paw.interfaces.PasswordResetService;
+import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.PasswordResetToken;
+import ar.edu.itba.paw.interfaces.ValidationService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.SecurityUtils;
-import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
-import java.util.List;
-import java.util.Locale;
-import java.util.stream.Collectors;
 
 @Component
 @Path("/api/users")
@@ -97,24 +87,20 @@ public class UserResource {
 
 
     private final UserService userService;
-    private final OrderService orderService;
-    private final OrderDetailsService orderDetailsService;
-    private final ChefService chefService;
-    private final PasswordResetTokenService passwordResetTokenService;
-    private final EmailService emailService;
+    private final SecurityService securityService;
+    private final PasswordResetService passwordResetService;
+    private final ValidationService validationService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
-    public UserResource(UserService userService, OrderService orderService, OrderDetailsService orderDetailsService,
-            ChefService chefService, PasswordResetTokenService passwordResetTokenService, EmailService emailService) {
+    public UserResource(UserService userService, SecurityService securityService, 
+            PasswordResetService passwordResetService, ValidationService validationService) {
         this.userService = userService;
-        this.orderService = orderService;
-        this.orderDetailsService = orderDetailsService;
-        this.chefService = chefService;
-        this.passwordResetTokenService = passwordResetTokenService;
-        this.emailService = emailService;
+        this.securityService = securityService;
+        this.passwordResetService = passwordResetService;
+        this.validationService = validationService;
     }
 
     // @GET
@@ -163,21 +149,8 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response edit(@PathParam("userId") int userId, EditUserRequest req) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"User not authenticated\"}")
-                    .build();
-        }
-
-        User u = userService.findByMail(auth.getName()).orElse(null);
-        if (u == null) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"User not found\"}")
-                    .build();
-        }
-
-        if (u.getId() != userId) {
+        // Check authorization
+        if (!securityService.canEditUser(userId)) {
             return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"User not authorized to edit this profile\"}")
                     .build();
@@ -191,7 +164,7 @@ public class UserResource {
         }
 
         try {
-            User edited = userService.editUser(u.getId(), req.firstName, req.lastName, req.phone);
+            User edited = userService.editUser(userId, req.firstName, req.lastName, req.phone);
             if (edited == null) {
                 return Response.status(Response.Status.NOT_FOUND)
                         .entity("{\"error\": \"User not found\"}")
@@ -217,15 +190,18 @@ public class UserResource {
             @FormDataParam("repeatPassword") String repeatPassword,
             @FormDataParam("phone") String phone) {
 
-        if (!userService.mailAvailable(email)) {
+        // Validate email availability
+        if (!validationService.validateEmailAvailability(email)) {
             return Response.status(Response.Status.CONFLICT)
                     .entity("{\"error\": \"Email is already taken\"}")
                     .build();
         }
 
-        if (!password.equals(repeatPassword)) {
+        // Validate password match
+        ValidationService.ValidationResult passwordValidation = validationService.validatePasswordMatch(password, repeatPassword);
+        if (!passwordValidation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Password and repeat password do not match\"}")
+                    .entity("{\"error\": \"" + passwordValidation.getErrorMessage() + "\"}")
                     .build();
         }
 
@@ -269,42 +245,22 @@ public class UserResource {
                     .build();
         }
 
-        if (!req.password.equals(req.repeatPassword)) {
+        // Validate password match
+        ValidationService.ValidationResult passwordValidation = validationService.validatePasswordMatch(req.password, req.repeatPassword);
+        if (!passwordValidation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Passwords do not match\"}")
+                    .entity("{\"error\": \"" + passwordValidation.getErrorMessage() + "\"}")
                     .build();
         }
 
-        // Validar token
-        if (!passwordResetTokenService.isValidToken(req.token)) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Invalid or expired token\"}")
-                    .build();
-        }
-
-        // Obtener el token y verificar que pertenece al usuario
-        java.util.Optional<PasswordResetToken> tokenOpt = passwordResetTokenService.findByToken(req.token);
-        if (tokenOpt.isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Invalid token\"}")
-                    .build();
-        }
-
-        PasswordResetToken token = tokenOpt.get();
-        if (token.getUser().getId() != userId) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Token does not belong to this user\"}")
-                    .build();
-        }
-
-        // Cambiar la contraseña
         try {
-            User user = token.getUser();
-            userService.changePassword(user.getEmail(), req.password);
-            passwordResetTokenService.deleteToken(req.token);
-            
+            passwordResetService.resetPassword(userId, req.token, req.password);
             return Response.ok()
                     .entity("{\"message\": \"Password reset successfully\"}")
+                    .build();
+        } catch (IllegalArgumentException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"" + e.getMessage() + "\"}")
                     .build();
         } catch (Exception e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
@@ -325,11 +281,7 @@ public class UserResource {
                     .build();
         }
 
-        java.util.Optional<User> user = userService.findByMail(req.email);
-        if (user.isPresent()) {
-            PasswordResetToken token = passwordResetTokenService.createToken(user.get());
-            emailService.sendPasswordResetEmail(user.get().getEmail(), token.getToken(), Locale.getDefault());
-        }
+        passwordResetService.requestPasswordReset(req.email, LocaleContextHolder.getLocale());
 
         // Always return OK to prevent email enumeration
         return Response.ok()
@@ -348,21 +300,15 @@ public class UserResource {
                     .build();
         }
 
-        if (!passwordResetTokenService.isValidToken(token)) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Invalid or expired token\", \"valid\": false}")
-                    .build();
-        }
-
-        java.util.Optional<PasswordResetToken> passwordResetToken = passwordResetTokenService.findByToken(token);
-        if (passwordResetToken.isPresent()) {
-            int userId = passwordResetToken.get().getUser().getId();
-            TokenValidationResponse response = new TokenValidationResponse(userId, true);
+        java.util.Optional<PasswordResetService.TokenValidationResult> resultOpt = passwordResetService.validateToken(token);
+        if (resultOpt.isPresent()) {
+            PasswordResetService.TokenValidationResult result = resultOpt.get();
+            TokenValidationResponse response = new TokenValidationResponse(result.getUserId(), result.isValid());
             return Response.ok(response).build();
         }
 
         return Response.status(Response.Status.BAD_REQUEST)
-                .entity("{\"error\": \"Invalid token\", \"valid\": false}")
+                .entity("{\"error\": \"Invalid or expired token\", \"valid\": false}")
                 .build();
     }
 

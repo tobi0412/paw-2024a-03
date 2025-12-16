@@ -135,6 +135,40 @@ public class OrderDaoJPA implements OrderDao {
         return query.getResultList();
     }
 
+    @Override
+    public List<Order> getOrdersFromUserByStatus(User user, OrderStatus status, int page, int size) {
+        // First get IDs with pagination
+        Query query = em.createNativeQuery(
+                "SELECT id_order FROM orders WHERE fk_user = ?1 AND fk_code_payment = ?2 ORDER BY date DESC");
+        query.setParameter(1, user.getId());
+        query.setParameter(2, status.getCode());
+        query.setFirstResult((page - 1) * size);
+        query.setMaxResults(size);
+
+        List<Object> idObjects = query.getResultList();
+        List<Integer> ids = idObjects.stream()
+                .map(id -> ((Number) id).intValue())
+                .collect(Collectors.toList());
+
+        if (ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // Then get full Order objects
+        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
+        finalQuery.setParameter(1, ids);
+        return finalQuery.getResultList();
+    }
+
+    @Override
+    public long getTotalOrdersCountByStatus(User user, OrderStatus status) {
+        String countQ = "SELECT count(o.id) FROM Order o WHERE o.user = :user AND o.status = :status";
+        TypedQuery<Long> countQuery = em.createQuery(countQ, Long.class);
+        countQuery.setParameter("user", user);
+        countQuery.setParameter("status", status);
+        return countQuery.getSingleResult();
+    }
+
     private List<Integer> idsQueryBuilder(Chef chef, OrderStatus status, int page, int size) {
         int statusCode = status.getCode();
         Query query = em.createNativeQuery(

@@ -13,6 +13,10 @@ public interface OrderDao {
 
     List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus orderStatus);
 
+    List<Order> getOrdersFromUserByStatus(User user, OrderStatus status, int page, int size);
+
+    long getTotalOrdersCountByStatus(User user, OrderStatus status);
+
     Optional<Order> getOrderById(int id);
 
     List <Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);

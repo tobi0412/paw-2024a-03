@@ -24,6 +24,10 @@ public interface OrderService {
 
     List<Order> getOrdersWithDetails(User user, int page, int size);
 
+    List<Order> getOrdersWithDetails(User user, OrderStatus status, int page, int size);
+
+    long getTotalOrdersCount(User user, OrderStatus status);
+
     Order lastUnfinishedOrder(User user, Chef chef);
 
     int[] getCantSales(Chef chef);

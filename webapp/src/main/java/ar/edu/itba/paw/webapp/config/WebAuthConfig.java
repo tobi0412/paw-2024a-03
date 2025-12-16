@@ -153,7 +153,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");
 
-        // Expose authentication headers
+        // Expose authentication headers and pagination headers
         configuration.setExposedHeaders(Arrays.asList(
                 "authorization",
                 "access-token",
@@ -166,7 +166,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 "Location",
                 "ETag",
                 "Last-Modified",
-                "WWW-Authenticate"));
+                "WWW-Authenticate",
+                "X-Total-Count",
+                "X-Total-Pages",
+                "X-Current-Page",
+                "X-Page-Size"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

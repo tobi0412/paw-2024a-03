@@ -392,6 +392,37 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
+    public List<Order> getOrdersWithDetails(User user, OrderStatus status, int page, int size) {
+        LOGGER.atDebug().setMessage("Getting orders with details for user: {} with status: {}")
+                .addArgument(user)
+                .addArgument(status)
+                .log();
+        
+        List<Order> orders;
+        if (status != null) {
+            // Use new method that filters by status with pagination
+            orders = orderDao.getOrdersFromUserByStatus(user, status, page, size);
+        } else {
+            orders = orderDao.getOrders(user, page, size);
+        }
+        
+        // Load details for each order
+        return getDetails(orders);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public long getTotalOrdersCount(User user, OrderStatus status) {
+        if (status != null) {
+            // Count orders with specific status using efficient count query
+            return orderDao.getTotalOrdersCountByStatus(user, status);
+        } else {
+            return orderDao.getTotalOrdersCount(user);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public long getTotalSalesCount(Chef chef) {
         return orderDao.getTotalSalesCount(chef);
     }

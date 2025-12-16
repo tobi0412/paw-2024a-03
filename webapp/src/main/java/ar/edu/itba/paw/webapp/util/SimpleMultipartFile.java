@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.util;
 
+import org.springframework.lang.NonNull;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
@@ -19,6 +20,7 @@ public class SimpleMultipartFile implements MultipartFile {
     }
     
     @Override
+    @NonNull
     public String getName() {
         return name;
     }
@@ -44,17 +46,22 @@ public class SimpleMultipartFile implements MultipartFile {
     }
     
     @Override
+    @NonNull
     public byte[] getBytes() throws IOException {
-        return content;
+        return content != null ? content : new byte[0];
     }
     
     @Override
+    @NonNull
     public InputStream getInputStream() throws IOException {
-        return new ByteArrayInputStream(content);
+        return new ByteArrayInputStream(content != null ? content : new byte[0]);
     }
     
     @Override
-    public void transferTo(File dest) throws IOException, IllegalStateException {
+    public void transferTo(@NonNull File dest) throws IOException, IllegalStateException {
+        if (content == null) {
+            return;
+        }
         try (FileOutputStream fos = new FileOutputStream(dest)) {
             fos.write(content);
         }

@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.DishService;
+import ar.edu.itba.paw.interfaces.PaginationService;
+import ar.edu.itba.paw.interfaces.SecurityService;
+import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.SecurityUtils;
-import ar.edu.itba.paw.webapp.dto.*;
+import ar.edu.itba.paw.webapp.dto.ChefDto;
+import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -21,18 +24,20 @@ public class ChefResource {
 
     private static final int CACHE_MAX_AGE = 0;
     private final ChefService chefService;
-    private final UserService userService;
     private final DishService dishService;
+    private final SecurityService securityService;
+    private final PaginationService paginationService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
-    public ChefResource(ChefService chefService, UserService userService,
-            DishService dishService) {
+    public ChefResource(ChefService chefService, DishService dishService,
+            SecurityService securityService, PaginationService paginationService) {
         this.chefService = chefService;
-        this.userService = userService;
         this.dishService = dishService;
+        this.securityService = securityService;
+        this.paginationService = paginationService;
     }
 
     @GET
@@ -46,15 +51,11 @@ public class ChefResource {
             @QueryParam("minRating") @DefaultValue("0") int minRating,
             @Context Request request) {
 
-        if (page < 1) {
+        // Validate pagination
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page number must be greater than 0")
-                    .build();
-        }
-
-        if (size < 1 || size > 100) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page size must be between 1 and 100")
+                    .entity(validation.getErrorMessage())
                     .build();
         }
 
@@ -87,7 +88,7 @@ public class ChefResource {
 
         long totalElements = chefService.getTotalCount(searchText, null, neigh, null, minRating);
 
-        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
 
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
 
@@ -153,8 +154,8 @@ public class ChefResource {
     @Path("/{chefId}")
     @Produces(CustomMediaType.APPLICATION_CHEFS_DISHES)
     public Response getChefDishes(@PathParam("chefId") int chefId) {
-        User currentUser = SecurityUtils.getCurrentUser(userService);
-        if (currentUser == null || currentUser.getId() != chefId) {
+        // Check authorization
+        if (!securityService.canAccessChefDishes(chefId)) {
             return Response.status(Response.Status.FORBIDDEN)
                     .entity("{\"error\": \"User not authorized\"}")
                     .build();

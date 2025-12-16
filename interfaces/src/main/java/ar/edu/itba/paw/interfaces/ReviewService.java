@@ -25,4 +25,6 @@ public interface ReviewService {
     int[] getRatingQuantity(Chef chef);
 
     int getTotalReviewCount(Chef chef);
+
+    void rateOrder(int orderId, int rating, String comment, User user);
 }

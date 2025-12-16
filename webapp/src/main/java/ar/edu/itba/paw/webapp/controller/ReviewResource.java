@@ -1,15 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.ReviewService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
 import ar.edu.itba.paw.webapp.form.RatingForm;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
@@ -21,7 +19,6 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,19 +30,19 @@ public class ReviewResource {
 
     private final ReviewService reviewService;
     private final ChefService chefService;
-    private final OrderService orderService;
-    private final UserService userService;
+    private final SecurityService securityService;
+    private final PaginationService paginationService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
-    public ReviewResource(ReviewService reviewService, ChefService chefService, OrderService orderService,
-            UserService userService) {
+    public ReviewResource(ReviewService reviewService, ChefService chefService, 
+            SecurityService securityService, PaginationService paginationService) {
         this.reviewService = reviewService;
         this.chefService = chefService;
-        this.orderService = orderService;
-        this.userService = userService;
+        this.securityService = securityService;
+        this.paginationService = paginationService;
     }
 
     @GET
@@ -55,9 +52,12 @@ public class ReviewResource {
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("10") final int size,
             @Context Request request) {
-        if (page < 1) {
-            page = 1;
+        // Validate pagination
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(validation.getErrorMessage()).build();
         }
+        
         Chef chef = chefService.findChefById(chefId).orElse(null);
         if (chef == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
@@ -84,7 +84,7 @@ public class ReviewResource {
 
         // Get total count for pagination metadata
         int totalElements = reviewService.getTotalReviewCount(chef);
-        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
 
         // Build pagination links
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
@@ -125,23 +125,19 @@ public class ReviewResource {
     @Consumes(CustomMediaType.APPLICATION_ORDERS_RATE)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rateOrder(@PathParam("orderId") int orderId, @Valid @NotNull RatingForm ratingForm) {
-        if (ratingForm.getRating() < 1 || ratingForm.getRating() > 5) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Rate must be between 1 and 5").build();
-        }
-
-        User user = SecurityUtils.getCurrentUser(userService);
+        // Rating validation is handled by @Min/@Max in RatingForm
+        
+        User user = securityService.getCurrentUser().orElse(null);
         if (user == null) {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"User not authenticated\"}")
                     .build();
         }
 
-        Order order = orderService.getOrderById(orderId).orElse(null);
-        if (order == null)
+        try {
+            reviewService.rateOrder(orderId, ratingForm.getRating(), ratingForm.getComment(), user);
+            return Response.noContent().build();
+        } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.NOT_FOUND).build();
-
-        chefService.rateChef(order.getChef(), ratingForm.getRating(), ratingForm.getComment(), user);
-        orderService.setRated(order);
-
-        return Response.noContent().build();
+        }
     }
 }

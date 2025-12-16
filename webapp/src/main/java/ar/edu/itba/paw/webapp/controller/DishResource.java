@@ -3,15 +3,15 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.CategoryService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.PaginationService;
+import ar.edu.itba.paw.interfaces.SecurityService;
+import ar.edu.itba.paw.interfaces.ValidationService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.DishDto;
 import ar.edu.itba.paw.webapp.form.*;
-import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
-
+import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
@@ -41,15 +41,20 @@ public class DishResource {
 
     private final DishService dishService;
     private final CategoryService categoryService;
-    private final UserService userService;
     private final ChefService chefService;
+    private final SecurityService securityService;
+    private final PaginationService paginationService;
+    private final ValidationService validationService;
 
     @Autowired
-    public DishResource(DishService dishService, CategoryService categoryService, UserService userService, ChefService chefService) {
+    public DishResource(DishService dishService, CategoryService categoryService, ChefService chefService,
+            SecurityService securityService, PaginationService paginationService, ValidationService validationService) {
         this.dishService = dishService;
         this.categoryService = categoryService;
-        this.userService = userService;
         this.chefService = chefService;
+        this.securityService = securityService;
+        this.paginationService = paginationService;
+        this.validationService = validationService;
     }
 
     @Context
@@ -70,30 +75,17 @@ public class DishResource {
             @Context Request request
     ) {
         // Validate pagination parameters
-        if (page < 1) {
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page number must be greater than 0")
-                    .build();
-        }
-        
-        if (size < 1 || size > 100) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page size must be between 1 and 100")
+                    .entity(validation.getErrorMessage())
                     .build();
         }
 
-        int minPriceValue;
-        int maxPriceValue;
-        try {
-            minPriceValue = Integer.parseInt(minPrice);
-        } catch (NumberFormatException e) {
-            minPriceValue = 0;
-        }
-        try {
-            maxPriceValue = Integer.parseInt(maxPrice);
-        } catch (NumberFormatException e) {
-            maxPriceValue = 0;
-        }
+        // Parse price range
+        ValidationService.PriceRange priceRange = validationService.parsePriceRange(minPrice, maxPrice);
+        int minPriceValue = priceRange.getMinPrice();
+        int maxPriceValue = priceRange.getMaxPrice();
 
         int [] neighborhoodArray = null;
         int [] categoryArray = null;
@@ -123,7 +115,7 @@ public class DishResource {
         }
 
         // Normalizar searchText (null o vacío se trata como null)
-        String normalizedSearchText = (searchText != null && !searchText.trim().isEmpty()) ? searchText.trim() : null;
+        String normalizedSearchText = validationService.normalizeSearchText(searchText);
 
         // Get dishes with pagination
         List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, filterUser, page, size, minPriceValue, maxPriceValue, orderBy, normalizedSearchText);
@@ -147,7 +139,7 @@ public class DishResource {
 
         // Get total count for pagination metadata
         long totalElements = dishService.getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue, normalizedSearchText);
-        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size; // Ceiling division
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
 
         // Build pagination links
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
@@ -215,11 +207,8 @@ public class DishResource {
         }
         Category cat = opCat.get();
 
-        Chef chef;
-        try {
-            chef = SecurityUtils.getCurrentChef(userService, chefService);
-        }catch (Exception e)
-        {
+        Chef chef = securityService.getCurrentChef().orElse(null);
+        if (chef == null) {
             return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"User not authenticated as chef\"}")
                     .build();
@@ -237,9 +226,9 @@ public class DishResource {
         // Convert InputStream to MultipartFile if image provided
         MultipartFile imageFile = null;
         if (imageInputStream != null) {
-            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
-            if (imageBytes.length > 0) {
-                imageFile = new SimpleMultipartFile("image", "dish-image.jpg", "image/jpeg", imageBytes);
+            byte[] bytes = IOUtils.toByteArray(imageInputStream);
+            if (bytes.length > 0) {
+                imageFile = new SimpleMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
             }
         }
         
@@ -342,9 +331,9 @@ public class DishResource {
 
             MultipartFile imageFile = null;
             if (imageInputStream != null) {
-                byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
-                if (imageBytes.length > 0) {
-                    imageFile = new SimpleMultipartFile("image", "dish-image.jpg", "image/jpeg", imageBytes);
+                byte[] bytes = IOUtils.toByteArray(imageInputStream);
+                if (bytes.length > 0) {
+                    imageFile = new SimpleMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
                 }
             }
 

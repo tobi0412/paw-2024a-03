@@ -1,11 +1,15 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.ReviewDao;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,10 +20,14 @@ import java.util.List;
 public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewDao reviewDao;
+    private final ChefService chefService;
+    private final OrderService orderService;
 
     @Autowired
-    public ReviewServiceImpl(ReviewDao reviewDao) {
+    public ReviewServiceImpl(ReviewDao reviewDao, @Lazy ChefService chefService, OrderService orderService) {
         this.reviewDao = reviewDao;
+        this.chefService = chefService;
+        this.orderService = orderService;
     }
 
     @Transactional(readOnly = false)
@@ -63,5 +71,15 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public int getTotalReviewCount(Chef chef) {
         return reviewDao.getTotalReviewCount(chef);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public void rateOrder(int orderId, int rating, String comment, User user) {
+        Order order = orderService.getOrderById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        
+        chefService.rateChef(order.getChef(), rating, comment, user);
+        orderService.setRated(order);
     }
 }

@@ -1,16 +1,19 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.ChefService;
+import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.OrderStatisticsService;
+import ar.edu.itba.paw.interfaces.PaginationService;
+import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.UploadPaymentForm;
-import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import org.apache.commons.io.IOUtils;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +32,6 @@ import javax.ws.rs.core.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -43,14 +45,19 @@ public class OrderResource {
     private static final String FRONTEND_BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024a-03";
 
     private final OrderService orderService;
-    private final UserService userService;
     private final ChefService chefService;
+    private final SecurityService securityService;
+    private final PaginationService paginationService;
+    private final OrderStatisticsService orderStatisticsService;
 
     @Autowired
-    public OrderResource(OrderService orderService, UserService userService, ChefService chefService) {
+    public OrderResource(OrderService orderService, ChefService chefService, SecurityService securityService,
+            PaginationService paginationService, OrderStatisticsService orderStatisticsService) {
         this.orderService = orderService;
-        this.userService = userService;
         this.chefService = chefService;
+        this.securityService = securityService;
+        this.paginationService = paginationService;
+        this.orderStatisticsService = orderStatisticsService;
     }
 
     @Context
@@ -116,9 +123,9 @@ public class OrderResource {
         }
         MultipartFile imageFile = null;
         if (imageInputStream != null) {
-            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
-            if (imageBytes.length > 0) {
-                imageFile = new SimpleMultipartFile("image", "payment.jpg", "image/jpeg", imageBytes);
+            byte[] bytes = IOUtils.toByteArray(imageInputStream);
+            if (bytes.length > 0) {
+                imageFile = new SimpleMultipartFile("file", "payment.jpg", "image/jpeg", bytes);
             }
         }
         Locale locale = LocaleContextHolder.getLocale();
@@ -136,22 +143,8 @@ public class OrderResource {
     @Consumes(CustomMediaType.APPLICATION_ORDERS_UPDATE_STATUS)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateOrderStatus(@PathParam("orderId") int orderId, UpdateStatusRequest request) {
-        User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"User not authenticated\"}")
-                    .build();
-        }
-
-        Order order = orderService.getOrderById(orderId).orElse(null);
-        if (order == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\": \"Order not found\"}")
-                    .build();
-        }
-
-        // Verificar que el usuario sea el chef del pedido
-        if (order.getChef().getId() != user.getId()) {
+        // Check authorization
+        if (!securityService.canChefUpdateOrder(orderId)) {
             return Response.status(Response.Status.FORBIDDEN)
                     .entity("{\"error\": \"Only the chef can update order status\"}")
                     .build();
@@ -187,22 +180,8 @@ public class OrderResource {
     @Consumes(CustomMediaType.APPLICATION_ORDERS_REJECT_PAYMENT)
     @Produces(MediaType.APPLICATION_JSON)
     public Response rejectPayment(@PathParam("orderId") int orderId, @Context UriInfo uriInfo) {
-        User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"User not authenticated\"}")
-                    .build();
-        }
-
-        Order order = orderService.getOrderById(orderId).orElse(null);
-        if (order == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\": \"Order not found\"}")
-                    .build();
-        }
-
-        // Verificar que el usuario sea el chef del pedido
-        if (order.getChef().getId() != user.getId()) {
+        // Check authorization
+        if (!securityService.canChefUpdateOrder(orderId)) {
             return Response.status(Response.Status.FORBIDDEN)
                     .entity("{\"error\": \"Only the chef can reject payment\"}")
                     .build();
@@ -233,14 +212,17 @@ public class OrderResource {
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") final int size,
             @Context Request request) {
-        User user = SecurityUtils.getCurrentUser(userService);
-        if (user == null || user.getId() != userId) {
+        // Check authorization
+        if (!securityService.canEditUser(userId)) {
             return Response.status(Response.Status.FORBIDDEN).entity("{\"error\": \"Access denied\"}")
                     .build();
         }
-        if (page < 1) {
+        
+        // Validate pagination
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page number must be greater than 0")
+                    .entity(validation.getErrorMessage())
                     .build();
         }
 
@@ -256,37 +238,22 @@ public class OrderResource {
             orderStatus = statusOpt.get();
         }
 
-        // Get all orders for the user with details already loaded
-        List<Order> allOrders = orderService.getOrdersWithDetails(user, page, size);
-
-        // Filter by status if specified
-        List<Order> filteredOrders;
-        if (orderStatus != null) {
-            final OrderStatus finalStatus = orderStatus;
-            filteredOrders = allOrders.stream()
-                    .filter(o -> o.getStatus() == finalStatus)
-                    .collect(Collectors.toList());
-        } else {
-            filteredOrders = allOrders;
+        // Get orders with details, filtered by status if specified
+        java.util.Optional<User> userOpt = securityService.getCurrentUser();
+        if (userOpt.isEmpty()) {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
         }
+        User user = userOpt.get();
+        
+        List<Order> orders = orderService.getOrdersWithDetails(user, orderStatus, page, size);
 
-        List<OrderDto> orders = filteredOrders.stream()
+        List<OrderDto> orderDtos = orders.stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(Collectors.toList());
 
         // Get total count for pagination metadata
-        long totalElements;
-        if (orderStatus != null) {
-            // Count only orders with the specified status
-            final OrderStatus finalStatus = orderStatus;
-            totalElements = orderService.getOrders(user, 1, Integer.MAX_VALUE).stream()
-                    .filter(o -> o.getStatus() == finalStatus)
-                    .count();
-        } else {
-            totalElements = orderService.getTotalOrdersCount(user);
-        }
-
-        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
+        long totalElements = orderService.getTotalOrdersCount(user, orderStatus);
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
 
         // Build pagination links
         UriBuilder baseUri = uriInfo.getRequestUriBuilder()
@@ -300,7 +267,7 @@ public class OrderResource {
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
 
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orders) {
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orderDtos) {
         })
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)
@@ -322,7 +289,7 @@ public class OrderResource {
         }
 
         // No cachear órdenes para asegurar estado actualizado
-        responseBuilder.cacheControl(CacheControl.valueOf("no-cache, no-store, must-revalidate"));
+        responseBuilder.cacheControl(CacheUtils.createCacheControl(0, true, false, true, true));
 
         return responseBuilder.build();
     }
@@ -337,9 +304,10 @@ public class OrderResource {
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") final int size) {
         // Validate pagination parameters
-        if (page < 1) {
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Page number must be greater than 0")
+                    .entity(validation.getErrorMessage())
                     .build();
         }
 
@@ -374,7 +342,7 @@ public class OrderResource {
             // Si no hay más páginas, el total es exacto
             totalElements = (long) (page - 1) * size + listSales.size();
         }
-        long totalPages = totalElements == 0 ? 1 : (totalElements + size - 1) / size;
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
 
         // Build pagination links
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
@@ -418,35 +386,7 @@ public class OrderResource {
                     .build();
         }
 
-        int[] counts = orderService.getCantSales(chef);
-
-        // getCantSales retorna un array donde el índice = código del status - 1
-        // counts[0] = código 1 (PENDING_CONFIRMATION)
-        // counts[1] = código 2 (REJECTED)
-        // counts[2] = código 3 (PENDING_PAYMENT)
-        // counts[3] = código 4 (PAYMENT_MADE)
-        // counts[4] = código 5 (READY_FOR_PICKUP)
-        // counts[5] = código 6 (DELIVERED)
-        
-        Map<Integer, Integer> countsMap = new HashMap<>();
-        if (counts.length > 0) {
-            // Mapear usando los códigos reales del enum OrderStatus
-            countsMap.put(OrderStatus.PENDING_CONFIRMATION.getCode(), counts.length > 0 ? counts[0] : 0);
-            countsMap.put(OrderStatus.REJECTED.getCode(), counts.length > 1 ? counts[1] : 0);
-            countsMap.put(OrderStatus.PENDING_PAYMENT.getCode(), counts.length > 2 ? counts[2] : 0);
-            countsMap.put(OrderStatus.PAYMENT_MADE.getCode(), counts.length > 3 ? counts[3] : 0);
-            countsMap.put(OrderStatus.READY_FOR_PICKUP.getCode(), counts.length > 4 ? counts[4] : 0);
-            countsMap.put(OrderStatus.DELIVERED.getCode(), counts.length > 5 ? counts[5] : 0);
-        } else {
-            // Inicializar todos los estados con 0
-            countsMap.put(OrderStatus.PENDING_CONFIRMATION.getCode(), 0);
-            countsMap.put(OrderStatus.REJECTED.getCode(), 0);
-            countsMap.put(OrderStatus.PENDING_PAYMENT.getCode(), 0);
-            countsMap.put(OrderStatus.PAYMENT_MADE.getCode(), 0);
-            countsMap.put(OrderStatus.READY_FOR_PICKUP.getCode(), 0);
-            countsMap.put(OrderStatus.DELIVERED.getCode(), 0);
-        }
-
+        Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
         return Response.ok(countsMap).build();
     }
 

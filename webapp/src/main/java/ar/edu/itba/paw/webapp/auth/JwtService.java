@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class JwtService {
-    private static final long ACCESS_TOKEN_EXPIRATION = 1 * 60 *  1000; // 1 hora 60 *
+    private static final long ACCESS_TOKEN_EXPIRATION = 1 * 60 * 60 * 1000; // 1 hora
     private static final long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000; // 7 días
 
     private final SecretKey accessKey;
