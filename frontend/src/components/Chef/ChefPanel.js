@@ -23,6 +23,7 @@ import {
   toApiPath,
   API_BASE
 } from '../../utils/resourceHelpers';
+import { ORDER_STATUS_FILTER } from '../../constants/orderStatus';
 
 
 
@@ -249,12 +250,13 @@ const ChefPanel = ({ user, onBack }) => {
     { value: 'out', label: t('chefPanel.filters.outOfStock') }
   ];
 
+  // saleStatusOptions: id y backendCode usan los códigos reales del enum OrderStatus
   const saleStatusOptions = [
-    { id: 1, label: t('chefPanel.orderStatus.toConfirm'), icon: <Clock size={18} />, backendCode: 1 },
-    { id: 2, label: t('chefPanel.orderStatus.pendingPayment'), icon: <CreditCard size={18} />, backendCode: 3 },
-    { id: 3, label: t('chefPanel.orderStatus.inPreparation'), icon: <ChefHat size={18} />, backendCode: 4 },
-    { id: 4, label: t('chefPanel.orderStatus.rejected'), icon: <Ban size={18} />, backendCode: 2 },
-    { id: 5, label: t('chefPanel.orderStatus.readyForPickup'), icon: <Package size={18} />, backendCode: 5 }
+    { id: ORDER_STATUS_FILTER.PENDING_CONFIRMATION, label: t('chefPanel.orderStatus.toConfirm'), icon: <Clock size={18} />, backendCode: ORDER_STATUS_FILTER.PENDING_CONFIRMATION },
+    { id: ORDER_STATUS_FILTER.PENDING_PAYMENT, label: t('chefPanel.orderStatus.pendingPayment'), icon: <CreditCard size={18} />, backendCode: ORDER_STATUS_FILTER.PENDING_PAYMENT },
+    { id: ORDER_STATUS_FILTER.PAYMENT_MADE, label: t('chefPanel.orderStatus.inPreparation'), icon: <ChefHat size={18} />, backendCode: ORDER_STATUS_FILTER.PAYMENT_MADE },
+    { id: ORDER_STATUS_FILTER.REJECTED, label: t('chefPanel.orderStatus.rejected'), icon: <Ban size={18} />, backendCode: ORDER_STATUS_FILTER.REJECTED },
+    { id: ORDER_STATUS_FILTER.READY_FOR_PICKUP, label: t('chefPanel.orderStatus.readyForPickup'), icon: <Package size={18} />, backendCode: ORDER_STATUS_FILTER.READY_FOR_PICKUP }
   ];
 
   const statusLabels = {
@@ -308,7 +310,7 @@ const ChefPanel = ({ user, onBack }) => {
   const [editImagePreview, setEditImagePreview] = useState(null);
   const editFileInputRef = useRef(null);
 
-  const [salesStatus, setSalesStatus] = useState(1);
+  const [salesStatus, setSalesStatus] = useState(ORDER_STATUS_FILTER.PENDING_CONFIRMATION);
   const [sales, setSales] = useState([]);
   const [salesLoading, setSalesLoading] = useState(false);
   const [salesError, setSalesError] = useState(null);
@@ -441,11 +443,11 @@ const ChefPanel = ({ user, onBack }) => {
       const response = await apiService.getChefSalesCounts(salesEndpoint);
       const counts = response.data || {};
       setStatusTotals({
-        1: counts[1] || 0, // Por confirmar
-        2: counts[2] || 0, // Pendiente de pago
-        3: counts[3] || 0, // En preparación
-        4: counts[4] || 0, // Rechazados
-        5: counts[5] || 0  // Listo para entrega
+        [ORDER_STATUS_FILTER.PENDING_CONFIRMATION]: counts[ORDER_STATUS_FILTER.PENDING_CONFIRMATION] || 0,
+        [ORDER_STATUS_FILTER.PENDING_PAYMENT]: counts[ORDER_STATUS_FILTER.PENDING_PAYMENT] || 0,
+        [ORDER_STATUS_FILTER.PAYMENT_MADE]: counts[ORDER_STATUS_FILTER.PAYMENT_MADE] || 0,
+        [ORDER_STATUS_FILTER.REJECTED]: counts[ORDER_STATUS_FILTER.REJECTED] || 0,
+        [ORDER_STATUS_FILTER.READY_FOR_PICKUP]: counts[ORDER_STATUS_FILTER.READY_FOR_PICKUP] || 0
       });
     } catch (error) {
       console.error('Error fetching sales counts:', error);
@@ -468,7 +470,7 @@ const ChefPanel = ({ user, onBack }) => {
       try {
         const response = await apiService.getChefSales(
           salesEndpoint,
-          6, //6 = DELIVERED
+          ORDER_STATUS_FILTER.DELIVERED,
           pageParam,
           10
         );
@@ -1690,7 +1692,7 @@ const ChefPanel = ({ user, onBack }) => {
                           const orderStatus = getOrderStatus(sale.status);
                           return (
                             <>
-                              {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === 1) && (
+                              {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === ORDER_STATUS_FILTER.PENDING_CONFIRMATION) && (
                                 <>
                                   <button
                                     className="panel-button secondary"

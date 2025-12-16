@@ -3,6 +3,7 @@ import { ArrowLeft, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/apiService';
 import { resolveChefId } from '../../utils/resourceHelpers';
+import { REVIEW_ORDER_BY } from '../../constants/reviewOrderBy';
 
 const Reviews = ({ chefRef, chefName, onClose }) => {
   const { t, i18n } = useTranslation();
@@ -13,7 +14,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [orderBy, setOrderBy] = useState(0);
+  const [orderBy, setOrderBy] = useState(REVIEW_ORDER_BY.DEFAULT);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -127,9 +128,9 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
 
   const getOrderByLabel = (value) => {
     switch (value) {
-      case -1: return t('reviews.sortOptions.ratingLowToHigh');
-      case 1: return t('reviews.sortOptions.ratingHighToLow');
-      case 2: return t('reviews.sortOptions.mostRecent');
+      case REVIEW_ORDER_BY.RATING_LOW_TO_HIGH: return t('reviews.sortOptions.ratingLowToHigh');
+      case REVIEW_ORDER_BY.RATING_HIGH_TO_LOW: return t('reviews.sortOptions.ratingHighToLow');
+      case REVIEW_ORDER_BY.MOST_RECENT: return t('reviews.sortOptions.mostRecent');
       default: return t('reviews.sortOptions.default');
     }
   };
@@ -167,10 +168,10 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
                   }}
                   className="sort-select"
                 >
-                  <option value={0}>{t('reviews.sortOptions.default')}</option>
-                  <option value={2}>{t('reviews.sortOptions.mostRecent')}</option>
-                  <option value={1}>{t('reviews.sortOptions.ratingHighToLow')}</option>
-                  <option value={-1}>{t('reviews.sortOptions.ratingLowToHigh')}</option>
+                  <option value={REVIEW_ORDER_BY.DEFAULT}>{t('reviews.sortOptions.default')}</option>
+                  <option value={REVIEW_ORDER_BY.MOST_RECENT}>{t('reviews.sortOptions.mostRecent')}</option>
+                  <option value={REVIEW_ORDER_BY.RATING_HIGH_TO_LOW}>{t('reviews.sortOptions.ratingHighToLow')}</option>
+                  <option value={REVIEW_ORDER_BY.RATING_LOW_TO_HIGH}>{t('reviews.sortOptions.ratingLowToHigh')}</option>
                 </select>
               </div>
             </div>

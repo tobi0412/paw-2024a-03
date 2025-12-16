@@ -272,19 +272,8 @@ public class OrderResource {
         // Map status code to OrderStatus enum (0 = all orders)
         OrderStatus orderStatus = null;
         if (status != 0) {
-            if (status == 1) {
-                orderStatus = OrderStatus.PENDING_CONFIRMATION;
-            } else if (status == 2) {
-                orderStatus = OrderStatus.PENDING_PAYMENT;
-            } else if (status == 3) {
-                orderStatus = OrderStatus.PAYMENT_MADE;
-            } else if (status == 4) {
-                orderStatus = OrderStatus.REJECTED;
-            } else if (status == 5) {
-                orderStatus = OrderStatus.READY_FOR_PICKUP;
-            } else if (status == 6) {
-                orderStatus = OrderStatus.DELIVERED;
-            } else {
+            orderStatus = OrderStatus.getStatusByCode(status);
+            if (orderStatus == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid status code")
                         .build();
@@ -386,20 +375,8 @@ public class OrderResource {
                     .build();
         }
 
-        OrderStatus orderStatus;
-        if (status == 1) {
-            orderStatus = OrderStatus.PENDING_CONFIRMATION;
-        } else if (status == 2) {
-            orderStatus = OrderStatus.PENDING_PAYMENT;
-        } else if (status == 3) {
-            orderStatus = OrderStatus.PAYMENT_MADE;
-        } else if (status == 4) {
-            orderStatus = OrderStatus.REJECTED;
-        } else if (status == 5) {
-            orderStatus = OrderStatus.READY_FOR_PICKUP;
-        } else if (status == 6) {
-            orderStatus = OrderStatus.DELIVERED;
-        } else {
+        OrderStatus orderStatus = OrderStatus.getStatusByCode(status);
+        if (orderStatus == null) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Status not valid")
                     .build();
@@ -474,20 +451,31 @@ public class OrderResource {
 
         int[] counts = orderService.getCantSales(chef);
 
+        // getCantSales retorna un array donde el índice = código del status - 1
+        // counts[0] = código 1 (PENDING_CONFIRMATION)
+        // counts[1] = código 2 (REJECTED)
+        // counts[2] = código 3 (PENDING_PAYMENT)
+        // counts[3] = código 4 (PAYMENT_MADE)
+        // counts[4] = código 5 (READY_FOR_PICKUP)
+        // counts[5] = código 6 (DELIVERED)
+        
         Map<Integer, Integer> countsMap = new HashMap<>();
         if (counts.length > 0) {
-            countsMap.put(1, counts[0]);
-            countsMap.put(2, counts.length > 2 ? counts[2] : 0);
-            countsMap.put(3, counts.length > 3 ? counts[3] : 0); // PAYMENT_MADE (código 4, índice 3) -> frontend id 3
-            countsMap.put(4, counts.length > 1 ? counts[1] : 0); // REJECTED (código 2, índice 1) -> frontend id 4
-            countsMap.put(5, counts.length > 4 ? counts[4] : 0); // READY_FOR_PICKUP (código 5, índice 4) -> frontend id
-                                                                 // 5
+            // Mapear usando los códigos reales del enum OrderStatus
+            countsMap.put(OrderStatus.PENDING_CONFIRMATION.getCode(), counts.length > 0 ? counts[0] : 0);
+            countsMap.put(OrderStatus.REJECTED.getCode(), counts.length > 1 ? counts[1] : 0);
+            countsMap.put(OrderStatus.PENDING_PAYMENT.getCode(), counts.length > 2 ? counts[2] : 0);
+            countsMap.put(OrderStatus.PAYMENT_MADE.getCode(), counts.length > 3 ? counts[3] : 0);
+            countsMap.put(OrderStatus.READY_FOR_PICKUP.getCode(), counts.length > 4 ? counts[4] : 0);
+            countsMap.put(OrderStatus.DELIVERED.getCode(), counts.length > 5 ? counts[5] : 0);
         } else {
-            countsMap.put(1, 0);
-            countsMap.put(2, 0);
-            countsMap.put(3, 0);
-            countsMap.put(4, 0);
-            countsMap.put(5, 0);
+            // Inicializar todos los estados con 0
+            countsMap.put(OrderStatus.PENDING_CONFIRMATION.getCode(), 0);
+            countsMap.put(OrderStatus.REJECTED.getCode(), 0);
+            countsMap.put(OrderStatus.PENDING_PAYMENT.getCode(), 0);
+            countsMap.put(OrderStatus.PAYMENT_MADE.getCode(), 0);
+            countsMap.put(OrderStatus.READY_FOR_PICKUP.getCode(), 0);
+            countsMap.put(OrderStatus.DELIVERED.getCode(), 0);
         }
 
         return Response.ok(countsMap).build();

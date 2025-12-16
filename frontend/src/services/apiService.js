@@ -12,6 +12,7 @@ import {
   resolveDishId,
   getNeighborhoodIdFromEntity
 } from '../utils/resourceHelpers';
+import { ORDER_STATUS_FILTER } from '../constants/orderStatus';
 
 // En producción usa URL relativa, en desarrollo usa localhost
 const apiClient = axios.create({
@@ -533,12 +534,12 @@ export const apiService = {
     return response.data;
   },
 
-  async getUserOrders(userRef, page = 1, size = 10, status = 0, noCache = false) {
+  async getUserOrders(userRef, page = 1, size = 10, status = ORDER_STATUS_FILTER.ALL, noCache = false) {
     const userId = resolveUserId(userRef) || ensureUserId();
     const params = new URLSearchParams();
     params.append('page', page);
     params.append('size', size);
-    if (status !== 0) {
+    if (status !== ORDER_STATUS_FILTER.ALL) {
       params.append('status', status);
     }
 

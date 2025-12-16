@@ -12,6 +12,7 @@ import {
   getResourceUri,
   normalizeDishUri
 } from '../../utils/resourceHelpers';
+import { ORDER_STATUS_FILTER } from '../../constants/orderStatus';
 
 const formatCurrency = (value) => {
   if (value === undefined || value === null || Number.isNaN(value)) return '—';
@@ -87,7 +88,7 @@ const UserOrders = ({ user }) => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const [statusFilter, setStatusFilter] = useState(0); // 0 = ALL
+  const [statusFilter, setStatusFilter] = useState(ORDER_STATUS_FILTER.ALL);
   const [uploadingReceipt, setUploadingReceipt] = useState({});
   const [selectedFile, setSelectedFile] = useState({});
   const [imagePreview, setImagePreview] = useState({});
@@ -522,44 +523,44 @@ const UserOrders = ({ user }) => {
 
         <div className="user-orders-filters">
           <button
-            className={`filter-tab ${statusFilter === 0 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(0)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.ALL ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.ALL)}
           >
             {t('orders.filters.all')}
           </button>
           <button
-            className={`filter-tab ${statusFilter === 1 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(1)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.PENDING_CONFIRMATION ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.PENDING_CONFIRMATION)}
           >
             {t('orders.status.PENDING_CONFIRMATION')}
           </button>
           <button
-            className={`filter-tab ${statusFilter === 2 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(2)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.PENDING_PAYMENT ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.PENDING_PAYMENT)}
           >
             {t('orders.status.PENDING_PAYMENT')}
           </button>
           <button
-            className={`filter-tab ${statusFilter === 3 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(3)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.PAYMENT_MADE ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.PAYMENT_MADE)}
           >
             {t('orders.status.PAYMENT_MADE')}
           </button>
           <button
-            className={`filter-tab ${statusFilter === 5 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(5)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.READY_FOR_PICKUP ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.READY_FOR_PICKUP)}
           >
             {t('orders.status.READY_FOR_PICKUP')}
           </button>
           <button
-            className={`filter-tab ${statusFilter === 6 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(6)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.DELIVERED ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.DELIVERED)}
           >
             {t('orders.status.DELIVERED')}
           </button>
           <button
-            className={`filter-tab ${statusFilter === 4 ? 'active' : ''}`}
-            onClick={() => handleStatusFilterChange(4)}
+            className={`filter-tab ${statusFilter === ORDER_STATUS_FILTER.REJECTED ? 'active' : ''}`}
+            onClick={() => handleStatusFilterChange(ORDER_STATUS_FILTER.REJECTED)}
           >
             {t('orders.status.REJECTED')}
           </button>
