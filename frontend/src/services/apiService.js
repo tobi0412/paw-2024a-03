@@ -182,13 +182,22 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
 
 export const apiService = {
   async getDishes(page = 1, size = 10) {
-    const response = await apiClient.get(`/dishes?page=${page}&size=${size}`);
+    const response = await apiClient.get(`/dishes?page=${page}&size=${size}`, {
+      headers: {
+        Accept: 'application/json'
+      }
+    });
     return response.data;
   },
 
   async getDishesByChef(chefRef) {
     const chefId = resolveChefId(chefRef);
-    const response = await apiClient.get(`/dishes?chefId=${chefId}`);
+    // Para el ChefPanel: obtener TODOS los platos (disponibles y no disponibles)
+    const response = await apiClient.get(`/dishes?chefId=${chefId}`, {
+      headers: {
+        Accept: 'application/vnd.lunchbox.dishes.all.v1+json'
+      }
+    });
     return response.data;
   },
 
@@ -196,7 +205,12 @@ export const apiService = {
     const chefId = resolveChefId(chefRef);
     const normalizedSize = Math.min(Math.max(size, 1), 100);
     const response = await apiClient.get(
-      `/dishes?chefId=${chefId}&page=${page}&size=${normalizedSize}`
+      `/dishes?chefId=${chefId}&page=${page}&size=${normalizedSize}`,
+      {
+        headers: {
+          Accept: 'application/vnd.lunchbox.dishes.available.v1+json'
+        }
+      }
     );
     return response.data;
   },
@@ -212,33 +226,17 @@ export const apiService = {
 
   async updateDishStock(dishRef, stock) {
     const dishId = resolveDishId(dishRef);
-    return await apiClient.patch(
-      `/dishes/${dishId}`,
-      { stock },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.lunchbox.dishes.update.stock.v1+json'
-        }
-      }
-    );
+    return await apiClient.patch(`/dishes/${dishId}`, { stock });
   },
 
   async updateDishAvailability(dishRef, available) {
     const dishId = resolveDishId(dishRef);
-    return await apiClient.patch(
-      `/dishes/${dishId}`,
-      { available },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.lunchbox.dishes.update.availability.v1+json'
-        }
-      }
-    );
+    return await apiClient.patch(`/dishes/${dishId}`, { available });
   },
 
   async updateDish(dishRef, formData) {
     const dishId = resolveDishId(dishRef);
-    return await apiClient.patch(`/dishes/${dishId}`, formData, {
+    return await apiClient.put(`/dishes/${dishId}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }

@@ -61,7 +61,11 @@ public class DishResource {
     private UriInfo uriInfo;
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces({
+            MediaType.APPLICATION_JSON,
+            CustomMediaType.APPLICATION_DISHES_AVAILABLE,
+            CustomMediaType.APPLICATION_DISHES_ALL
+    })
     public Response listDishes(
             @QueryParam("page") @DefaultValue("1") final int page,
             @QueryParam("size") @DefaultValue("16") final int size,
@@ -72,6 +76,7 @@ public class DishResource {
             @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice,
             @QueryParam(value = "chefId") Integer chefId,
             @QueryParam(value = "search") String searchText,
+            @HeaderParam("Accept") String acceptHeader,
             @Context Request request
     ) {
         // Validate pagination parameters
@@ -117,8 +122,30 @@ public class DishResource {
         // Normalizar searchText (null o vacío se trata como null)
         String normalizedSearchText = validationService.normalizeSearchText(searchText);
 
-        // Get dishes with pagination
-        List<Dish> listDishes = dishService.queryBuilder(neighborhoodArray, categoryArray, filterUser, page, size, minPriceValue, maxPriceValue, orderBy, normalizedSearchText);
+        // Determinar si el cliente está pidiendo TODOS los platos del chef (incluyendo deshabilitados)
+        boolean wantsAllDishes = acceptHeader != null &&
+                acceptHeader.toLowerCase().contains(CustomMediaType.APPLICATION_DISHES_ALL.toLowerCase());
+
+        Chef currentChef = securityService.getCurrentChef().orElse(null);
+
+        List<Dish> listDishes;
+        if (wantsAllDishes && filterChef != null && currentChef != null && currentChef.getId() == filterChef.getId()) {
+            // ChefPanel: ver todos los platos del propio chef (habilitados y deshabilitados, con o sin stock)
+            listDishes = dishService.getDishByUserWithoutStatus(filterChef);
+        } else {
+            // Vista pública / usuarios: sólo platos disponibles (queryBuilder ya filtra por status/stock)
+            listDishes = dishService.queryBuilder(
+                    neighborhoodArray,
+                    categoryArray,
+                    filterUser,
+                    page,
+                    size,
+                    minPriceValue,
+                    maxPriceValue,
+                    orderBy,
+                    normalizedSearchText
+            );
+        }
 
         // Cache condicional: generar ETag basado en los platos
         String etagValue = CacheUtils.buildEtagForList(listDishes,
@@ -290,7 +317,7 @@ public class DishResource {
                 .build();
     }
 
-    @PATCH
+    @PUT
     @Path("/{id}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
@@ -363,18 +390,39 @@ public class DishResource {
 
     @PATCH
     @Path("/{id}")
-    @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_STOCK)
+    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateDishStock(@PathParam("id") int dishId, @Valid @NotNull StockUpdateForm stockForm) {
+    public Response patchDish(@PathParam("id") int dishId, @Valid @NotNull DishPatchForm patchForm) {
         try {
             // Verify the dish exists
-            if (!dishService.getDishById(dishId).isPresent()) {
+            Dish dish = dishService.getDishById(dishId).orElse(null);
+            if (dish == null) {
                 return Response.status(Response.Status.NOT_FOUND)
                         .entity("Dish not found")
                         .build();
             }
 
-            dishService.updateStock( stockForm.getStock(), dishId);
+            boolean hasStock = patchForm.getStock() != null;
+            boolean hasAvailable = patchForm.getAvailable() != null;
+
+            if (!hasStock && !hasAvailable) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("At least one of 'stock' or 'available' must be provided")
+                        .build();
+            }
+
+            if (hasStock) {
+                if (patchForm.getStock() < 0) {
+                    return Response.status(Response.Status.BAD_REQUEST)
+                            .entity("Stock cannot be negative")
+                            .build();
+                }
+                dishService.updateStock(patchForm.getStock(), dishId);
+            }
+
+            if (hasAvailable) {
+                dishService.setAvailability(dishId, patchForm.getAvailable());
+            }
 
             // Return the updated dish
             Dish updatedDish = dishService.getDishById(dishId).orElse(null);
@@ -386,40 +434,7 @@ public class DishResource {
                         .build();
             }
         } catch (Exception e) {
-            log.error("Error updating stock for dish with ID: " + dishId, e);
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("Internal server error: " + e.getMessage())
-                    .build();
-        }
-    }
-
-    @PATCH
-    @Path("/{id}")
-    @Consumes(CustomMediaType.APPLICATION_DISHES_UPDATE_AVAILABILITY)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response updateDishAvailability(@PathParam("id") int dishId, @Valid @NotNull AvailabilityUpdateForm availabilityForm) {
-        try {
-            // Verify the dish exists
-            if (!dishService.getDishById(dishId).isPresent()) {
-                return Response.status(Response.Status.NOT_FOUND)
-                        .entity("Dish not found")
-                        .build();
-            }
-
-            // Update only the availability
-            dishService.setAvailability(dishId, availabilityForm.getAvailable());
-
-            // Return the updated dish
-            Dish updatedDish = dishService.getDishById(dishId).orElse(null);
-            if (updatedDish != null) {
-                return Response.ok(DishDto.fromDish(uriInfo, updatedDish)).build();
-            } else {
-                return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                        .entity("Failed to retrieve updated dish")
-                        .build();
-            }
-        } catch (Exception e) {
-            log.error("Error updating availability for dish with ID: " + dishId, e);
+            log.error("Error updating dish with ID: " + dishId, e);
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("Internal server error: " + e.getMessage())
                     .build();

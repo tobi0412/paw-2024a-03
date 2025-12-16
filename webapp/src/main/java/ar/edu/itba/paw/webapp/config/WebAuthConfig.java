@@ -98,6 +98,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/chefs/").permitAll()
 
                 // ========== DISHES ENDPOINTS ==========
+                .antMatchers(HttpMethod.PUT, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)")
                 .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)")
                 .antMatchers(HttpMethod.GET, "/api/dishes/{dishId}").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/dishes/").authenticated()
