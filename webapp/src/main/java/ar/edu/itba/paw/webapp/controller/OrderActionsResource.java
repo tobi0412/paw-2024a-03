@@ -16,6 +16,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;
+import java.util.Optional;
 
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -133,12 +134,8 @@ public class OrderActionsResource {
         // Convertir el método de pago de String a enum
         PaymentMethod paymentMethod = PaymentMethod.UNDEFINED;
         if (req.paymentMethod != null) {
-            try {
-                paymentMethod = PaymentMethod.valueOf(req.paymentMethod.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                // Si el método de pago no es válido, usar UNDEFINED
-                paymentMethod = PaymentMethod.UNDEFINED;
-            }
+            Optional<PaymentMethod> methodOpt = orderService.getPaymentMethodByValue(req.paymentMethod);
+            paymentMethod = methodOpt.orElse(PaymentMethod.UNDEFINED);
         }
 
         Order order;

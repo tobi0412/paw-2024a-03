@@ -10,8 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -223,5 +225,20 @@ public class DishServiceImpl implements DishService {
     @Override
     public Menu getMenuByChef(Chef chef, Category[] category) {
         return dishDao.getMenuByChef(chef, category);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<Step> getStepByCode(int code) {
+        Step step = Step.fromCode(code);
+        return step != null && step != Step.NULL ? Optional.of(step) : Optional.empty();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Step> getAllSteps() {
+        return Arrays.stream(Step.values())
+                .filter(s -> s != Step.NULL)
+                .collect(java.util.stream.Collectors.toList());
     }
 }

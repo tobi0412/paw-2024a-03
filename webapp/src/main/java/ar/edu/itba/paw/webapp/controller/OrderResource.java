@@ -3,14 +3,10 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.OrderDetails;
 import ar.edu.itba.paw.models.OrderStatus;
-import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
-import ar.edu.itba.paw.webapp.dto.DishDto;
-import ar.edu.itba.paw.webapp.dto.OrderDetailsDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.UploadPaymentForm;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
@@ -20,12 +16,11 @@ import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Locale;
+import java.util.Optional;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -49,15 +44,12 @@ public class OrderResource {
 
     private final OrderService orderService;
     private final UserService userService;
-    private final OrderDetailsService orderDetailsService;
     private final ChefService chefService;
 
     @Autowired
-    public OrderResource(OrderService orderService, UserService userService, OrderDetailsService orderDetailsService,
-            ChefService chefService) {
+    public OrderResource(OrderService orderService, UserService userService, ChefService chefService) {
         this.orderService = orderService;
         this.userService = userService;
-        this.orderDetailsService = orderDetailsService;
         this.chefService = chefService;
     }
 
@@ -69,11 +61,10 @@ public class OrderResource {
     @Produces(MediaType.APPLICATION_JSON)
     @PreAuthorize("@accessValidator.orderBelongs(#orderId)")
     public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
-        Order o = orderService.getOrderById(orderId).orElse(null);
+        Order o = orderService.getOrderByIdWithDetail(orderId);
         if (o == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        o.setDetails(orderDetailsService.getOrderDetails(orderId));
 
         // Cache condicional: generar ETag basado en la orden
         String etagValue = CacheUtils.buildEtagForObject(o, "order-" + orderId);
@@ -134,7 +125,7 @@ public class OrderResource {
         Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile, FRONTEND_BASE_URL, locale);
 
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
-        uploaded.setDetails(orderDetailsService.getOrderDetails(orderId));
+        // La orden ya viene con detalles cargados desde el servicio
         return Response.ok(OrderDto.fromOrder(uriInfo, uploaded))
                 .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
                 .build();
@@ -167,40 +158,25 @@ public class OrderResource {
         }
 
         // Validar el nuevo estado
-        OrderStatus newStatus;
-        try {
-            newStatus = OrderStatus.valueOf(request.status);
-        } catch (IllegalArgumentException e) {
+        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByValue(request.status);
+        if (statusOpt.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"Invalid status\"}")
                     .build();
         }
+        OrderStatus newStatus = statusOpt.get();
 
-        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a
-        // PENDING_PAYMENT),
-        // verificar el método de pago para determinar el estado correcto
-        if (order.getStatus() == OrderStatus.PENDING_CONFIRMATION && newStatus == OrderStatus.PENDING_PAYMENT) {
-            // Si el método de pago es CASH, pasar directamente a PAYMENT_MADE
-            if (order.getPaymentMethod() != null && order.getPaymentMethod() == PaymentMethod.CASH) {
-                newStatus = OrderStatus.PAYMENT_MADE;
-                // Marcar como pagado automáticamente
-                order.setPaid(true);
-            }
-            // Si es TRANSFER, mantener PENDING_PAYMENT (el usuario debe subir comprobante)
-        }
-
-        // Actualizar el estado
+        // Actualizar el estado (el servicio maneja la lógica de CASH -> PAYMENT_MADE automáticamente)
         Locale locale = LocaleContextHolder.getLocale();
         orderService.updatePaymentStatus(orderId, newStatus, FRONTEND_BASE_URL, locale, true);
 
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
-        Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
+        Order updatedOrder = orderService.getOrderByIdWithDetail(orderId);
         if (updatedOrder == null) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Error updating order\"}")
                     .build();
         }
-        updatedOrder.setDetails(orderDetailsService.getOrderDetails(orderId));
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
                 .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
                 .build();
@@ -237,13 +213,12 @@ public class OrderResource {
         orderService.rejectPayment(orderId, FRONTEND_BASE_URL, locale);
 
         // Retornar la orden actualizada sin cache
-        Order updatedOrder = orderService.getOrderById(orderId).orElse(null);
+        Order updatedOrder = orderService.getOrderByIdWithDetail(orderId);
         if (updatedOrder == null) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\": \"Error rejecting payment\"}")
                     .build();
         }
-        updatedOrder.setDetails(orderDetailsService.getOrderDetails(orderId));
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
                 .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
                 .build();
@@ -272,24 +247,17 @@ public class OrderResource {
         // Map status code to OrderStatus enum (0 = all orders)
         OrderStatus orderStatus = null;
         if (status != 0) {
-            orderStatus = OrderStatus.getStatusByCode(status);
-            if (orderStatus == null) {
+            Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(status);
+            if (statusOpt.isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid status code")
                         .build();
             }
+            orderStatus = statusOpt.get();
         }
 
-        // Get all orders for the user (we'll filter in memory since OrderService
-        // doesn't have a method for this)
-        List<Order> allOrders = orderService.getOrders(user, page, size);
-
-        // Load details for each order
-        for (Order order : allOrders) {
-            if (order.getDetails() == null) {
-                order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
-            }
-        }
+        // Get all orders for the user with details already loaded
+        List<Order> allOrders = orderService.getOrdersWithDetails(user, page, size);
 
         // Filter by status if specified
         List<Order> filteredOrders;
@@ -375,12 +343,13 @@ public class OrderResource {
                     .build();
         }
 
-        OrderStatus orderStatus = OrderStatus.getStatusByCode(status);
-        if (orderStatus == null) {
+        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(status);
+        if (statusOpt.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("Status not valid")
                     .build();
         }
+        OrderStatus orderStatus = statusOpt.get();
 
         // Obtener el Chef del usuario
         Chef chef = chefService.findChefById(chefId).orElse(null);

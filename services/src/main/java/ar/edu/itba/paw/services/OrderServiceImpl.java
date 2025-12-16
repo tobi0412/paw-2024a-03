@@ -109,6 +109,18 @@ public class OrderServiceImpl implements OrderService {
         return orderDao.getOrders(user, page, size);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<Order> getOrdersWithDetails(User user, int page, int size) {
+        LOGGER.atDebug().setMessage("Getting orders with details for user: {}").addArgument(user).log();
+        List<Order> orders = orderDao.getOrders(user, page, size);
+        // Cargar detalles para cada orden
+        for (Order order : orders) {
+            order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
+        }
+        return orders;
+    }
+
     @Transactional(readOnly = false)
     @Override
     public Order uploadPaymentReceipt(int orderId, MultipartFile image, String baseUrl, Locale locale)
@@ -124,7 +136,8 @@ public class OrderServiceImpl implements OrderService {
         emailService.sendChefBilledOrderEmail(order.getChef().getEmail(), locale, order.getChef(), order.getUser(),
                 baseUrl, detailsList, orderId, order.getPaymentMethod());
 
-        return order;
+        // Retornar la orden con detalles cargados
+        return this.getOrderByIdWithDetail(orderId);
     }
 
     @Transactional(readOnly = false)
@@ -256,6 +269,16 @@ public class OrderServiceImpl implements OrderService {
 
         OrderStatus oldStatus = order.getStatus();
 
+        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a PENDING_PAYMENT),
+        // verificar el método de pago para determinar el estado correcto
+        if (oldStatus == OrderStatus.PENDING_CONFIRMATION && newStatus == OrderStatus.PENDING_PAYMENT) {
+            // Si el método de pago es CASH, pasar directamente a PAYMENT_MADE
+            if (order.getPaymentMethod() != null && order.getPaymentMethod() == PaymentMethod.CASH) {
+                newStatus = OrderStatus.PAYMENT_MADE;
+            }
+            // Si es TRANSFER, mantener PENDING_PAYMENT (el usuario debe subir comprobante)
+        }
+
         if (oldStatus == OrderStatus.PENDING_CONFIRMATION &&
                 (newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.PAYMENT_MADE)) {
             List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
@@ -371,5 +394,60 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public long getTotalSalesCount(Chef chef) {
         return orderDao.getTotalSalesCount(chef);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<OrderStatus> getOrderStatusByValue(String status) {
+        try {
+            OrderStatus orderStatus = OrderStatus.valueOf(status);
+            return Optional.of(orderStatus);
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<PaymentMethod> getPaymentMethodByValue(String method) {
+        try {
+            PaymentMethod paymentMethod = PaymentMethod.valueOf(method.toUpperCase());
+            return Optional.of(paymentMethod);
+        } catch (IllegalArgumentException e) {
+            return Optional.of(PaymentMethod.UNDEFINED);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<OrderStatus> getOrderStatusByCode(int code) {
+        OrderStatus orderStatus = OrderStatus.getStatusByCode(code);
+        return orderStatus != null ? Optional.of(orderStatus) : Optional.empty();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<PaymentMethod> getPaymentMethodByCode(int code) {
+        PaymentMethod paymentMethod = Arrays.stream(PaymentMethod.values())
+                .filter(m -> m.getCode() == code)
+                .findFirst()
+                .orElse(null);
+        return paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED 
+                ? Optional.of(paymentMethod) 
+                : Optional.empty();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<OrderStatus> getAllOrderStatuses() {
+        return Arrays.asList(OrderStatus.values());
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<PaymentMethod> getAllPaymentMethods() {
+        return Arrays.stream(PaymentMethod.values())
+                .filter(m -> m != PaymentMethod.UNDEFINED)
+                .collect(java.util.stream.Collectors.toList());
     }
 }

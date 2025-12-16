@@ -48,6 +48,10 @@ public interface DishService {
 
     long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice, String searchText/*, int minRating*/);
 
+    Optional<Step> getStepByCode(int code);
+
+    List<Step> getAllSteps();
+
 }
 
 

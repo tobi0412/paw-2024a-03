@@ -225,6 +225,15 @@ public class DishResource {
                     .build();
         }
         
+        // Validate step
+        Optional<Step> stepOpt = dishService.getStepByCode(step);
+        if (stepOpt.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid step code\"}")
+                    .build();
+        }
+        Step stepEnum = stepOpt.get();
+        
         // Convert InputStream to MultipartFile if image provided
         MultipartFile imageFile = null;
         if (imageInputStream != null) {
@@ -242,7 +251,7 @@ public class DishResource {
                 stock,
                 true,
                 price,
-                Step.fromCode(step),
+                stepEnum,
                 imageFile,
                 chef
         );
@@ -323,12 +332,13 @@ public class DishResource {
             }
             
             // Validate and get step (required field)
-            Step step = Step.fromCode(stepId);
-            if (step == null) {
+            Optional<Step> stepOpt = dishService.getStepByCode(stepId);
+            if (stepOpt.isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid step ID. Valid values: 1=ENTRADA, 2=PRINCIPAL, 3=POSTRE")
                         .build();
             }
+            Step step = stepOpt.get();
 
             MultipartFile imageFile = null;
             if (imageInputStream != null) {

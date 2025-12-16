@@ -22,6 +22,8 @@ public interface OrderService {
 
     List<Order> getOrders(User user, int page, int size);
 
+    List<Order> getOrdersWithDetails(User user, int page, int size);
+
     Order lastUnfinishedOrder(User user, Chef chef);
 
     int[] getCantSales(Chef chef);
@@ -61,5 +63,17 @@ public interface OrderService {
     long getTotalSalesCount(Chef chef);
 
     long getTotalOrdersCount(User user);
+
+    Optional<OrderStatus> getOrderStatusByValue(String status);
+
+    Optional<OrderStatus> getOrderStatusByCode(int code);
+
+    Optional<PaymentMethod> getPaymentMethodByValue(String method);
+
+    Optional<PaymentMethod> getPaymentMethodByCode(int code);
+
+    List<OrderStatus> getAllOrderStatuses();
+
+    List<PaymentMethod> getAllPaymentMethods();
 
 }

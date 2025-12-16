@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.webapp.dto.PaymentMethodDto;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.GET;
@@ -10,8 +12,8 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -19,10 +21,16 @@ import java.util.stream.Collectors;
 @Produces(MediaType.APPLICATION_JSON)
 public class PaymentMethodResource {
 
+    private final OrderService orderService;
+
+    @Autowired
+    public PaymentMethodResource(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
     @GET
     public Response list() {
-        List<PaymentMethodDto> methods = Arrays.stream(PaymentMethod.values())
-                .filter(m -> m != PaymentMethod.UNDEFINED)
+        List<PaymentMethodDto> methods = orderService.getAllPaymentMethods().stream()
                 .map(PaymentMethodDto::from)
                 .collect(Collectors.toList());
         return Response.ok(methods).build();
@@ -31,15 +39,11 @@ public class PaymentMethodResource {
     @GET
     @Path("/{code}")
     public Response getByCode(@PathParam("code") int code) {
-        PaymentMethod method = Arrays.stream(PaymentMethod.values())
-                .filter(m -> m.getCode() == code)
-                .findFirst()
-                .orElse(null);
-        
-        if (method == null || method == PaymentMethod.UNDEFINED) {
+        Optional<PaymentMethod> methodOpt = orderService.getPaymentMethodByCode(code);
+        if (methodOpt.isEmpty()) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        PaymentMethodDto dto = PaymentMethodDto.from(method);
+        PaymentMethodDto dto = PaymentMethodDto.from(methodOpt.get());
         return Response.ok(dto).build();
     }
 }
