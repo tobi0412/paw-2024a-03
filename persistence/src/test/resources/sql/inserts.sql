@@ -28,7 +28,7 @@ INSERT INTO image(id_image, bytes) values
 INSERT INTO chef(id_chef, address, fk_neighborhood, description, fk_image, cash, transfer, cbu, rating, ratingqty) values
     (4, 'ADDRESS', 5, 'DESCRIPTION', 1, true, true, '1234567890123456789012', 0, 0);
 
-INSERT INTO reviews(reviewid, comment, rating, fk_chef, fk_user, date) values
+INSERT INTO review(reviewid, comment, rating, fk_chef, fk_user, date) values
     (1, 'Excelente', 5, 4, 2, '2024-01-01 00:00:00');
 
 INSERT INTO dish(id_dish, name, description, stock, status, price, fk_step,  fk_category, fk_image, fk_user, deleted) values

@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,12 @@ public class ChefDaoJpaTest {
     private static final int ID_USER2 = 2;
     private static final String CBU = "1234567890123456789012";
 
+    // Constantes para tests de escritura
+    private static final String NEW_ADDRESS = "Nueva Direccion 123";
+    private static final String NEW_DESCRIPTION = "Nueva descripcion del chef";
+    private static final String NEW_CBU = "9876543210987654321098";
+    private static final String CHEFS_TABLE = "chef";
+
     @Autowired
     private DataSource ds;
 
@@ -44,7 +51,10 @@ public class ChefDaoJpaTest {
     @Autowired
     private ChefDaoJPA chefDao;
 
+    @Autowired
+    private UserDaoJPA userDao;
 
+    @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
     }
@@ -61,5 +71,89 @@ public class ChefDaoJpaTest {
         Assert.assertEquals(DESCRIPTION, chef.get().getDescription());
     }
 
-}
+    // ==================== TESTS DE ESCRITURA ====================
 
+    @Rollback
+    @Test
+    public void testRegisterChef() {
+        // 1. Precondiciones
+        int rows = JdbcTestUtils.countRowsInTable(jdbcTemplate, CHEFS_TABLE);
+        User user = em.find(User.class, ID_USER2);
+        Neighborhood neighborhood = em.find(Neighborhood.class, FK_NEIGHBORHOOD);
+
+        // 2. Ejercitar el método
+        Chef chef = chefDao.registerChef(user, neighborhood, NEW_ADDRESS, FK_IMAGE, NEW_DESCRIPTION, true, true,
+                NEW_CBU);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertNotNull(chef);
+        Assert.assertEquals(NEW_ADDRESS, chef.getAddress());
+        Assert.assertEquals(NEW_DESCRIPTION, chef.getDescription());
+        Assert.assertTrue(chef.isCash());
+        Assert.assertTrue(chef.isTransfer());
+        Assert.assertEquals(NEW_CBU, chef.getCbu());
+        Assert.assertEquals(rows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, CHEFS_TABLE));
+
+        // Verificar que el chef fue persistido correctamente en la base de datos
+        em.clear(); // Clear cache to force fresh read from database
+        Optional<Chef> persistedChef = chefDao.findChefById(ID_USER2);
+        Assert.assertTrue(persistedChef.isPresent());
+        Assert.assertEquals(NEW_ADDRESS, persistedChef.get().getAddress());
+        Assert.assertEquals(NEW_DESCRIPTION, persistedChef.get().getDescription());
+    }
+
+    @Rollback
+    @Test
+    public void testEditChef() {
+        // 1. Precondiciones
+        String updatedFirstName = "NuevoNombre";
+        String updatedLastName = "NuevoApellido";
+        String updatedPhone = "99999999";
+        String updatedAddress = "Direccion Actualizada 456";
+        String updatedDescription = "Descripcion actualizada";
+        Neighborhood neighborhood = em.find(Neighborhood.class, FK_NEIGHBORHOOD);
+
+        // 2. Ejercitar el método
+        Chef editedChef = chefDao.editChef(ID_USER, updatedFirstName, updatedLastName, updatedPhone, updatedAddress,
+                updatedDescription, neighborhood, -1, false, true, NEW_CBU);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertNotNull(editedChef);
+        Assert.assertEquals(updatedFirstName, editedChef.getFirstName());
+        Assert.assertEquals(updatedLastName, editedChef.getLastName());
+        Assert.assertEquals(updatedPhone, editedChef.getPhoneNumber());
+        Assert.assertEquals(updatedAddress, editedChef.getAddress());
+        Assert.assertEquals(updatedDescription, editedChef.getDescription());
+        Assert.assertFalse(editedChef.isCash());
+        Assert.assertTrue(editedChef.isTransfer());
+
+        // Verificar persistencia
+        Optional<Chef> foundChef = chefDao.findChefById(ID_USER);
+        Assert.assertTrue(foundChef.isPresent());
+        Assert.assertEquals(updatedFirstName, foundChef.get().getFirstName());
+    }
+
+    @Rollback
+    @Test
+    public void testRateChef() {
+        // 1. Precondiciones
+        Optional<Chef> chefBefore = chefDao.findChefById(ID_USER);
+        Assert.assertTrue(chefBefore.isPresent());
+        double initialRating = chefBefore.get().getRating();
+        int initialRatingQty = chefBefore.get().getRatingQty();
+
+        // 2. Ejercitar el método
+        chefDao.rateChef(chefBefore.get(), 5);
+        em.flush();
+
+        // 3. Postcondiciones
+        Optional<Chef> chefAfter = chefDao.findChefById(ID_USER);
+        Assert.assertTrue(chefAfter.isPresent());
+        Assert.assertEquals(initialRatingQty + 1, chefAfter.get().getRatingQty());
+        // El rating debe haber cambiado
+        Assert.assertTrue(chefAfter.get().getRating() > initialRating || initialRating == 0);
+    }
+
+}

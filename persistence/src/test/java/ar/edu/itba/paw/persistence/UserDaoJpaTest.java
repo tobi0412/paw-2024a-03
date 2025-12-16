@@ -40,7 +40,6 @@ public class UserDaoJpaTest {
 
     private static final String USERS_TABLE = "users";
 
-
     @PersistenceContext
     private EntityManager em;
 
@@ -52,9 +51,8 @@ public class UserDaoJpaTest {
 
     private JdbcTemplate jdbcTemplate;
 
-
     @Before
-    public void setup(){
+    public void setup() {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
@@ -89,5 +87,139 @@ public class UserDaoJpaTest {
         Assert.assertEquals(IS_CHEF, user.get().isIsChef());
     }
 
-}
+    // ==================== TESTS DE ESCRITURA ====================
 
+    @Rollback
+    @Test
+    public void testRegister() {
+        // 1. Precondiciones
+        int rows = JdbcTestUtils.countRowsInTable(jdbcTemplate, USERS_TABLE);
+
+        // 2. Ejercitar el método
+        User user = userDao.register(NAME, LAST_NAME, EMAIL, PASSWORD, PHONE);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertNotNull(user);
+        Assert.assertTrue(user.getId() > 0);
+        Assert.assertEquals(NAME, user.getFirstName());
+        Assert.assertEquals(LAST_NAME, user.getLastName());
+        Assert.assertEquals(EMAIL, user.getEmail());
+        Assert.assertEquals(PHONE, user.getPhoneNumber());
+        Assert.assertFalse(user.isIsChef());
+        Assert.assertEquals(rows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, USERS_TABLE));
+    }
+
+    @Rollback
+    @Test
+    public void testEditUser() {
+        // 1. Precondiciones
+        String updatedFirstName = "NuevoNombre";
+        String updatedLastName = "NuevoApellido";
+        String updatedPhone = "99999999";
+
+        // 2. Ejercitar el método
+        User editedUser = userDao.editUser(EXISTING_ID, updatedFirstName, updatedLastName, updatedPhone);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertNotNull(editedUser);
+        Assert.assertEquals(updatedFirstName, editedUser.getFirstName());
+        Assert.assertEquals(updatedLastName, editedUser.getLastName());
+        Assert.assertEquals(updatedPhone, editedUser.getPhoneNumber());
+
+        // Verificar persistencia
+        Optional<User> foundUser = userDao.findById(EXISTING_ID);
+        Assert.assertTrue(foundUser.isPresent());
+        Assert.assertEquals(updatedFirstName, foundUser.get().getFirstName());
+    }
+
+    @Rollback
+    @Test
+    public void testEditUserPartialUpdate() {
+        // 1. Precondiciones - solo actualizar el nombre
+        String updatedFirstName = "SoloNombre";
+
+        // 2. Ejercitar el método
+        User editedUser = userDao.editUser(EXISTING_ID, updatedFirstName, null, null);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertNotNull(editedUser);
+        Assert.assertEquals(updatedFirstName, editedUser.getFirstName());
+        // Los otros campos deben mantener sus valores originales
+        Assert.assertEquals(EXISTING_LAST_NAME, editedUser.getLastName());
+        Assert.assertEquals(EXISTING_PHONE, editedUser.getPhoneNumber());
+    }
+
+    @Rollback
+    @Test
+    public void testChangePassword() {
+        // 1. Precondiciones
+        String newPassword = "newPassword123";
+
+        // 2. Ejercitar el método
+        userDao.changePassword(EXISTING_EMAIL, newPassword);
+        em.flush();
+
+        // 3. Postcondiciones
+        Optional<User> userAfter = userDao.findByMail(EXISTING_EMAIL);
+        Assert.assertTrue(userAfter.isPresent());
+        Assert.assertEquals(newPassword, userAfter.get().getPassword());
+    }
+
+    @Rollback
+    @Test
+    public void testSetIsChef() {
+        // 1. Precondiciones
+        Optional<User> userBefore = userDao.findById(EXISTING_ID);
+        Assert.assertTrue(userBefore.isPresent());
+        Assert.assertFalse(userBefore.get().isIsChef());
+
+        // 2. Ejercitar el método
+        userDao.setIsChef(EXISTING_ID);
+        em.flush();
+
+        // 3. Postcondiciones
+        Optional<User> userAfter = userDao.findById(EXISTING_ID);
+        Assert.assertTrue(userAfter.isPresent());
+        Assert.assertTrue(userAfter.get().isIsChef());
+    }
+
+    @Rollback
+    @Test
+    public void testMailAvailable() {
+        // 1. Precondiciones - email existente
+        boolean existingEmailAvailable = userDao.mailAvailable(EXISTING_EMAIL);
+
+        // 2. Postcondiciones
+        Assert.assertFalse(existingEmailAvailable); // El email ya existe, no está disponible
+    }
+
+    @Rollback
+    @Test
+    public void testMailAvailableForNewEmail() {
+        // 1. Precondiciones - email nuevo
+        String newEmail = "nuevoemail@test.com";
+
+        // 2. Ejercitar el método
+        boolean newEmailAvailable = userDao.mailAvailable(newEmail);
+
+        // 3. Postcondiciones
+        Assert.assertTrue(newEmailAvailable); // El email no existe, está disponible
+    }
+
+    @Rollback
+    @Test
+    public void testGetUserName() {
+        // 1. Precondiciones
+
+        // 2. Ejercitar el método
+        String userName = userDao.getUserName(EXISTING_ID);
+
+        // 3. Postcondiciones
+        Assert.assertNotNull(userName);
+        Assert.assertEquals(EXISTING_NAME + " " + EXISTING_LAST_NAME, userName);
+    }
+
+}

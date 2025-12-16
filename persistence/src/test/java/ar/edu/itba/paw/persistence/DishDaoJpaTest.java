@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
@@ -19,6 +20,9 @@ import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
 import java.util.List;
 import java.util.Optional;
+
+import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Step;
 
 @Transactional
 @RunWith(SpringJUnit4ClassRunner.class)
@@ -34,7 +38,14 @@ public class DishDaoJpaTest {
     private static final boolean EXISTING_AVAILABLE = true;
     private static final int EXISTING_STOCK = 10;
 
+    // Constantes para tests de escritura
+    private static final String NEW_DISH_NAME = "NuevoPlatoTest";
+    private static final String NEW_DISH_DESCRIPTION = "Descripción del nuevo plato";
+    private static final double NEW_DISH_PRICE = 250.0;
+    private static final int NEW_DISH_STOCK = 15;
+    private static final int EXISTING_CATEGORY_ID = 5;
 
+    private static final String DISHES_TABLE = "dish";
 
     @PersistenceContext
     private EntityManager em;
@@ -48,13 +59,13 @@ public class DishDaoJpaTest {
     private JdbcTemplate jdbcTemplate;
 
     @Before
-    public void setup(){
+    public void setup() {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
     @Test
     @Rollback
-    public void testGetDishById(){
+    public void testGetDishById() {
         Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
 
         Assert.assertNotNull(dish);
@@ -70,7 +81,7 @@ public class DishDaoJpaTest {
 
     @Test
     @Rollback
-    public void testGetDishByName(){
+    public void testGetDishByName() {
 
         List<Dish> dish = dishDao.searchDishesByName(EXISTING_NAME);
 
@@ -87,7 +98,7 @@ public class DishDaoJpaTest {
 
     @Test
     @Rollback
-    public void testGetDishByNameNotFound(){
+    public void testGetDishByNameNotFound() {
 
         List<Dish> dish = dishDao.searchDishesByName("NotExisting");
 
@@ -95,6 +106,130 @@ public class DishDaoJpaTest {
         Assert.assertTrue(dish.isEmpty());
     }
 
+    // ==================== TESTS DE ESCRITURA ====================
 
+    @Test
+    @Rollback
+    public void testSetAvailability() {
+        // 1. Precondiciones
+        Optional<Dish> dishBefore = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dishBefore.isPresent());
+        Assert.assertTrue(dishBefore.get().isStatus());
+
+        // 2. Ejercitar el método - deshabilitar
+        dishDao.setAvailability(EXISTING_DISH_ID, false);
+        em.flush();
+
+        // 3. Postcondiciones
+        Optional<Dish> dishAfter = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dishAfter.isPresent());
+        Assert.assertFalse(dishAfter.get().isStatus());
+    }
+
+    @Test
+    @Rollback
+    public void testIncreaseStock() {
+        // 1. Precondiciones
+        int increaseAmount = 5;
+        int expectedStock = EXISTING_STOCK + increaseAmount;
+
+        // 2. Ejercitar el método
+        int newStock = dishDao.increaseStock(EXISTING_DISH_ID, increaseAmount);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertEquals(expectedStock, newStock);
+        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dish.isPresent());
+        Assert.assertEquals(expectedStock, dish.get().getStock());
+    }
+
+    @Test
+    @Rollback
+    public void testDecreaseStock() {
+        // 1. Precondiciones
+        int decreaseAmount = 3;
+        int expectedStock = EXISTING_STOCK - decreaseAmount;
+
+        // 2. Ejercitar el método
+        int newStock = dishDao.decreaseStock(EXISTING_DISH_ID, decreaseAmount);
+        em.flush();
+
+        // 3. Postcondiciones
+        Assert.assertEquals(expectedStock, newStock);
+        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dish.isPresent());
+        Assert.assertEquals(expectedStock, dish.get().getStock());
+    }
+
+    @Test
+    @Rollback
+    public void testDecreaseStockInsufficientStock() {
+        // 1. Precondiciones - intentar decrementar más de lo disponible
+        int decreaseAmount = EXISTING_STOCK + 5;
+
+        // 2. Ejercitar el método
+        int result = dishDao.decreaseStock(EXISTING_DISH_ID, decreaseAmount);
+
+        // 3. Postcondiciones - debe retornar -1 indicando error
+        Assert.assertEquals(-1, result);
+    }
+
+    @Test
+    @Rollback
+    public void testUpdateStock() {
+        // 1. Precondiciones
+        int newStockValue = 50;
+
+        // 2. Ejercitar el método
+        dishDao.updateStock(newStockValue, EXISTING_DISH_ID);
+        em.flush();
+
+        // 3. Postcondiciones
+        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dish.isPresent());
+        Assert.assertEquals(newStockValue, dish.get().getStock());
+    }
+
+    @Test
+    @Rollback
+    public void testDeleteDish() {
+        // 1. Precondiciones
+        Optional<Dish> dishBefore = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dishBefore.isPresent());
+
+        // 2. Ejercitar el método
+        dishDao.deleteDish(EXISTING_DISH_ID);
+        em.flush();
+
+        // 3. Postcondiciones - el plato debe estar marcado como eliminado (soft delete)
+        // Verificamos que el plato ya no aparece en búsquedas normales
+        List<Dish> dishes = dishDao.searchDishesByName(EXISTING_NAME);
+        Assert.assertTrue(dishes.isEmpty());
+    }
+
+    @Test
+    @Rollback
+    public void testUpdateDish() {
+        // 1. Precondiciones
+        String updatedName = "NombreActualizado";
+        String updatedDescription = "DescripciónActualizada";
+        double updatedPrice = 350.0;
+        int updatedStock = 25;
+        Category category = em.find(Category.class, EXISTING_CATEGORY_ID);
+
+        // 2. Ejercitar el método
+        dishDao.updateDish(EXISTING_DISH_ID, updatedName, category, updatedDescription, updatedStock, updatedPrice,
+                Step.POSTRE, -1);
+        em.flush();
+
+        // 3. Postcondiciones
+        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
+        Assert.assertTrue(dish.isPresent());
+        Assert.assertEquals(updatedName, dish.get().getName());
+        Assert.assertEquals(updatedDescription, dish.get().getDescription());
+        Assert.assertEquals(updatedPrice, dish.get().getPrice(), 0.01);
+        Assert.assertEquals(updatedStock, dish.get().getStock());
+        Assert.assertEquals(Step.POSTRE, dish.get().getStep());
+    }
 }
-
