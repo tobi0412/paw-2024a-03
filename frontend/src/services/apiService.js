@@ -42,8 +42,10 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => {
-    const newAccessToken = response.headers['access-token'];
-    const newRefreshToken = response.headers['refresh-token'];
+    // Axios normaliza los headers a minúsculas, pero mantiene los guiones
+    // El backend envía 'access-token' y 'refresh-token' en kebab-case
+    const newAccessToken = response.headers['access-token'] || response.headers['Access-Token'];
+    const newRefreshToken = response.headers['refresh-token'] || response.headers['Refresh-Token'];
     const currentUser = authService.getCurrentUser();
 
     if (newAccessToken || newRefreshToken) {
@@ -62,20 +64,31 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      try {
-        const refreshSuccess = await authService.refreshTokens();
-
-        if (refreshSuccess) {
-          const newToken = authService.getAccessToken();
-          if (newToken) {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            return apiClient(originalRequest);
-          }
-        }
-      } catch (refreshError) {
-        console.error('Error renovando token:', refreshError);
+      const refreshToken = authService.getRefreshToken();
+      
+      if (!refreshToken) {
+        // No hay refresh token disponible, hacer logout
         authService.logout();
         window.location.hash = '#/login';
+        return Promise.reject(error);
+      }
+
+      try {
+        // Retry el request original usando refresh token directamente
+        // El backend renovará los tokens automáticamente y los enviará en los headers
+        // El interceptor de respuesta (líneas 43-57) actualizará los tokens cuando los detecte
+        originalRequest.headers.Authorization = `Bearer ${refreshToken}`;
+        const response = await apiClient(originalRequest);
+        
+        // El interceptor de respuesta ya actualiza los tokens cuando detecta
+        // access-token y refresh-token en los headers de la respuesta
+        return response;
+      } catch (refreshError) {
+        console.error('Error renovando token:', refreshError);
+        // Si el refresh token también es inválido o expirado, hacer logout
+        authService.logout();
+        window.location.hash = '#/login';
+        return Promise.reject(refreshError);
       }
     }
 

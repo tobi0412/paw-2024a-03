@@ -33,7 +33,7 @@ public class CorsResponseFilter implements ContainerResponseFilter {
 
                 // Expose cache-related headers so frontend can read them
                 responseContext.getHeaders().putSingle("Access-Control-Expose-Headers",
-                                "Authorization, Access-Token, Refresh-Token, Link, ETag, Cache-Control, Last-Modified");
+                                "access-token, refresh-token, x-user-id, Link, ETag, Cache-Control, Last-Modified");
 
                 // NO sobrescribir Cache-Control - dejar que cada recurso configure su propia
                 // política de cache

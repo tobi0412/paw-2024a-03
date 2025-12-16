@@ -324,41 +324,6 @@ class AuthService {
     }
   }
 
-  async authenticatedRequest(url, options = {}) {
-    const defaultOptions = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-      }
-    };
-
-    if (this.accessToken) {
-      defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
-    }
-
-    try {
-      const response = await fetch(url, { ...options, ...defaultOptions });
-
-      if (response.status === 401 && this.refreshToken) {
-        const refreshSuccess = await this.refreshTokens();
-
-        if (refreshSuccess && this.accessToken) {
-          defaultOptions.headers['Authorization'] = `Bearer ${this.accessToken}`;
-          return await fetch(url, { ...options, ...defaultOptions });
-        } else {
-          this.clearAuth();
-          window.location.hash = '#/login';
-          throw new Error('Sesión expirada');
-        }
-      }
-
-      return response;
-    } catch (error) {
-      console.error('Authenticated request error:', error);
-      throw error;
-    }
-  }
-
   logout() {
     this.clearAuth();
     const basePath = process.env.NODE_ENV === 'production' ? '/paw-2024a-03' : '';

@@ -22,7 +22,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, HEAD");
         response.setHeader("Access-Control-Max-Age", "3600");
         response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Origin");
-        response.setHeader("Access-Control-Expose-Headers", "authorization, access-token, refresh-token, link");
+        response.setHeader("Access-Control-Expose-Headers", "access-token, refresh-token, x-user-id, link");
         
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json");
