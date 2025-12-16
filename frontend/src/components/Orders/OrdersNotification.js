@@ -27,42 +27,24 @@ const formatDate = (dateValue, locale = 'es-AR') => {
   if (!dateValue) return '—';
 
   try {
+    // Esperamos que dateValue sea un string ISO 8601 (AAAA-MM-DDThh:mm:ss)
     let date;
-
-    if (Array.isArray(dateValue)) {
-      const [year, month, day] = dateValue;
-      date = new Date(year, month - 1, day);
-    }
-    else if (typeof dateValue === 'string') {
-      let isoString = dateValue;
-      if (isoString.includes(' ') && !isoString.includes('T')) {
-        isoString = isoString.replace(' ', 'T');
-      }
-      if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
-        const parts = isoString.split(/[-T:.]/);
-        if (parts.length >= 3) {
-          const year = parseInt(parts[0], 10);
-          const month = parseInt(parts[1], 10) - 1;
-          const day = parseInt(parts[2], 10);
-          date = new Date(year, month, day);
-        } else {
-          date = new Date(isoString);
-        }
-      } else {
-        date = new Date(isoString);
-      }
-    }
-    else if (typeof dateValue === 'number') {
-      date = new Date(dateValue);
-    }
-    else if (dateValue instanceof Date) {
+    
+    if (typeof dateValue === 'string') {
+      // Normalizar formato ISO: reemplazar espacio por T si es necesario
+      const isoString = dateValue.includes(' ') && !dateValue.includes('T') 
+        ? dateValue.replace(' ', 'T') 
+        : dateValue;
+      date = new Date(isoString);
+    } else if (dateValue instanceof Date) {
       date = dateValue;
-    }
-    else {
+    } else {
+      // Si no es string ni Date, intentar convertir
       date = new Date(dateValue);
     }
 
     if (isNaN(date.getTime())) {
+      console.warn('Invalid date value:', dateValue);
       return String(dateValue);
     }
 

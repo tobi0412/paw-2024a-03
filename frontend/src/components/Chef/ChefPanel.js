@@ -106,67 +106,24 @@ const formatDateTime = (dateValue, locale = 'es-AR') => {
   if (!dateValue) return '—';
 
   try {
+    // Esperamos que dateValue sea un string ISO 8601 (AAAA-MM-DDThh:mm:ss)
     let date;
-
-    // Si es un array (LocalDateTime: [año, mes, día, hora, minuto, segundo, nanos])
-    if (Array.isArray(dateValue)) {
-      const [year, month, day, hour = 0, minute = 0, second = 0, nano = 0] = dateValue;
-      date = new Date(year, (month ?? 1) - 1, day ?? 1, hour, minute, second, Math.floor(nano / 1_000_000));
-    }
-    // String con comas: "2025,11,26,15,39,14,941740000"
-    else if (typeof dateValue === 'string' && dateValue.includes(',')) {
-      const parts = dateValue.split(',').map((p) => parseInt(p.trim(), 10));
-      if (parts.length >= 3 && !parts.some(isNaN)) {
-        const [year, month, day, hour = 0, minute = 0, second = 0, nano = 0] = parts;
-        date = new Date(year, (month ?? 1) - 1, day ?? 1, hour, minute, second, Math.floor(nano / 1_000_000));
-      }
-    }
-    // Objeto con campos de fecha (posible serialización)
-    else if (dateValue && typeof dateValue === 'object' && ('year' in dateValue)) {
-      const year = dateValue.year;
-      const month = dateValue.monthValue ?? dateValue.month ?? 1;
-      const day = dateValue.dayOfMonth ?? dateValue.day ?? 1;
-      const hour = dateValue.hour ?? 0;
-      const minute = dateValue.minute ?? 0;
-      const second = dateValue.second ?? 0;
-      const nano = dateValue.nano ?? 0;
-      date = new Date(year, month - 1, day, hour, minute, second, Math.floor(nano / 1_000_000));
-    }
-    // Si es un string ISO (2025-11-21T16:05:12 o 2025-11-21T16:05:12.084)
-    else if (typeof dateValue === 'string') {
-      // Si no tiene 'T', agregarlo para formato ISO
-      let isoString = dateValue;
-      if (isoString.includes(' ') && !isoString.includes('T')) {
-        isoString = isoString.replace(' ', 'T');
-      }
-      if (!isoString.includes('Z') && !isoString.includes('+') && !isoString.includes('-', 10)) {
-        // Parsear como fecha local
-        const parts = isoString.split(/[-T:.]/);
-        if (parts.length >= 3) {
-          const year = parseInt(parts[0], 10);
-          const month = parseInt(parts[1], 10) - 1; // Date usa 0-11
-          const day = parseInt(parts[2], 10);
-          const hour = parts[3] ? parseInt(parts[3], 10) : 0;
-          const minute = parts[4] ? parseInt(parts[4], 10) : 0;
-          const second = parts[5] ? parseInt(parts[5], 10) : 0;
-          date = new Date(year, month, day, hour, minute, second);
-        } else {
-          date = new Date(isoString);
-        }
-      } else {
-        date = new Date(isoString);
-      }
-    }
-    else if (typeof dateValue === 'number') {
-      date = new Date(dateValue);
-    }
-    else if (dateValue instanceof Date) {
+    
+    if (typeof dateValue === 'string') {
+      // Normalizar formato ISO: reemplazar espacio por T si es necesario
+      const isoString = dateValue.includes(' ') && !dateValue.includes('T') 
+        ? dateValue.replace(' ', 'T') 
+        : dateValue;
+      date = new Date(isoString);
+    } else if (dateValue instanceof Date) {
       date = dateValue;
-    }
-    else {
+    } else {
+      // Si no es string ni Date, intentar convertir
       date = new Date(dateValue);
     }
+
     if (isNaN(date.getTime())) {
+      console.warn('Invalid date value:', dateValue);
       return String(dateValue);
     }
 
