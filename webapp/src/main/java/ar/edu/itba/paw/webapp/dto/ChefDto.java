@@ -13,6 +13,9 @@ public class ChefDto {
     protected boolean chef;
     protected URI self;
     private URI neighborhood;
+    private URI orders;
+    private URI reviews;
+    private URI dishes;
     private URI sales;
     private String address;
     private URI image;
@@ -47,9 +50,17 @@ public class ChefDto {
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/chefs").path(String.valueOf(c.getId())).build();
 
-        // Add sales URI - points to the sales endpoint for this chef
+        dto.orders = uriInfo.getBaseUriBuilder()
+                .path("api/users").path(String.valueOf(c.getId())).path("orders").build();
+        
         dto.sales = uriInfo.getBaseUriBuilder()
-                .path("api/chefs").path(String.valueOf(c.getId())).build();
+                .path("api/chefs").path(String.valueOf(c.getId())).path("orders").build();
+
+        dto.reviews = uriInfo.getBaseUriBuilder()
+                .path("api/chefs").path(String.valueOf(c.getId())).path("reviews").build();
+
+        dto.dishes = uriInfo.getBaseUriBuilder()
+                .path("api/dishes").queryParam("chefId", c.getId()).build();
 
         if (c.getNeighborhood() != null) {
             dto.neighborhood = uriInfo.getBaseUriBuilder()
@@ -73,8 +84,11 @@ public class ChefDto {
     public String getPhone() { return phone; }
     public boolean isChef() { return chef; }
     public URI getSelf() { return self; }
-    public URI getNeighborhood() { return neighborhood; }
     public URI getSales() { return sales; }
+    public URI getNeighborhood() { return neighborhood; }
+    public URI getOrders() { return orders; }
+    public URI getReviews() { return reviews; }
+    public URI getDishes() { return dishes; }
     public String getAddress() { return address; }
     public URI getImage() { return image; }
     public String getDescription() { return description; }

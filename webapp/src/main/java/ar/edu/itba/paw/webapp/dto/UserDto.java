@@ -12,6 +12,7 @@ public class UserDto {
     protected String phone;
     protected boolean chef;
     protected URI self;
+    protected URI orders;
 
     public static UserDto fromUser(User u) {
         UserDto dto = new UserDto();
@@ -23,6 +24,8 @@ public class UserDto {
         UserDto dto = fromUser(u);
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/users").path(String.valueOf(u.getId())).build();
+        dto.orders = uriInfo.getBaseUriBuilder()
+                .path("api/users").path(String.valueOf(u.getId())).path("orders").build();
         return dto;
     }
 
@@ -40,6 +43,7 @@ public class UserDto {
     public String getPhone() { return phone; }
     public boolean isChef() { return chef; }
     public URI getSelf() { return self; }
+    public URI getOrders() { return orders; }
 }
 
 

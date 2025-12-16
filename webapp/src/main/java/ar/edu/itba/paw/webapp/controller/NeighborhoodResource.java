@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
-import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Neighborhood;
-import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.NeighborhoodDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 
@@ -24,15 +21,13 @@ public class NeighborhoodResource {
     private static final int CACHE_MAX_AGE = 31536000; // 1 año para neighborhoods (cambian raramente)
 
     private final NeighborhoodService neighborhoodService;
-    private final ChefService chefService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
-    public NeighborhoodResource(NeighborhoodService neighborhoodService, ChefService chefService) {
+    public NeighborhoodResource(NeighborhoodService neighborhoodService) {
         this.neighborhoodService = neighborhoodService;
-        this.chefService = chefService;
     }
 
     @GET
@@ -63,68 +58,6 @@ public class NeighborhoodResource {
                 .build();
     }
 
-    @GET
-    @Produces(CustomMediaType.APPLICATION_NEIGHBORHOODS_QUANTITY)
-    public Response listQuantity(@Context Request request) {
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCant(null);
-        
-        // Cache condicional: generar ETag basado en los neighborhoods usando IDs directamente
-        String etagValue = CacheUtils.buildEtagForListUsingIds(neighborhoods,
-                Neighborhood::getId,
-                "neighborhoods-quantity");
-        EntityTag etag = new EntityTag(etagValue);
-        
-        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                    .build();
-        }
-        
-        List<NeighborhoodDto> dto = neighborhoods.stream()
-                .map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n))
-                .collect(Collectors.toList());
-        
-        return Response.ok(dto)
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                .build();
-    }
-
-    @GET
-    @Path("/{chefId}")
-    @Produces(CustomMediaType.APPLICATION_NEIGHBORHOODS_QUANTITY)
-    public Response listQuantityChef(@PathParam("chefId") int chefId, @Context Request request) {
-        Chef chef = chefService.findChefById(chefId).orElse(null);
-        if(chef == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("invalid chefId").build();
-        }
-        List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoodsAndCantChef(chef);
-        
-        // Cache condicional: generar ETag basado en los neighborhoods del chef usando IDs directamente
-        String etagValue = CacheUtils.buildEtagForListUsingIds(neighborhoods,
-                Neighborhood::getId,
-                "neighborhoods-chef-" + chefId);
-        EntityTag etag = new EntityTag(etagValue);
-        
-        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                    .build();
-        }
-        
-        List<NeighborhoodDto> dto = neighborhoods.stream()
-                .map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n))
-                .collect(Collectors.toList());
-        
-        return Response.ok(dto)
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                .build();
-    }
 
     @GET
     @Path("/{id}")

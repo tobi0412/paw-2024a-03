@@ -188,11 +188,7 @@ export const apiService = {
 
   async getDishesByChef(chefRef) {
     const chefId = resolveChefId(chefRef);
-    const response = await apiClient.get(`/chefs/${chefId}`, {
-      headers: {
-        'Accept': 'application/vnd.lunchbox.chefs.dishes.v1+json'
-      }
-    });
+    const response = await apiClient.get(`/dishes?chefId=${chefId}`);
     return response.data;
   },
 
@@ -322,10 +318,10 @@ export const apiService = {
     if (!chefId) {
       throw new Error('No se pudo obtener el ID del chef');
     }
-    const url = `/orders/${chefId}?status=${status}&page=${page}&size=${size}`;
+    const url = `/chefs/${chefId}/orders?status=${status}&page=${page}&size=${size}`;
     const config = {
       headers: {
-        'Accept': 'application/vnd.lunchbox.chefs.sales.v1+json',
+        'Accept': 'application/json',
         ...(noCache ? {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
@@ -338,9 +334,9 @@ export const apiService = {
 
   async getChefSalesCounts(chefRef) {
     const chefId = resolveChefId(chefRef);
-    return await apiClient.get(`/orders/${chefId}`, {
+    return await apiClient.get(`/chefs/${chefId}/orders/counts`, {
       headers: {
-        'Accept': 'application/vnd.lunchbox.chefs.sales.counts.v1+json'
+        'Accept': 'application/json'
       }
     });
   },
@@ -556,10 +552,10 @@ export const apiService = {
       params.append('status', status);
     }
 
-    const url = `/orders/${userId}?${params.toString()}`;
+    const url = `/users/${userId}/orders?${params.toString()}`;
     const config = {
       headers: {
-        'Accept': 'application/vnd.lunchbox.users.orders.v1+json',
+        'Accept': 'application/json',
         ...(noCache ? {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
@@ -577,7 +573,7 @@ export const apiService = {
       { status },
       {
         headers: {
-          'Content-Type': 'application/vnd.lunchbox.orders.update.status.v1+json'
+          'Content-Type': 'application/json'
         }
       }
     );
@@ -590,7 +586,7 @@ export const apiService = {
     formData.append('image', imageFile);
 
     const response = await apiClient.post(
-      `/orders/${orderId}`,
+      `/orders/${orderId}/payment-receipt`,
       formData,
       {
         headers: {
@@ -604,11 +600,11 @@ export const apiService = {
   async rejectPayment(orderRef) {
     const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.post(
-      `/orders/${orderId}`,
+      `/orders/${orderId}/payment-rejection`,
       {},
       {
         headers: {
-          'Content-Type': 'application/vnd.lunchbox.orders.reject.payment.v1+json'
+          'Content-Type': 'application/json'
         }
       }
     );
@@ -618,14 +614,14 @@ export const apiService = {
   async rateOrder(orderRef, rating, comment) {
     const orderId = extractIdFromUri(orderRef, 'orders');
     const response = await apiClient.post(
-      `/reviews/orders/${orderId}`,
+      `/orders/${orderId}/review`,
       {
         rating: rating,
         comment: comment || ''
       },
       {
         headers: {
-          'Content-Type': 'application/vnd.lunchbox.orders.rate.v1+json'
+          'Content-Type': 'application/json'
         }
       }
     );

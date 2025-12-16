@@ -42,10 +42,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
 
       const response = await apiService.request({
         method: 'GET',
-        url: `/reviews?chefId=${resolvedChefId}&orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`,
-        headers: {
-          'Accept': 'application/vnd.lunchbox.chefs.reviews.v1+json'
-        }
+        url: `/chefs/${resolvedChefId}/reviews?orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`
       });
 
       const reviewsData = Array.isArray(response.data) ? response.data : [];
