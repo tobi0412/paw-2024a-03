@@ -51,10 +51,14 @@ public class ChefDto {
                 .path("api/chefs").path(String.valueOf(c.getId())).build();
 
         dto.orders = uriInfo.getBaseUriBuilder()
-                .path("api/users").path(String.valueOf(c.getId())).path("orders").build();
+                .path("api/orders")
+                .queryParam("user", c.getId())
+                .build();
         
         dto.sales = uriInfo.getBaseUriBuilder()
-                .path("api/chefs").path(String.valueOf(c.getId())).path("orders").build();
+                .path("api/orders")
+                .queryParam("chef", c.getId())
+                .build();
 
         dto.reviews = uriInfo.getBaseUriBuilder()
                 .path("api/chefs").path(String.valueOf(c.getId())).path("reviews").build();

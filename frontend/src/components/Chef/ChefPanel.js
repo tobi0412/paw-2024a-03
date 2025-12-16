@@ -383,7 +383,7 @@ const ChefPanel = ({ user, onBack }) => {
 
   const fetchSales = useCallback(
     async (statusParam, pageParam, noCache = false) => {
-      const salesEndpoint = chefData?.orders || chefResource;
+      const salesEndpoint = chefData || chefResource;
       if (!salesEndpoint) return;
       setSalesLoading(true);
       setSalesError(null);
@@ -437,7 +437,7 @@ const ChefPanel = ({ user, onBack }) => {
   }, [activeTab, fetchDishes]);
 
   const fetchSalesCounts = useCallback(async () => {
-    const salesEndpoint = chefData?.orders || chefResource;
+    const salesEndpoint = chefData || chefResource;
     if (!salesEndpoint) return;
     try {
       const response = await apiService.getChefSalesCounts(salesEndpoint);
@@ -463,7 +463,7 @@ const ChefPanel = ({ user, onBack }) => {
 
   const fetchDeliveredOrders = useCallback(
     async (pageParam) => {
-      const salesEndpoint = chefData?.orders || chefResource;
+      const salesEndpoint = chefData || chefResource;
       if (!salesEndpoint) return;
       setDeliveredLoading(true);
       setDeliveredError(null);

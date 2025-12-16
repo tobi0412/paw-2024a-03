@@ -7,17 +7,11 @@ import ar.edu.itba.paw.interfaces.OrderStatisticsService;
 import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
-import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
-import org.springframework.security.access.prepost.PreAuthorize;
 
-import java.util.Map;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -164,101 +158,6 @@ public class ChefResource {
                 .tag(etag)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
                 .build();
-    }
-
-    @GET
-    @Path("/{chefId}/orders")
-    @Produces(MediaType.APPLICATION_JSON)
-    @PreAuthorize("@accessValidator.chefBelongs(#chefId)")
-    public Response listChefOrders(@PathParam("chefId") int chefId,
-            @QueryParam("status") int status,
-            @QueryParam("page") @DefaultValue("1") int page,
-            @QueryParam("size") @DefaultValue("16") final int size) {
-        // Validate pagination parameters
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
-
-        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(status);
-        if (statusOpt.isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Status not valid")
-                    .build();
-        }
-        OrderStatus orderStatus = statusOpt.get();
-
-        // Obtener el Chef del usuario
-        Chef chef = chefService.findChefById(chefId).orElse(null);
-        if (chef == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\": \"Chef not found\"}")
-                    .build();
-        }
-
-        List<Order> listSales = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
-
-        List<OrderDto> sales = listSales.stream().map(s -> OrderDto.fromOrder(uriInfo, s)).collect(Collectors.toList());
-
-        // Get total count for pagination metadata - contar solo las ventas del estado
-        // específico
-        boolean hasNextPage = orderService.nextPage(chef, orderStatus, page, size);
-        long totalElements;
-        if (hasNextPage) {
-            // Si hay más páginas, estimamos el total (aproximado)
-            totalElements = (long) page * size + (hasNextPage ? size : listSales.size());
-        } else {
-            // Si no hay más páginas, el total es exacto
-            totalElements = (long) (page - 1) * size + listSales.size();
-        }
-        long totalPages = paginationService.calculateTotalPages(totalElements, size);
-
-        // Build pagination links
-        UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
-
-        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
-        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
-
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(sales) {
-        })
-                .header("X-Total-Count", totalElements)
-                .header("X-Total-Pages", totalPages)
-                .header("X-Current-Page", page)
-                .header("X-Page-Size", size)
-                .link(firstPageUri, "first")
-                .link(lastPageUri, "last");
-
-        // Add previous page link if not on first page
-        if (page > 1) {
-            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
-            responseBuilder.link(prevPageUri, "prev");
-        }
-
-        // Add next page link if not on last page
-        if (page < totalPages) {
-            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
-            responseBuilder.link(nextPageUri, "next");
-        }
-
-        return responseBuilder.build();
-    }
-
-    @GET
-    @Path("/{chefId}/orders/counts")
-    @Produces(MediaType.APPLICATION_JSON)
-    @PreAuthorize("@accessValidator.chefBelongs(#chefId)")
-    public Response getChefOrdersCounts(@PathParam("chefId") int chefId) {
-        Chef chef = chefService.findChefById(chefId).orElse(null);
-        if (chef == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\": \"Chef not found\"}")
-                    .build();
-        }
-
-        Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
-        return Response.ok(countsMap).build();
     }
 
     @GET

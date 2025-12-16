@@ -314,11 +314,23 @@ export const apiService = {
   },
 
   async getChefSales(chefRef, status, page = 1, size = 10, noCache = false) {
-    const chefId = resolveChefId(chefRef);
+    const chefId =
+      resolveChefId(chefRef) ||
+      resolveUserId(chefRef) ||
+      (typeof chefRef === 'number' ? chefRef : null);
+
     if (!chefId) {
       throw new Error('No se pudo obtener el ID del chef');
     }
-    const url = `/chefs/${chefId}/orders?status=${status}&page=${page}&size=${size}`;
+
+    const params = new URLSearchParams();
+    params.append('chef', chefId);
+    params.append('status', status);
+    params.append('page', page);
+    params.append('size', size);
+
+    const baseUrl = `/orders?${params.toString()}`;
+    const url = baseUrl;
     const config = {
       headers: {
         'Accept': 'application/json',
@@ -333,8 +345,19 @@ export const apiService = {
   },
 
   async getChefSalesCounts(chefRef) {
-    const chefId = resolveChefId(chefRef);
-    return await apiClient.get(`/chefs/${chefId}/orders/counts`, {
+    const chefId =
+      resolveChefId(chefRef) ||
+      resolveUserId(chefRef) ||
+      (typeof chefRef === 'number' ? chefRef : null);
+
+    if (!chefId) {
+      throw new Error('No se pudo obtener el ID del chef');
+    }
+
+    const params = new URLSearchParams();
+    params.append('chef', chefId);
+
+    return await apiClient.get(`/orders/counts?${params.toString()}`, {
       headers: {
         'Accept': 'application/json'
       }
@@ -546,13 +569,14 @@ export const apiService = {
   async getUserOrders(userRef, page = 1, size = 10, status = ORDER_STATUS_FILTER.ALL, noCache = false) {
     const userId = resolveUserId(userRef) || ensureUserId();
     const params = new URLSearchParams();
+    params.append('user', userId);
     params.append('page', page);
     params.append('size', size);
     if (status !== ORDER_STATUS_FILTER.ALL) {
       params.append('status', status);
     }
 
-    const url = `/users/${userId}/orders?${params.toString()}`;
+    const url = `/orders?${params.toString()}`;
     const config = {
       headers: {
         'Accept': 'application/json',
