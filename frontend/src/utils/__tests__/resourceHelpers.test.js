@@ -137,6 +137,18 @@ describe('resourceHelpers', () => {
             const uri = '/some/other/path/123';
             expect(toApiPath(uri)).toBe('/some/other/path/123');
         });
+
+        it('debe manejar links de órdenes de usuario (orders link en UserDto)', () => {
+            const ordersLink = 'http://localhost:8081/api/orders?user=42';
+            const path = toApiPath(ordersLink);
+            expect(path).toBe('/orders?user=42');
+        });
+
+        it('debe manejar links de ventas de chef (sales link en ChefDto)', () => {
+            const salesLink = 'http://localhost:8081/api/orders?chef=7';
+            const path = toApiPath({ self: salesLink });
+            expect(path).toBe('/orders?chef=7');
+        });
     });
 
     describe('areSameResource - CRITICAL', () => {

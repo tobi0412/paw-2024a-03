@@ -32,6 +32,12 @@ export const extractIdFromUri = (uri, resourceSegment) => {
 export const toApiPath = (uri) => {
   const resourceUri = getResourceUri(uri);
   if (!resourceUri) return null;
+
+  // Si es un string puramente numérico (ej: "39"), se trata como ID, no como path
+  if (typeof resourceUri === 'string' && /^\d+$/.test(resourceUri)) {
+    return null;
+  }
+
   const normalizedUri = resourceUri.replace(/\/api\/dish\//i, '/api/dishes/');
   const normalizedBase = normalizeBase(API_BASE);
   if (normalizedUri.startsWith(normalizedBase)) {

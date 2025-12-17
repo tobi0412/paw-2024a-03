@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapPin, UtensilsCrossed, Cake, Share2, CheckCircle, Salad } from 'lucide-react';
+import { MapPin, UtensilsCrossed, Cake, Share2, CheckCircle, Salad, X } from 'lucide-react';
 import DishCard from '../Product/DishCard';
 import Cart from '../Cart/Cart';
 import ChefImage from './ChefImage';
@@ -23,6 +23,7 @@ const ChefDetail = ({
   const [activeStep, setActiveStep] = useState('entrada');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showShareNotification, setShowShareNotification] = useState(false);
+  const [viewingDish, setViewingDish] = useState(null);
 
   const availableCategories = useMemo(() => {
     const dishes = chefMenu[activeStep] || [];
@@ -72,6 +73,15 @@ const ChefDetail = ({
 
   const formatRating = (rating) => {
     return rating ? rating.toFixed(1) : '0.0';
+  };
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price);
   };
 
   const handleShareChef = async () => {
@@ -225,6 +235,7 @@ const ChefDetail = ({
                         key={getResourceKey(dish, `chef-dish-${idx}`)}
                         dish={dish}
                         onAddToCart={onAddToCart}
+                        onCardClick={() => setViewingDish(dish)}
                       />
                     ))
                   ) : (
@@ -250,6 +261,53 @@ const ChefDetail = ({
             />
           </div>
         </>
+      )}
+
+      {/* Modal de detalle de plato */}
+      {viewingDish && (
+        <div className="edit-dish-modal-overlay" onClick={() => setViewingDish(null)}>
+          <div className="edit-dish-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="edit-dish-modal-header">
+              <div>
+                <h2>{viewingDish.name}</h2>
+                {viewingDish.categoryName && (
+                  <p>{translateCategory(viewingDish.categoryName, t)}</p>
+                )}
+              </div>
+              <button
+                className="edit-dish-modal-close"
+                onClick={() => setViewingDish(null)}
+                aria-label={t('common.close')}
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className="edit-dish-modal-body">
+              <div className="dish-detail-header">
+                <div className="dish-detail-image">
+                  <img
+                    src={viewingDish.image || '/media/default-dish.png'}
+                    alt={viewingDish.name}
+                    onError={(e) => {
+                      e.target.src = '/media/default-dish.png';
+                    }}
+                    style={{ width: '100%', borderRadius: '8px', objectFit: 'cover' }}
+                  />
+                </div>
+                <div className="dish-detail-main">
+                  {viewingDish.description && (
+                    <p>{viewingDish.description}</p>
+                  )}
+                  <p><strong>{t('chefPanel.table.price')}:</strong> {formatPrice(viewingDish.price)}</p>
+                  <p><strong>{t('chefPanel.table.stock')}:</strong> {viewingDish.stock}</p>
+                  {viewingDish.step && (
+                    <p><strong>{t('chefPanel.dishes.filters.step')}:</strong> {viewingDish.step}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Notificación de compartir */}

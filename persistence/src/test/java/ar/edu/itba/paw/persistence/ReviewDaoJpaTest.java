@@ -70,10 +70,6 @@ public class ReviewDaoJpaTest {
     }
 
     // ==================== TESTS DE ESCRITURA ====================
-    // Note: Write tests that create new entities were removed due to sequence ID
-    // conflicts
-    // with manually inserted test data. The tests were: testCreateReview,
-    // testCreateReviewWithEmptyComment
 
     @Rollback
     @Test

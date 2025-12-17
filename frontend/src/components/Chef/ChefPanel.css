@@ -983,7 +983,7 @@
     z-index: 1000;
     padding: 20px;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: hidden;
     backdrop-filter: blur(4px);
 }
 
@@ -992,10 +992,11 @@
     border-radius: var(--border-radius-lg);
     max-width: 800px;
     width: 100%;
+    max-height: 90vh;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
     animation: modalSlideIn 0.3s ease-out;
     margin: auto;
-    overflow-x: hidden;
+    overflow: hidden;
 }
 
 @keyframes modalSlideIn {
@@ -1099,6 +1100,20 @@
 .edit-dish-modal-body .image-upload-trigger {
     padding: var(--space-2) var(--space-3);
     font-size: 0.85rem;
+}
+
+/* Detalle de plato dentro del modal */
+.dish-detail-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.dish-detail-image img {
+    max-height: 60vh;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 8px;
 }
 
 @media (max-width: 768px) {

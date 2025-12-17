@@ -132,7 +132,7 @@ const UserOrders = ({ user }) => {
     order?.self || order?.paymentImage || order?.chef || `order-${Math.random().toString(36).slice(2)}`;
 
   useEffect(() => {
-    if (user && getResourceUri(user)) {
+    if (user) {
       fetchOrders();
     }
   }, [user, page, statusFilter]); // Add statusFilter dependency
@@ -237,12 +237,10 @@ const UserOrders = ({ user }) => {
 
   const fetchOrders = async () => {
     if (!user) return;
-    const userRef = getResourceUri(user);
-    if (!userRef) return;
     setLoading(true);
     setError(null);
     try {
-      const response = await apiService.getUserOrders(userRef, page, 10, statusFilter, true);
+      const response = await apiService.getUserOrders(user, page, 10, statusFilter, true);
 
       let data = [];
       if (Array.isArray(response.data)) {
@@ -340,12 +338,10 @@ const UserOrders = ({ user }) => {
 
   const fetchOrdersWithoutCache = async () => {
     if (!user) return;
-    const userRef = getResourceUri(user);
-    if (!userRef) return;
     setLoading(true);
     setError(null);
     try {
-      const response = await apiService.getUserOrders(userRef, page, 10, statusFilter, true);
+      const response = await apiService.getUserOrders(user, page, 10, statusFilter, true);
 
       let data = [];
       if (Array.isArray(response.data)) {

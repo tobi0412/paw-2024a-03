@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { translateCategory } from '../../utils/categoryUtils';
 import { getResourceKey } from '../../utils/resourceHelpers';
 
-const DishCard = ({ dish, onAddToCart }) => {
+const DishCard = ({ dish, onAddToCart, onCardClick }) => {
   const { t } = useTranslation();
   const dishKey = useMemo(() => getResourceKey(dish), [dish]);
   const inputId = useMemo(
@@ -36,7 +36,7 @@ const DishCard = ({ dish, onAddToCart }) => {
   };
 
   return (
-    <div className="dish-card">
+    <div className="dish-card" onClick={onCardClick}>
       <div className="dish-image">
         <img 
           src={dish.image || "/media/default-dish.png"} 
@@ -54,7 +54,7 @@ const DishCard = ({ dish, onAddToCart }) => {
       <div className="dish-info">
         <h4 title={dish.name}>{dish.name}</h4>
         <p className="dish-price">{formatPrice(dish.price)}</p>
-        <div className="dish-actions">
+        <div className="dish-actions" onClick={(e) => e.stopPropagation()}>
           <input 
             type="number" 
             min="1" 
@@ -78,7 +78,7 @@ const DishCard = ({ dish, onAddToCart }) => {
           />
           <button 
             className="add-btn"
-            onClick={handleAddToCart}
+            onClick={(e) => { e.stopPropagation(); handleAddToCart(); }}
             disabled={dish.stock === 0}
           >
             {t('dishes.card.addToCart')}

@@ -53,7 +53,7 @@ public class ReviewDaoJPA implements ReviewDao {
 
     private List<Integer> idsQueryBuilder(int orderBy, Chef chef, int page, int size) {
         StringBuilder stringQuery = new StringBuilder(
-                "SELECT reviewid FROM review WHERE comment IS NOT NULL AND comment != '' AND fk_chef = ?1");
+                "SELECT reviewid FROM review WHERE fk_chef = ?1");
         if (orderBy == -1) {
             stringQuery.append(" order by rating asc");
         } else if (orderBy == 1) {

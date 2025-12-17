@@ -180,6 +180,77 @@ const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
   }
 };
 
+// Helpers genéricos para construir paths a partir de URIs o IDs
+const buildOrderPath = (orderRef, subPath = '') => {
+  // Intentar primero con la URI/self del recurso
+  const basePathFromUri = toApiPath(orderRef);
+
+  let basePath = basePathFromUri;
+
+  if (!basePath) {
+    // Fallback: extraer ID de la URI o aceptar un ID directo (número o string numérica)
+    let orderId = extractIdFromUri(orderRef, 'orders');
+
+    if (!orderId) {
+      if (typeof orderRef === 'number') {
+        orderId = String(orderRef);
+      } else if (typeof orderRef === 'string' && /^\d+$/.test(orderRef)) {
+        orderId = orderRef;
+      }
+    }
+
+    if (!orderId) {
+      throw new Error('Order identifier is required');
+    }
+
+    basePath = `/orders/${orderId}`;
+  }
+
+  if (!subPath) {
+    return basePath;
+  }
+
+  const suffix = subPath.startsWith('/') ? subPath : `/${subPath}`;
+  return `${basePath}${suffix}`;
+};
+
+const buildDishPath = (dishRef, subPath = '') => {
+  const basePathFromUri = toApiPath(dishRef);
+
+  let basePath = basePathFromUri;
+
+  if (!basePath) {
+    let dishId = resolveDishId(dishRef);
+
+    if (!dishId && (typeof dishRef === 'string' || typeof dishRef === 'number')) {
+      const parsed = parseInt(dishRef, 10);
+      if (!Number.isNaN(parsed)) {
+        dishId = parsed;
+      }
+    }
+
+    if (!dishId && getResourceUri(dishRef)) {
+      const extracted = extractIdFromUri(dishRef, 'dishes');
+      if (extracted) {
+        dishId = parseInt(extracted, 10);
+      }
+    }
+
+    if (!dishId) {
+      throw new Error('Dish identifier is required');
+    }
+
+    basePath = `/dishes/${dishId}`;
+  }
+
+  if (!subPath) {
+    return basePath;
+  }
+
+  const suffix = subPath.startsWith('/') ? subPath : `/${subPath}`;
+  return `${basePath}${suffix}`;
+};
+
 export const apiService = {
   async getDishes(page = 1, size = 10) {
     const response = await apiClient.get(`/dishes?page=${page}&size=${size}`, {
@@ -191,12 +262,21 @@ export const apiService = {
   },
 
   async getDishesByChef(chefRef) {
+    const headers = {
+      Accept: 'application/vnd.lunchbox.dishes.all.v1+json'
+    };
+
+    // Si viene un DTO de chef con link a sus platos, aprovecharlo
+    if (chefRef && typeof chefRef === 'object' && chefRef.dishes) {
+      const url = toApiPath(chefRef.dishes);
+      const response = await apiClient.get(url, { headers });
+      return response.data;
+    }
+
     const chefId = resolveChefId(chefRef);
     // Para el ChefPanel: obtener TODOS los platos (disponibles y no disponibles)
     const response = await apiClient.get(`/dishes?chefId=${chefId}`, {
-      headers: {
-        Accept: 'application/vnd.lunchbox.dishes.all.v1+json'
-      }
+      headers
     });
     return response.data;
   },
@@ -244,6 +324,13 @@ export const apiService = {
   },
 
   async getDishById(dishRef) {
+    // Preferir URI/self si está disponible
+    const urlFromUri = toApiPath(dishRef);
+    if (urlFromUri) {
+      const response = await apiClient.get(urlFromUri);
+      return response.data;
+    }
+
     const resolvedDishId = resolveDishId(dishRef);
     if (!resolvedDishId) {
       throw new Error('Dish identifier is required');
@@ -321,14 +408,30 @@ export const apiService = {
       throw new Error('No se pudo obtener el ID del chef');
     }
 
-    const params = new URLSearchParams();
-    params.append('chef', chefId);
-    params.append('status', status);
-    params.append('page', page);
-    params.append('size', size);
+    // Si el DTO de chef trae link de ventas, usarlo como base
+    let basePath = null;
+    if (chefRef && typeof chefRef === 'object' && chefRef.sales) {
+      basePath = toApiPath(chefRef.sales);
+    }
 
-    const baseUrl = `/orders?${params.toString()}`;
-    const url = baseUrl;
+    if (!basePath) {
+      const params = new URLSearchParams();
+      params.append('chef', chefId);
+      params.append('status', status);
+      params.append('page', page);
+      params.append('size', size);
+      basePath = `/orders?${params.toString()}`;
+    } else {
+      const [path, existingQuery] = basePath.split('?', 2);
+      const params = new URLSearchParams(existingQuery || '');
+      params.set('chef', chefId);
+      params.set('status', status);
+      params.set('page', page);
+      params.set('size', size);
+      basePath = `${path}?${params.toString()}`;
+    }
+
+    const url = basePath;
     const config = {
       headers: {
         'Accept': 'application/json',
@@ -566,15 +669,35 @@ export const apiService = {
 
   async getUserOrders(userRef, page = 1, size = 10, status = ORDER_STATUS_FILTER.ALL, noCache = false) {
     const userId = resolveUserId(userRef) || ensureUserId();
-    const params = new URLSearchParams();
-    params.append('user', userId);
-    params.append('page', page);
-    params.append('size', size);
-    if (status !== ORDER_STATUS_FILTER.ALL) {
-      params.append('status', status);
+
+    // Si viene un UserDto con link de órdenes, usarlo como base
+    let basePath = null;
+    if (userRef && typeof userRef === 'object' && userRef.orders) {
+      basePath = toApiPath(userRef.orders);
     }
 
-    const url = `/orders?${params.toString()}`;
+    let url;
+    if (basePath) {
+      const [path, existingQuery] = basePath.split('?', 2);
+      const params = new URLSearchParams(existingQuery || '');
+      params.set('page', page);
+      params.set('size', size);
+      if (status !== ORDER_STATUS_FILTER.ALL) {
+        params.set('status', status);
+      } else {
+        params.delete('status');
+      }
+      url = `${path}?${params.toString()}`;
+    } else {
+      const params = new URLSearchParams();
+      params.append('user', userId);
+      params.append('page', page);
+      params.append('size', size);
+      if (status !== ORDER_STATUS_FILTER.ALL) {
+        params.append('status', status);
+      }
+      url = `/orders?${params.toString()}`;
+    }
     const config = {
       headers: {
         'Accept': 'application/json',
@@ -589,9 +712,9 @@ export const apiService = {
   },
 
   async updateOrderStatus(orderRef, status) {
-    const orderId = extractIdFromUri(orderRef, 'orders');
+    const url = buildOrderPath(orderRef);
     const response = await apiClient.patch(
-      `/orders/${orderId}`,
+      url,
       { status },
       {
         headers: {
@@ -603,12 +726,12 @@ export const apiService = {
   },
 
   async uploadPaymentReceipt(orderRef, imageFile) {
-    const orderId = extractIdFromUri(orderRef, 'orders');
+    const url = buildOrderPath(orderRef, '/payment-receipt');
     const formData = new FormData();
     formData.append('image', imageFile);
 
     const response = await apiClient.post(
-      `/orders/${orderId}/payment-receipt`,
+      url,
       formData,
       {
         headers: {
@@ -620,9 +743,9 @@ export const apiService = {
   },
 
   async rejectPayment(orderRef) {
-    const orderId = extractIdFromUri(orderRef, 'orders');
+    const url = buildOrderPath(orderRef, '/payment-rejection');
     const response = await apiClient.post(
-      `/orders/${orderId}/payment-rejection`,
+      url,
       {},
       {
         headers: {
@@ -634,9 +757,9 @@ export const apiService = {
   },
 
   async rateOrder(orderRef, rating, comment) {
-    const orderId = extractIdFromUri(orderRef, 'orders');
+    const url = buildOrderPath(orderRef, '/review');
     const response = await apiClient.post(
-      `/orders/${orderId}/review`,
+      url,
       {
         rating: rating,
         comment: comment || ''

@@ -327,6 +327,7 @@ const ChefPanel = ({ user, onBack }) => {
   const [previousBodyOverflow, setPreviousBodyOverflow] = useState('');
   const [dishNames, setDishNames] = useState({});
   const dishFetchTracker = useRef({});
+  const [viewingDish, setViewingDish] = useState(null);
 
   const [deliveredOrders, setDeliveredOrders] = useState([]);
   const [deliveredLoading, setDeliveredLoading] = useState(false);
@@ -368,11 +369,12 @@ const ChefPanel = ({ user, onBack }) => {
   }, [t]);
 
   const fetchDishes = useCallback(async () => {
-    if (!chefResource) return;
+    const chefRef = chefData || chefResource;
+    if (!chefRef) return;
     setDishesLoading(true);
     setDishesError(null);
     try {
-      const data = await apiService.getDishesByChef(chefResource);
+      const data = await apiService.getDishesByChef(chefRef);
       setDishes(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
@@ -380,7 +382,7 @@ const ChefPanel = ({ user, onBack }) => {
     } finally {
       setDishesLoading(false);
     }
-  }, [chefResource]);
+  }, [chefData, chefResource, t]);
 
   const fetchSales = useCallback(
     async (statusParam, pageParam, noCache = false) => {
@@ -661,6 +663,10 @@ const ChefPanel = ({ user, onBack }) => {
     } finally {
       setUpdatingStockId(null);
     }
+  };
+
+  const handleViewDish = (dish) => {
+    setViewingDish(dish);
   };
 
   const handleToggleAvailability = async (dish) => {
@@ -1295,7 +1301,11 @@ const ChefPanel = ({ user, onBack }) => {
                 return (
                   <tr key={dishKey}>
                     <td>
-                      <div className="dish-info-cell">
+                      <div
+                        className="dish-info-cell"
+                        onClick={() => handleViewDish(dish)}
+                        style={{ cursor: 'pointer' }}
+                      >
                         <img
                           src={dish.image || '/media/plato.png'}
                           alt={dish.name}
@@ -1362,7 +1372,7 @@ const ChefPanel = ({ user, onBack }) => {
                       </div>
                     </td>
                     <td>
-                      <div className="status-cell">
+                        <div className="status-cell">
                         <span
                           className={`status-badge ${dish.available ? 'success' : 'warning'
                             }`}
@@ -1990,6 +2000,46 @@ const ChefPanel = ({ user, onBack }) => {
             </div>
             <div className="receipt-modal-body">
               <CachedImage src={viewingReceipt} alt={t('messages.paymentReceiptImage')} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewingDish && (
+        <div className="edit-dish-modal-overlay" onClick={() => setViewingDish(null)}>
+          <div className="edit-dish-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="edit-dish-modal-header">
+              <div>
+                <h2>{viewingDish.name}</h2>
+                {viewingDish.step && (
+                  <p>{viewingDish.step}</p>
+                )}
+              </div>
+              <button
+                className="edit-dish-modal-close"
+                onClick={() => setViewingDish(null)}
+                aria-label={t('common.close')}
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className="edit-dish-modal-body">
+              <div className="dish-detail-header">
+                <div className="dish-detail-image">
+                  <CachedImage
+                    src={buildImageUrl(viewingDish.image || viewingDish.imageUrl || viewingDish.imageUri)}
+                    alt={viewingDish.name}
+                  />
+                </div>
+                <div className="dish-detail-main">
+                  <p>{viewingDish.description}</p>
+                  <p><strong>{t('chefPanel.table.price')}:</strong> {formatCurrency(viewingDish.price)}</p>
+                  <p><strong>{t('chefPanel.table.stock')}:</strong> {viewingDish.stock}</p>
+                  {viewingDish.step && (
+                    <p><strong>{t('chefPanel.dishes.filters.step')}:</strong> {viewingDish.step}</p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -95,11 +95,9 @@ const OrdersNotification = ({ user }) => {
 
   const fetchCurrentOrders = async () => {
     if (!user) return;
-    const userRef = getResourceUri(user);
-    if (!userRef) return;
     setLoading(true);
     try {
-      const response = await apiService.getUserOrders(userRef, 1, 5);
+      const response = await apiService.getUserOrders(user, 1, 5);
       const data = Array.isArray(response.data) ? response.data : [];
       // Mostrar solo pedidos en progreso
       setOrders(data.filter(order =>
