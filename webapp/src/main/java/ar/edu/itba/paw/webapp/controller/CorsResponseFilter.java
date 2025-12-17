@@ -15,11 +15,10 @@ public class CorsResponseFilter implements ContainerResponseFilter {
                 String origin = requestContext.getHeaderString("Origin");
                 
                 // List of allowed origins
-                String allowedOrigin = "http://localhost:3000"; // Default for development
+                String allowedOrigin = "http://pawserver.it.itba.edu.ar";
                 
                 // If origin is present and matches allowed origins, use it
-                if (origin != null && (origin.equals("http://localhost:3000") || 
-                                       origin.equals("http://pawserver.it.itba.edu.ar") ||
+                if (origin != null && (origin.equals("http://pawserver.it.itba.edu.ar") ||
                                        origin.equals("https://pawserver.it.itba.edu.ar"))) {
                     allowedOrigin = origin;
                 }

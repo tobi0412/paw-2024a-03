@@ -111,17 +111,6 @@ public class UserResource {
         this.paginationService = paginationService;
     }
 
-    // @GET
-    // @Path("/")
-    // public Response me() {
-    // Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    // if (auth == null) return
-    // Response.status(Response.Status.UNAUTHORIZED).build();
-    // return userService.findByMail(auth.getName())
-    // .map(u -> Response.ok(UserDto.fromUser(uriInfo, u)).build())
-    // .orElse(Response.status(Response.Status.UNAUTHORIZED).build());
-    // }
-
     @GET
     @Path("/{userId}")
     public Response getUserById(@PathParam("userId") int userId, @Context Request request) {

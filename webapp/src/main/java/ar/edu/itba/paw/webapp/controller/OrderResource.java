@@ -253,34 +253,6 @@ public class OrderResource {
                 .build();
     }
 
-    @POST
-    @Path("/{orderId}/payment-receipt")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response uploadPaymentReceipt(@PathParam("orderId") int orderId,
-                                         @FormDataParam("image") final InputStream imageInputStream) throws IOException {
-        Logger.getLogger(OrderResource.class.getName()).info("uploadPaymentReceipt called for orderId: " + orderId);
-        Order o = orderService.getOrderById(orderId).orElse(null);
-        if (o == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-        MultipartFile imageFile = null;
-        if (imageInputStream != null) {
-            byte[] bytes = IOUtils.toByteArray(imageInputStream);
-            if (bytes.length > 0) {
-                imageFile = new SimpleMultipartFile("file", "payment.jpg", "image/jpeg", bytes);
-            }
-        }
-        Locale locale = LocaleContextHolder.getLocale();
-        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile, FRONTEND_BASE_URL, locale);
-
-        // Retornar la orden actualizada sin cache (es un recurso recién modificado)
-        // La orden ya viene con detalles cargados desde el servicio
-        return Response.ok(OrderDto.fromOrder(uriInfo, uploaded))
-                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
-                .build();
-    }
-
     @PATCH
     @Path("/{orderId}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -314,6 +286,34 @@ public class OrderResource {
                     .build();
         }
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
+                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
+                .build();
+    }
+
+    @POST
+    @Path("/{orderId}/payment-receipt")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response uploadPaymentReceipt(@PathParam("orderId") int orderId,
+                                         @FormDataParam("image") final InputStream imageInputStream) throws IOException {
+        Logger.getLogger(OrderResource.class.getName()).info("uploadPaymentReceipt called for orderId: " + orderId);
+        Order o = orderService.getOrderById(orderId).orElse(null);
+        if (o == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        MultipartFile imageFile = null;
+        if (imageInputStream != null) {
+            byte[] bytes = IOUtils.toByteArray(imageInputStream);
+            if (bytes.length > 0) {
+                imageFile = new SimpleMultipartFile("file", "payment.jpg", "image/jpeg", bytes);
+            }
+        }
+        Locale locale = LocaleContextHolder.getLocale();
+        Order uploaded = orderService.uploadPaymentReceipt(orderId, imageFile, FRONTEND_BASE_URL, locale);
+
+        // Retornar la orden actualizada sin cache (es un recurso recién modificado)
+        // La orden ya viene con detalles cargados desde el servicio
+        return Response.ok(OrderDto.fromOrder(uriInfo, uploaded))
                 .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
                 .build();
     }
