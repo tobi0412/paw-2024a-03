@@ -105,18 +105,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/dishes/").permitAll()
 
                 // ========== ORDERS ENDPOINTS ==========
-                .antMatchers(HttpMethod.POST, "/api/orders/{orderId}")
-                .access("@accessValidator.orderBelongs(#orderId) or @accessValidator.saleBelongs(#orderId)")
                 .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}")
                 .access("@accessValidator.orderOrSaleBelongs(#orderId)")
                 .antMatchers(HttpMethod.POST, "/api/orders").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
-                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)")
-                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/users/{userId}").authenticated()
-                .antMatchers(HttpMethod.POST, "/api/users/").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/users/").permitAll()
-
+                
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
                 .and().headers().cacheControl().disable()

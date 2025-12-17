@@ -296,8 +296,28 @@ public class OrderResource {
             }
         }
 
-        // Subida de comprobante: la puede hacer el comprador (o el chef, si quisieras)
+        // Subida de comprobante: SOLO la puede hacer el comprador
         if (isUploadReceiptAction || (paymentAction == null && imageInputStream != null)) {
+            User currentUser = securityService.getCurrentUser().orElse(null);
+            if (currentUser == null) {
+                return Response.status(Response.Status.UNAUTHORIZED)
+                        .entity("{\"error\": \"User not authenticated\"}")
+                        .build();
+            }
+
+            Order order = orderService.getOrderById(orderId).orElse(null);
+            if (order == null) {
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("{\"error\": \"Order not found\"}")
+                        .build();
+            }
+
+            if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity("{\"error\": \"Only the buyer can upload payment receipt\"}")
+                        .build();
+            }
+
             if (imageInputStream == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("{\"error\": \"Image is required for UPLOAD_RECEIPT\"}")
@@ -311,7 +331,7 @@ public class OrderResource {
             }
         }
 
-        // Operaciones que corresponden al usuario (review)
+        // Operaciones que corresponden al usuario (review) - SOLO el comprador puede puntuar
         if (rating != null) {
             User user = securityService.getCurrentUser().orElse(null);
             if (user == null) {
@@ -320,11 +340,26 @@ public class OrderResource {
                         .build();
             }
 
+            Order order = orderService.getOrderById(orderId).orElse(null);
+            if (order == null) {
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("{\"error\": \"Order not found\"}")
+                        .build();
+            }
+
+            if (order.getUser() == null || order.getUser().getId() != user.getId()) {
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity("{\"error\": \"Only the buyer can rate this order\"}")
+                        .build();
+            }
+
             try {
                 reviewService.rateOrder(orderId, rating, comment, user);
                 didSomething = true;
             } catch (IllegalArgumentException e) {
-                return Response.status(Response.Status.NOT_FOUND).build();
+                return Response.status(Response.Status.NOT_FOUND)
+                        .entity("{\"error\": \"Order not found\"}")
+                        .build();
             }
         }
 
