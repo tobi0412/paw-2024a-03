@@ -25,7 +25,7 @@ import {
 } from '../../utils/resourceHelpers';
 import { ORDER_STATUS_FILTER } from '../../constants/orderStatus';
 
-
+const DISHES_PAGE_SIZE = 10;
 
 const statusBadgeClass = {
   PENDING_CONFIRMATION: 'warning',
@@ -273,6 +273,7 @@ const ChefPanel = ({ user, onBack }) => {
   const [dishes, setDishes] = useState([]);
   const [dishesLoading, setDishesLoading] = useState(false);
   const [dishesError, setDishesError] = useState(null);
+  const [dishesPage, setDishesPage] = useState(1);
   const [dishFilters, setDishFilters] = useState({
     search: '',
     category: '',
@@ -596,11 +597,24 @@ const ChefPanel = ({ user, onBack }) => {
     });
   }, [dishes, dishFilters]);
 
+  const dishesTotalPages = useMemo(() => {
+    if (filteredDishes.length === 0) return 1;
+    return Math.ceil(filteredDishes.length / DISHES_PAGE_SIZE);
+  }, [filteredDishes.length]);
+
+  const paginatedDishes = useMemo(() => {
+    if (filteredDishes.length === 0) return [];
+    const safePage = Math.min(dishesPage, Math.max(1, Math.ceil(filteredDishes.length / DISHES_PAGE_SIZE)));
+    const startIndex = (safePage - 1) * DISHES_PAGE_SIZE;
+    return filteredDishes.slice(startIndex, startIndex + DISHES_PAGE_SIZE);
+  }, [filteredDishes, dishesPage]);
+
   const handleFilterChange = (field, value) => {
     setDishFilters((prev) => ({
       ...prev,
       [field]: value
     }));
+    setDishesPage(1);
   };
 
   const handleStockDraftChange = (dishKey, value) => {
@@ -1054,7 +1068,8 @@ const ChefPanel = ({ user, onBack }) => {
     setOrderActionState(actionKey, newStatus);
     try {
       await apiService.updateOrderStatus(orderId, newStatus);
-      fetchSales(salesStatus, salesPage);
+      // Forzar recarga sin cache para reflejar inmediatamente el nuevo estado
+      fetchSales(salesStatus, salesPage, true);
       fetchSalesCounts();
     } catch (error) {
       console.error('Error actualizando estado del pedido:', error);
@@ -1234,15 +1249,16 @@ const ChefPanel = ({ user, onBack }) => {
                   category: '',
                   step: '',
                   availability: 'all'
-                })
+                }) || setDishesPage(1)
               }
             >
               {t('chefPanel.dishes.clearFilters')}
             </button>
           </div>
         ) : (
+          <>
           <table className="panel-table">
-            <thead>
+          <thead>
               <tr>
                 <th>{t('chefPanel.table.dish')}</th>
                 <th>{t('chefPanel.table.categoryAndStep')}</th>
@@ -1252,7 +1268,7 @@ const ChefPanel = ({ user, onBack }) => {
               </tr>
             </thead>
             <tbody>
-              {filteredDishes.map((dish, idx) => {
+              {paginatedDishes.map((dish, idx) => {
                 const dishKey = getDishKey(dish) || idx;
                 const dishCategoryId =
                   dish.categoryId ||
@@ -1380,6 +1396,29 @@ const ChefPanel = ({ user, onBack }) => {
               })}
             </tbody>
           </table>
+
+          {filteredDishes.length > 0 && (
+            <div className="panel-pagination">
+              <button
+                className="panel-button ghost"
+                disabled={dishesPage === 1}
+                onClick={() => setDishesPage(prev => Math.max(1, prev - 1))}
+              >
+                <ArrowLeft size={16} /> {t('common.previous')}
+              </button>
+              <span>
+                {t('common.page')} {dishesPage} {t('common.of')} {dishesTotalPages}
+              </span>
+              <button
+                className="panel-button ghost"
+                disabled={dishesPage === dishesTotalPages}
+                onClick={() => setDishesPage(prev => Math.min(dishesTotalPages, prev + 1))}
+              >
+                {t('common.next')} <ArrowRight size={16} />
+              </button>
+            </div>
+          )}
+          </>
         )}
       </div>
     </div>

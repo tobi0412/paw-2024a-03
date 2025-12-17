@@ -368,6 +368,7 @@ const MyProfile = ({ user, onBack }) => {
                   disabled={isLoading}
                 />
                 <small>{t('profile.imageHint')}</small>
+                <small>{t('profile.imageKeepOld')}</small>
               </div>
 
               <div className="form-group">

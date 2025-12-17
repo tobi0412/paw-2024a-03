@@ -127,7 +127,7 @@ public class ChefActionsResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response editChef(@PathParam("chefId") int chefId,
-                             @FormDataParam("image") MultipartFile image,
+                             @FormDataParam("image") final InputStream imageInputStream,
                              @FormDataParam("firstName") String firstName,
                              @FormDataParam("lastName") String lastName,
                              @FormDataParam("phone") String phone,
@@ -151,7 +151,17 @@ public class ChefActionsResource {
             return Response.status(Response.Status.UNAUTHORIZED).entity("{\"error\": \"Chef not found\"}").build();
         }
 
-        Chef edited = chefService.editChef(chef.getId(), firstName, lastName, phone, address, description, neighborhoodId, image, cash, transfer, cbu);
+        // Convertir InputStream a MultipartFile sólo si se envió una nueva imagen
+        MultipartFile imageFile = null;
+        if (imageInputStream != null) {
+            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+            if (imageBytes.length > 0) {
+                imageFile = new SimpleMultipartFile("image", "chef-image.jpg", "image/jpeg", imageBytes);
+            }
+        }
+
+        Chef edited = chefService.editChef(chef.getId(), firstName, lastName, phone, address, description,
+                neighborhoodId, imageFile, cash, transfer, cbu);
         return Response.ok(ChefDto.fromChef(uriInfo, edited)).build();
     }
 }

@@ -147,21 +147,6 @@ public class DishResource {
             );
         }
 
-        // Cache condicional: generar ETag basado en los platos
-        String etagValue = CacheUtils.buildEtagForList(listDishes,
-                (d1, d2) -> Integer.compare(d1.getId(), d2.getId()),
-                "dishes-page" + page + "-search-" + (normalizedSearchText != null ? normalizedSearchText : "none"));
-        EntityTag etag = new EntityTag(etagValue);
-
-        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            log.debug("Dishes list not modified, returning 304");
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
-                    .build();
-        }
-
         List<DishDto> dishes = listDishes.stream().map(l -> DishDto.fromDish(uriInfo, l)).collect(Collectors.toList());
 
         // Get total count for pagination metadata
@@ -194,9 +179,8 @@ public class DishResource {
             responseBuilder.link(nextPageUri, "next");
         }
 
-        // Agregar headers de cache
-        responseBuilder.tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false));
+        // Desactivar completamente la cache del lado del cliente para la lista de platos
+        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
 
         return responseBuilder.build();
     }
@@ -297,23 +281,9 @@ public class DishResource {
 
         Dish dish = dishOpt.get();
 
-        // Cache condicional: generar ETag basado en el plato
-        String etagValue = CacheUtils.buildEtagForObject(dish, "dish-" + id);
-        EntityTag etag = new EntityTag(etagValue);
-
-        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            log.debug("Dish {} not modified, returning 304", id);
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
-                    .build();
-        }
-
-        // Retornar el plato con headers de cache
+        // Retornar el plato deshabilitando completamente la cache en el cliente
         return Response.ok(DishDto.fromDish(uriInfo, dish))
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))
                 .build();
     }
 

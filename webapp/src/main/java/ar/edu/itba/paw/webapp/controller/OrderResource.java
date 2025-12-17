@@ -229,7 +229,10 @@ public class OrderResource {
 
         Chef chef = currentChefOpt.get();
         Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
-        return Response.ok(countsMap).build();
+        // Deshabilitar cache también para los contadores de órdenes
+        return Response.ok(countsMap)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
+                .build();
     }
 
     @GET
@@ -242,25 +245,11 @@ public class OrderResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        // Cache condicional: generar ETag basado en la orden
-        String etagValue = CacheUtils.buildEtagForObject(o, "order-" + orderId);
-        EntityTag etag = new EntityTag(etagValue);
-
-        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
-                    .build();
-        }
-
         OrderDto orderDto = OrderDto.fromOrder(uriInfo, o);
 
-        // Retornar la orden con headers de cache (privado porque requiere
-        // autenticación)
+        // Retornar la orden deshabilitando completamente la cache del lado del cliente
         return Response.ok(orderDto)
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
                 .build();
     }
 
@@ -288,7 +277,7 @@ public class OrderResource {
         // Retornar la orden actualizada sin cache (es un recurso recién modificado)
         // La orden ya viene con detalles cargados desde el servicio
         return Response.ok(OrderDto.fromOrder(uriInfo, uploaded))
-                .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
+                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
                 .build();
     }
 
@@ -325,7 +314,7 @@ public class OrderResource {
                     .build();
         }
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
-                .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
+                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
                 .build();
     }
 
@@ -353,7 +342,7 @@ public class OrderResource {
                     .build();
         }
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
-                .cacheControl(CacheUtils.createCacheControl(0, false, false, false, false))
+                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
                 .build();
     }
 

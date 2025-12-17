@@ -270,7 +270,9 @@ public class OrderServiceImpl implements OrderService {
         OrderStatus oldStatus = order.getStatus();
 
         // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a PENDING_PAYMENT),
-        // verificar el método de pago para determinar el estado correcto
+        // verificar el método de pago para determinar el estado correcto.
+        // El stock ya se descuenta al crear la orden (finishOrder), por lo que acá
+        // solo se ajusta el estado, no el stock.
         if (oldStatus == OrderStatus.PENDING_CONFIRMATION && newStatus == OrderStatus.PENDING_PAYMENT) {
             // Si el método de pago es CASH, pasar directamente a PAYMENT_MADE
             if (order.getPaymentMethod() != null && order.getPaymentMethod() == PaymentMethod.CASH) {
@@ -279,41 +281,10 @@ public class OrderServiceImpl implements OrderService {
             // Si es TRANSFER, mantener PENDING_PAYMENT (el usuario debe subir comprobante)
         }
 
-        if (oldStatus == OrderStatus.PENDING_CONFIRMATION &&
-                (newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.PAYMENT_MADE)) {
-            List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
-            for (OrderDetails od : list) {
-                Dish dish = dishService.getDishById(od.getDish().getId()).orElse(null);
-                if (dish == null || dish.getStock() < od.getQuantity()) {
-                    LOGGER.atWarn().setMessage(
-                            "Insufficient stock for dish ID: {}. Available: {}, Requested: {}. Order will not be accepted.")
-                            .addArgument(od.getDish().getId())
-                            .addArgument(dish != null ? dish.getStock() : 0)
-                            .addArgument(od.getQuantity())
-                            .log();
-                    return;
-                }
-            }
-            for (OrderDetails od : list) {
-                int newStock = dishService.decreaseStock(od.getDish().getId(), od.getQuantity());
-                if (newStock < 0) {
-                    LOGGER.atError()
-                            .setMessage("Failed to decrease stock for dish ID: {}. Reverting order status update.")
-                            .addArgument(od.getDish().getId())
-                            .log();
-                    for (OrderDetails odRevert : list) {
-                        if (odRevert.getDish().getId() != od.getDish().getId()) {
-                            dishService.increaseStock(odRevert.getDish().getId(), odRevert.getQuantity());
-                        }
-                    }
-                    return;
-                }
-            }
-        }
-
         orderDao.updatePaymentStatus(idOrder, newStatus);
 
-        if (newStatus == OrderStatus.REJECTED && oldStatus != OrderStatus.PENDING_CONFIRMATION) {
+        // Si la orden se rechaza en cualquier estado, devolver el stock reservado
+        if (newStatus == OrderStatus.REJECTED) {
             List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
             for (OrderDetails od : list) {
                 dishService.increaseStock(od.getDish().getId(), od.getQuantity());
