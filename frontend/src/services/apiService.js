@@ -713,63 +713,57 @@ export const apiService = {
 
   async updateOrderStatus(orderRef, status) {
     const url = buildOrderPath(orderRef);
-    const response = await apiClient.patch(
-      url,
-      { status },
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
+    const formData = new FormData();
+    formData.append('status', status);
+
+    const response = await apiClient.patch(url, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
       }
-    );
+    });
     return response.data;
   },
 
   async uploadPaymentReceipt(orderRef, imageFile) {
-    const url = buildOrderPath(orderRef, '/payment-receipt');
+    const url = buildOrderPath(orderRef);
     const formData = new FormData();
+    formData.append('paymentAction', 'UPLOAD_RECEIPT');
     formData.append('image', imageFile);
 
-    const response = await apiClient.post(
-      url,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+    const response = await apiClient.patch(url, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
       }
-    );
+    });
     return response.data;
   },
 
   async rejectPayment(orderRef) {
-    const url = buildOrderPath(orderRef, '/payment-rejection');
-    const response = await apiClient.post(
-      url,
-      {},
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
+    const url = buildOrderPath(orderRef);
+    const formData = new FormData();
+    formData.append('paymentAction', 'REJECT_PAYMENT');
+
+    const response = await apiClient.patch(url, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
       }
-    );
+    });
     return response.data;
   },
 
   async rateOrder(orderRef, rating, comment) {
-    const url = buildOrderPath(orderRef, '/review');
-    const response = await apiClient.post(
-      url,
-      {
-        rating: rating,
-        comment: comment || ''
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
+    const url = buildOrderPath(orderRef);
+    const formData = new FormData();
+    formData.append('rating', String(rating));
+    if (comment && comment.trim()) {
+      formData.append('comment', comment);
+    }
+
+    const response = await apiClient.patch(url, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
       }
-    );
+    });
     return response.data;
   },
 
