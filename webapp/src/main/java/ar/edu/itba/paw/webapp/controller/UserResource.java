@@ -6,10 +6,17 @@ import ar.edu.itba.paw.interfaces.PasswordResetService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.ValidationService;
+import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.ws.rs.core.GenericEntity;
 
 import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -307,6 +314,97 @@ public class UserResource {
         return Response.status(Response.Status.BAD_REQUEST)
                 .entity("{\"error\": \"Invalid or expired token\", \"valid\": false}")
                 .build();
+    }
+
+    /**
+     * GET /api/users/{userId}/orders
+     * Lista órdenes del usuario (comprador).
+     * - status: código de OrderStatus (0 = todos los estados)
+     */
+    @GET
+    @Path("/{userId}/orders")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listUserOrders(@PathParam("userId") int userId,
+                                   @QueryParam("status") @DefaultValue("0") int statusCode,
+                                   @QueryParam("page") @DefaultValue("1") int page,
+                                   @QueryParam("size") @DefaultValue("16") int size,
+                                   @Context Request request) {
+        // Validar paginación
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(validation.getErrorMessage())
+                    .build();
+        }
+
+        // El usuario sólo puede ver sus propias órdenes
+        if (!securityService.canEditUser(userId)) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\": \"Access denied\"}")
+                    .build();
+        }
+
+        // Usuario autenticado
+        java.util.Optional<User> currentUserOpt = securityService.getCurrentUser();
+        if (currentUserOpt.isEmpty()) {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
+        }
+        User user = currentUserOpt.get();
+
+        // Mapear status
+        OrderStatus orderStatus = null;
+        if (statusCode != 0) {
+            java.util.Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(statusCode);
+            if (statusOpt.isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("{\"error\": \"Invalid status code\"}")
+                        .build();
+            }
+            orderStatus = statusOpt.get();
+        }
+
+        List<Order> orders = orderService.getOrdersWithDetails(user, orderStatus, page, size);
+        long totalElements = orderService.getTotalOrdersCount(user, orderStatus);
+
+        List<OrderDto> orderDtos = orders.stream()
+                .map(o -> OrderDto.fromOrder(uriInfo, o))
+                .collect(Collectors.toList());
+
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
+
+        // Construir links de paginación
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder()
+                .replaceQueryParam("page");
+
+        if (statusCode != 0) {
+            baseUri.replaceQueryParam("status", statusCode);
+        }
+
+        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
+        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
+
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orderDtos) {
+                })
+                .header("X-Total-Count", totalElements)
+                .header("X-Total-Pages", totalPages)
+                .header("X-Current-Page", page)
+                .header("X-Page-Size", size)
+                .link(firstPageUri, "first")
+                .link(lastPageUri, "last");
+
+        if (page > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+            responseBuilder.link(prevPageUri, "prev");
+        }
+        if (page < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+            responseBuilder.link(nextPageUri, "next");
+        }
+
+        // No cachear órdenes para asegurar estado actualizado
+        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
+
+        return responseBuilder.build();
     }
 
 }

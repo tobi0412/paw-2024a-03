@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.OrderStatisticsService;
-import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Chef;
@@ -24,12 +23,9 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @Path("/api/orders")
@@ -41,170 +37,21 @@ public class OrderResource {
     private final OrderService orderService;
     private final SecurityService securityService;
     private final ReviewService reviewService;
-    private final PaginationService paginationService;
     private final OrderStatisticsService orderStatisticsService;
 
     @Autowired
     public OrderResource(OrderService orderService,
                          SecurityService securityService,
                          ReviewService reviewService,
-                         PaginationService paginationService,
                          OrderStatisticsService orderStatisticsService) {
         this.orderService = orderService;
         this.securityService = securityService;
         this.reviewService = reviewService;
-        this.paginationService = paginationService;
         this.orderStatisticsService = orderStatisticsService;
     }
 
     @Context
     private UriInfo uriInfo;
-
-    /**
-     * GET /api/orders
-     * Lista órdenes filtradas por usuario o por chef.
-     * - user: ID del usuario comprador
-     * - chef: ID del chef vendedor
-     * - status: código de OrderStatus (0 = todos los estados sólo para usuario)
-     */
-    @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response listOrders(@QueryParam("user") Integer userId,
-                               @QueryParam("chef") Integer chefId,
-                               @QueryParam("status") @DefaultValue("0") int statusCode,
-                               @QueryParam("page") @DefaultValue("1") int page,
-                               @QueryParam("size") @DefaultValue("16") int size,
-                               @Context Request request) {
-
-        // Debe venir exactamente uno de los dos filtros
-        if (userId == null && chefId == null) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"At least one of 'user' or 'chef' must be provided\"}")
-                    .build();
-        }
-        if (userId != null && chefId != null) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Only one of 'user' or 'chef' can be provided at the same time\"}")
-                    .build();
-        }
-
-        // Validar paginación
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
-
-        // Usuario autenticado
-        Optional<User> currentUserOpt = securityService.getCurrentUser();
-        if (currentUserOpt.isEmpty()) {
-            return Response.status(Response.Status.UNAUTHORIZED).build();
-        }
-        User currentUser = currentUserOpt.get();
-
-        // Mapear status
-        OrderStatus orderStatus = null;
-        if (statusCode != 0) {
-            Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(statusCode);
-            if (statusOpt.isEmpty()) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Invalid status code\"}")
-                        .build();
-            }
-            orderStatus = statusOpt.get();
-        }
-
-        List<Order> orders;
-        long totalElements;
-
-        // Filtro por usuario (comprador)
-        if (userId != null) {
-            // El usuario sólo puede ver sus propias órdenes
-            if (!securityService.canEditUser(userId)) {
-                return Response.status(Response.Status.FORBIDDEN)
-                        .entity("{\"error\": \"Access denied\"}")
-                        .build();
-            }
-
-            // Usamos el usuario autenticado, igual que en UserResource.listUserOrders
-            User user = currentUser;
-            orders = orderService.getOrdersWithDetails(user, orderStatus, page, size);
-            totalElements = orderService.getTotalOrdersCount(user, orderStatus);
-
-        } else { // Filtro por chef (vendedor)
-            // El usuario autenticado debe ser ese chef
-            Optional<Chef> currentChefOpt = securityService.getCurrentChef();
-            if (currentChefOpt.isEmpty() || currentChefOpt.get().getId() != chefId) {
-                return Response.status(Response.Status.FORBIDDEN)
-                        .entity("{\"error\": \"Access denied\"}")
-                        .build();
-            }
-            Chef chef = currentChefOpt.get();
-
-            if (orderStatus == null) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Status is required when filtering by chef\"}")
-                        .build();
-            }
-
-            orders = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
-
-            // Mantener la lógica de ChefResource: aproximar el total usando nextPage
-            boolean hasNextPage = orderService.nextPage(chef, orderStatus, page, size);
-            if (hasNextPage) {
-                totalElements = (long) page * size + size;
-            } else {
-                totalElements = (long) (page - 1) * size + orders.size();
-            }
-        }
-
-        List<OrderDto> orderDtos = orders.stream()
-                .map(o -> OrderDto.fromOrder(uriInfo, o))
-                .collect(Collectors.toList());
-
-        long totalPages = paginationService.calculateTotalPages(totalElements, size);
-
-        // Construir links de paginación
-        UriBuilder baseUri = uriInfo.getRequestUriBuilder()
-                .replaceQueryParam("page");
-
-        if (userId != null) {
-            baseUri.replaceQueryParam("user", userId);
-        }
-        if (chefId != null) {
-            baseUri.replaceQueryParam("chef", chefId);
-        }
-        if (statusCode != 0) {
-            baseUri.replaceQueryParam("status", statusCode);
-        }
-
-        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
-        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
-
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orderDtos) {
-                })
-                .header("X-Total-Count", totalElements)
-                .header("X-Total-Pages", totalPages)
-                .header("X-Current-Page", page)
-                .header("X-Page-Size", size)
-                .link(firstPageUri, "first")
-                .link(lastPageUri, "last");
-
-        if (page > 1) {
-            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
-            responseBuilder.link(prevPageUri, "prev");
-        }
-        if (page < totalPages) {
-            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
-            responseBuilder.link(nextPageUri, "next");
-        }
-
-        // No cachear órdenes para asegurar estado actualizado
-        responseBuilder.cacheControl(CacheUtils.createCacheControl(0, true, false, true, true));
-
-        return responseBuilder.build();
-    }
 
     @GET
     @Path("/counts")

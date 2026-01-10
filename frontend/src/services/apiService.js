@@ -321,24 +321,23 @@ export const apiService = {
       basePath = toApiPath(chefRef.sales);
     }
 
-    if (!basePath) {
-      const params = new URLSearchParams();
-      params.append('chef', chefId);
-      params.append('status', status);
-      params.append('page', page);
-      params.append('size', size);
-      basePath = `/orders?${params.toString()}`;
-    } else {
+    let url;
+    if (basePath) {
       const [path, existingQuery] = basePath.split('?', 2);
       const params = new URLSearchParams(existingQuery || '');
-      params.set('chef', chefId);
       params.set('status', status);
       params.set('page', page);
       params.set('size', size);
-      basePath = `${path}?${params.toString()}`;
+      url = `${path}?${params.toString()}`;
+    } else {
+      // Usar el nuevo endpoint RESTful: /chefs/{chefId}/orders
+      const params = new URLSearchParams();
+      params.append('status', status);
+      params.append('page', page);
+      params.append('size', size);
+      url = `/chefs/${chefId}/orders?${params.toString()}`;
     }
 
-    const url = basePath;
     const config = {
       headers: {
         'Accept': 'application/json',
@@ -565,14 +564,14 @@ export const apiService = {
       }
       url = `${path}?${params.toString()}`;
     } else {
+      // Usar el nuevo endpoint RESTful: /users/{userId}/orders
       const params = new URLSearchParams();
-      params.append('user', userId);
       params.append('page', page);
       params.append('size', size);
       if (status !== ORDER_STATUS_FILTER.ALL) {
         params.append('status', status);
       }
-      url = `/orders?${params.toString()}`;
+      url = `/users/${userId}/orders?${params.toString()}`;
     }
     const config = {
       headers: {

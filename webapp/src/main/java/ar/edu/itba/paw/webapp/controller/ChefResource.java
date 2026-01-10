@@ -6,11 +6,17 @@ import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.OrderStatisticsService;
 import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.ReviewService;
+import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Chef;
+import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
+import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
+
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -33,6 +39,7 @@ public class ChefResource {
     private final OrderService orderService;
     private final OrderStatisticsService orderStatisticsService;
     private final ReviewService reviewService;
+    private final SecurityService securityService;
 
     @Context
     private UriInfo uriInfo;
@@ -41,13 +48,14 @@ public class ChefResource {
     public ChefResource(ChefService chefService, DishService dishService,
             PaginationService paginationService,
             OrderService orderService, OrderStatisticsService orderStatisticsService,
-            ReviewService reviewService) {
+            ReviewService reviewService, SecurityService securityService) {
         this.chefService = chefService;
         this.dishService = dishService;
         this.paginationService = paginationService;
         this.orderService = orderService;
         this.orderStatisticsService = orderStatisticsService;
         this.reviewService = reviewService;
+        this.securityService = securityService;
     }
 
     @GET
@@ -232,6 +240,102 @@ public class ChefResource {
         // Agregar headers de cache
         responseBuilder.tag(etag)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false));
+
+        return responseBuilder.build();
+    }
+
+    /**
+     * GET /api/chefs/{chefId}/orders
+     * Lista órdenes del chef (vendedor).
+     * - status: código de OrderStatus (requerido)
+     */
+    @GET
+    @Path("/{chefId}/orders")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listChefOrders(@PathParam("chefId") int chefId,
+                                   @QueryParam("status") int statusCode,
+                                   @QueryParam("page") @DefaultValue("1") int page,
+                                   @QueryParam("size") @DefaultValue("16") int size,
+                                   @Context Request request) {
+        // Validar paginación
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        if (!validation.isValid()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(validation.getErrorMessage())
+                    .build();
+        }
+
+        // El usuario autenticado debe ser ese chef
+        Optional<Chef> currentChefOpt = securityService.getCurrentChef();
+        if (currentChefOpt.isEmpty() || currentChefOpt.get().getId() != chefId) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\": \"Access denied\"}")
+                    .build();
+        }
+        Chef chef = currentChefOpt.get();
+
+        // Status es requerido cuando se filtra por chef
+        if (statusCode == 0) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Status is required when filtering by chef\"}")
+                    .build();
+        }
+
+        // Mapear status
+        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(statusCode);
+        if (statusOpt.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Invalid status code\"}")
+                    .build();
+        }
+        OrderStatus orderStatus = statusOpt.get();
+
+        List<Order> orders = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
+
+        // Mantener la lógica de ChefResource: aproximar el total usando nextPage
+        boolean hasNextPage = orderService.nextPage(chef, orderStatus, page, size);
+        long totalElements;
+        if (hasNextPage) {
+            totalElements = (long) page * size + size;
+        } else {
+            totalElements = (long) (page - 1) * size + orders.size();
+        }
+
+        List<OrderDto> orderDtos = orders.stream()
+                .map(o -> OrderDto.fromOrder(uriInfo, o))
+                .collect(Collectors.toList());
+
+        long totalPages = paginationService.calculateTotalPages(totalElements, size);
+
+        // Construir links de paginación
+        UriBuilder baseUri = uriInfo.getRequestUriBuilder()
+                .replaceQueryParam("page");
+
+        baseUri.replaceQueryParam("status", statusCode);
+
+        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
+        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
+
+        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orderDtos) {
+                })
+                .header("X-Total-Count", totalElements)
+                .header("X-Total-Pages", totalPages)
+                .header("X-Current-Page", page)
+                .header("X-Page-Size", size)
+                .link(firstPageUri, "first")
+                .link(lastPageUri, "last");
+
+        if (page > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+            responseBuilder.link(prevPageUri, "prev");
+        }
+        if (page < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+            responseBuilder.link(nextPageUri, "next");
+        }
+
+        // No cachear órdenes para asegurar estado actualizado
+        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
 
         return responseBuilder.build();
     }
