@@ -82,14 +82,6 @@ class AuthService {
     localStorage.removeItem('user');
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
-  
-    import('./apiService')
-      .then(({ apiService }) => {
-        if (apiService?.clearStaticCache) {
-          apiService.clearStaticCache();
-        }
-      })
-      .catch((err) => console.warn('No se pudo limpiar cache de apiService', err));
   }
 
   // Verificar si el usuario está autenticado

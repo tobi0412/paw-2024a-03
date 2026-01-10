@@ -8,7 +8,6 @@ import './ChefPanel.css';
 import CachedImage from '../Common/CachedImage';
 import Toast from '../UI/Toast';
 import { apiService } from '../../services/apiService';
-import { dishCache, cachedFetch } from '../../utils/cacheUtils';
 import { translateCategory } from '../../utils/categoryUtils';
 import {
   getChefIdFromUri,
@@ -531,10 +530,8 @@ const ChefPanel = ({ user, onBack }) => {
 
       dishFetchTracker.current[dishUri] = true;
 
-      // Use cached fetch to avoid duplicate requests
-      cachedFetch(dishCache, dishUri, () =>
-        apiService.getDishById(dishRef)
-      )
+      // Fetch dish info (browser will handle HTTP caching automatically)
+      apiService.getDishById(dishRef)
         .then((dish) => {
           if (dish && dish.name) {
             setDishNames((prev) => {

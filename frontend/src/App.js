@@ -1064,7 +1064,6 @@ const App = () => {
     setSelectedDish(null);
     setChefMenu({ entrada: [], principal: [], postre: [] });
     setCart([]);
-    apiService.clearStaticCache();
     authService.logout();
   };
 

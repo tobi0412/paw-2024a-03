@@ -23,9 +23,6 @@ const apiClient = axios.create({
   }
 });
 
-// In-memory cache for chef data to prevent duplicate requests
-const chefCache = new Map();
-const CHEF_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 apiClient.interceptors.request.use(
   (config) => {
@@ -103,82 +100,6 @@ const ensureUserId = () => {
   return token ? authService.getUserIdFromToken(token) : null;
 };
 
-const cache = {
-  categories: {
-    data: null,
-    timestamp: null,
-    etag: null,
-    ttl: 3600000 // 1 hora en ms
-  },
-  neighborhoods: {
-    data: null,
-    timestamp: null,
-    etag: null,
-    ttl: 3600000 // 1 hora
-  },
-  currentUser: {
-    data: null,
-    timestamp: null,
-    ttl: 60000 // 1 minuto
-  }
-};
-
-const isCacheValid = (cacheEntry) => {
-  if (!cacheEntry.data || !cacheEntry.timestamp) {
-    return false;
-  }
-  const now = Date.now();
-  return (now - cacheEntry.timestamp) < cacheEntry.ttl;
-};
-
-const getCachedData = async (cacheKey, fetchFunction, forceRefresh = false) => {
-  const cacheEntry = cache[cacheKey];
-
-
-  const hasEtag = cacheEntry.etag && !forceRefresh;
-  const shouldUseMemoryCache = !forceRefresh && isCacheValid(cacheEntry) && !hasEtag;
-
-  if (shouldUseMemoryCache) {
-    return cacheEntry.data;
-  }
-
-  const config = {};
-  if (hasEtag) {
-    config.headers = {
-      'If-None-Match': cacheEntry.etag
-    };
-  }
-
-  try {
-    const response = await fetchFunction(config);
-
-    if (response.status === 304) {
-      cacheEntry.timestamp = Date.now();
-      return cacheEntry.data;
-    }
-
-    const etag = response.headers['etag'] || response.headers['ETag'];
-
-    cache[cacheKey] = {
-      data: response.data,
-      timestamp: Date.now(),
-      etag: etag,
-      ttl: cacheEntry.ttl
-    };
-
-    return response.data;
-  } catch (error) {
-    if (error.response && error.response.status === 304) {
-      cacheEntry.timestamp = Date.now();
-      return cacheEntry.data;
-    }
-
-    if (cacheEntry.data && isCacheValid(cacheEntry)) {
-      return cacheEntry.data;
-    }
-    throw error;
-  }
-};
 
 // Helpers genéricos para construir paths a partir de URIs o IDs
 const buildOrderPath = (orderRef, subPath = '') => {
@@ -350,21 +271,7 @@ export const apiService = {
       throw new Error('Chef identifier is required');
     }
 
-    // Check cache first
-    const cacheKey = `chef-${resolvedChefId}`;
-    const cached = chefCache.get(cacheKey);
-    if (cached && Date.now() - cached.timestamp < CHEF_CACHE_TTL) {
-      return cached.data;
-    }
-
     const response = await apiClient.get(`/chefs/${resolvedChefId}`);
-
-    // Store in cache
-    chefCache.set(cacheKey, {
-      data: response.data,
-      timestamp: Date.now()
-    });
-
     return response.data;
   },
 
@@ -466,53 +373,27 @@ export const apiService = {
   },
 
   async getNeighborhoods(forceRefresh = false) {
-    if (forceRefresh) {
-      cache.neighborhoods.data = null;
-      cache.neighborhoods.timestamp = null;
-      cache.neighborhoods.etag = null;
-    }
-
-    return getCachedData('neighborhoods', async (config = {}) => {
-      const axiosConfig = {
-        ...config,
-        validateStatus: (status) => {
-          return (status >= 200 && status < 300) || status === 304;
-        }
-      };
-      const response = await apiClient.get('/neighborhoods', axiosConfig);
-      return response;
-    }, forceRefresh);
+    // Browser handles HTTP caching automatically via Cache-Control headers
+    const config = forceRefresh ? {
+      headers: {
+        'Cache-Control': 'no-cache'
+      }
+    } : {};
+    const response = await apiClient.get('/neighborhoods', config);
+    return response.data;
   },
 
   async getCategories(forceRefresh = false) {
-    if (forceRefresh) {
-      cache.categories.data = null;
-      cache.categories.timestamp = null;
-      cache.categories.etag = null;
-    }
-
-    return getCachedData('categories', async (config = {}) => {
-      const axiosConfig = {
-        ...config,
-        validateStatus: (status) => {
-          return (status >= 200 && status < 300) || status === 304;
-        }
-      };
-      const response = await apiClient.get('/categories', axiosConfig);
-      return response;
-    }, forceRefresh);
+    // Browser handles HTTP caching automatically via Cache-Control headers
+    const config = forceRefresh ? {
+      headers: {
+        'Cache-Control': 'no-cache'
+      }
+    } : {};
+    const response = await apiClient.get('/categories', config);
+    return response.data;
   },
 
-  clearStaticCache() {
-    cache.categories.data = null;
-    cache.categories.timestamp = null;
-    cache.categories.etag = null;
-    cache.neighborhoods.data = null;
-    cache.neighborhoods.timestamp = null;
-    cache.neighborhoods.etag = null;
-    cache.currentUser.data = null;
-    cache.currentUser.timestamp = null;
-  },
 
   async signup(userData) {
     const formData = new FormData();
@@ -537,18 +418,13 @@ export const apiService = {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
 
-    if (!forceRefresh && cache.currentUser.data && isCacheValid(cache.currentUser)) {
-      return cache.currentUser.data;
-    }
-
-    const response = await apiClient.get(`/users/${userId}`);
-
-    cache.currentUser = {
-      data: response.data,
-      timestamp: Date.now(),
-      ttl: 60000 // 1 minuto
-    };
-
+    // Browser handles HTTP caching automatically via Cache-Control headers
+    const config = forceRefresh ? {
+      headers: {
+        'Cache-Control': 'no-cache'
+      }
+    } : {};
+    const response = await apiClient.get(`/users/${userId}`, config);
     return response.data;
   },
 
