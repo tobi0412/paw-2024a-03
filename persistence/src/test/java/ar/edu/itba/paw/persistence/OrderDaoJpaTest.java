@@ -100,93 +100,116 @@ public class OrderDaoJpaTest {
     @Test
     @Rollback
     public void testUpdatePaymentStatus() {
-        // 1. Precondiciones
-        Optional<Order> orderBefore = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderBefore.isPresent());
+        // 1. Precondiciones - verificar que la orden existe usando EntityManager directamente
+        Order orderBefore = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderBefore);
 
         // 2. Ejercitar el método - cambiar a READY_FOR_PICKUP
         orderDao.updatePaymentStatus(EXISTING_ORDER_ID1, OrderStatus.READY_FOR_PICKUP);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Order> orderAfter = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderAfter.isPresent());
-        Assert.assertEquals(OrderStatus.READY_FOR_PICKUP, orderAfter.get().getStatus());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Order orderAfter = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderAfter);
+        Assert.assertEquals(OrderStatus.READY_FOR_PICKUP, orderAfter.getStatus());
     }
 
     @Test
     @Rollback
     public void testUpdatePaymentStatusToPaymentMade() {
-        // 1. Precondiciones - primero cambiar el estado a algo que no sea pagado
-        orderDao.updatePaymentStatus(EXISTING_ORDER_ID1, OrderStatus.PENDING_PAYMENT);
+        // 1. Precondiciones - usar SQL directo para establecer el estado inicial (no usar el método bajo test)
+        jdbcTemplate.update(
+            "UPDATE orders SET fk_code_payment = ?, paid = ? WHERE id_order = ?",
+            OrderStatus.PENDING_PAYMENT.getCode(), false, EXISTING_ORDER_ID1
+        );
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
         // 2. Ejercitar el método - marcar como pago realizado
         orderDao.updatePaymentStatus(EXISTING_ORDER_ID1, OrderStatus.PAYMENT_MADE);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Order> orderAfter = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderAfter.isPresent());
-        Assert.assertEquals(OrderStatus.PAYMENT_MADE, orderAfter.get().getStatus());
-        Assert.assertTrue(orderAfter.get().isPaid());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Order orderAfter = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderAfter);
+        Assert.assertEquals(OrderStatus.PAYMENT_MADE, orderAfter.getStatus());
+        Assert.assertTrue(orderAfter.isPaid());
     }
 
     @Test
     @Rollback
     public void testUploadPaymentReceipt() {
-        // 1. Precondiciones
+        // 1. Precondiciones - verificar que la orden existe usando EntityManager directamente
+        Order orderBefore = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderBefore);
+        
         int newImageId = 2;
 
         // 2. Ejercitar el método
         Order order = orderDao.uploadPaymentReceipt(EXISTING_ORDER_ID1, newImageId);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
+        // 3. Postcondiciones - verificar usando EntityManager directamente
         Assert.assertNotNull(order);
         Assert.assertEquals(OrderStatus.PENDING_PAYMENT, order.getStatus());
         Assert.assertFalse(order.isPaid());
 
-        Optional<Order> orderAfter = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderAfter.isPresent());
-        Assert.assertEquals(Integer.valueOf(newImageId), orderAfter.get().getFkImagePayment());
+        Order orderAfter = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderAfter);
+        Assert.assertEquals(Integer.valueOf(newImageId), orderAfter.getFkImagePayment());
     }
 
     @Test
     @Rollback
     public void testRejectPayment() {
-        // 1. Precondiciones
-        Optional<Order> orderBefore = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderBefore.isPresent());
+        // 1. Precondiciones - establecer estado inicial con imagen de pago usando SQL directo
+        jdbcTemplate.update(
+            "UPDATE orders SET fk_code_payment = ?, paid = ?, fk_image_payment = ? WHERE id_order = ?",
+            OrderStatus.PENDING_PAYMENT.getCode(), false, 1, EXISTING_ORDER_ID1
+        );
+        em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
         // 2. Ejercitar el método
         orderDao.rejectPayment(EXISTING_ORDER_ID1);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Order> orderAfter = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderAfter.isPresent());
-        Assert.assertEquals(OrderStatus.PENDING_PAYMENT, orderAfter.get().getStatus());
-        Assert.assertFalse(orderAfter.get().isPaid());
-        Assert.assertNull(orderAfter.get().getFkImagePayment());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Order orderAfter = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderAfter);
+        Assert.assertEquals(OrderStatus.PENDING_PAYMENT, orderAfter.getStatus());
+        Assert.assertFalse(orderAfter.isPaid());
+        Assert.assertNull(orderAfter.getFkImagePayment());
     }
 
     @Test
     @Rollback
     public void testSetRated() {
-        // 1. Precondiciones
-        Optional<Order> orderBefore = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderBefore.isPresent());
-        Assert.assertFalse(orderBefore.get().isRated());
+        // 1. Precondiciones - establecer rated=false usando SQL directo y obtener entidad con EntityManager
+        jdbcTemplate.update(
+            "UPDATE orders SET rated = ? WHERE id_order = ?",
+            false, EXISTING_ORDER_ID1
+        );
+        em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
+        
+        Order orderBefore = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderBefore);
+        Assert.assertFalse(orderBefore.isRated());
 
         // 2. Ejercitar el método
-        orderDao.setRated(orderBefore.get());
+        orderDao.setRated(orderBefore);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Order> orderAfter = orderDao.getOrderById(EXISTING_ORDER_ID1);
-        Assert.assertTrue(orderAfter.isPresent());
-        Assert.assertTrue(orderAfter.get().isRated());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Order orderAfter = em.find(Order.class, EXISTING_ORDER_ID1);
+        Assert.assertNotNull(orderAfter);
+        Assert.assertTrue(orderAfter.isRated());
     }
 
     @Test

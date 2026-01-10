@@ -111,55 +111,79 @@ public class DishDaoJpaTest {
     @Test
     @Rollback
     public void testSetAvailability() {
-        // 1. Precondiciones
-        Optional<Dish> dishBefore = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dishBefore.isPresent());
-        Assert.assertTrue(dishBefore.get().isStatus());
+        // 1. Precondiciones - establecer status=true usando SQL directo y verificar con EntityManager
+        jdbcTemplate.update(
+            "UPDATE dish SET status = ? WHERE id_dish = ?",
+            true, EXISTING_DISH_ID
+        );
+        em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
+        
+        Dish dishBefore = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dishBefore);
+        Assert.assertTrue(dishBefore.isStatus());
 
         // 2. Ejercitar el método - deshabilitar
         dishDao.setAvailability(EXISTING_DISH_ID, false);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Dish> dishAfter = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dishAfter.isPresent());
-        Assert.assertFalse(dishAfter.get().isStatus());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Dish dishAfter = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dishAfter);
+        Assert.assertFalse(dishAfter.isStatus());
     }
 
     @Test
     @Rollback
     public void testIncreaseStock() {
-        // 1. Precondiciones
+        // 1. Precondiciones - establecer stock inicial usando SQL directo
+        jdbcTemplate.update(
+            "UPDATE dish SET stock = ? WHERE id_dish = ?",
+            EXISTING_STOCK, EXISTING_DISH_ID
+        );
+        em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
+        
         int increaseAmount = 5;
         int expectedStock = EXISTING_STOCK + increaseAmount;
 
         // 2. Ejercitar el método
         int newStock = dishDao.increaseStock(EXISTING_DISH_ID, increaseAmount);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
+        // 3. Postcondiciones - verificar usando EntityManager directamente
         Assert.assertEquals(expectedStock, newStock);
-        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dish.isPresent());
-        Assert.assertEquals(expectedStock, dish.get().getStock());
+        Dish dish = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dish);
+        Assert.assertEquals(expectedStock, dish.getStock());
     }
 
     @Test
     @Rollback
     public void testDecreaseStock() {
-        // 1. Precondiciones
+        // 1. Precondiciones - establecer stock inicial usando SQL directo
+        jdbcTemplate.update(
+            "UPDATE dish SET stock = ? WHERE id_dish = ?",
+            EXISTING_STOCK, EXISTING_DISH_ID
+        );
+        em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
+        
         int decreaseAmount = 3;
         int expectedStock = EXISTING_STOCK - decreaseAmount;
 
         // 2. Ejercitar el método
         int newStock = dishDao.decreaseStock(EXISTING_DISH_ID, decreaseAmount);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
+        // 3. Postcondiciones - verificar usando EntityManager directamente
         Assert.assertEquals(expectedStock, newStock);
-        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dish.isPresent());
-        Assert.assertEquals(expectedStock, dish.get().getStock());
+        Dish dish = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dish);
+        Assert.assertEquals(expectedStock, dish.getStock());
     }
 
     @Test
@@ -178,40 +202,53 @@ public class DishDaoJpaTest {
     @Test
     @Rollback
     public void testUpdateStock() {
-        // 1. Precondiciones
+        // 1. Precondiciones - verificar que el plato existe usando EntityManager directamente
+        Dish dishBefore = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dishBefore);
+        
         int newStockValue = 50;
 
         // 2. Ejercitar el método
         dishDao.updateStock(newStockValue, EXISTING_DISH_ID);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dish.isPresent());
-        Assert.assertEquals(newStockValue, dish.get().getStock());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Dish dish = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dish);
+        Assert.assertEquals(newStockValue, dish.getStock());
     }
 
     @Test
     @Rollback
     public void testDeleteDish() {
-        // 1. Precondiciones
-        Optional<Dish> dishBefore = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dishBefore.isPresent());
+        // 1. Precondiciones - verificar que el plato existe usando EntityManager directamente
+        Dish dishBefore = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dishBefore);
 
         // 2. Ejercitar el método
         dishDao.deleteDish(EXISTING_DISH_ID);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
         // 3. Postcondiciones - el plato debe estar marcado como eliminado (soft delete)
-        // Verificamos que el plato ya no aparece en búsquedas normales
-        List<Dish> dishes = dishDao.searchDishesByName(EXISTING_NAME);
-        Assert.assertTrue(dishes.isEmpty());
+        // Verificamos usando SQL directo que deleted=true
+        Boolean deleted = jdbcTemplate.queryForObject(
+            "SELECT deleted FROM dish WHERE id_dish = ?",
+            Boolean.class,
+            EXISTING_DISH_ID
+        );
+        Assert.assertNotNull(deleted);
+        Assert.assertTrue(deleted); // Verificar que deleted es true
     }
 
     @Test
     @Rollback
     public void testUpdateDish() {
-        // 1. Precondiciones
+        // 1. Precondiciones - verificar que el plato existe usando EntityManager directamente
+        Dish dishBefore = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dishBefore);
+        
         String updatedName = "NombreActualizado";
         String updatedDescription = "DescripciónActualizada";
         double updatedPrice = 350.0;
@@ -222,14 +259,15 @@ public class DishDaoJpaTest {
         dishDao.updateDish(EXISTING_DISH_ID, updatedName, category, updatedDescription, updatedStock, updatedPrice,
                 Step.POSTRE, -1);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Dish> dish = dishDao.getDishById(EXISTING_DISH_ID);
-        Assert.assertTrue(dish.isPresent());
-        Assert.assertEquals(updatedName, dish.get().getName());
-        Assert.assertEquals(updatedDescription, dish.get().getDescription());
-        Assert.assertEquals(updatedPrice, dish.get().getPrice(), 0.01);
-        Assert.assertEquals(updatedStock, dish.get().getStock());
-        Assert.assertEquals(Step.POSTRE, dish.get().getStep());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Dish dish = em.find(Dish.class, EXISTING_DISH_ID);
+        Assert.assertNotNull(dish);
+        Assert.assertEquals(updatedName, dish.getName());
+        Assert.assertEquals(updatedDescription, dish.getDescription());
+        Assert.assertEquals(updatedPrice, dish.getPrice(), 0.01);
+        Assert.assertEquals(updatedStock, dish.getStock());
+        Assert.assertEquals(Step.POSTRE, dish.getStep());
     }
 }

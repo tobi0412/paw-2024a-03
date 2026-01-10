@@ -95,18 +95,21 @@ public class ChefDaoJpaTest {
         Assert.assertEquals(NEW_CBU, chef.getCbu());
         Assert.assertEquals(rows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, CHEFS_TABLE));
 
-        // Verificar que el chef fue persistido correctamente en la base de datos
+        // Verificar que el chef fue persistido correctamente en la base de datos usando EntityManager directamente
         em.clear(); // Clear cache to force fresh read from database
-        Optional<Chef> persistedChef = chefDao.findChefById(ID_USER2);
-        Assert.assertTrue(persistedChef.isPresent());
-        Assert.assertEquals(NEW_ADDRESS, persistedChef.get().getAddress());
-        Assert.assertEquals(NEW_DESCRIPTION, persistedChef.get().getDescription());
+        Chef persistedChef = em.find(Chef.class, ID_USER2);
+        Assert.assertNotNull(persistedChef);
+        Assert.assertEquals(NEW_ADDRESS, persistedChef.getAddress());
+        Assert.assertEquals(NEW_DESCRIPTION, persistedChef.getDescription());
     }
 
     @Rollback
     @Test
     public void testEditChef() {
-        // 1. Precondiciones
+        // 1. Precondiciones - verificar que el chef existe usando EntityManager directamente
+        Chef chefBefore = em.find(Chef.class, ID_USER);
+        Assert.assertNotNull(chefBefore);
+        
         String updatedFirstName = "NuevoNombre";
         String updatedLastName = "NuevoApellido";
         String updatedPhone = "99999999";
@@ -118,8 +121,9 @@ public class ChefDaoJpaTest {
         Chef editedChef = chefDao.editChef(ID_USER, updatedFirstName, updatedLastName, updatedPhone, updatedAddress,
                 updatedDescription, neighborhood, -1, false, true, NEW_CBU);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
+        // 3. Postcondiciones - verificar usando EntityManager directamente
         Assert.assertNotNull(editedChef);
         Assert.assertEquals(updatedFirstName, editedChef.getFirstName());
         Assert.assertEquals(updatedLastName, editedChef.getLastName());
@@ -129,31 +133,32 @@ public class ChefDaoJpaTest {
         Assert.assertFalse(editedChef.isCash());
         Assert.assertTrue(editedChef.isTransfer());
 
-        // Verificar persistencia
-        Optional<Chef> foundChef = chefDao.findChefById(ID_USER);
-        Assert.assertTrue(foundChef.isPresent());
-        Assert.assertEquals(updatedFirstName, foundChef.get().getFirstName());
+        // Verificar persistencia usando EntityManager directamente
+        Chef foundChef = em.find(Chef.class, ID_USER);
+        Assert.assertNotNull(foundChef);
+        Assert.assertEquals(updatedFirstName, foundChef.getFirstName());
     }
 
     @Rollback
     @Test
     public void testRateChef() {
-        // 1. Precondiciones
-        Optional<Chef> chefBefore = chefDao.findChefById(ID_USER);
-        Assert.assertTrue(chefBefore.isPresent());
-        double initialRating = chefBefore.get().getRating();
-        int initialRatingQty = chefBefore.get().getRatingQty();
+        // 1. Precondiciones - obtener valores iniciales usando EntityManager directamente
+        Chef chefBefore = em.find(Chef.class, ID_USER);
+        Assert.assertNotNull(chefBefore);
+        double initialRating = chefBefore.getRating();
+        int initialRatingQty = chefBefore.getRatingQty();
 
         // 2. Ejercitar el método
-        chefDao.rateChef(chefBefore.get(), 5);
+        chefDao.rateChef(chefBefore, 5);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<Chef> chefAfter = chefDao.findChefById(ID_USER);
-        Assert.assertTrue(chefAfter.isPresent());
-        Assert.assertEquals(initialRatingQty + 1, chefAfter.get().getRatingQty());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        Chef chefAfter = em.find(Chef.class, ID_USER);
+        Assert.assertNotNull(chefAfter);
+        Assert.assertEquals(initialRatingQty + 1, chefAfter.getRatingQty());
         // El rating debe haber cambiado
-        Assert.assertTrue(chefAfter.get().getRating() > initialRating || initialRating == 0);
+        Assert.assertTrue(chefAfter.getRating() > initialRating || initialRating == 0);
     }
 
 }

@@ -113,7 +113,10 @@ public class UserDaoJpaTest {
     @Rollback
     @Test
     public void testEditUser() {
-        // 1. Precondiciones
+        // 1. Precondiciones - verificar que el usuario existe usando EntityManager directamente
+        User userBefore = em.find(User.class, EXISTING_ID);
+        Assert.assertNotNull(userBefore);
+        
         String updatedFirstName = "NuevoNombre";
         String updatedLastName = "NuevoApellido";
         String updatedPhone = "99999999";
@@ -121,17 +124,18 @@ public class UserDaoJpaTest {
         // 2. Ejercitar el método
         User editedUser = userDao.editUser(EXISTING_ID, updatedFirstName, updatedLastName, updatedPhone);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
+        // 3. Postcondiciones - verificar usando EntityManager directamente
         Assert.assertNotNull(editedUser);
         Assert.assertEquals(updatedFirstName, editedUser.getFirstName());
         Assert.assertEquals(updatedLastName, editedUser.getLastName());
         Assert.assertEquals(updatedPhone, editedUser.getPhoneNumber());
 
-        // Verificar persistencia
-        Optional<User> foundUser = userDao.findById(EXISTING_ID);
-        Assert.assertTrue(foundUser.isPresent());
-        Assert.assertEquals(updatedFirstName, foundUser.get().getFirstName());
+        // Verificar persistencia usando EntityManager directamente
+        User foundUser = em.find(User.class, EXISTING_ID);
+        Assert.assertNotNull(foundUser);
+        Assert.assertEquals(updatedFirstName, foundUser.getFirstName());
     }
 
     @Rollback
@@ -155,35 +159,47 @@ public class UserDaoJpaTest {
     @Rollback
     @Test
     public void testChangePassword() {
-        // 1. Precondiciones
+        // 1. Precondiciones - verificar que el usuario existe usando EntityManager directamente
+        User userBefore = em.find(User.class, EXISTING_ID);
+        Assert.assertNotNull(userBefore);
+        
         String newPassword = "newPassword123";
 
         // 2. Ejercitar el método
         userDao.changePassword(EXISTING_EMAIL, newPassword);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<User> userAfter = userDao.findByMail(EXISTING_EMAIL);
-        Assert.assertTrue(userAfter.isPresent());
-        Assert.assertEquals(newPassword, userAfter.get().getPassword());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        User userAfter = em.find(User.class, EXISTING_ID);
+        Assert.assertNotNull(userAfter);
+        Assert.assertEquals(newPassword, userAfter.getPassword());
     }
 
     @Rollback
     @Test
     public void testSetIsChef() {
-        // 1. Precondiciones
-        Optional<User> userBefore = userDao.findById(EXISTING_ID);
-        Assert.assertTrue(userBefore.isPresent());
-        Assert.assertFalse(userBefore.get().isIsChef());
+        // 1. Precondiciones - establecer is_chef=false usando SQL directo y verificar con EntityManager
+        jdbcTemplate.update(
+            "UPDATE users SET is_chef = ? WHERE id_user = ?",
+            false, EXISTING_ID
+        );
+        em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
+        
+        User userBefore = em.find(User.class, EXISTING_ID);
+        Assert.assertNotNull(userBefore);
+        Assert.assertFalse(userBefore.isIsChef());
 
         // 2. Ejercitar el método
         userDao.setIsChef(EXISTING_ID);
         em.flush();
+        em.clear(); // Limpiar cache para forzar lectura fresca desde la BD
 
-        // 3. Postcondiciones
-        Optional<User> userAfter = userDao.findById(EXISTING_ID);
-        Assert.assertTrue(userAfter.isPresent());
-        Assert.assertTrue(userAfter.get().isIsChef());
+        // 3. Postcondiciones - verificar usando EntityManager directamente
+        User userAfter = em.find(User.class, EXISTING_ID);
+        Assert.assertNotNull(userAfter);
+        Assert.assertTrue(userAfter.isIsChef());
     }
 
     @Rollback
