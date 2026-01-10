@@ -9,11 +9,13 @@ import ar.edu.itba.paw.interfaces.ValidationService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.DishDto;
-import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.form.DishCreateFormData;
+import ar.edu.itba.paw.webapp.form.DishListQueryParams;
+import ar.edu.itba.paw.webapp.form.DishPatchForm;
+import ar.edu.itba.paw.webapp.form.DishUpdateFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import org.apache.commons.io.IOUtils;
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +27,6 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.util.List;
 import java.util.Optional;
@@ -66,21 +67,11 @@ public class DishResource {
             CustomMediaType.APPLICATION_DISHES_AVAILABLE,
             CustomMediaType.APPLICATION_DISHES_ALL
     })
-    public Response listDishes(
-            @QueryParam("page") @DefaultValue("1") final int page,
-            @QueryParam("size") @DefaultValue("16") final int size,
-            @QueryParam(value = "neighborhood") List<Integer> neighborhood,
-            @QueryParam(value = "category") List<Integer> category,
-            @QueryParam(value = "orderBy") @DefaultValue("0") int orderBy,
-            @QueryParam(value = "minPrice") @DefaultValue("0") String minPrice,
-            @QueryParam(value = "maxPrice") @DefaultValue("0") String maxPrice,
-            @QueryParam(value = "chefId") Integer chefId,
-            @QueryParam(value = "search") String searchText,
-            @HeaderParam("Accept") String acceptHeader,
-            @Context Request request
-    ) {
+    public Response listDishes(@Valid @BeanParam DishListQueryParams params,
+                              @HeaderParam("Accept") String acceptHeader,
+                              @Context Request request) {
         // Validate pagination parameters
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(params.getPage(), params.getSize());
         if (!validation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(validation.getErrorMessage())
@@ -88,7 +79,7 @@ public class DishResource {
         }
 
         // Parse price range
-        ValidationService.PriceRange priceRange = validationService.parsePriceRange(minPrice, maxPrice);
+        ValidationService.PriceRange priceRange = validationService.parsePriceRange(params.getMinPrice(), params.getMaxPrice());
         int minPriceValue = priceRange.getMinPrice();
         int maxPriceValue = priceRange.getMaxPrice();
 
@@ -97,20 +88,15 @@ public class DishResource {
         User filterUser = null;
         Chef filterChef = null;
 
-        if(!neighborhood.isEmpty()){
-            neighborhoodArray = neighborhood != null ? neighborhood.stream().mapToInt(Integer::intValue).toArray() : new int[0];
+        if(params.getNeighborhood() != null && !params.getNeighborhood().isEmpty()){
+            neighborhoodArray = params.getNeighborhood().stream().mapToInt(Integer::intValue).toArray();
         }
-        if(!category.isEmpty()){
-            categoryArray = category != null ? category.stream().mapToInt(Integer::intValue).toArray() : new int[0];
+        if(params.getCategory() != null && !params.getCategory().isEmpty()){
+            categoryArray = params.getCategory().stream().mapToInt(Integer::intValue).toArray();
         }
 
-        if (chefId != null) {
-            if (chefId <= 0) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Chef ID must be greater than 0\"}")
-                        .build();
-            }
-            filterChef = chefService.findChefById(chefId).orElse(null);
+        if (params.getChefId() != null) {
+            filterChef = chefService.findChefById(params.getChefId()).orElse(null);
             if (filterChef == null) {
                 return Response.status(Response.Status.NOT_FOUND)
                         .entity("{\"error\": \"Chef not found\"}")
@@ -120,7 +106,7 @@ public class DishResource {
         }
 
         // Normalizar searchText (null o vacío se trata como null)
-        String normalizedSearchText = validationService.normalizeSearchText(searchText);
+        String normalizedSearchText = validationService.normalizeSearchText(params.getSearchText());
 
         // Determinar si el cliente está pidiendo TODOS los platos del chef (incluyendo deshabilitados)
         boolean wantsAllDishes = acceptHeader != null &&
@@ -138,11 +124,11 @@ public class DishResource {
                     neighborhoodArray,
                     categoryArray,
                     filterUser,
-                    page,
-                    size,
+                    params.getPage(),
+                    params.getSize(),
                     minPriceValue,
                     maxPriceValue,
-                    orderBy,
+                    params.getOrderBy(),
                     normalizedSearchText
             );
         }
@@ -151,7 +137,7 @@ public class DishResource {
 
         // Get total count for pagination metadata
         long totalElements = dishService.getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue, normalizedSearchText);
-        long totalPages = paginationService.calculateTotalPages(totalElements, size);
+        long totalPages = paginationService.calculateTotalPages(totalElements, params.getSize());
 
         // Build pagination links
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");
@@ -162,20 +148,20 @@ public class DishResource {
         Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<DishDto>>(dishes) {})
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)
-                .header("X-Current-Page", page)
-                .header("X-Page-Size", size)
+                .header("X-Current-Page", params.getPage())
+                .header("X-Page-Size", params.getSize())
                 .link(firstPageUri, "first")
                 .link(lastPageUri, "last");
 
         // Add previous page link if not on first page
-        if (page > 1) {
-            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+        if (params.getPage() > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", params.getPage() - 1).build();
             responseBuilder.link(prevPageUri, "prev");
         }
 
         // Add next page link if not on last page
-        if (page < totalPages) {
-            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+        if (params.getPage() < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", params.getPage() + 1).build();
             responseBuilder.link(nextPageUri, "next");
         }
 
@@ -188,29 +174,9 @@ public class DishResource {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response createDish(@FormDataParam("name") String name,
-                              @FormDataParam("category") int categoryId,
-                              @FormDataParam("description") String description,
-                              @FormDataParam("step") int step,
-                              @FormDataParam("stock") int stock,
-                              @FormDataParam("price") double price,
-                              @FormDataParam("image") final InputStream imageInputStream) throws IOException {
-        
-        // Validate required fields
-        if (name == null || name.trim().isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Name is required\"}")
-                    .build();
-        }
-        
-        if (description == null || description.trim().isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Description is required\"}")
-                    .build();
-        }
-        
-        // Validate category
-        Optional<Category> opCat = categoryService.getCategory(categoryId);
+    public Response createDish(@Valid @BeanParam DishCreateFormData formData) throws IOException {
+        // Validate category exists (business validation, not input validation)
+        Optional<Category> opCat = categoryService.getCategory(formData.getCategoryId());
         if (opCat.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"Invalid category ID\"}")
@@ -225,8 +191,8 @@ public class DishResource {
                     .build();
         }
         
-        // Validate step
-        Optional<Step> stepOpt = dishService.getStepByCode(step);
+        // Validate step exists (business validation, not input validation)
+        Optional<Step> stepOpt = dishService.getStepByCode(formData.getStep());
         if (stepOpt.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"Invalid step code\"}")
@@ -236,8 +202,8 @@ public class DishResource {
         
         // Convert InputStream to MultipartFile if image provided
         MultipartFile imageFile = null;
-        if (imageInputStream != null) {
-            byte[] bytes = IOUtils.toByteArray(imageInputStream);
+        if (formData.getImageInputStream() != null) {
+            byte[] bytes = IOUtils.toByteArray(formData.getImageInputStream());
             if (bytes.length > 0) {
                 imageFile = new SimpleMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
             }
@@ -245,12 +211,12 @@ public class DishResource {
         
         // Create dish
         Dish dish = dishService.create(
-                name,
+                formData.getName(),
                 cat,
-                description,
-                stock,
+                formData.getDescription(),
+                formData.getStock(),
                 true,
-                price,
+                formData.getPrice(),
                 stepEnum,
                 imageFile,
                 chef
@@ -291,15 +257,7 @@ public class DishResource {
     @Path("/{id}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateDish( @PathParam("id") int dishId,
-                                @FormDataParam("name") String name,
-                                @FormDataParam("category") int categoryId,
-                                @FormDataParam("description") String description,
-                                @FormDataParam("stock") int stock,
-                                @FormDataParam("price") double price,
-                                @FormDataParam("step") int stepId,
-                                @FormDataParam("available") boolean available,
-                                @FormDataParam("image") final InputStream imageInputStream) throws IOException {
+    public Response updateDish(@PathParam("id") int dishId, @Valid @BeanParam DishUpdateFormData formData) throws IOException {
         try {
             // Verify the dish exists
             Dish dish = dishService.getDishById(dishId).orElse(null);
@@ -309,16 +267,16 @@ public class DishResource {
                         .build();
             }
 
-            // Validate and get category (required field)
-            Category category = categoryService.getCategory(categoryId).orElse(null);
+            // Validate and get category exists (business validation, not input validation)
+            Category category = categoryService.getCategory(formData.getCategoryId()).orElse(null);
             if (category == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid category ID")
                         .build();
             }
             
-            // Validate and get step (required field)
-            Optional<Step> stepOpt = dishService.getStepByCode(stepId);
+            // Validate and get step exists (business validation, not input validation)
+            Optional<Step> stepOpt = dishService.getStepByCode(formData.getStepId());
             if (stepOpt.isEmpty()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("Invalid step ID. Valid values: 1=ENTRADA, 2=PRINCIPAL, 3=POSTRE")
@@ -327,19 +285,20 @@ public class DishResource {
             Step step = stepOpt.get();
 
             MultipartFile imageFile = null;
-            if (imageInputStream != null) {
-                byte[] bytes = IOUtils.toByteArray(imageInputStream);
+            if (formData.getImageInputStream() != null) {
+                byte[] bytes = IOUtils.toByteArray(formData.getImageInputStream());
                 if (bytes.length > 0) {
                     imageFile = new SimpleMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
                 }
             }
 
             dishService.updateDish(
-                dishId, name, category, description, stock, price, step,imageFile
+                dishId, formData.getName(), category, formData.getDescription(), 
+                formData.getStock(), formData.getPrice(), step, imageFile
             );
             
             // Update availability (required field)
-            dishService.setAvailability(dishId, available);
+            dishService.setAvailability(dishId, formData.getAvailable());
 
             // Return the updated dish
             Dish updatedDish = dishService.getDishById(dishId).orElse(null);
@@ -375,18 +334,7 @@ public class DishResource {
             boolean hasStock = patchForm.getStock() != null;
             boolean hasAvailable = patchForm.getAvailable() != null;
 
-            if (!hasStock && !hasAvailable) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("At least one of 'stock' or 'available' must be provided")
-                        .build();
-            }
-
             if (hasStock) {
-                if (patchForm.getStock() < 0) {
-                    return Response.status(Response.Status.BAD_REQUEST)
-                            .entity("Stock cannot be negative")
-                            .build();
-                }
                 dishService.updateStock(patchForm.getStock(), dishId);
             }
 

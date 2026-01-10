@@ -3,18 +3,18 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.webapp.dto.ImageDto;
+import ar.edu.itba.paw.webapp.form.ImageUploadFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.apache.commons.io.IOUtils;
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 
 @Component
@@ -74,10 +74,10 @@ public class ImageResource {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response postImage(@FormDataParam("image") final InputStream imageInputStream) throws IOException {
+    public Response postImage(@Valid @BeanParam ImageUploadFormData formData) throws IOException {
         LOGGER.info("postImage called");
 
-        byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+        byte[] imageBytes = IOUtils.toByteArray(formData.getImageInputStream());
 
         int imageId = imageDao.uploadImage(imageBytes);
 

@@ -8,19 +8,20 @@ import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
+import ar.edu.itba.paw.webapp.form.ChefEditFormData;
+import ar.edu.itba.paw.webapp.form.ChefRegisterFormData;
 import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import org.apache.commons.io.IOUtils;
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.util.Optional;
 
@@ -49,13 +50,7 @@ public class ChefActionsResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response registerChef(@PathParam("chefId") int chefId,
-                                 @FormDataParam("image") final InputStream imageInputStream,
-                                 @FormDataParam("neighborhoodId") int neighborhoodId,
-                                 @FormDataParam("address") String address,
-                                 @FormDataParam("description") String description,
-                                 @FormDataParam("cash") boolean cash,
-                                 @FormDataParam("transfer") boolean transfer,
-                                 @FormDataParam("cbu") String cbu) throws IOException {
+                                 @Valid @BeanParam ChefRegisterFormData formData) throws IOException {
         
         // Get the authenticated user from JWT token
         User user = SecurityUtils.getCurrentUser(userService);
@@ -71,10 +66,10 @@ public class ChefActionsResource {
         
         LOGGER.info("registerChef called for userId: {}", user.getFirstName());
 
-        // Validate neighborhood
-        Optional<Neighborhood> neighborhoodOpt = neighborhoodService.getNeighborhood(neighborhoodId);
+        // Validate neighborhood exists (business validation, not input validation)
+        Optional<Neighborhood> neighborhoodOpt = neighborhoodService.getNeighborhood(formData.getNeighborhoodId());
         if (neighborhoodOpt.isEmpty()) {
-            LOGGER.warn("Invalid neighborhood ID: {}", neighborhoodId);
+            LOGGER.warn("Invalid neighborhood ID: {}", formData.getNeighborhoodId());
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"Invalid neighborhood ID\"}")
                     .build();
@@ -82,8 +77,8 @@ public class ChefActionsResource {
         
         // Convert InputStream to MultipartFile if image provided
         MultipartFile imageFile = null;
-        if (imageInputStream != null) {
-            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+        if (formData.getImageInputStream() != null) {
+            byte[] imageBytes = IOUtils.toByteArray(formData.getImageInputStream());
             if (imageBytes.length > 0) {
                 imageFile = new SimpleMultipartFile("image", "chef-image.jpg", "image/jpeg", imageBytes);
             }
@@ -93,12 +88,12 @@ public class ChefActionsResource {
         Chef chef = chefService.registerChefComplete(
                 user,
                 neighborhoodOpt.get(),
-                address,
+                formData.getAddress(),
                 imageFile,
-                description,
-                cash,
-                transfer,
-                cbu
+                formData.getDescription(),
+                formData.getCash(),
+                formData.getTransfer(),
+                formData.getCbu()
         );
         
         if (chef != null) {
@@ -119,24 +114,13 @@ public class ChefActionsResource {
         }
     }
 
-    public static class EditChefRequest { public String firstName; public String lastName; public String phone; public String address; public String description; public int neighborhoodId; public boolean cash; public boolean transfer; public String cbu; }
-
     // PUT PARA EDITAR EL CHEF
     @PUT
     @Path("/{chefId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response editChef(@PathParam("chefId") int chefId,
-                             @FormDataParam("image") final InputStream imageInputStream,
-                             @FormDataParam("firstName") String firstName,
-                             @FormDataParam("lastName") String lastName,
-                             @FormDataParam("phone") String phone,
-                             @FormDataParam("address") String address,
-                             @FormDataParam("description") String description,
-                             @FormDataParam("neighborhoodId") int neighborhoodId,
-                             @FormDataParam("cash") boolean cash,
-                             @FormDataParam("transfer") boolean transfer,
-                             @FormDataParam("cbu") String cbu) throws IOException {
+                             @Valid @BeanParam ChefEditFormData formData) throws IOException {
 
         // Get the authenticated chef from JWT token
         Chef chef;
@@ -153,15 +137,16 @@ public class ChefActionsResource {
 
         // Convertir InputStream a MultipartFile sólo si se envió una nueva imagen
         MultipartFile imageFile = null;
-        if (imageInputStream != null) {
-            byte[] imageBytes = IOUtils.toByteArray(imageInputStream);
+        if (formData.getImageInputStream() != null) {
+            byte[] imageBytes = IOUtils.toByteArray(formData.getImageInputStream());
             if (imageBytes.length > 0) {
                 imageFile = new SimpleMultipartFile("image", "chef-image.jpg", "image/jpeg", imageBytes);
             }
         }
 
-        Chef edited = chefService.editChef(chef.getId(), firstName, lastName, phone, address, description,
-                neighborhoodId, imageFile, cash, transfer, cbu);
+        Chef edited = chefService.editChef(chef.getId(), formData.getFirstName(), formData.getLastName(), 
+                formData.getPhone(), formData.getAddress(), formData.getDescription(),
+                formData.getNeighborhoodId(), imageFile, formData.getCash(), formData.getTransfer(), formData.getCbu());
         return Response.ok(ChefDto.fromChef(uriInfo, edited)).build();
     }
 }

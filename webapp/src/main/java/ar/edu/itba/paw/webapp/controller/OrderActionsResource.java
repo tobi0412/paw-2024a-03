@@ -11,6 +11,7 @@ import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.SecurityUtils;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
+import ar.edu.itba.paw.webapp.form.CreateOrderRequestForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Component;
 import java.util.Locale;
 import java.util.Optional;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -30,13 +33,6 @@ import java.util.logging.Logger;
 @Component
 @Path("/api/orders")
 public class OrderActionsResource {
-
-    public static class CreateOrderRequest {
-        public int chefId;
-        public int[] dishIds;
-        public int[] quantities;
-        public String paymentMethod; // Puede ser "CASH" o "TRANSFER"
-    }
 
     private final OrderService orderService;
     private final UserService userService;
@@ -60,7 +56,7 @@ public class OrderActionsResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response createOrder(CreateOrderRequest req) {
+    public Response createOrder(@Valid @NotNull CreateOrderRequestForm req) {
         User user = SecurityUtils.getCurrentUser(userService);
         if (user == null) {
             return Response.status(Response.Status.UNAUTHORIZED)
@@ -68,32 +64,20 @@ public class OrderActionsResource {
                     .build();
         }
 
-        Chef chef = chefService.findChefById(req.chefId).orElse(null);
+        // Validate chef exists (business validation, not input validation)
+        Chef chef = chefService.findChefById(req.getChefId()).orElse(null);
         if (chef == null) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"invalid chefId\"}")
                     .build();
         }
 
-        if (req.dishIds == null || req.quantities == null ||
-                req.dishIds.length != req.quantities.length ||
-                req.dishIds.length == 0) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"invalid items\"}")
-                    .build();
-        }
-
         // Validar stock disponible para todos los platos antes de crear el pedido
-        for (int i = 0; i < req.dishIds.length; i++) {
-            int dishId = req.dishIds[i];
-            int quantity = req.quantities[i];
+        for (int i = 0; i < req.getDishIds().length; i++) {
+            int dishId = req.getDishIds()[i];
+            int quantity = req.getQuantities()[i];
 
-            if (quantity <= 0) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Quantity must be greater than 0 for dish ID: " + dishId + "\"}")
-                        .build();
-            }
-
+            // Validate dish exists (business validation, not input validation)
             Dish dish = dishService.getDishById(dishId).orElse(null);
             if (dish == null) {
                 return Response.status(Response.Status.BAD_REQUEST)
@@ -101,14 +85,14 @@ public class OrderActionsResource {
                         .build();
             }
 
-            // Verificar que el plato pertenece al chef
+            // Verificar que el plato pertenece al chef (business validation)
             if (dish.getChef().getId() != chef.getId()) {
                 return Response.status(Response.Status.BAD_REQUEST)
                         .entity("{\"error\": \"Dish ID " + dishId + " does not belong to the specified chef\"}")
                         .build();
             }
 
-            // Verificar que hay stock suficiente
+            // Verificar que hay stock suficiente (business validation)
             if (dish.getStock() < quantity) {
                 String dishName = dish.getName() != null ? dish.getName() : "el plato";
                 String message;
@@ -133,16 +117,16 @@ public class OrderActionsResource {
 
         // Convertir el método de pago de String a enum
         PaymentMethod paymentMethod = PaymentMethod.UNDEFINED;
-        if (req.paymentMethod != null) {
-            Optional<PaymentMethod> methodOpt = orderService.getPaymentMethodByValue(req.paymentMethod);
+        if (req.getPaymentMethod() != null) {
+            Optional<PaymentMethod> methodOpt = orderService.getPaymentMethodByValue(req.getPaymentMethod());
             paymentMethod = methodOpt.orElse(PaymentMethod.UNDEFINED);
         }
 
         Order order;
         if (paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED) {
-            order = orderService.create(user, chef, LocalDateTime.now(), req.dishIds, req.quantities, paymentMethod);
+            order = orderService.create(user, chef, LocalDateTime.now(), req.getDishIds(), req.getQuantities(), paymentMethod);
         } else {
-            order = orderService.create(user, chef, LocalDateTime.now(), req.dishIds, req.quantities);
+            order = orderService.create(user, chef, LocalDateTime.now(), req.getDishIds(), req.getQuantities());
         }
 
         // Enviar email al chef notificando la nueva orden

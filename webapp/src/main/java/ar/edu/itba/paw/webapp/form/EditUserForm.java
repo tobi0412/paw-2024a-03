@@ -1,25 +1,16 @@
 package ar.edu.itba.paw.webapp.form;
 
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import javax.validation.constraints.NotBlank;
 
 public class EditUserForm {
 
-    @NotEmpty
-    @Size(min=3, max = 255)
-    @Pattern(regexp = "[a-zA-ZáéíóúñçÁÉÍÓÚÑÇ ]+")
+    @NotBlank(message = "First name is required")
     private String firstName;
 
-    @NotEmpty
-    @Size(min=3, max = 255)
-    @Pattern(regexp = "[a-zA-ZáéíóúñçÁÉÍÓÚÑÇ ]+")
+    @NotBlank(message = "Last name is required")
     private String lastName;
 
-    @NotEmpty
-    @Pattern(regexp = "^(\\+\\d{1,3})?\\d{8,12}$")
+    @NotBlank(message = "Phone is required")
     private String phone;
 
     public String getPhone() {

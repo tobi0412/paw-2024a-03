@@ -14,6 +14,7 @@ import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
+import ar.edu.itba.paw.webapp.form.ChefOrdersQueryParams;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 
 import java.util.Optional;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
@@ -253,12 +255,10 @@ public class ChefResource {
     @Path("/{chefId}/orders")
     @Produces(MediaType.APPLICATION_JSON)
     public Response listChefOrders(@PathParam("chefId") int chefId,
-                                   @QueryParam("status") int statusCode,
-                                   @QueryParam("page") @DefaultValue("1") int page,
-                                   @QueryParam("size") @DefaultValue("16") int size,
+                                   @Valid @BeanParam ChefOrdersQueryParams params,
                                    @Context Request request) {
         // Validar paginación
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
+        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(params.getPage(), params.getSize());
         if (!validation.isValid()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(validation.getErrorMessage())
@@ -274,15 +274,8 @@ public class ChefResource {
         }
         Chef chef = currentChefOpt.get();
 
-        // Status es requerido cuando se filtra por chef
-        if (statusCode == 0) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Status is required when filtering by chef\"}")
-                    .build();
-        }
-
-        // Mapear status
-        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(statusCode);
+        // Mapear status (business validation, not input validation)
+        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(params.getStatusCode());
         if (statusOpt.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"Invalid status code\"}")
@@ -290,28 +283,28 @@ public class ChefResource {
         }
         OrderStatus orderStatus = statusOpt.get();
 
-        List<Order> orders = orderService.getOrdersFromChefByStatus(chef, orderStatus, page, size);
+        List<Order> orders = orderService.getOrdersFromChefByStatus(chef, orderStatus, params.getPage(), params.getSize());
 
         // Mantener la lógica de ChefResource: aproximar el total usando nextPage
-        boolean hasNextPage = orderService.nextPage(chef, orderStatus, page, size);
+        boolean hasNextPage = orderService.nextPage(chef, orderStatus, params.getPage(), params.getSize());
         long totalElements;
         if (hasNextPage) {
-            totalElements = (long) page * size + size;
+            totalElements = (long) params.getPage() * params.getSize() + params.getSize();
         } else {
-            totalElements = (long) (page - 1) * size + orders.size();
+            totalElements = (long) (params.getPage() - 1) * params.getSize() + orders.size();
         }
 
         List<OrderDto> orderDtos = orders.stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(Collectors.toList());
 
-        long totalPages = paginationService.calculateTotalPages(totalElements, size);
+        long totalPages = paginationService.calculateTotalPages(totalElements, params.getSize());
 
         // Construir links de paginación
         UriBuilder baseUri = uriInfo.getRequestUriBuilder()
                 .replaceQueryParam("page");
 
-        baseUri.replaceQueryParam("status", statusCode);
+        baseUri.replaceQueryParam("status", params.getStatusCode());
 
         URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
         URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
@@ -320,17 +313,17 @@ public class ChefResource {
                 })
                 .header("X-Total-Count", totalElements)
                 .header("X-Total-Pages", totalPages)
-                .header("X-Current-Page", page)
-                .header("X-Page-Size", size)
+                .header("X-Current-Page", params.getPage())
+                .header("X-Page-Size", params.getSize())
                 .link(firstPageUri, "first")
                 .link(lastPageUri, "last");
 
-        if (page > 1) {
-            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
+        if (params.getPage() > 1) {
+            URI prevPageUri = baseUri.clone().queryParam("page", params.getPage() - 1).build();
             responseBuilder.link(prevPageUri, "prev");
         }
-        if (page < totalPages) {
-            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
+        if (params.getPage() < totalPages) {
+            URI nextPageUri = baseUri.clone().queryParam("page", params.getPage() + 1).build();
             responseBuilder.link(nextPageUri, "next");
         }
 

@@ -12,17 +12,23 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
+import ar.edu.itba.paw.webapp.form.EditUserForm;
+import ar.edu.itba.paw.webapp.form.PasswordResetRequestForm;
+import ar.edu.itba.paw.webapp.form.PasswordResetTokenRequestForm;
+import ar.edu.itba.paw.webapp.form.UserCreateFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.ws.rs.core.GenericEntity;
 
-import org.glassfish.jersey.media.multipart.FormDataParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.net.URI;
@@ -33,58 +39,7 @@ public class UserResource {
 
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
-    public static class EditUserRequest {
-        private String firstName;
-        private String lastName;
-        private String phone;
-
-        public EditUserRequest() {
-            // Constructor por defecto necesario para deserialización JSON
-        }
-
-        public String getFirstName() {
-            return firstName;
-        }
-
-        public void setFirstName(String firstName) {
-            this.firstName = firstName;
-        }
-
-        public String getLastName() {
-            return lastName;
-        }
-
-        public void setLastName(String lastName) {
-            this.lastName = lastName;
-        }
-
-        public String getPhone() {
-            return phone;
-        }
-
-        public void setPhone(String phone) {
-            this.phone = phone;
-        }
-    }
-
-    public static class PasswordResetRequest {
-        public String token;
-        public String password;
-        public String repeatPassword;
-
-        public PasswordResetRequest() {
-            // Constructor por defecto necesario para deserialización JSON
-        }
-    }
-
-    public static class PasswordResetTokenRequest {
-        public String email;
-
-        public PasswordResetTokenRequest() {
-            // Constructor por defecto necesario para deserialización JSON
-        }
-    }
-
+    // DTO de respuesta (no es un Form de entrada)
     public static class TokenValidationResponse {
         public int userId;
         public boolean valid;
@@ -152,7 +107,7 @@ public class UserResource {
     @Path("/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response edit(@PathParam("userId") int userId, EditUserRequest req) {
+    public Response edit(@PathParam("userId") int userId, @Valid @NotNull EditUserForm req) {
         // Check authorization
         if (!securityService.canEditUser(userId)) {
             return Response.status(Response.Status.UNAUTHORIZED)
@@ -160,15 +115,8 @@ public class UserResource {
                     .build();
         }
 
-        // Validar que el request tenga los campos necesarios
-        if (req == null || req.firstName == null || req.lastName == null || req.phone == null) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Missing required fields: firstName, lastName, phone\"}")
-                    .build();
-        }
-
         try {
-            User edited = userService.editUser(userId, req.firstName, req.lastName, req.phone);
+            User edited = userService.editUser(userId, req.getFirstName(), req.getLastName(), req.getPhone());
             if (edited == null) {
                 return Response.status(Response.Status.NOT_FOUND)
                         .entity("{\"error\": \"User not found\"}")
@@ -187,32 +135,19 @@ public class UserResource {
     @Path("/")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response create(@FormDataParam("firstName") String firstName,
-            @FormDataParam("lastName") String lastName,
-            @FormDataParam("email") String email,
-            @FormDataParam("password") String password,
-            @FormDataParam("repeatPassword") String repeatPassword,
-            @FormDataParam("phone") String phone) {
-
-        // Validate email availability
-        if (!validationService.validateEmailAvailability(email)) {
+    public Response create(@Valid @BeanParam UserCreateFormData formData) {
+        // Validate email availability (business validation, not input validation)
+        if (!validationService.validateEmailAvailability(formData.getEmail())) {
             return Response.status(Response.Status.CONFLICT)
                     .entity("{\"error\": \"Email is already taken\"}")
-                    .build();
-        }
-
-        // Validate password match
-        ValidationService.ValidationResult passwordValidation = validationService.validatePasswordMatch(password, repeatPassword);
-        if (!passwordValidation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"" + passwordValidation.getErrorMessage() + "\"}")
                     .build();
         }
 
         try {
             // Create the user
             User newUser = userService.register(
-                    firstName, lastName, email, password, phone);
+                    formData.getFirstName(), formData.getLastName(), formData.getEmail(), 
+                    formData.getPassword(), formData.getPhone());
 
             // Validate that the user was created with a valid ID
             if (newUser == null || newUser.getId() <= 0) {
@@ -242,23 +177,9 @@ public class UserResource {
     @Path("/{userId}")
     @Consumes(CustomMediaType.APPLICATION_USERS_PASSWORD_RESET)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response resetPassword(@PathParam("userId") int userId, PasswordResetRequest req) {
-        if (req == null || req.token == null || req.password == null || req.repeatPassword == null) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Missing required fields: token, password, repeatPassword\"}")
-                    .build();
-        }
-
-        // Validate password match
-        ValidationService.ValidationResult passwordValidation = validationService.validatePasswordMatch(req.password, req.repeatPassword);
-        if (!passwordValidation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"" + passwordValidation.getErrorMessage() + "\"}")
-                    .build();
-        }
-
+    public Response resetPassword(@PathParam("userId") int userId, @Valid @NotNull PasswordResetRequestForm req) {
         try {
-            passwordResetService.resetPassword(userId, req.token, req.password);
+            passwordResetService.resetPassword(userId, req.getToken(), req.getPassword());
             return Response.ok()
                     .entity("{\"message\": \"Password reset successfully\"}")
                     .build();
@@ -278,14 +199,8 @@ public class UserResource {
     @Path("/")
     @Consumes(CustomMediaType.APPLICATION_USERS_PASSWORD_RESET_REQUEST)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response requestPasswordReset(PasswordResetTokenRequest req) {
-        if (req == null || req.email == null) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Email is required\"}")
-                    .build();
-        }
-
-        passwordResetService.requestPasswordReset(req.email, LocaleContextHolder.getLocale());
+    public Response requestPasswordReset(@Valid @NotNull PasswordResetTokenRequestForm req) {
+        passwordResetService.requestPasswordReset(req.getEmail(), LocaleContextHolder.getLocale());
 
         // Always return OK to prevent email enumeration
         return Response.ok()
@@ -297,13 +212,7 @@ public class UserResource {
     @GET
     @Path("/")
     @Produces(CustomMediaType.APPLICATION_USERS_TOKEN_VALIDATION)
-    public Response validatePasswordResetToken(@QueryParam("token") String token) {
-        if (token == null || token.isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"Token is required\", \"valid\": false}")
-                    .build();
-        }
-
+    public Response validatePasswordResetToken(@QueryParam("token") @NotBlank(message = "Token is required") String token) {
         java.util.Optional<PasswordResetService.TokenValidationResult> resultOpt = passwordResetService.validateToken(token);
         if (resultOpt.isPresent()) {
             PasswordResetService.TokenValidationResult result = resultOpt.get();
