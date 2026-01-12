@@ -21,7 +21,6 @@ public class DishServiceImpl implements DishService {
 
     private final DishDao dishDao;
     private final ImageService imageService;
-    private final NeighborhoodService neighborhoodService;
     private final CategoryService categoryService;
     private final ChefService chefService;
     private final ValidationService validationService;
@@ -29,11 +28,10 @@ public class DishServiceImpl implements DishService {
     private final static Logger LOGGER = LoggerFactory.getLogger(DishServiceImpl.class);
 
     @Autowired
-    public DishServiceImpl(DishDao dishDao, ImageService imageService, NeighborhoodService neighborhoodService,
+    public DishServiceImpl(DishDao dishDao, ImageService imageService,
             CategoryService categoryService, ChefService chefService, ValidationService validationService) {
         this.dishDao = dishDao;
         this.imageService = imageService;
-        this.neighborhoodService = neighborhoodService;
         this.categoryService = categoryService;
         this.chefService = chefService;
         this.validationService = validationService;
@@ -189,6 +187,12 @@ public class DishServiceImpl implements DishService {
             return dishDao.getDishByUser(user);
         }
         return dishDao.getDishByUserAndCategories(user, category);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Map<Integer, Integer> countDishesByChefs(List<Integer> chefIds) {
+        return dishDao.countDishesByChefs(chefIds);
     }
 
     @Transactional(readOnly = true)

@@ -18,6 +18,14 @@ public interface DishService {
 
     List<Dish> getDishByUser(User user,Category []category);
 
+    /**
+     * Counts active dishes for a list of chefs efficiently.
+     * 
+     * @param chefIds List of chef IDs to count dishes for
+     * @return Map of chef ID to dish count
+     */
+    java.util.Map<Integer, Integer> countDishesByChefs(java.util.List<Integer> chefIds);
+
     Menu getMenuByChef(Chef chef);
 
     Menu getMenuByChef(Chef chef, Category[] category);

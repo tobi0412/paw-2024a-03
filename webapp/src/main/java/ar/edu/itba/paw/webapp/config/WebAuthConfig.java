@@ -93,7 +93,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                 // ========== CHEFS ENDPOINTS ==========
                 .antMatchers(HttpMethod.POST, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)")
-                .antMatchers(HttpMethod.PUT, "/api/chefs/{chefId}").access("@accessValidator.userBelongs(#chefId)")
+                .antMatchers(HttpMethod.PUT, "/api/chefs/{chefId}").access("@accessValidator.chefBelongs(#chefId)")
                 .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/chefs/").permitAll()
 
