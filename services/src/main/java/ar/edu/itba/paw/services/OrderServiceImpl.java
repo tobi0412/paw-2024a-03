@@ -22,17 +22,19 @@ public class OrderServiceImpl implements OrderService {
     private final DishService dishService;
     private final ImageService imageService;
     private final ReviewService reviewService;
+    private final ChefService chefService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
     public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService, EmailService emailService,
-            DishService dishService, ImageService imageService, ReviewService reviewService) {
+            DishService dishService, ImageService imageService, ReviewService reviewService, ChefService chefService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService = emailService;
         this.dishService = dishService;
         this.imageService = imageService;
         this.reviewService = reviewService;
+        this.chefService = chefService;
     }
 
     @Transactional(readOnly = false)
@@ -533,5 +535,61 @@ public class OrderServiceImpl implements OrderService {
 
         // Retornar la orden actualizada con detalles
         return getOrderByIdWithDetailOrThrow(orderId);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Order createOrder(CreateOrderRequest request, User currentUser) {
+        LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DISHES: {}. QUANTITIES: {})")
+                .addArgument(currentUser.getId())
+                .addArgument(request.getChefId())
+                .addArgument(request.getDishIds())
+                .addArgument(request.getQuantities())
+                .log();
+
+        // Validate chef exists
+        Chef chef = chefService.findChefById(request.getChefId())
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(request.getChefId()));
+
+        // Validate dishes exist, belong to chef, and have sufficient stock
+        for (int i = 0; i < request.getDishIds().length; i++) {
+            int dishId = request.getDishIds()[i];
+            int quantity = request.getQuantities()[i];
+
+            // Validate dish exists
+            Dish dish = dishService.getDishById(dishId)
+                    .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+
+            // Validate dish belongs to chef
+            if (dish.getChef() == null || dish.getChef().getId() != chef.getId()) {
+                throw new ar.edu.itba.paw.interfaces.exceptions.DishNotBelongsToChefException(dishId, chef.getId());
+            }
+
+            // Validate sufficient stock
+            if (dish.getStock() < quantity) {
+                String dishName = dish.getName() != null ? dish.getName() : "el plato";
+                throw new ar.edu.itba.paw.interfaces.exceptions.InsufficientStockException(dishName, dish.getStock(), quantity);
+            }
+        }
+
+        // Parse payment method
+        PaymentMethod paymentMethod = PaymentMethod.UNDEFINED;
+        if (request.hasPaymentMethod()) {
+            Optional<PaymentMethod> methodOpt = getPaymentMethodByValue(request.getPaymentMethod());
+            paymentMethod = methodOpt.orElse(PaymentMethod.UNDEFINED);
+        }
+
+        // Create order
+        Order order;
+        if (paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED) {
+            order = create(currentUser, chef, LocalDateTime.now(), request.getDishIds(), request.getQuantities(), paymentMethod);
+        } else {
+            order = create(currentUser, chef, LocalDateTime.now(), request.getDishIds(), request.getQuantities());
+        }
+
+        // Finish order (send email, update stock, etc.)
+        finishOrder(order.getIdOrder(), paymentMethod, currentUser, request.getBaseUrl(), request.getLocale());
+
+        return order;
     }
 }

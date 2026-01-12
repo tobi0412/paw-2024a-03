@@ -86,4 +86,14 @@ public interface OrderService {
 
     List<PaymentMethod> getAllPaymentMethods();
 
+    /**
+     * Creates an order with all validations.
+     * Validates chef exists, dishes exist, dishes belong to chef, and sufficient stock.
+     * 
+     * @param request CreateOrderRequest containing all order data
+     * @param currentUser The authenticated user creating the order
+     * @return The created Order
+     */
+    Order createOrder(CreateOrderRequest request, User currentUser);
+
 }
