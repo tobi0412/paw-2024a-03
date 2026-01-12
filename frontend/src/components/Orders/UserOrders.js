@@ -255,16 +255,6 @@ const UserOrders = ({ user }) => {
       const totalPages = parseInt(totalPagesHeader || '1', 10) || 1;
       const totalCount = parseInt(totalCountHeader || data.length || '0', 10) || 0;
 
-      console.log('UserOrders - Pagination Debug:', {
-        totalPagesHeader,
-        totalCountHeader,
-        totalPages,
-        totalCount,
-        dataLength: data.length,
-        page,
-        allHeaders: response.headers
-      });
-
       setTotalPages(totalPages);
       setTotalCount(totalCount);
     } catch (err) {
