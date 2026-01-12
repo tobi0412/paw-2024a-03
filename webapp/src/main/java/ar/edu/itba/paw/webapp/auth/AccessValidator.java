@@ -100,11 +100,7 @@ public class AccessValidator {
         return currentUser != null && currentUser.getId() == chefId;
     }
 
-    /**
-     * Validates that the current authenticated user can access orders counts for the specified chef.
-     * Only the chef themselves can access their order counts.
-     */
-    public boolean chefCanAccessOrderCounts(int chefId) {
+   public boolean chefCanAccessOrderCounts(int chefId) {
         User currentUser = getCurrentUser();
         if (currentUser == null) {
             return false;
@@ -116,10 +112,20 @@ public class AccessValidator {
         return false;
     }
 
-    /**
-     * Validates that the current authenticated user can upload payment receipt for an order.
-     * Only the buyer (order owner) can upload payment receipt.
-     */
+    public boolean chefCanAccessOrderCountsFromRequest(javax.servlet.http.HttpServletRequest request) {
+        String chefParam = request.getParameter("chef");
+        if (chefParam == null || chefParam.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            int chefId = Integer.parseInt(chefParam);
+            return chefCanAccessOrderCounts(chefId);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+
     public boolean userCanUploadReceipt(int orderId) {
         Optional<Order> optional = orderService.getOrderById(orderId);
         if (optional.isPresent()) {
@@ -131,10 +137,6 @@ public class AccessValidator {
         return false;
     }
 
-    /**
-     * Validates that the current authenticated user can rate an order.
-     * Only the buyer (order owner) can rate an order.
-     */
     public boolean userCanRateOrder(int orderId) {
         Optional<Order> optional = orderService.getOrderById(orderId);
         if (optional.isPresent()) {
@@ -146,9 +148,7 @@ public class AccessValidator {
         return false;
     }
 
-    /**
-     * Validates that the current authenticated chef can update order status or reject payment.
-     */
+
     public boolean chefCanUpdateOrder(int orderId) {
         Optional<Order> optional = orderService.getOrderById(orderId);
         if (optional.isPresent()) {
@@ -160,9 +160,6 @@ public class AccessValidator {
         return false;
     }
 
-    /**
-     * Validates that the current authenticated user is a chef.
-     */
     public boolean isChef() {
         User currentUser = getCurrentUser();
         return currentUser != null && currentUser.isIsChef();

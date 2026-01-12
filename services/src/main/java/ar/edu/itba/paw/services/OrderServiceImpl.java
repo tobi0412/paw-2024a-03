@@ -21,16 +21,18 @@ public class OrderServiceImpl implements OrderService {
     private final EmailService emailService;
     private final DishService dishService;
     private final ImageService imageService;
+    private final ReviewService reviewService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
     public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService, EmailService emailService,
-            DishService dishService, ImageService imageService) {
+            DishService dishService, ImageService imageService, ReviewService reviewService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService = emailService;
         this.dishService = dishService;
         this.imageService = imageService;
+        this.reviewService = reviewService;
     }
 
     @Transactional(readOnly = false)
@@ -241,6 +243,16 @@ public class OrderServiceImpl implements OrderService {
         }
         or.setDetails(orderDetailsService.getOrderDetails(or.getIdOrder()));
         return or;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Order getOrderByIdWithDetailOrThrow(int id) {
+        Order order = getOrderByIdWithDetail(id);
+        if (order == null) {
+            throw new ar.edu.itba.paw.interfaces.exceptions.OrderNotFoundException(id);
+        }
+        return order;
     }
 
     @Transactional(readOnly = false)
@@ -464,5 +476,62 @@ public class OrderServiceImpl implements OrderService {
         return Arrays.stream(PaymentMethod.values())
                 .filter(m -> m != PaymentMethod.UNDEFINED)
                 .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Order patchOrder(int orderId, OrderPatchRequest request, User currentUser) throws IOException {
+        // Validar que la orden existe
+        Order order = getOrderByIdWithDetailOrThrow(orderId);
+
+        // Operaciones que corresponden al chef (estado y rechazo de pago)
+        if (request.hasStatusChange() || request.isRejectPaymentAction()) {
+            // Validar que el usuario actual es el chef de la orden
+            if (order.getChef() == null || order.getChef().getId() != currentUser.getId()) {
+                throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                    "Only the chef can update order status or reject payment");
+            }
+
+            if (request.hasStatusChange()) {
+                // Validar y convertir status string a OrderStatus
+                Optional<OrderStatus> statusOpt = getOrderStatusByValue(request.getStatus());
+                if (statusOpt.isEmpty()) {
+                    throw new IllegalArgumentException("Invalid status: " + request.getStatus());
+                }
+                OrderStatus newStatus = statusOpt.get();
+                updatePaymentStatus(orderId, newStatus, request.getBaseUrl(), request.getLocale(), true);
+            }
+
+            if (request.isRejectPaymentAction()) {
+                rejectPayment(orderId, request.getBaseUrl(), request.getLocale());
+            }
+        }
+
+        // Subida de comprobante: SOLO la puede hacer el comprador
+        if (request.isUploadReceiptAction()) {
+            // Validar que el usuario actual es el comprador
+            if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
+                throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                    "Only the buyer can upload payment receipt");
+            }
+
+            if (request.getPaymentReceiptImage() != null && !request.getPaymentReceiptImage().isEmpty()) {
+                uploadPaymentReceipt(orderId, request.getPaymentReceiptImage(), request.getBaseUrl(), request.getLocale());
+            }
+        }
+
+        // Operaciones que corresponden al usuario (review) - SOLO el comprador puede puntuar
+        if (request.hasRating()) {
+            // Validar que el usuario actual es el comprador
+            if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
+                throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                    "Only the buyer can rate this order");
+            }
+
+            reviewService.rateOrder(orderId, request.getRating(), request.getComment(), currentUser);
+        }
+
+        // Retornar la orden actualizada con detalles
+        return getOrderByIdWithDetailOrThrow(orderId);
     }
 }

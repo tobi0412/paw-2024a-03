@@ -117,7 +117,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .access("@accessValidator.orderOrSaleBelongs(#orderId)")
                 .antMatchers(HttpMethod.GET, "/api/orders/{orderId}")
                 .access("@accessValidator.orderBelongs(#orderId)")
-                .antMatchers(HttpMethod.GET, "/api/orders/counts").authenticated() // Validación con @PreAuthorize en el método (usa query param)
+                .antMatchers(HttpMethod.GET, "/api/orders/counts")
+                .access("@accessValidator.chefCanAccessOrderCountsFromRequest(request)")
                 .antMatchers(HttpMethod.POST, "/api/orders").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
                 

@@ -42,6 +42,8 @@ public interface OrderService {
 
     Order getOrderByIdWithDetail(int id);
 
+    Order getOrderByIdWithDetailOrThrow(int id);
+
     void finishOrder(int orderId, PaymentMethod paymentMethod, User user, String baseUrl, Locale locale);
 
     List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, OrderStatus status, int page, int size);
@@ -72,15 +74,9 @@ public interface OrderService {
 
     Optional<OrderStatus> getOrderStatusByCode(int code);
 
-    /**
-     * Parsea un código de estado para filtrar órdenes.
-     * Si el código es 0, retorna null (todos los estados).
-     * Si el código no es 0, valida que sea un código válido y retorna el OrderStatus correspondiente.
-     * @param statusCode Código del estado (0 para todos los estados, 1-6 para estados específicos)
-     * @return OrderStatus correspondiente, o null si statusCode es 0 (todos los estados)
-     * @throws IllegalArgumentException si el código no es 0 y no corresponde a un estado válido
-     */
     OrderStatus parseOrderStatusFilter(int statusCode) throws IllegalArgumentException;
+
+    Order patchOrder(int orderId, OrderPatchRequest request, User currentUser) throws IOException;
 
     Optional<PaymentMethod> getPaymentMethodByValue(String method);
 
