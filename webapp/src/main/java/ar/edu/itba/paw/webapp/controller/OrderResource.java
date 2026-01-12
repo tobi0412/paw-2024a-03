@@ -8,6 +8,7 @@ import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.OrderCountsQueryParams;
 import ar.edu.itba.paw.webapp.form.OrderPatchFormData;
@@ -39,16 +40,19 @@ public class OrderResource {
     private final SecurityService securityService;
     private final ReviewService reviewService;
     private final OrderStatisticsService orderStatisticsService;
+    private final AccessValidator accessValidator;
 
     @Autowired
     public OrderResource(OrderService orderService,
                          SecurityService securityService,
                          ReviewService reviewService,
-                         OrderStatisticsService orderStatisticsService) {
+                         OrderStatisticsService orderStatisticsService,
+                         AccessValidator accessValidator) {
         this.orderService = orderService;
         this.securityService = securityService;
         this.reviewService = reviewService;
         this.orderStatisticsService = orderStatisticsService;
+        this.accessValidator = accessValidator;
     }
 
     @Context
@@ -57,15 +61,11 @@ public class OrderResource {
     @GET
     @Path("/counts")
     @Produces(MediaType.APPLICATION_JSON)
+    @PreAuthorize("@accessValidator.chefCanAccessOrderCounts(#params.chefId)")
     public Response getOrdersCounts(@Valid @BeanParam OrderCountsQueryParams params) {
-        Optional<Chef> currentChefOpt = securityService.getCurrentChef();
-        if (currentChefOpt.isEmpty() || currentChefOpt.get().getId() != params.getChefId()) {
-            return Response.status(Response.Status.FORBIDDEN)
-                    .entity("{\"error\": \"Access denied\"}")
-                    .build();
-        }
-
-        Chef chef = currentChefOpt.get();
+        // Obtener chef autenticado (ya validado por Spring Security)
+        Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
+            new IllegalStateException("Chef should be authenticated at this point"));
         Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
         // Deshabilitar cache también para los contadores de órdenes
         return Response.ok(countsMap)
@@ -76,7 +76,7 @@ public class OrderResource {
     @GET
     @Path("/{orderId}")
     @Produces(MediaType.APPLICATION_JSON)
-    @PreAuthorize("@accessValidator.orderBelongs(#orderId)")
+    // Autorización delegada a Spring Security en WebAuthConfig
     public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
         Order o = orderService.getOrderByIdWithDetail(orderId);
         if (o == null) {
@@ -109,7 +109,7 @@ public class OrderResource {
 
         // Operaciones que corresponden al chef (estado y rechazo de pago)
         if (hasStatusChange || isRejectPaymentAction) {
-            if (!securityService.canChefUpdateOrder(orderId)) {
+            if (!accessValidator.chefCanUpdateOrder(orderId)) {
                 return Response.status(Response.Status.FORBIDDEN)
                         .entity("{\"error\": \"Only the chef can update order status or reject payment\"}")
                         .build();
@@ -134,10 +134,9 @@ public class OrderResource {
 
         // Subida de comprobante: SOLO la puede hacer el comprador
         if (isUploadReceiptAction || (formData.getPaymentAction() == null && formData.getImageInputStream() != null)) {
-            User currentUser = securityService.getCurrentUser().orElse(null);
-            if (currentUser == null) {
-                return Response.status(Response.Status.UNAUTHORIZED)
-                        .entity("{\"error\": \"User not authenticated\"}")
+            if (!accessValidator.userCanUploadReceipt(orderId)) {
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity("{\"error\": \"Only the buyer can upload payment receipt\"}")
                         .build();
             }
 
@@ -145,12 +144,6 @@ public class OrderResource {
             if (order == null) {
                 return Response.status(Response.Status.NOT_FOUND)
                         .entity("{\"error\": \"Order not found\"}")
-                        .build();
-            }
-
-            if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
-                return Response.status(Response.Status.FORBIDDEN)
-                        .entity("{\"error\": \"Only the buyer can upload payment receipt\"}")
                         .build();
             }
 
@@ -163,10 +156,9 @@ public class OrderResource {
 
         // Operaciones que corresponden al usuario (review) - SOLO el comprador puede puntuar
         if (formData.getRating() != null) {
-            User user = securityService.getCurrentUser().orElse(null);
-            if (user == null) {
-                return Response.status(Response.Status.UNAUTHORIZED)
-                        .entity("{\"error\": \"User not authenticated\"}")
+            if (!accessValidator.userCanRateOrder(orderId)) {
+                return Response.status(Response.Status.FORBIDDEN)
+                        .entity("{\"error\": \"Only the buyer can rate this order\"}")
                         .build();
             }
 
@@ -177,11 +169,8 @@ public class OrderResource {
                         .build();
             }
 
-            if (order.getUser() == null || order.getUser().getId() != user.getId()) {
-                return Response.status(Response.Status.FORBIDDEN)
-                        .entity("{\"error\": \"Only the buyer can rate this order\"}")
-                        .build();
-            }
+            User user = securityService.getCurrentUser().orElseThrow(() -> 
+                new IllegalStateException("User should be authenticated at this point"));
 
             try {
                 reviewService.rateOrder(orderId, formData.getRating(), formData.getComment(), user);

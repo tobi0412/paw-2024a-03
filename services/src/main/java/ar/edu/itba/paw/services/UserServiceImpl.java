@@ -47,8 +47,12 @@ public class UserServiceImpl implements UserService {
                 .addArgument(email)
                 .addArgument(phone)
                 .log();
-
-        return userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
+        User user = userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
+        if(user == null){
+            LOGGER.atError().setMessage("Error registering user with mail: {}").addArgument(email).log();
+            throw new RuntimeException("Error registering user");
+        }
+        return user;
     }
 
     @Transactional (readOnly = true)

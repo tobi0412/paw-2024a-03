@@ -254,6 +254,7 @@ public class ChefResource {
     @GET
     @Path("/{chefId}/orders")
     @Produces(MediaType.APPLICATION_JSON)
+    // Autorización delegada a Spring Security en WebAuthConfig
     public Response listChefOrders(@PathParam("chefId") int chefId,
                                    @Valid @BeanParam ChefOrdersQueryParams params,
                                    @Context Request request) {
@@ -265,14 +266,9 @@ public class ChefResource {
                     .build();
         }
 
-        // El usuario autenticado debe ser ese chef
-        Optional<Chef> currentChefOpt = securityService.getCurrentChef();
-        if (currentChefOpt.isEmpty() || currentChefOpt.get().getId() != chefId) {
-            return Response.status(Response.Status.FORBIDDEN)
-                    .entity("{\"error\": \"Access denied\"}")
-                    .build();
-        }
-        Chef chef = currentChefOpt.get();
+        // Obtener chef autenticado (ya validado por Spring Security)
+        Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
+            new IllegalStateException("Chef should be authenticated at this point"));
 
         // Mapear status (business validation, not input validation)
         Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(params.getStatusCode());

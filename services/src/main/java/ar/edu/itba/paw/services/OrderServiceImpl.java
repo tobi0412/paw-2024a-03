@@ -429,6 +429,19 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
+    public OrderStatus parseOrderStatusFilter(int statusCode) throws IllegalArgumentException {
+        if (statusCode == 0) {
+            return null; // Todos los estados
+        }
+        OrderStatus orderStatus = OrderStatus.getStatusByCode(statusCode);
+        if (orderStatus == null) {
+            throw new IllegalArgumentException("Invalid status code: " + statusCode);
+        }
+        return orderStatus;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public Optional<PaymentMethod> getPaymentMethodByCode(int code) {
         PaymentMethod paymentMethod = Arrays.stream(PaymentMethod.values())
                 .filter(m -> m.getCode() == code)

@@ -17,10 +17,10 @@ import ar.edu.itba.paw.webapp.form.PasswordResetRequestForm;
 import ar.edu.itba.paw.webapp.form.PasswordResetTokenRequestForm;
 import ar.edu.itba.paw.webapp.form.UserCreateFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.ws.rs.core.GenericEntity;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -31,7 +31,6 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import java.net.URI;
 
 @Component
 @Path("/api/users")
@@ -108,13 +107,6 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response edit(@PathParam("userId") int userId, @Valid @NotNull EditUserForm req) {
-        // Check authorization
-        if (!securityService.canEditUser(userId)) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"User not authorized to edit this profile\"}")
-                    .build();
-        }
-
         try {
             User edited = userService.editUser(userId, req.getFirstName(), req.getLastName(), req.getPhone());
             if (edited == null) {
@@ -143,33 +135,17 @@ public class UserResource {
                     .build();
         }
 
-        try {
-            // Create the user
             User newUser = userService.register(
                     formData.getFirstName(), formData.getLastName(), formData.getEmail(), 
                     formData.getPassword(), formData.getPhone());
 
-            // Validate that the user was created with a valid ID
-            if (newUser == null || newUser.getId() <= 0) {
-                throw new IllegalStateException("User registration failed - invalid user ID");
-            }
-
-            // Create the URI for the created resource
-            URI location = uriInfo.getAbsolutePathBuilder()
-                    .path(String.valueOf(newUser.getId()))
-                    .build();
-
-            // Return the created user with location header
             return Response.status(Response.Status.CREATED)
                     .entity(UserDto.fromUser(uriInfo, newUser))
-                    .location(location)
+                    .location(uriInfo.getAbsolutePathBuilder()
+                            .path(String.valueOf(newUser.getId()))
+                            .build())
                     .build();
 
-        } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"Error creating user: " + e.getMessage() + "\"}")
-                    .build();
-        }
     }
 
     // PATCH /api/users/{userId} - Resetear contraseña usando token
@@ -246,69 +222,28 @@ public class UserResource {
                     .build();
         }
 
-        // El usuario sólo puede ver sus propias órdenes
-        if (!securityService.canEditUser(userId)) {
-            return Response.status(Response.Status.FORBIDDEN)
-                    .entity("{\"error\": \"Access denied\"}")
-                    .build();
-        }
+        User user = securityService.getCurrentUser().orElseThrow(() -> 
+            new IllegalStateException("User should be authenticated at this point"));
 
-        // Usuario autenticado
-        java.util.Optional<User> currentUserOpt = securityService.getCurrentUser();
-        if (currentUserOpt.isEmpty()) {
-            return Response.status(Response.Status.UNAUTHORIZED).build();
-        }
-        User user = currentUserOpt.get();
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
 
-        // Mapear status
-        OrderStatus orderStatus = null;
-        if (statusCode != 0) {
-            java.util.Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(statusCode);
-            if (statusOpt.isEmpty()) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("{\"error\": \"Invalid status code\"}")
-                        .build();
-            }
-            orderStatus = statusOpt.get();
-        }
-
-        List<Order> orders = orderService.getOrdersWithDetails(user, orderStatus, page, size);
-        long totalElements = orderService.getTotalOrdersCount(user, orderStatus);
-
-        List<OrderDto> orderDtos = orders.stream()
+        List<OrderDto> orderDtos =  orderService.getOrdersWithDetails(user, orderStatus, page, size).stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(Collectors.toList());
 
-        long totalPages = paginationService.calculateTotalPages(totalElements, size);
-
-        // Construir links de paginación
-        UriBuilder baseUri = uriInfo.getRequestUriBuilder()
-                .replaceQueryParam("page");
-
-        if (statusCode != 0) {
-            baseUri.replaceQueryParam("status", statusCode);
-        }
-
-        URI firstPageUri = baseUri.clone().queryParam("page", 1).build();
-        URI lastPageUri = baseUri.clone().queryParam("page", Math.max(1, totalPages)).build();
-
-        Response.ResponseBuilder responseBuilder = Response.ok(new GenericEntity<List<OrderDto>>(orderDtos) {
-                })
-                .header("X-Total-Count", totalElements)
-                .header("X-Total-Pages", totalPages)
-                .header("X-Current-Page", page)
-                .header("X-Page-Size", size)
-                .link(firstPageUri, "first")
-                .link(lastPageUri, "last");
-
-        if (page > 1) {
-            URI prevPageUri = baseUri.clone().queryParam("page", page - 1).build();
-            responseBuilder.link(prevPageUri, "prev");
-        }
-        if (page < totalPages) {
-            URI nextPageUri = baseUri.clone().queryParam("page", page + 1).build();
-            responseBuilder.link(nextPageUri, "next");
-        }
+        // Construir respuesta paginada con links HATEOAS
+        Response.ResponseBuilder responseBuilder = PaginationUtils.buildPaginatedResponse(
+                uriInfo,
+                orderDtos,
+                orderService.getTotalOrdersCount(user, orderStatus),
+                page,
+                size,
+                baseUri -> {
+                    if (statusCode != 0) {
+                        baseUri.replaceQueryParam("status", statusCode);
+                    }
+                }
+        );
 
         // No cachear órdenes para asegurar estado actualizado
         responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));

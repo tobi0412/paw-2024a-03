@@ -174,6 +174,7 @@ public class DishResource {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
+    // Autorización delegada a Spring Security en WebAuthConfig (requiere ROLE_CHEF)
     public Response createDish(@Valid @BeanParam DishCreateFormData formData) throws IOException {
         // Validate category exists (business validation, not input validation)
         Optional<Category> opCat = categoryService.getCategory(formData.getCategoryId());
@@ -184,12 +185,9 @@ public class DishResource {
         }
         Category cat = opCat.get();
 
-        Chef chef = securityService.getCurrentChef().orElse(null);
-        if (chef == null) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"User not authenticated as chef\"}")
-                    .build();
-        }
+        // Obtener chef autenticado (ya validado por Spring Security)
+        Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
+            new IllegalStateException("Chef should be authenticated at this point"));
         
         // Validate step exists (business validation, not input validation)
         Optional<Step> stepOpt = dishService.getStepByCode(formData.getStep());

@@ -101,14 +101,28 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.PUT, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)")
                 .antMatchers(HttpMethod.PATCH, "/api/dishes/{dishId}").access("@accessValidator.dishBelongs(#dishId)")
                 .antMatchers(HttpMethod.GET, "/api/dishes/{dishId}").permitAll()
-                .antMatchers(HttpMethod.POST, "/api/dishes/").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/dishes/").hasRole("CHEF")
                 .antMatchers(HttpMethod.GET, "/api/dishes/").permitAll()
+
+                // ========== USERS ENDPOINTS ==========
+                .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)")
+                .antMatchers(HttpMethod.GET, "/api/users/{userId}/orders").access("@accessValidator.userBelongs(#userId)")
+                .antMatchers(HttpMethod.GET, "/api/users/{userId}").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/users").permitAll() // Registro público
+                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)") // Reset password
+                .antMatchers(HttpMethod.GET, "/api/users").permitAll() // Token validation
 
                 // ========== ORDERS ENDPOINTS ==========
                 .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}")
                 .access("@accessValidator.orderOrSaleBelongs(#orderId)")
+                .antMatchers(HttpMethod.GET, "/api/orders/{orderId}")
+                .access("@accessValidator.orderBelongs(#orderId)")
+                .antMatchers(HttpMethod.GET, "/api/orders/counts").authenticated() // Validación con @PreAuthorize en el método (usa query param)
                 .antMatchers(HttpMethod.POST, "/api/orders").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
+                
+                // ========== CHEF ORDERS ENDPOINTS ==========
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/orders").access("@accessValidator.chefBelongs(#chefId)")
                 
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())

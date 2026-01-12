@@ -72,6 +72,16 @@ public interface OrderService {
 
     Optional<OrderStatus> getOrderStatusByCode(int code);
 
+    /**
+     * Parsea un código de estado para filtrar órdenes.
+     * Si el código es 0, retorna null (todos los estados).
+     * Si el código no es 0, valida que sea un código válido y retorna el OrderStatus correspondiente.
+     * @param statusCode Código del estado (0 para todos los estados, 1-6 para estados específicos)
+     * @return OrderStatus correspondiente, o null si statusCode es 0 (todos los estados)
+     * @throws IllegalArgumentException si el código no es 0 y no corresponde a un estado válido
+     */
+    OrderStatus parseOrderStatusFilter(int statusCode) throws IllegalArgumentException;
+
     Optional<PaymentMethod> getPaymentMethodByValue(String method);
 
     Optional<PaymentMethod> getPaymentMethodByCode(int code);
