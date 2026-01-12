@@ -20,19 +20,22 @@ public class DishServiceImpl implements DishService {
 
     private final DishDao dishDao;
     private final ImageService imageService;
-
     private final NeighborhoodService neighborhoodService;
     private final CategoryService categoryService;
+    private final ChefService chefService;
+    private final ValidationService validationService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(DishServiceImpl.class);
 
     @Autowired
     public DishServiceImpl(DishDao dishDao, ImageService imageService, NeighborhoodService neighborhoodService,
-            CategoryService categoryService) {
+            CategoryService categoryService, ChefService chefService, ValidationService validationService) {
         this.dishDao = dishDao;
         this.imageService = imageService;
         this.neighborhoodService = neighborhoodService;
         this.categoryService = categoryService;
+        this.chefService = chefService;
+        this.validationService = validationService;
     }
 
     @Transactional(readOnly = false)
@@ -240,5 +243,176 @@ public class DishServiceImpl implements DishService {
         return Arrays.stream(Step.values())
                 .filter(s -> s != Step.NULL)
                 .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public DishSearchResult searchDishes(DishSearchRequest request, Chef currentChef) {
+        LOGGER.atDebug().setMessage("Searching dishes with request: page={}, size={}, chefId={}, wantsAllDishes={}")
+                .addArgument(request.getPage())
+                .addArgument(request.getSize())
+                .addArgument(request.getChefId())
+                .addArgument(request.isWantsAllDishes())
+                .log();
+
+        // Parse price range
+        ValidationService.PriceRange priceRange = validationService.parsePriceRange(request.getMinPrice(), request.getMaxPrice());
+        int minPriceValue = priceRange.getMinPrice();
+        int maxPriceValue = priceRange.getMaxPrice();
+
+        // Convert lists to arrays
+        int[] neighborhoodArray = null;
+        int[] categoryArray = null;
+        if (request.hasNeighborhoods()) {
+            neighborhoodArray = request.getNeighborhoods().stream().mapToInt(Integer::intValue).toArray();
+        }
+        if (request.hasCategories()) {
+            categoryArray = request.getCategories().stream().mapToInt(Integer::intValue).toArray();
+        }
+
+        // Validate and get chef if specified
+        User filterUser = null;
+        Chef filterChef = null;
+        if (request.hasChefId()) {
+            filterChef = chefService.findChefById(request.getChefId())
+                    .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(request.getChefId()));
+            filterUser = filterChef;
+        }
+
+        // Normalize search text
+        String normalizedSearchText = validationService.normalizeSearchText(request.getSearchText());
+
+        // Determine which dishes to return
+        List<Dish> listDishes;
+        long totalElements;
+
+        if (request.isWantsAllDishes() && filterChef != null && currentChef != null && currentChef.getId() == filterChef.getId()) {
+            // ChefPanel: ver todos los platos del propio chef (habilitados y deshabilitados, con o sin stock)
+            listDishes = getDishByUserWithoutStatus(filterChef);
+            totalElements = listDishes.size(); // For "all dishes" mode, total is the list size
+        } else {
+            // Vista pública / usuarios: sólo platos disponibles (queryBuilder ya filtra por status/stock)
+            listDishes = queryBuilder(
+                    neighborhoodArray,
+                    categoryArray,
+                    filterUser,
+                    request.getPage(),
+                    request.getSize(),
+                    minPriceValue,
+                    maxPriceValue,
+                    request.getOrderBy(),
+                    normalizedSearchText
+            );
+            totalElements = getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue, normalizedSearchText);
+        }
+
+        return new DishSearchResult(listDishes, totalElements);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Dish createDish(CreateDishRequest request, Chef chef) throws IOException {
+        LOGGER.atDebug().setMessage("Creating dish with name: {} for chef: {}")
+                .addArgument(request.getName())
+                .addArgument(chef.getId())
+                .log();
+
+        // Validate category exists
+        Category category = categoryService.getCategory(request.getCategoryId())
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(request.getCategoryId()));
+
+        // Validate step exists
+        Step step = getStepByCode(request.getStepCode())
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(request.getStepCode()));
+
+        // Use imageFile if already set, otherwise it should be null (will be handled by create method)
+        MultipartFile imageFile = request.getImageFile();
+
+        // Create dish using existing create method
+        Dish dish = create(
+                request.getName(),
+                category,
+                request.getDescription(),
+                request.getStock(),
+                true, // Always start as enabled
+                request.getPrice(),
+                step,
+                imageFile,
+                chef
+        );
+
+        if (dish == null) {
+            throw new RuntimeException("Failed to create dish");
+        }
+
+        return dish;
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Dish updateDish(int dishId, UpdateDishRequest request) throws IOException {
+        LOGGER.atDebug().setMessage("Updating dish with ID: {}")
+                .addArgument(dishId)
+                .log();
+
+        // Validate dish exists
+        getDishById(dishId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+
+        // Validate category exists
+        Category category = categoryService.getCategory(request.getCategoryId())
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(request.getCategoryId()));
+
+        // Validate step exists
+        Step step = getStepByCode(request.getStepCode())
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(request.getStepCode()));
+
+        // Use imageFile if already set
+        MultipartFile imageFile = request.getImageFile();
+
+        // Update dish using existing updateDish method
+        updateDish(
+                dishId,
+                request.getName(),
+                category,
+                request.getDescription(),
+                request.getStock(),
+                request.getPrice(),
+                step,
+                imageFile
+        );
+
+        // Update availability
+        setAvailability(dishId, request.getAvailable());
+
+        // Return the updated dish
+        return getDishById(dishId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public Dish patchDish(int dishId, PatchDishRequest request) {
+        LOGGER.atDebug().setMessage("Patching dish with ID: {}")
+                .addArgument(dishId)
+                .log();
+
+        // Validate dish exists
+        getDishById(dishId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+
+        // Update stock if provided
+        if (request.hasStock()) {
+            updateStock(request.getStock(), dishId);
+        }
+
+        // Update availability if provided
+        if (request.hasAvailable()) {
+            setAvailability(dishId, request.getAvailable());
+        }
+
+        // Return the updated dish
+        return getDishById(dishId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
     }
 }

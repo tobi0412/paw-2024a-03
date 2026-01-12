@@ -52,6 +52,14 @@ public interface DishService {
 
     List<Step> getAllSteps();
 
+    DishSearchResult searchDishes(DishSearchRequest request, Chef currentChef);
+
+    Dish createDish(CreateDishRequest request, Chef chef) throws IOException;
+
+    Dish updateDish(int dishId, UpdateDishRequest request) throws IOException;
+
+    Dish patchDish(int dishId, PatchDishRequest request);
+
 }
 
 
