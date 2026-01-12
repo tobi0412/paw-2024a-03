@@ -9,11 +9,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -247,46 +248,49 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = true)
     @Override
-    public DishSearchResult searchDishes(DishSearchRequest request, Chef currentChef) {
+    public DishSearchResult searchDishes(int page, int size, List<Integer> neighborhoods, 
+                                         List<Integer> categories, Integer chefId, String searchText,
+                                         String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes,
+                                         Chef currentChef) {
         LOGGER.atDebug().setMessage("Searching dishes with request: page={}, size={}, chefId={}, wantsAllDishes={}")
-                .addArgument(request.getPage())
-                .addArgument(request.getSize())
-                .addArgument(request.getChefId())
-                .addArgument(request.isWantsAllDishes())
+                .addArgument(page)
+                .addArgument(size)
+                .addArgument(chefId)
+                .addArgument(wantsAllDishes)
                 .log();
 
         // Parse price range
-        ValidationService.PriceRange priceRange = validationService.parsePriceRange(request.getMinPrice(), request.getMaxPrice());
+        ValidationService.PriceRange priceRange = validationService.parsePriceRange(minPrice, maxPrice);
         int minPriceValue = priceRange.getMinPrice();
         int maxPriceValue = priceRange.getMaxPrice();
 
         // Convert lists to arrays
         int[] neighborhoodArray = null;
         int[] categoryArray = null;
-        if (request.hasNeighborhoods()) {
-            neighborhoodArray = request.getNeighborhoods().stream().mapToInt(Integer::intValue).toArray();
+        if (neighborhoods != null && !neighborhoods.isEmpty()) {
+            neighborhoodArray = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
         }
-        if (request.hasCategories()) {
-            categoryArray = request.getCategories().stream().mapToInt(Integer::intValue).toArray();
+        if (categories != null && !categories.isEmpty()) {
+            categoryArray = categories.stream().mapToInt(Integer::intValue).toArray();
         }
 
         // Validate and get chef if specified
         User filterUser = null;
         Chef filterChef = null;
-        if (request.hasChefId()) {
-            filterChef = chefService.findChefById(request.getChefId())
-                    .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(request.getChefId()));
+        if (chefId != null) {
+            filterChef = chefService.findChefById(chefId)
+                    .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
             filterUser = filterChef;
         }
 
         // Normalize search text
-        String normalizedSearchText = validationService.normalizeSearchText(request.getSearchText());
+        String normalizedSearchText = validationService.normalizeSearchText(searchText);
 
         // Determine which dishes to return
         List<Dish> listDishes;
         long totalElements;
 
-        if (request.isWantsAllDishes() && filterChef != null && currentChef != null && currentChef.getId() == filterChef.getId()) {
+        if (wantsAllDishes && filterChef != null && currentChef != null && currentChef.getId() == filterChef.getId()) {
             // ChefPanel: ver todos los platos del propio chef (habilitados y deshabilitados, con o sin stock)
             listDishes = getDishByUserWithoutStatus(filterChef);
             totalElements = listDishes.size(); // For "all dishes" mode, total is the list size
@@ -296,11 +300,11 @@ public class DishServiceImpl implements DishService {
                     neighborhoodArray,
                     categoryArray,
                     filterUser,
-                    request.getPage(),
-                    request.getSize(),
+                    page,
+                    size,
                     minPriceValue,
                     maxPriceValue,
-                    request.getOrderBy(),
+                    orderBy,
                     normalizedSearchText
             );
             totalElements = getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue, normalizedSearchText);
@@ -311,31 +315,38 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = false)
     @Override
-    public Dish createDish(CreateDishRequest request, Chef chef) throws IOException {
+    public Dish createDish(String name, Integer categoryId, String description, Integer stepCode,
+                           Integer stock, Double price, InputStream imageInputStream, Chef chef) throws IOException {
         LOGGER.atDebug().setMessage("Creating dish with name: {} for chef: {}")
-                .addArgument(request.getName())
+                .addArgument(name)
                 .addArgument(chef.getId())
                 .log();
 
         // Validate category exists
-        Category category = categoryService.getCategory(request.getCategoryId())
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(request.getCategoryId()));
+        Category category = categoryService.getCategory(categoryId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(categoryId));
 
         // Validate step exists
-        Step step = getStepByCode(request.getStepCode())
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(request.getStepCode()));
+        Step step = getStepByCode(stepCode)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(stepCode));
 
-        // Use imageFile if already set, otherwise it should be null (will be handled by create method)
-        MultipartFile imageFile = request.getImageFile();
+        // Convert InputStream to MultipartFile if present
+        MultipartFile imageFile = null;
+        if (imageInputStream != null) {
+            byte[] bytes = readInputStream(imageInputStream);
+            if (bytes.length > 0) {
+                imageFile = createMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
+            }
+        }
 
         // Create dish using existing create method
         Dish dish = create(
-                request.getName(),
+                name,
                 category,
-                request.getDescription(),
-                request.getStock(),
+                description,
+                stock,
                 true, // Always start as enabled
-                request.getPrice(),
+                price,
                 step,
                 imageFile,
                 chef
@@ -350,7 +361,8 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = false)
     @Override
-    public Dish updateDish(int dishId, UpdateDishRequest request) throws IOException {
+    public Dish updateDish(int dishId, String name, Integer categoryId, String description, Integer stepCode,
+                          Integer stock, Double price, Boolean available, InputStream imageInputStream) throws IOException {
         LOGGER.atDebug().setMessage("Updating dish with ID: {}")
                 .addArgument(dishId)
                 .log();
@@ -360,30 +372,36 @@ public class DishServiceImpl implements DishService {
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
 
         // Validate category exists
-        Category category = categoryService.getCategory(request.getCategoryId())
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(request.getCategoryId()));
+        Category category = categoryService.getCategory(categoryId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(categoryId));
 
         // Validate step exists
-        Step step = getStepByCode(request.getStepCode())
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(request.getStepCode()));
+        Step step = getStepByCode(stepCode)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(stepCode));
 
-        // Use imageFile if already set
-        MultipartFile imageFile = request.getImageFile();
+        // Convert InputStream to MultipartFile if present
+        MultipartFile imageFile = null;
+        if (imageInputStream != null) {
+            byte[] bytes = readInputStream(imageInputStream);
+            if (bytes.length > 0) {
+                imageFile = createMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
+            }
+        }
 
         // Update dish using existing updateDish method
         updateDish(
                 dishId,
-                request.getName(),
+                name,
                 category,
-                request.getDescription(),
-                request.getStock(),
-                request.getPrice(),
+                description,
+                stock,
+                price,
                 step,
                 imageFile
         );
 
         // Update availability
-        setAvailability(dishId, request.getAvailable());
+        setAvailability(dishId, available);
 
         // Return the updated dish
         return getDishById(dishId)
@@ -392,7 +410,7 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = false)
     @Override
-    public Dish patchDish(int dishId, PatchDishRequest request) {
+    public Dish patchDish(int dishId, Integer stock, Boolean available) {
         LOGGER.atDebug().setMessage("Patching dish with ID: {}")
                 .addArgument(dishId)
                 .log();
@@ -402,17 +420,76 @@ public class DishServiceImpl implements DishService {
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
 
         // Update stock if provided
-        if (request.hasStock()) {
-            updateStock(request.getStock(), dishId);
+        if (stock != null) {
+            updateStock(stock, dishId);
         }
 
         // Update availability if provided
-        if (request.hasAvailable()) {
-            setAvailability(dishId, request.getAvailable());
+        if (available != null) {
+            setAvailability(dishId, available);
         }
 
         // Return the updated dish
         return getDishById(dishId)
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+    }
+
+    private byte[] readInputStream(InputStream inputStream) throws IOException {
+        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+        byte[] data = new byte[8192];
+        int nRead;
+        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, nRead);
+        }
+        return buffer.toByteArray();
+    }
+
+    private MultipartFile createMultipartFile(String name, String originalFilename, String contentType, byte[] content) {
+        return new MultipartFile() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public String getOriginalFilename() {
+                return originalFilename;
+            }
+
+            @Override
+            public String getContentType() {
+                return contentType;
+            }
+
+            @Override
+            public boolean isEmpty() {
+                return content == null || content.length == 0;
+            }
+
+            @Override
+            public long getSize() {
+                return content != null ? content.length : 0;
+            }
+
+            @Override
+            public byte[] getBytes() throws IOException {
+                return content != null ? content : new byte[0];
+            }
+
+            @Override
+            public InputStream getInputStream() throws IOException {
+                return new ByteArrayInputStream(content != null ? content : new byte[0]);
+            }
+
+            @Override
+            public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
+                if (content == null) {
+                    return;
+                }
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(dest)) {
+                    fos.write(content);
+                }
+            }
+        };
     }
 }

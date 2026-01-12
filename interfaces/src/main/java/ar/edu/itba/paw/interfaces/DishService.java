@@ -52,13 +52,21 @@ public interface DishService {
 
     List<Step> getAllSteps();
 
-    DishSearchResult searchDishes(DishSearchRequest request, Chef currentChef);
+    DishSearchResult searchDishes(int page, int size, java.util.List<Integer> neighborhoods, 
+                                   java.util.List<Integer> categories, Integer chefId, String searchText,
+                                   String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes,
+                                   Chef currentChef);
 
-    Dish createDish(CreateDishRequest request, Chef chef) throws IOException;
+   
+    Dish createDish(String name, Integer categoryId, String description, Integer stepCode,
+                    Integer stock, Double price, java.io.InputStream imageInputStream, Chef chef) throws IOException;
 
-    Dish updateDish(int dishId, UpdateDishRequest request) throws IOException;
+    
+    Dish updateDish(int dishId, String name, Integer categoryId, String description, Integer stepCode,
+                    Integer stock, Double price, Boolean available, java.io.InputStream imageInputStream) throws IOException;
 
-    Dish patchDish(int dishId, PatchDishRequest request);
+  
+    Dish patchDish(int dishId, Integer stock, Boolean available);
 
 }
 

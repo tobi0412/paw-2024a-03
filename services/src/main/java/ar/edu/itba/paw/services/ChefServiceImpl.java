@@ -22,17 +22,19 @@ public class ChefServiceImpl implements ChefService {
     private final NeighborhoodService neighborhoodService;
     private final ReviewService reviewService;
     private final UserService userService;
+    private final ValidationService validationService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
     public ChefServiceImpl(ChefDao chefDao, ImageService imageService, NeighborhoodService neighborhoodService,
-            ReviewService reviewService, UserService userService) {
+            ReviewService reviewService, UserService userService, ValidationService validationService) {
         this.chefDao = chefDao;
         this.imageService = imageService;
         this.neighborhoodService = neighborhoodService;
         this.reviewService = reviewService;
         this.userService = userService;
+        this.validationService = validationService;
     }
 
     @Transactional(readOnly = false)
@@ -122,6 +124,34 @@ public class ChefServiceImpl implements ChefService {
         chefDao.rateChef(chef, rating);
         LocalDateTime time = LocalDateTime.now();
         reviewService.create(rating, comment, chef, user, time);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, int orderBy, int minRating) {
+        LOGGER.atDebug().setMessage("Searching chefs with request: page={}, size={}, orderBy={}, minRating={}")
+                .addArgument(page)
+                .addArgument(size)
+                .addArgument(orderBy)
+                .addArgument(minRating)
+                .log();
+
+        // Normalize search text
+        String normalizedSearchText = validationService.normalizeSearchText(searchText);
+
+        // Convert neighborhoods list to array
+        int[] neighborhoodArray = null;
+        if (neighborhoods != null && !neighborhoods.isEmpty()) {
+            neighborhoodArray = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
+        }
+
+        // Get chefs and total count
+        List<Chef> chefs = getChefs(normalizedSearchText, null, neighborhoodArray, null, 
+                page, size, orderBy, minRating);
+        
+        long totalCount = getTotalCount(normalizedSearchText, null, neighborhoodArray, null, minRating);
+
+        return new ChefSearchResult(chefs, totalCount);
     }
 
 }

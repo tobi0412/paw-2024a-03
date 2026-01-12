@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.OrderPatchRequest;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.OrderStatisticsService;
 import ar.edu.itba.paw.interfaces.SecurityService;
@@ -11,7 +10,6 @@ import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.OrderCountsQueryParams;
 import ar.edu.itba.paw.webapp.form.OrderPatchFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
-import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -79,21 +77,17 @@ public class OrderResource {
         User currentUser = securityService.getCurrentUser().orElseThrow(() -> 
             new IllegalStateException("User should be authenticated at this point"));
 
-        // Convertir OrderPatchFormData a OrderPatchRequest
-        OrderPatchRequest request = new OrderPatchRequest();
-        request.setBaseUrl(FRONTEND_BASE_URL);
-        request.setLocale(LocaleContextHolder.getLocale());
-        request.setStatus(formData.getStatus());
-        request.setPaymentAction(formData.getPaymentAction());
-        request.setRating(formData.getRating());
-        request.setComment(formData.getComment());
-        request.setPaymentReceiptImageFromInputStream(
-            formData.getImageInputStream(), 
-            SimpleMultipartFile::new
+        Order updatedOrder = orderService.patchOrder(
+                orderId,
+                formData.getStatus(),
+                formData.getPaymentAction(),
+                formData.getImageInputStream(),
+                formData.getRating(),
+                formData.getComment(),
+                FRONTEND_BASE_URL,
+                LocaleContextHolder.getLocale(),
+                currentUser
         );
-
-
-        Order updatedOrder = orderService.patchOrder(orderId, request, currentUser);
 
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
                 .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))

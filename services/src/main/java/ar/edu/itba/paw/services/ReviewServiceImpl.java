@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.ReviewDao;
+import ar.edu.itba.paw.interfaces.ReviewSearchResult;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
@@ -81,5 +82,21 @@ public class ReviewServiceImpl implements ReviewService {
         
         chefService.rateChef(order.getChef(), rating, comment, user);
         orderService.setRated(order);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public ReviewSearchResult searchReviewsByChef(int chefId, int orderBy, int page, int size) {
+        // Validate chef exists
+        Chef chef = chefService.findChefById(chefId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
+
+        // Get reviews with pagination
+        List<Review> reviews = getReviewsByChef(chef, orderBy, page, size);
+
+        // Get total count
+        int totalCount = getTotalReviewCount(chef);
+
+        return new ReviewSearchResult(reviews, totalCount);
     }
 }

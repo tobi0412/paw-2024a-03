@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -482,79 +484,158 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order patchOrder(int orderId, OrderPatchRequest request, User currentUser) throws IOException {
+    public Order patchOrder(int orderId, String status, String paymentAction, 
+                             InputStream paymentReceiptImageInputStream,
+                             Integer rating, String comment, String baseUrl, Locale locale, 
+                             User currentUser) throws IOException {
         // Validar que la orden existe
         Order order = getOrderByIdWithDetailOrThrow(orderId);
 
+        // Convert InputStream to MultipartFile if present
+        MultipartFile paymentReceiptImage = null;
+        if (paymentReceiptImageInputStream != null) {
+            byte[] bytes = readInputStream(paymentReceiptImageInputStream);
+            if (bytes.length > 0) {
+                paymentReceiptImage = createMultipartFile("file", "payment.jpg", "image/jpeg", bytes);
+            }
+        }
+
+        // Helper methods to determine operations
+        boolean hasStatusChange = status != null && !status.trim().isEmpty();
+        boolean isRejectPaymentAction = "REJECT_PAYMENT".equalsIgnoreCase(paymentAction);
+        boolean isUploadReceiptAction = "UPLOAD_RECEIPT".equalsIgnoreCase(paymentAction) || 
+                                        (paymentAction == null && paymentReceiptImage != null);
+        boolean hasRating = rating != null;
+
         // Operaciones que corresponden al chef (estado y rechazo de pago)
-        if (request.hasStatusChange() || request.isRejectPaymentAction()) {
+        if (hasStatusChange || isRejectPaymentAction) {
             // Validar que el usuario actual es el chef de la orden
             if (order.getChef() == null || order.getChef().getId() != currentUser.getId()) {
                 throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
                     "Only the chef can update order status or reject payment");
             }
 
-            if (request.hasStatusChange()) {
+            if (hasStatusChange) {
                 // Validar y convertir status string a OrderStatus
-                Optional<OrderStatus> statusOpt = getOrderStatusByValue(request.getStatus());
+                Optional<OrderStatus> statusOpt = getOrderStatusByValue(status);
                 if (statusOpt.isEmpty()) {
-                    throw new IllegalArgumentException("Invalid status: " + request.getStatus());
+                    throw new IllegalArgumentException("Invalid status: " + status);
                 }
                 OrderStatus newStatus = statusOpt.get();
-                updatePaymentStatus(orderId, newStatus, request.getBaseUrl(), request.getLocale(), true);
+                updatePaymentStatus(orderId, newStatus, baseUrl, locale, true);
             }
 
-            if (request.isRejectPaymentAction()) {
-                rejectPayment(orderId, request.getBaseUrl(), request.getLocale());
+            if (isRejectPaymentAction) {
+                rejectPayment(orderId, baseUrl, locale);
             }
         }
 
         // Subida de comprobante: SOLO la puede hacer el comprador
-        if (request.isUploadReceiptAction()) {
+        if (isUploadReceiptAction) {
             // Validar que el usuario actual es el comprador
             if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
                 throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
                     "Only the buyer can upload payment receipt");
             }
 
-            if (request.getPaymentReceiptImage() != null && !request.getPaymentReceiptImage().isEmpty()) {
-                uploadPaymentReceipt(orderId, request.getPaymentReceiptImage(), request.getBaseUrl(), request.getLocale());
+            if (paymentReceiptImage != null && !paymentReceiptImage.isEmpty()) {
+                uploadPaymentReceipt(orderId, paymentReceiptImage, baseUrl, locale);
             }
         }
 
         // Operaciones que corresponden al usuario (review) - SOLO el comprador puede puntuar
-        if (request.hasRating()) {
+        if (hasRating && rating != null) {
             // Validar que el usuario actual es el comprador
             if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
                 throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
                     "Only the buyer can rate this order");
             }
 
-            reviewService.rateOrder(orderId, request.getRating(), request.getComment(), currentUser);
+            reviewService.rateOrder(orderId, rating, comment, currentUser);
         }
 
         // Retornar la orden actualizada con detalles
         return getOrderByIdWithDetailOrThrow(orderId);
     }
 
+    private byte[] readInputStream(InputStream inputStream) throws IOException {
+        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+        byte[] data = new byte[8192];
+        int nRead;
+        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, nRead);
+        }
+        return buffer.toByteArray();
+    }
+
+    private MultipartFile createMultipartFile(String name, String originalFilename, String contentType, byte[] content) {
+        return new MultipartFile() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public String getOriginalFilename() {
+                return originalFilename;
+            }
+
+            @Override
+            public String getContentType() {
+                return contentType;
+            }
+
+            @Override
+            public boolean isEmpty() {
+                return content == null || content.length == 0;
+            }
+
+            @Override
+            public long getSize() {
+                return content != null ? content.length : 0;
+            }
+
+            @Override
+            public byte[] getBytes() throws IOException {
+                return content != null ? content : new byte[0];
+            }
+
+            @Override
+            public InputStream getInputStream() throws IOException {
+                return new ByteArrayInputStream(content != null ? content : new byte[0]);
+            }
+
+            @Override
+            public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
+                if (content == null) {
+                    return;
+                }
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(dest)) {
+                    fos.write(content);
+                }
+            }
+        };
+    }
+
     @Transactional(readOnly = false)
     @Override
-    public Order createOrder(CreateOrderRequest request, User currentUser) {
+    public Order createOrder(int chefId, int[] dishIds, int[] quantities, String paymentMethod,
+                             String baseUrl, Locale locale, User currentUser) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DISHES: {}. QUANTITIES: {})")
                 .addArgument(currentUser.getId())
-                .addArgument(request.getChefId())
-                .addArgument(request.getDishIds())
-                .addArgument(request.getQuantities())
+                .addArgument(chefId)
+                .addArgument(dishIds)
+                .addArgument(quantities)
                 .log();
 
         // Validate chef exists
-        Chef chef = chefService.findChefById(request.getChefId())
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(request.getChefId()));
+        Chef chef = chefService.findChefById(chefId)
+                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
 
         // Validate dishes exist, belong to chef, and have sufficient stock
-        for (int i = 0; i < request.getDishIds().length; i++) {
-            int dishId = request.getDishIds()[i];
-            int quantity = request.getQuantities()[i];
+        for (int i = 0; i < dishIds.length; i++) {
+            int dishId = dishIds[i];
+            int quantity = quantities[i];
 
             // Validate dish exists
             Dish dish = dishService.getDishById(dishId)
@@ -573,23 +654,55 @@ public class OrderServiceImpl implements OrderService {
         }
 
         // Parse payment method
-        PaymentMethod paymentMethod = PaymentMethod.UNDEFINED;
-        if (request.hasPaymentMethod()) {
-            Optional<PaymentMethod> methodOpt = getPaymentMethodByValue(request.getPaymentMethod());
-            paymentMethod = methodOpt.orElse(PaymentMethod.UNDEFINED);
+        PaymentMethod parsedPaymentMethod = PaymentMethod.UNDEFINED;
+        boolean hasPaymentMethod = paymentMethod != null && !paymentMethod.trim().isEmpty();
+        if (hasPaymentMethod) {
+            Optional<PaymentMethod> methodOpt = getPaymentMethodByValue(paymentMethod);
+            parsedPaymentMethod = methodOpt.orElse(PaymentMethod.UNDEFINED);
         }
 
         // Create order
         Order order;
-        if (paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED) {
-            order = create(currentUser, chef, LocalDateTime.now(), request.getDishIds(), request.getQuantities(), paymentMethod);
+        if (parsedPaymentMethod != null && parsedPaymentMethod != PaymentMethod.UNDEFINED) {
+            order = create(currentUser, chef, LocalDateTime.now(), dishIds, quantities, parsedPaymentMethod);
         } else {
-            order = create(currentUser, chef, LocalDateTime.now(), request.getDishIds(), request.getQuantities());
+            order = create(currentUser, chef, LocalDateTime.now(), dishIds, quantities);
         }
 
         // Finish order (send email, update stock, etc.)
-        finishOrder(order.getIdOrder(), paymentMethod, currentUser, request.getBaseUrl(), request.getLocale());
+        finishOrder(order.getIdOrder(), parsedPaymentMethod, currentUser, baseUrl, locale);
 
         return order;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public ChefOrdersSearchResult searchChefOrders(Chef chef, int statusCode, int page, int size) {
+        LOGGER.atDebug().setMessage("Searching orders for chef: {} with status code: {}, page: {}, size: {}")
+                .addArgument(chef.getId())
+                .addArgument(statusCode)
+                .addArgument(page)
+                .addArgument(size)
+                .log();
+
+        // Parse and validate status code (throws IllegalArgumentException if invalid)
+        OrderStatus orderStatus = parseOrderStatusFilter(statusCode);
+        if (orderStatus == null) {
+            throw new IllegalArgumentException("Status code 0 (all statuses) is not supported for chef orders");
+        }
+
+        // Get orders with pagination
+        List<Order> orders = getOrdersFromChefByStatus(chef, orderStatus, page, size);
+
+        // Approximate total count using nextPage (for performance reasons)
+        boolean hasNextPage = nextPage(chef, orderStatus, page, size);
+        long totalElements;
+        if (hasNextPage) {
+            totalElements = (long) page * size + size;
+        } else {
+            totalElements = (long) (page - 1) * size + orders.size();
+        }
+
+        return new ChefOrdersSearchResult(orders, totalElements);
     }
 }

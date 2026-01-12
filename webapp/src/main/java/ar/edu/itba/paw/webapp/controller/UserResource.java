@@ -201,11 +201,7 @@ public class UserResource {
                 .build();
     }
 
-    /**
-     * GET /api/users/{userId}/orders
-     * Lista órdenes del usuario (comprador).
-     * - status: código de OrderStatus (0 = todos los estados)
-     */
+
     @GET
     @Path("/{userId}/orders")
     @Produces(MediaType.APPLICATION_JSON)

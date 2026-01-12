@@ -36,4 +36,17 @@ public interface ChefService {
             int neighborhood, MultipartFile image, boolean cash, boolean transfer, String cbu) throws IOException;
 
     void rateChef(Chef chef, int rating, String comment, User user);
+
+    /**
+     * Searches chefs with pagination and filters.
+     * 
+     * @param neighborhoods List of neighborhood IDs to filter by (can be null or empty)
+     * @param searchText Text to search in chef names/descriptions (can be null)
+     * @param page Page number (1-based)
+     * @param size Page size
+     * @param orderBy Ordering option (-2: default, etc.)
+     * @param minRating Minimum rating filter
+     * @return ChefSearchResult with chefs and total count
+     */
+    ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, int orderBy, int minRating);
 }

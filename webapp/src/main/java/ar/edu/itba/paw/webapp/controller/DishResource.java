@@ -1,15 +1,10 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.CreateDishRequest;
 import ar.edu.itba.paw.interfaces.DishService;
-import ar.edu.itba.paw.interfaces.DishSearchRequest;
 import ar.edu.itba.paw.interfaces.DishSearchResult;
 import ar.edu.itba.paw.interfaces.PaginationService;
-import ar.edu.itba.paw.interfaces.PatchDishRequest;
 import ar.edu.itba.paw.interfaces.SecurityService;
-import ar.edu.itba.paw.interfaces.UpdateDishRequest;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
-import ar.edu.itba.paw.webapp.util.SimpleMultipartFile;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.DishDto;
@@ -38,7 +33,6 @@ import java.util.stream.Collectors;
 
 public class DishResource {
 
-    private static final Logger log = LoggerFactory.getLogger(DishResource.class);
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final DishService dishService;
@@ -73,25 +67,24 @@ public class DishResource {
                     .build();
         }
 
-        // Build search request
-        DishSearchRequest searchRequest = new DishSearchRequest();
-        searchRequest.setPage(params.getPage());
-        searchRequest.setSize(params.getSize());
-        searchRequest.setNeighborhoods(params.getNeighborhood());
-        searchRequest.setCategories(params.getCategory());
-        searchRequest.setChefId(params.getChefId());
-        searchRequest.setSearchText(params.getSearchText());
-        searchRequest.setMinPrice(params.getMinPrice());
-        searchRequest.setMaxPrice(params.getMaxPrice());
-        searchRequest.setOrderBy(params.getOrderBy());
-        
         boolean wantsAllDishes = acceptHeader != null &&
                 acceptHeader.toLowerCase().contains(CustomMediaType.APPLICATION_DISHES_ALL.toLowerCase());
-        searchRequest.setWantsAllDishes(wantsAllDishes);
 
         Chef currentChef = securityService.getCurrentChef().orElse(null);
 
-        DishSearchResult result = dishService.searchDishes(searchRequest, currentChef);
+        DishSearchResult result = dishService.searchDishes(
+                params.getPage(),
+                params.getSize(),
+                params.getNeighborhood(),
+                params.getCategory(),
+                params.getChefId(),
+                params.getSearchText(),
+                params.getMinPrice(),
+                params.getMaxPrice(),
+                params.getOrderBy(),
+                wantsAllDishes,
+                currentChef
+        );
 
         List<DishDto> dishes = result.getDishes().stream()
                 .map(d -> DishDto.fromDish(uriInfo, d))
@@ -117,19 +110,16 @@ public class DishResource {
         Chef chef = securityService.getCurrentChef().orElseThrow(() ->
             new IllegalStateException("Chef should be authenticated at this point"));
 
-        CreateDishRequest request = new CreateDishRequest();
-        request.setName(formData.getName());
-        request.setCategoryId(formData.getCategoryId());
-        request.setDescription(formData.getDescription());
-        request.setStepCode(formData.getStep());
-        request.setStock(formData.getStock());
-        request.setPrice(formData.getPrice());
-        request.setImageFromInputStream(
-            formData.getImageInputStream(),
-            SimpleMultipartFile::new
+        Dish dish = dishService.createDish(
+                formData.getName(),
+                formData.getCategoryId(),
+                formData.getDescription(),
+                formData.getStep(),
+                formData.getStock(),
+                formData.getPrice(),
+                formData.getImageInputStream(),
+                chef
         );
-
-        Dish dish = dishService.createDish(request, chef);
 
         URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(dish.getId())).build();
         return Response.created(location)
@@ -159,20 +149,17 @@ public class DishResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateDish(@PathParam("id") int dishId, @Valid @BeanParam DishUpdateFormData formData) throws IOException {
-        UpdateDishRequest request = new UpdateDishRequest();
-        request.setName(formData.getName());
-        request.setCategoryId(formData.getCategoryId());
-        request.setDescription(formData.getDescription());
-        request.setStepCode(formData.getStepId());
-        request.setStock(formData.getStock());
-        request.setPrice(formData.getPrice());
-        request.setAvailable(formData.getAvailable());
-        request.setImageFromInputStream(
-            formData.getImageInputStream(),
-            SimpleMultipartFile::new
+        Dish updatedDish = dishService.updateDish(
+                dishId,
+                formData.getName(),
+                formData.getCategoryId(),
+                formData.getDescription(),
+                formData.getStepId(),
+                formData.getStock(),
+                formData.getPrice(),
+                formData.getAvailable(),
+                formData.getImageInputStream()
         );
-
-        Dish updatedDish = dishService.updateDish(dishId, request);
 
         return Response.ok(DishDto.fromDish(uriInfo, updatedDish)).build();
     }
@@ -182,11 +169,11 @@ public class DishResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response patchDish(@PathParam("id") int dishId, @Valid @NotNull DishPatchForm patchForm) {
-        PatchDishRequest request = new PatchDishRequest();
-        request.setStock(patchForm.getStock());
-        request.setAvailable(patchForm.getAvailable());
-
-        Dish updatedDish = dishService.patchDish(dishId, request);
+        Dish updatedDish = dishService.patchDish(
+                dishId,
+                patchForm.getStock(),
+                patchForm.getAvailable()
+        );
 
         return Response.ok(DishDto.fromDish(uriInfo, updatedDish)).build();
     }

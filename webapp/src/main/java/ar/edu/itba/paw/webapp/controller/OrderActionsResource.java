@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.CreateOrderRequest;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Order;
@@ -43,15 +42,15 @@ public class OrderActionsResource {
         User currentUser = securityService.getCurrentUser().orElseThrow(() ->
             new IllegalStateException("User should be authenticated at this point"));
 
-        CreateOrderRequest request = new CreateOrderRequest();
-        request.setChefId(req.getChefId());
-        request.setDishIds(req.getDishIds());
-        request.setQuantities(req.getQuantities());
-        request.setPaymentMethod(req.getPaymentMethod());
-        request.setBaseUrl("http://pawserver.it.itba.edu.ar/paw-2024a-03");
-        request.setLocale(LocaleContextHolder.getLocale());
-
-        Order order = orderService.createOrder(request, currentUser);
+        Order order = orderService.createOrder(
+                req.getChefId(),
+                req.getDishIds(),
+                req.getQuantities(),
+                req.getPaymentMethod(),
+                "http://pawserver.it.itba.edu.ar/paw-2024a-03",
+                LocaleContextHolder.getLocale(),
+                currentUser
+        );
 
         URI location = uriInfo.getBaseUriBuilder()
                 .path("api/orders")
