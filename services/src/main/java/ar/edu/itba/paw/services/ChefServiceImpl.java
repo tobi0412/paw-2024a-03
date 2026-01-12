@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,13 +29,14 @@ public class ChefServiceImpl implements ChefService {
     private final UserService userService;
     private final ValidationService validationService;
     private final DishService dishService;
+    private final PaginationService paginationService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(ChefServiceImpl.class);
 
     @Autowired
     public ChefServiceImpl(ChefDao chefDao, ImageService imageService, NeighborhoodService neighborhoodService,
             ReviewService reviewService, UserService userService, ValidationService validationService,
-            DishService dishService) {
+            @Lazy DishService dishService, PaginationService paginationService) {
         this.chefDao = chefDao;
         this.imageService = imageService;
         this.neighborhoodService = neighborhoodService;
@@ -42,6 +44,7 @@ public class ChefServiceImpl implements ChefService {
         this.userService = userService;
         this.validationService = validationService;
         this.dishService = dishService;
+        this.paginationService = paginationService;
     }
 
     @Transactional(readOnly = false)
@@ -186,6 +189,9 @@ public class ChefServiceImpl implements ChefService {
                 .addArgument(minRating)
                 .log();
 
+        // Validate pagination parameters (throws InvalidPaginationException if invalid)
+        paginationService.validatePaginationParamsOrThrow(page, size);
+
         // Normalize search text
         String normalizedSearchText = validationService.normalizeSearchText(searchText);
 
@@ -215,8 +221,7 @@ public class ChefServiceImpl implements ChefService {
         LOGGER.atDebug().setMessage("Registering user {} as chef").addArgument(userId).log();
 
         // Validate user exists and is not already a chef
-        User user = userService.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+        User user = userService.findByIdOrThrow(userId);
         
         if (user.isIsChef()) {
             throw new ar.edu.itba.paw.interfaces.exceptions.UserAlreadyChefException(userId);

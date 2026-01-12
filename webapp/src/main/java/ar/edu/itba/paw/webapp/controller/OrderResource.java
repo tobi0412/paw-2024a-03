@@ -1,13 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.OrderStatisticsService;
 import ar.edu.itba.paw.interfaces.SecurityService;
-import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Order;
+import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
-import ar.edu.itba.paw.webapp.form.OrderCountsQueryParams;
 import ar.edu.itba.paw.webapp.form.OrderPatchFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +16,6 @@ import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
-import java.util.Map;
 
 @Component
 @Path("/api/orders")
@@ -29,41 +26,61 @@ public class OrderResource {
 
     private final OrderService orderService;
     private final SecurityService securityService;
-    private final OrderStatisticsService orderStatisticsService;
 
     @Autowired
     public OrderResource(OrderService orderService,
-                         SecurityService securityService,
-                         OrderStatisticsService orderStatisticsService) {
+                         SecurityService securityService) {
         this.orderService = orderService;
         this.securityService = securityService;
-        this.orderStatisticsService = orderStatisticsService;
     }
 
     @Context
     private UriInfo uriInfo;
 
     @GET
-    @Path("/counts")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getOrdersCounts(@Valid @BeanParam OrderCountsQueryParams params) {
-        Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
-            new IllegalStateException("Chef should be authenticated at this point"));
-        Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
-        return Response.ok(countsMap)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
-                .build();
-    }
-
-    @GET
     @Path("/{orderId}")
     @Produces(MediaType.APPLICATION_JSON)
-   public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
+    public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
         OrderDto orderDto = OrderDto.fromOrder(uriInfo, orderService.getOrderByIdWithDetailOrThrow(orderId));
 
         return Response.ok(orderDto)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
                 .build();
+    }
+
+    @GET
+    @Path("/")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getOrders(@QueryParam("user") Integer userId,
+                             @QueryParam("page") @DefaultValue("1") int page,
+                             @QueryParam("size") @DefaultValue("16") int size,
+                             @QueryParam("status") @DefaultValue("0") int statusCode) {
+        User user = securityService.getCurrentUser().orElseThrow(() -> 
+            new IllegalStateException("User should be authenticated at this point"));
+        
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
+        
+        // Service validates userId and access permissions
+        java.util.List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser(user, userId, orderStatus, page, size).stream()
+                .map(o -> OrderDto.fromOrder(uriInfo, o))
+                .collect(java.util.stream.Collectors.toList());
+        
+        Response.ResponseBuilder responseBuilder = ar.edu.itba.paw.webapp.utils.PaginationUtils.buildPaginatedResponse(
+                uriInfo,
+                orderDtos,
+                orderService.getTotalOrdersCount(user, orderStatus),
+                page,
+                size,
+                baseUri -> {
+                    if (statusCode != 0) {
+                        baseUri.replaceQueryParam("status", statusCode);
+                    }
+                }
+        );
+        
+        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
+        
+        return responseBuilder.build();
     }
 
     @PATCH

@@ -5,7 +5,7 @@ import ar.edu.itba.paw.interfaces.ChefSearchResult;
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.ChefWithDishCount;
 import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.PaginationService;
+import ar.edu.itba.paw.interfaces.OrderStatisticsService;
 import ar.edu.itba.paw.interfaces.ReviewSearchResult;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.interfaces.SecurityService;
@@ -36,24 +36,24 @@ public class ChefResource {
 
     private static final int CACHE_MAX_AGE = 0;
     private final ChefService chefService;
-    private final PaginationService paginationService;
     private final OrderService orderService;
     private final ReviewService reviewService;
     private final SecurityService securityService;
+    private final OrderStatisticsService orderStatisticsService;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
     public ChefResource(ChefService chefService,
-            PaginationService paginationService,
             OrderService orderService,
-            ReviewService reviewService, SecurityService securityService) {
+            ReviewService reviewService, SecurityService securityService,
+            OrderStatisticsService orderStatisticsService) {
         this.chefService = chefService;
-        this.paginationService = paginationService;
         this.orderService = orderService;
         this.reviewService = reviewService;
         this.securityService = securityService;
+        this.orderStatisticsService = orderStatisticsService;
     }
 
     @GET
@@ -61,14 +61,6 @@ public class ChefResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response list(@Valid @BeanParam ChefListQueryParams params,
             @Context Request request) {
-
-        // Validate pagination parameters
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(params.getPage(), params.getSize());
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
 
         ChefSearchResult result = chefService.searchChefs(
                 params.getNeighborhoods(),
@@ -150,14 +142,6 @@ public class ChefResource {
     public Response listChefReviews(@PathParam("chefId") int chefId,
             @Valid @BeanParam ChefReviewsQueryParams params,
             @Context Request request) {
-        // Validate pagination parameters
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(params.getPage(), params.getSize());
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
-
         ReviewSearchResult result = reviewService.searchReviewsByChef(
                 chefId,
                 params.getOrderBy(),
@@ -195,18 +179,24 @@ public class ChefResource {
     }
 
     @GET
+    @Path("/{chefId}/orders/count")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getChefOrdersCount(@PathParam("chefId") int chefId) {
+        Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
+            new IllegalStateException("Chef should be authenticated at this point"));
+        
+        java.util.Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
+        
+        return Response.ok(countsMap)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
+                .build();
+    }
+
+    @GET
     @Path("/{chefId}/orders")
     @Produces(MediaType.APPLICATION_JSON)
-    // Autorización delegada a Spring Security en WebAuthConfig
     public Response listChefOrders(@PathParam("chefId") int chefId,
                                    @Valid @BeanParam ChefOrdersQueryParams params) {
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(params.getPage(), params.getSize());
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
-
         Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
             new IllegalStateException("Chef should be authenticated at this point"));
 

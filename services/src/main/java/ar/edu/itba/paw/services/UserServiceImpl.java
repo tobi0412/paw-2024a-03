@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -34,6 +34,14 @@ public class UserServiceImpl implements UserService {
     public Optional<User> findById(int id) {
         LOGGER.atDebug().setMessage("Searching user {}").addArgument(id).log();
         return userDao.findById(id);
+    }
+
+    @Transactional (readOnly = true)
+    @Override
+    public User findByIdOrThrow(int id) {
+        LOGGER.atDebug().setMessage("Searching user {}").addArgument(id).log();
+        return userDao.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
     }
 
 
@@ -92,6 +100,12 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = false)
     @Override
     public User editUser(int id, String firstName, String lastName, String phone){
+        // Validate user exists
+        Optional<User> userOpt = userDao.findById(id);
+        if (!userOpt.isPresent()) {
+            throw new UserNotFoundException(id);
+        }
+        
         return userDao.editUser(id, firstName, lastName, phone);
     }
 }

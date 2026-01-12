@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ChefService;
 import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.ReviewDao;
 import ar.edu.itba.paw.interfaces.ReviewSearchResult;
 import ar.edu.itba.paw.interfaces.ReviewService;
@@ -23,12 +24,15 @@ public class ReviewServiceImpl implements ReviewService {
     private final ReviewDao reviewDao;
     private final ChefService chefService;
     private final OrderService orderService;
+    private final PaginationService paginationService;
 
     @Autowired
-    public ReviewServiceImpl(ReviewDao reviewDao, @Lazy ChefService chefService, OrderService orderService) {
+    public ReviewServiceImpl(ReviewDao reviewDao, @Lazy ChefService chefService, @Lazy OrderService orderService,
+            PaginationService paginationService) {
         this.reviewDao = reviewDao;
         this.chefService = chefService;
         this.orderService = orderService;
+        this.paginationService = paginationService;
     }
 
     @Transactional(readOnly = false)
@@ -87,6 +91,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional(readOnly = true)
     @Override
     public ReviewSearchResult searchReviewsByChef(int chefId, int orderBy, int page, int size) {
+        // Validate pagination parameters (throws InvalidPaginationException if invalid)
+        paginationService.validatePaginationParamsOrThrow(page, size);
+
         // Validate chef exists
         Chef chef = chefService.findChefById(chefId)
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));

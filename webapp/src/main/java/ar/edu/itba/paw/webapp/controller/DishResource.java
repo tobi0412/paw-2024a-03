@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.DishSearchResult;
-import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.models.*;
@@ -13,8 +12,6 @@ import ar.edu.itba.paw.webapp.form.DishListQueryParams;
 import ar.edu.itba.paw.webapp.form.DishPatchForm;
 import ar.edu.itba.paw.webapp.form.DishUpdateFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -37,14 +34,12 @@ public class DishResource {
 
     private final DishService dishService;
     private final SecurityService securityService;
-    private final PaginationService paginationService;
 
     @Autowired
     public DishResource(DishService dishService,
-            SecurityService securityService, PaginationService paginationService) {
+            SecurityService securityService) {
         this.dishService = dishService;
         this.securityService = securityService;
-        this.paginationService = paginationService;
     }
 
     @Context
@@ -59,14 +54,6 @@ public class DishResource {
     public Response listDishes(@Valid @BeanParam DishListQueryParams params,
                               @HeaderParam("Accept") String acceptHeader,
                               @Context Request request) {
-        // Validate pagination parameters
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(params.getPage(), params.getSize());
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
-
         boolean wantsAllDishes = acceptHeader != null &&
                 acceptHeader.toLowerCase().contains(CustomMediaType.APPLICATION_DISHES_ALL.toLowerCase());
 

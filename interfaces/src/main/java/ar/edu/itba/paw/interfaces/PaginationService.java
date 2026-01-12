@@ -14,6 +14,16 @@ public interface PaginationService {
      * @return ValidationResult with errors if any
      */
     ValidationResult validatePaginationParams(int page, int size);
+
+    /**
+     * Validates pagination parameters and throws exception if invalid.
+     * Use this method when you want exceptions to be handled by ExceptionMapper.
+     * 
+     * @param page page number (must be >= 1)
+     * @param size page size (must be between 1 and 100)
+     * @throws InvalidPaginationException if validation fails
+     */
+    void validatePaginationParamsOrThrow(int page, int size) throws ar.edu.itba.paw.interfaces.exceptions.InvalidPaginationException;
     
     /**
      * Calculates total pages based on total elements and page size

@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ChefDao;
+import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
+import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.ValidationService;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
@@ -36,6 +39,12 @@ public class ChefServiceImplTest {
     private ReviewService reviewService;
     @Mock
     private UserService userService;
+    @Mock
+    private ValidationService validationService;
+    @Mock
+    private DishService dishService;
+    @Mock
+    private PaginationService paginationService;
 
     @InjectMocks
     private ChefServiceImpl chefService;
@@ -70,7 +79,7 @@ public class ChefServiceImplTest {
 
     @Test
     public void testRegisterChef() throws IOException {
-        Mockito.when(imageService.uploadImage(any())).thenReturn(1);
+        Mockito.when(imageService.uploadImage(any(MultipartFile.class))).thenReturn(1);
         Mockito.when(chefDao.registerChef(any(), any(), anyString(), anyInt(), anyString(), anyBoolean(), anyBoolean(),
                 anyString()))
                 .thenReturn(chef);
@@ -93,13 +102,13 @@ public class ChefServiceImplTest {
 
         assertNotNull(result);
         assertEquals(chef, result);
-        Mockito.verify(imageService, Mockito.never()).uploadImage(any());
+        Mockito.verify(imageService, Mockito.never()).uploadImage(any(MultipartFile.class));
         Mockito.verify(chefDao).registerChef(user, neighborhood, ADDRESS, -1, DESCRIPTION, CASH, TRANSFER, CBU);
     }
-
+//
     @Test
     public void testRegisterChefComplete() throws IOException {
-        Mockito.when(imageService.uploadImage(any())).thenReturn(1);
+        Mockito.when(imageService.uploadImage(any(MultipartFile.class))).thenReturn(1);
         Mockito.when(chefDao.registerChef(any(), any(), anyString(), anyInt(), anyString(), anyBoolean(), anyBoolean(),
                 anyString()))
                 .thenReturn(chef);

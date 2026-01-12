@@ -25,11 +25,13 @@ public class OrderServiceImpl implements OrderService {
     private final ImageService imageService;
     private final ReviewService reviewService;
     private final ChefService chefService;
+    private final PaginationService paginationService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
     public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService, EmailService emailService,
-            DishService dishService, ImageService imageService, ReviewService reviewService, ChefService chefService) {
+            DishService dishService, ImageService imageService, ReviewService reviewService, ChefService chefService,
+            PaginationService paginationService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService = emailService;
@@ -37,6 +39,7 @@ public class OrderServiceImpl implements OrderService {
         this.imageService = imageService;
         this.reviewService = reviewService;
         this.chefService = chefService;
+        this.paginationService = paginationService;
     }
 
     @Transactional(readOnly = false)
@@ -384,6 +387,9 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(user)
                 .addArgument(status)
                 .log();
+
+        // Validate pagination parameters (throws InvalidPaginationException if invalid)
+        paginationService.validatePaginationParamsOrThrow(page, size);
         
         List<Order> orders;
         if (status != null) {
@@ -395,6 +401,32 @@ public class OrderServiceImpl implements OrderService {
         
         // Load details for each order
         return getDetails(orders);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status, int page, int size) {
+        LOGGER.atDebug().setMessage("Getting orders with details for user: {} (authenticated: {}) with status: {}")
+                .addArgument(requestedUserId)
+                .addArgument(authenticatedUser.getId())
+                .addArgument(status)
+                .log();
+
+        // Validate requestedUserId is not null
+        if (requestedUserId == null) {
+            throw new IllegalArgumentException("Parameter 'user' is required");
+        }
+
+        // Validate that the authenticated user can access the requested user's orders
+        if (authenticatedUser.getId() != requestedUserId) {
+            throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException("Cannot access other user's orders");
+        }
+
+        // Get the user object for the requested user
+        User requestedUser = authenticatedUser; // Since we validated they're the same
+
+        // Delegate to the existing method
+        return getOrdersWithDetails(requestedUser, status, page, size);
     }
 
     @Transactional(readOnly = true)
@@ -684,6 +716,9 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(page)
                 .addArgument(size)
                 .log();
+
+        // Validate pagination parameters (throws InvalidPaginationException if invalid)
+        paginationService.validatePaginationParamsOrThrow(page, size);
 
         // Parse and validate status code (throws IllegalArgumentException if invalid)
         OrderStatus orderStatus = parseOrderStatusFilter(statusCode);

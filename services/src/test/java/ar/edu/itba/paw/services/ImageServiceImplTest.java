@@ -48,10 +48,9 @@ public class ImageServiceImplTest {
         assertEquals(-1, result);
         Mockito.verify(imageDao, Mockito.never()).uploadImage(any());
     }
-
     @Test
     public void testUploadImageNull() throws IOException {
-        int result = imageService.uploadImage(null);
+        int result = imageService.uploadImage((MultipartFile) null);
 
         assertEquals(-1, result);
         Mockito.verify(imageDao, Mockito.never()).uploadImage(any());

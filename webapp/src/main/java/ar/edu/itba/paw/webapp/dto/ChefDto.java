@@ -17,6 +17,7 @@ public class ChefDto {
     private URI reviews;
     private URI dishes;
     private URI sales;
+    private URI ordersCount;
     private String address;
     private URI image;
     private String description;
@@ -56,8 +57,16 @@ public class ChefDto {
                 .build();
         
         dto.sales = uriInfo.getBaseUriBuilder()
-                .path("api/orders")
-                .queryParam("chef", c.getId())
+                .path("api/chefs")
+                .path(String.valueOf(c.getId()))
+                .path("orders")
+                .build();
+
+        dto.ordersCount = uriInfo.getBaseUriBuilder()
+                .path("api/chefs")
+                .path(String.valueOf(c.getId()))
+                .path("orders")
+                .path("count")
                 .build();
 
         dto.reviews = uriInfo.getBaseUriBuilder()
@@ -89,6 +98,7 @@ public class ChefDto {
     public boolean isChef() { return chef; }
     public URI getSelf() { return self; }
     public URI getSales() { return sales; }
+    public URI getOrdersCount() { return ordersCount; }
     public URI getNeighborhood() { return neighborhood; }
     public URI getOrders() { return orders; }
     public URI getReviews() { return reviews; }

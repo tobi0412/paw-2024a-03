@@ -25,8 +25,9 @@ public class UserDto {
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/users").path(String.valueOf(u.getId())).build();
         dto.orders = uriInfo.getBaseUriBuilder()
-                .path("api/orders")
-                .queryParam("user", u.getId())
+                .path("api/users")
+                .path(String.valueOf(u.getId()))
+                .path("orders")
                 .build();
         return dto;
     }

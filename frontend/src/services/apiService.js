@@ -352,19 +352,25 @@ export const apiService = {
   },
 
   async getChefSalesCounts(chefRef) {
-    const chefId =
-      resolveChefId(chefRef) ||
-      resolveUserId(chefRef) ||
-      (typeof chefRef === 'number' ? chefRef : null);
+    const chefId = resolveChefId(chefRef) || resolveUserId(chefRef) || 
+                   (typeof chefRef === 'number' ? chefRef : null);
 
     if (!chefId) {
       throw new Error('No se pudo obtener el ID del chef');
     }
 
-    const params = new URLSearchParams();
-    params.append('chef', chefId);
+    // Si viene un ChefDto con link de ordersCount, usarlo
+    if (chefRef && typeof chefRef === 'object' && chefRef.ordersCount) {
+      const url = toApiPath(chefRef.ordersCount);
+      return await apiClient.get(url, {
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+    }
 
-    return await apiClient.get(`/orders/counts?${params.toString()}`, {
+    // Usar el nuevo endpoint RESTful: /chefs/{chefId}/orders/count
+    return await apiClient.get(`/chefs/${chefId}/orders/count`, {
       headers: {
         'Accept': 'application/json'
       }

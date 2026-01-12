@@ -1,12 +1,10 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.PaginationService;
 import ar.edu.itba.paw.interfaces.PasswordResetService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.ValidationService;
-import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
@@ -55,7 +53,6 @@ public class UserResource {
     private final PasswordResetService passwordResetService;
     private final ValidationService validationService;
     private final OrderService orderService;
-    private final PaginationService paginationService;
 
     @Context
     private UriInfo uriInfo;
@@ -63,25 +60,71 @@ public class UserResource {
     @Autowired
     public UserResource(UserService userService, SecurityService securityService, 
             PasswordResetService passwordResetService, ValidationService validationService,
-            OrderService orderService, PaginationService paginationService) {
+            OrderService orderService) {
         this.userService = userService;
         this.securityService = securityService;
         this.passwordResetService = passwordResetService;
         this.validationService = validationService;
         this.orderService = orderService;
-        this.paginationService = paginationService;
+    }
+
+    @GET
+    @Path("/{userId}/orders/count")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getUserOrdersCount(@PathParam("userId") int userId,
+                                      @QueryParam("status") @DefaultValue("0") int statusCode) {
+        User user = securityService.getCurrentUser().orElseThrow(() -> 
+            new IllegalStateException("User should be authenticated at this point"));
+        
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
+        long count = orderService.getTotalOrdersCount(user, orderStatus);
+        
+        return Response.ok(count)
+                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))
+                .build();
+    }
+
+    @GET
+    @Path("/{userId}/orders")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listUserOrders(@PathParam("userId") int userId,
+                                   @QueryParam("status") @DefaultValue("0") int statusCode,
+                                   @QueryParam("page") @DefaultValue("1") int page,
+                                   @QueryParam("size") @DefaultValue("16") int size,
+                                   @Context Request request) {
+        User user = securityService.getCurrentUser().orElseThrow(() -> 
+            new IllegalStateException("User should be authenticated at this point"));
+
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
+
+        List<OrderDto> orderDtos =  orderService.getOrdersWithDetails(user, orderStatus, page, size).stream()
+                .map(o -> OrderDto.fromOrder(uriInfo, o))
+                .collect(Collectors.toList());
+
+        // Construir respuesta paginada con links HATEOAS
+        Response.ResponseBuilder responseBuilder = PaginationUtils.buildPaginatedResponse(
+                uriInfo,
+                orderDtos,
+                orderService.getTotalOrdersCount(user, orderStatus),
+                page,
+                size,
+                baseUri -> {
+                    if (statusCode != 0) {
+                        baseUri.replaceQueryParam("status", statusCode);
+                    }
+                }
+        );
+
+        // No cachear órdenes para asegurar estado actualizado
+        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
+
+        return responseBuilder.build();
     }
 
     @GET
     @Path("/{userId}")
     public Response getUserById(@PathParam("userId") int userId, @Context Request request) {
-        java.util.Optional<User> userOpt = userService.findById(userId);
-
-        if (userOpt.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-
-        User user = userOpt.get();
+        User user = userService.findByIdOrThrow(userId);
 
         // Cache condicional: generar ETag basado en el usuario
         String etagValue = CacheUtils.buildEtagForObject(user, "user-" + userId);
@@ -107,19 +150,8 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response edit(@PathParam("userId") int userId, @Valid @NotNull EditUserForm req) {
-        try {
-            User edited = userService.editUser(userId, req.getFirstName(), req.getLastName(), req.getPhone());
-            if (edited == null) {
-                return Response.status(Response.Status.NOT_FOUND)
-                        .entity("{\"error\": \"User not found\"}")
-                        .build();
-            }
-            return Response.ok(UserDto.fromUser(uriInfo, edited)).build();
-        } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"Error updating user: " + e.getMessage() + "\"}")
-                    .build();
-        }
+        User edited = userService.editUser(userId, req.getFirstName(), req.getLastName(), req.getPhone());
+        return Response.ok(UserDto.fromUser(uriInfo, edited)).build();
     }
 
     // POST /api/users - Crear nuevo usuario (registro)
@@ -199,52 +231,6 @@ public class UserResource {
         return Response.status(Response.Status.BAD_REQUEST)
                 .entity("{\"error\": \"Invalid or expired token\", \"valid\": false}")
                 .build();
-    }
-
-
-    @GET
-    @Path("/{userId}/orders")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response listUserOrders(@PathParam("userId") int userId,
-                                   @QueryParam("status") @DefaultValue("0") int statusCode,
-                                   @QueryParam("page") @DefaultValue("1") int page,
-                                   @QueryParam("size") @DefaultValue("16") int size,
-                                   @Context Request request) {
-        // Validar paginación
-        PaginationService.ValidationResult validation = paginationService.validatePaginationParams(page, size);
-        if (!validation.isValid()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(validation.getErrorMessage())
-                    .build();
-        }
-
-        User user = securityService.getCurrentUser().orElseThrow(() -> 
-            new IllegalStateException("User should be authenticated at this point"));
-
-        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
-
-        List<OrderDto> orderDtos =  orderService.getOrdersWithDetails(user, orderStatus, page, size).stream()
-                .map(o -> OrderDto.fromOrder(uriInfo, o))
-                .collect(Collectors.toList());
-
-        // Construir respuesta paginada con links HATEOAS
-        Response.ResponseBuilder responseBuilder = PaginationUtils.buildPaginatedResponse(
-                uriInfo,
-                orderDtos,
-                orderService.getTotalOrdersCount(user, orderStatus),
-                page,
-                size,
-                baseUri -> {
-                    if (statusCode != 0) {
-                        baseUri.replaceQueryParam("status", statusCode);
-                    }
-                }
-        );
-
-        // No cachear órdenes para asegurar estado actualizado
-        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
-
-        return responseBuilder.build();
     }
 
 }

@@ -106,6 +106,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                 // ========== USERS ENDPOINTS ==========
                 .antMatchers(HttpMethod.PUT, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)")
+                .antMatchers(HttpMethod.GET, "/api/users/{userId}/orders/count").access("@accessValidator.userBelongs(#userId)")
                 .antMatchers(HttpMethod.GET, "/api/users/{userId}/orders").access("@accessValidator.userBelongs(#userId)")
                 .antMatchers(HttpMethod.GET, "/api/users/{userId}").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll() // Registro público
@@ -117,12 +118,11 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .access("@accessValidator.orderOrSaleBelongs(#orderId)")
                 .antMatchers(HttpMethod.GET, "/api/orders/{orderId}")
                 .access("@accessValidator.orderBelongs(#orderId)")
-                .antMatchers(HttpMethod.GET, "/api/orders/counts")
-                .access("@accessValidator.chefCanAccessOrderCountsFromRequest(request)")
                 .antMatchers(HttpMethod.POST, "/api/orders").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
                 
                 // ========== CHEF ORDERS ENDPOINTS ==========
+                .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/orders/count").access("@accessValidator.chefBelongs(#chefId)")
                 .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/orders").access("@accessValidator.chefBelongs(#chefId)")
                 
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())

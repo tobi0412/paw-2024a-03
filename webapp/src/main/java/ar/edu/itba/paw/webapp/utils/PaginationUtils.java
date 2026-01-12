@@ -1,9 +1,5 @@
 package ar.edu.itba.paw.webapp.utils;
 
-import ar.edu.itba.paw.interfaces.PaginationService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import javax.ws.rs.core.GenericEntity;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
@@ -15,14 +11,20 @@ import java.util.function.Consumer;
 /**
  * Utility class for building paginated responses with HATEOAS links
  */
-@Component
 public class PaginationUtils {
 
-    private static PaginationService paginationService;
-
-    @Autowired
-    public void setPaginationService(PaginationService paginationService) {
-        PaginationUtils.paginationService = paginationService;
+    /**
+     * Calculates the total number of pages based on total elements and page size
+     * 
+     * @param totalElements Total number of elements
+     * @param size Page size
+     * @return Total number of pages
+     */
+    private static long calculateTotalPages(long totalElements, int size) {
+        if (size <= 0) {
+            return 0;
+        }
+        return (totalElements + size - 1) / size; // Ceiling division
     }
 
     /**
@@ -45,7 +47,7 @@ public class PaginationUtils {
             int size,
             Consumer<UriBuilder> baseUriCustomizer) {
         
-        long totalPages = paginationService.calculateTotalPages(totalElements, size);
+        long totalPages = calculateTotalPages(totalElements, size);
         
         // Build base URI removing page parameter
         UriBuilder baseUri = uriInfo.getRequestUriBuilder().replaceQueryParam("page");

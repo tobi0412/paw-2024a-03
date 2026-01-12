@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -24,17 +25,20 @@ public class DishServiceImpl implements DishService {
     private final CategoryService categoryService;
     private final ChefService chefService;
     private final ValidationService validationService;
+    private final PaginationService paginationService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(DishServiceImpl.class);
 
     @Autowired
     public DishServiceImpl(DishDao dishDao, ImageService imageService,
-            CategoryService categoryService, ChefService chefService, ValidationService validationService) {
+            CategoryService categoryService, ChefService chefService, ValidationService validationService,
+            PaginationService paginationService) {
         this.dishDao = dishDao;
         this.imageService = imageService;
         this.categoryService = categoryService;
         this.chefService = chefService;
         this.validationService = validationService;
+        this.paginationService = paginationService;
     }
 
     @Transactional(readOnly = false)
@@ -262,6 +266,9 @@ public class DishServiceImpl implements DishService {
                 .addArgument(chefId)
                 .addArgument(wantsAllDishes)
                 .log();
+
+        // Validate pagination parameters (throws InvalidPaginationException if invalid)
+        paginationService.validatePaginationParamsOrThrow(page, size);
 
         // Parse price range
         ValidationService.PriceRange priceRange = validationService.parsePriceRange(minPrice, maxPrice);

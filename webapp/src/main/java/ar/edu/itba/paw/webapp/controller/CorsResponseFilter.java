@@ -19,7 +19,8 @@ public class CorsResponseFilter implements ContainerResponseFilter {
                 
                 // If origin is present and matches allowed origins, use it
                 if (origin != null && (origin.equals("http://pawserver.it.itba.edu.ar") ||
-                                       origin.equals("https://pawserver.it.itba.edu.ar"))) {
+                                       origin.equals("https://pawserver.it.itba.edu.ar") ||
+                        origin.equals("http://localhost:3000"))) {
                     allowedOrigin = origin;
                 }
                 
