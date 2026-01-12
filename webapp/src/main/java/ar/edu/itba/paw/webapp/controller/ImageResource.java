@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.webapp.dto.ImageDto;
 import ar.edu.itba.paw.webapp.form.ImageUploadFormData;
@@ -26,15 +25,13 @@ public class ImageResource {
     private static final int CACHE_MAX_AGE = 31536000; // 365 días
 
     private final ImageService imageService;
-    private final ImageDao imageDao;
 
     @Context
     private UriInfo uriInfo;
 
     @Autowired
-    public ImageResource(ImageService imageService, ImageDao imageDao) {
+    public ImageResource(ImageService imageService) {
         this.imageService = imageService;
-        this.imageDao = imageDao;
     }
 
     @GET
@@ -45,30 +42,23 @@ public class ImageResource {
 
         byte[] imageBytes = imageService.getImage(imageId);
 
-        // Cache condicional: generar ETag basado en el contenido de la imagen (bytes)
-        // Usamos el hash de los bytes para garantizar que el mismo contenido siempre produzca el mismo ETag
-        // Incluimos el imageId en el prefijo para que diferentes imágenes tengan ETags diferentes
         String etagValue = CacheUtils.generateEtagFromBytes(imageBytes, "|images|" + imageId + "|");
-        EntityTag etag = new EntityTag(etagValue);
+        CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
 
-        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
+        Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+        if (notModifiedResponse != null) {
             LOGGER.debug("Image {} not modified, returning 304", imageId);
-            return rb.tag(etag)
-                    .type("image/jpeg") // Set Content-Type to satisfy Accept: image/* header
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
+            return Response.fromResponse(notModifiedResponse)
+                    .type("image/jpeg") 
                     .build();
         }
 
-        // Cache no condicional + condicional: las imágenes tienen IDs únicos y ETags
-        // El cache no condicional permite cache agresivo, el ETag permite validación cuando sea necesario
         LOGGER.debug("Returning image {} with cache headers (conditional + unconditional)", imageId);
-        return Response.ok(imageBytes)
-                .tag(etag)
-                .type("image/jpeg")
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false))
-                .build();
+        return CacheUtils.buildCachedResponse(
+                Response.ok(imageBytes).type("image/jpeg"),
+                etagValue,
+                cacheControl
+        );
     }
 
     @POST
@@ -79,31 +69,12 @@ public class ImageResource {
 
         byte[] imageBytes = IOUtils.toByteArray(formData.getImageInputStream());
 
-        int imageId = imageDao.uploadImage(imageBytes);
+        int imageId = imageService.uploadImage(imageBytes);
 
         URI createdUri = uriInfo.getBaseUriBuilder().path("/api/images").path(String.valueOf(imageId)).build();
 
-        ImageDto dto = createImageDto(imageId);
+        ImageDto dto = ImageDto.fromId(uriInfo, imageId);
 
         return Response.created(createdUri).entity(dto).build();
-    }
-
-    // todo ver que onda esto
-    private ImageDto createImageDto(int imageId) {
-        // Use reflection to create DTO since Image constructor doesn't set ID
-        ImageDto dto = new ImageDto();
-        try {
-            java.lang.reflect.Field idField = dto.getClass().getDeclaredField("id");
-            idField.setAccessible(true);
-            idField.set(dto, imageId);
-
-            java.lang.reflect.Field urlField = dto.getClass().getDeclaredField("contentUrl");
-            urlField.setAccessible(true);
-            urlField.set(dto, "/api/images/" + imageId);
-        } catch (Exception e) {
-            LOGGER.error("Error creating ImageDto", e);
-            throw new RuntimeException("Error creating ImageDto", e);
-        }
-        return dto;
     }
 }

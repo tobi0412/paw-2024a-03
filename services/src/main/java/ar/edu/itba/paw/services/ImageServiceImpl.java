@@ -27,6 +27,7 @@ public class ImageServiceImpl implements ImageService {
     private byte[] convertMultipartFileToByteArray(MultipartFile file) throws IOException {
         return file.getBytes();
     }
+    
     @Transactional(readOnly = false)
     @Override
     public int uploadImage(MultipartFile file) throws IOException {
@@ -34,7 +35,17 @@ public class ImageServiceImpl implements ImageService {
             LOGGER.atDebug().setMessage("No image provided, returning default image ID").log();
             return -1; // Return -1 to indicate no image
         }
-        return imageDao.uploadImage(convertMultipartFileToByteArray(file));
+        return uploadImage(convertMultipartFileToByteArray(file));
+    }
+    
+    @Transactional(readOnly = false)
+    @Override
+    public int uploadImage(byte[] imageBytes) throws IOException {
+        if (imageBytes == null || imageBytes.length == 0) {
+            LOGGER.atDebug().setMessage("No image bytes provided, returning default image ID").log();
+            return -1; // Return -1 to indicate no image
+        }
+        return imageDao.uploadImage(imageBytes);
     }
     @Transactional (readOnly = true)
     @Override

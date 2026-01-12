@@ -20,6 +20,13 @@ public class ImageDto {
         return dto;
     }
 
+    public static ImageDto fromId(UriInfo uriInfo, int imageId) {
+        ImageDto dto = new ImageDto();
+        dto.contentUrl = uriInfo.getBaseUriBuilder()
+                .path("api/images").path(String.valueOf(imageId)).build();
+        return dto;
+    }
+
     public URI getContentUrl() { return contentUrl; }
 }
 
