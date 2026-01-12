@@ -34,28 +34,27 @@ public class CategoryResource {
     public Response list(@Context Request request) {
         List<Category> categories = categoryService.getCategories();
         
-        // Cache condicional: generar ETag basado en las categorías usando IDs directamente
         String etagValue = CacheUtils.buildEtagForListUsingIds(categories,
                 Category::getId,
                 "categories-list");
-        EntityTag etag = new EntityTag(etagValue);
+        
+        CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
         
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                    .build();
+        Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+        if (notModifiedResponse != null) {
+            return notModifiedResponse;
         }
         
         List<CategoryDto> dto = categories.stream()
                 .map(c -> CategoryDto.fromCategory(uriInfo, c))
                 .collect(Collectors.toList());
         
-        return Response.ok(dto)
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                .build();
+        return CacheUtils.buildCachedResponse(
+                Response.ok(dto),
+                etagValue,
+                cacheControl
+        );
     }
 
 
@@ -65,22 +64,20 @@ public class CategoryResource {
     public Response getById(@PathParam("id") int id, @Context Request request) {
         return categoryService.getCategory(id)
                 .map(c -> {
-                    // Cache condicional: generar ETag basado en el ID de la categoría
                     String etagValue = CacheUtils.generateEtagHash("category-" + id + "-" + c.getId());
-                    EntityTag etag = new EntityTag(etagValue);
+                    CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
                     
                     // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-                    Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-                    if (rb != null) {
-                        return rb.tag(etag)
-                                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                                .build();
+                    Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+                    if (notModifiedResponse != null) {
+                        return notModifiedResponse;
                     }
                     
-                    return Response.ok(CategoryDto.fromCategory(uriInfo, c))
-                            .tag(etag)
-                            .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                            .build();
+                    return CacheUtils.buildCachedResponse(
+                            Response.ok(CategoryDto.fromCategory(uriInfo, c)),
+                            etagValue,
+                            cacheControl
+                    );
                 })
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }

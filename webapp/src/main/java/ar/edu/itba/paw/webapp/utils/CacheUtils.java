@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.webapp.utils;
 
 import javax.ws.rs.core.CacheControl;
+import javax.ws.rs.core.EntityTag;
+import javax.ws.rs.core.Request;
+import javax.ws.rs.core.Response;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Comparator;
@@ -113,5 +116,40 @@ public final class CacheUtils {
         return header.toString();
     }
 
+    /**
+     * Evalúa precondiciones HTTP (ETag) y retorna 304 Not Modified si el recurso no ha cambiado.
+     * Si el recurso ha cambiado, retorna null para que se construya la respuesta completa.
+     * 
+     * @param request Request HTTP para evaluar precondiciones
+     * @param etagValue Valor del ETag generado
+     * @param cacheControl CacheControl para la respuesta 304
+     * @return Response con 304 si no ha cambiado, null si debe construirse la respuesta completa
+     */
+    public static Response evaluatePreconditions(Request request, String etagValue, CacheControl cacheControl) {
+        EntityTag etag = new EntityTag(etagValue);
+        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
+        if (rb != null) {
+            return rb.tag(etag)
+                    .cacheControl(cacheControl)
+                    .build();
+        }
+        return null;
+    }
+
+    /**
+     * Construye una respuesta con ETag y Cache-Control headers.
+     * 
+     * @param responseBuilder ResponseBuilder con el contenido de la respuesta
+     * @param etagValue Valor del ETag
+     * @param cacheControl CacheControl para la respuesta
+     * @return Response construida con headers de cache
+     */
+    public static Response buildCachedResponse(Response.ResponseBuilder responseBuilder, String etagValue, CacheControl cacheControl) {
+        EntityTag etag = new EntityTag(etagValue);
+        return responseBuilder
+                .tag(etag)
+                .cacheControl(cacheControl)
+                .build();
+    }
 
 }

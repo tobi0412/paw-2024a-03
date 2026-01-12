@@ -34,28 +34,27 @@ public class NeighborhoodResource {
     public Response list(@Context Request request) {
         List<Neighborhood> neighborhoods = neighborhoodService.getNeighborhoods();
         
-        // Cache condicional: generar ETag basado en los neighborhoods usando IDs directamente
         String etagValue = CacheUtils.buildEtagForListUsingIds(neighborhoods,
                 Neighborhood::getId,
                 "neighborhoods-list");
-        EntityTag etag = new EntityTag(etagValue);
+        
+        CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
         
         // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                    .build();
+        Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+        if (notModifiedResponse != null) {
+            return notModifiedResponse;
         }
         
         List<NeighborhoodDto> dto = neighborhoods.stream()
                 .map(n -> NeighborhoodDto.fromNeighborhood(uriInfo, n))
                 .collect(Collectors.toList());
         
-        return Response.ok(new GenericEntity<>(dto) {})
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                .build();
+        return CacheUtils.buildCachedResponse(
+                Response.ok(new GenericEntity<>(dto) {}),
+                etagValue,
+                cacheControl
+        );
     }
 
 
@@ -65,22 +64,20 @@ public class NeighborhoodResource {
     public Response getById(@PathParam("id") int id, @Context Request request) {
         return neighborhoodService.getNeighborhood(id)
                 .map(n -> {
-                    // Cache condicional: generar ETag basado en el ID del neighborhood
                     String etagValue = CacheUtils.generateEtagHash("neighborhood-" + id + "-" + n.getId());
-                    EntityTag etag = new EntityTag(etagValue);
+                    CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
                     
                     // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-                    Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-                    if (rb != null) {
-                        return rb.tag(etag)
-                                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                                .build();
+                    Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+                    if (notModifiedResponse != null) {
+                        return notModifiedResponse;
                     }
                     
-                    return Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n))
-                            .tag(etag)
-                            .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false))
-                            .build();
+                    return CacheUtils.buildCachedResponse(
+                            Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n)),
+                            etagValue,
+                            cacheControl
+                    );
                 })
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
