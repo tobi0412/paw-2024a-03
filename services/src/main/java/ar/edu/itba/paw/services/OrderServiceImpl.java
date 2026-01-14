@@ -583,7 +583,9 @@ public class OrderServiceImpl implements OrderService {
                     "Only the buyer can rate this order");
             }
 
-            reviewService.rateOrder(orderId, rating, comment, currentUser);
+            // Normalizar comentario: trim espacios en blanco (ya validado como obligatorio)
+            String normalizedComment = comment != null ? comment.trim() : null;
+            reviewService.rateOrder(orderId, rating, normalizedComment, currentUser);
         }
 
         // Retornar la orden actualizada con detalles

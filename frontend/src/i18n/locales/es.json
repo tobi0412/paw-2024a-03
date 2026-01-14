@@ -330,13 +330,14 @@
     "leaveReview": "Dejar reseña",
     "alreadyRated": "Ya calificaste este pedido",
     "rating": "Calificación",
-    "comment": "Comentario (opcional)",
+    "comment": "Comentario",
     "commentPlaceholder": "Escribe tu opinión sobre el pedido...",
     "submitReview": "Enviar reseña",
     "submittingReview": "Enviando...",
     "reviewSuccess": "¡Reseña enviada exitosamente!",
     "reviewError": "Error al enviar la reseña. Intenta nuevamente.",
-    "ratingRequired": "Por favor selecciona una calificación"
+    "ratingRequired": "Por favor selecciona una calificación",
+    "commentRequired": "Por favor escribe un comentario"
   },
   "profile": {
     "title": "Mi Perfil",

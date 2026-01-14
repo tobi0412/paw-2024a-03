@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
+import ar.edu.itba.paw.webapp.form.CreateOrderRequestForm;
 import ar.edu.itba.paw.webapp.form.OrderPatchFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,30 @@ public class OrderResource {
 
         return Response.ok(orderDto)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
+                .build();
+    }
+
+    @POST
+    @Path("/")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createOrder(@Valid CreateOrderRequestForm formData) {
+        User currentUser = securityService.getCurrentUser().orElseThrow(() -> 
+            new IllegalStateException("User should be authenticated at this point"));
+
+        Order createdOrder = orderService.createOrder(
+                formData.getChefId(),
+                formData.getDishIds(),
+                formData.getQuantities(),
+                formData.getPaymentMethod(),
+                FRONTEND_BASE_URL,
+                LocaleContextHolder.getLocale(),
+                currentUser
+        );
+
+        return Response.created(uriInfo.getAbsolutePathBuilder().path(String.valueOf(createdOrder.getIdOrder())).build())
+                .entity(OrderDto.fromOrder(uriInfo, createdOrder))
+                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
                 .build();
     }
 
@@ -94,13 +119,16 @@ public class OrderResource {
         User currentUser = securityService.getCurrentUser().orElseThrow(() -> 
             new IllegalStateException("User should be authenticated at this point"));
 
+        // Normalizar comentario: trim espacios en blanco (ya validado como obligatorio)
+        String comment = formData.getComment() != null ? formData.getComment().trim() : null;
+
         Order updatedOrder = orderService.patchOrder(
                 orderId,
                 formData.getStatus(),
                 formData.getPaymentAction(),
                 formData.getImageInputStream(),
                 formData.getRating(),
-                formData.getComment(),
+                comment,
                 FRONTEND_BASE_URL,
                 LocaleContextHolder.getLocale(),
                 currentUser

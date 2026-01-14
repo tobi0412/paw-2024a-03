@@ -27,7 +27,7 @@ public class Chef extends User {
     @Column(nullable = false)
     private boolean transfer;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = true, length = 255)
     private String cbu;
 
     @Column(nullable = false)

@@ -5,6 +5,7 @@ import org.glassfish.jersey.media.multipart.FormDataParam;
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.io.InputStream;
@@ -30,6 +31,7 @@ public class OrderPatchFormData {
     private Integer rating;
 
     @FormDataParam("comment")
+    @NotBlank(message = "Comment is required")
     @Size(max = 500, message = "Comment must not exceed 500 characters")
     private String comment;
 

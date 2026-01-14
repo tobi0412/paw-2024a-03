@@ -36,7 +36,7 @@ public class Order {
     @Enumerated(EnumType.ORDINAL)
     private PaymentMethod paymentMethod;
 
-    @Column()
+    @Column(nullable = false)
     private boolean paid;
 
     @Column(nullable = false)

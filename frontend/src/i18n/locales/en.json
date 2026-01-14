@@ -348,13 +348,14 @@
     "leaveReview": "Leave review",
     "alreadyRated": "You already rated this order",
     "rating": "Rating",
-    "comment": "Comment (optional)",
+    "comment": "Comment",
     "commentPlaceholder": "Write your opinion about the order...",
     "submitReview": "Submit review",
     "submittingReview": "Submitting...",
     "reviewSuccess": "Review submitted successfully!",
     "reviewError": "Error submitting review. Please try again.",
-    "ratingRequired": "Please select a rating"
+    "ratingRequired": "Please select a rating",
+    "commentRequired": "Please write a comment"
   },
   "profile": {
     "title": "My Profile",

@@ -438,7 +438,7 @@ const UserOrders = ({ user }) => {
               </div>
 
               <div className="review-comment-field">
-                <label htmlFor="review-comment">{t('orders.comment')}</label>
+                <label htmlFor="review-comment">{t('orders.comment')} *</label>
                 <textarea
                   id="review-comment"
                   className="review-comment-textarea"
@@ -446,6 +446,7 @@ const UserOrders = ({ user }) => {
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder={t('orders.commentPlaceholder')}
                   rows="4"
+                  required
                   disabled={submittingReview}
                 />
               </div>
@@ -457,6 +458,12 @@ const UserOrders = ({ user }) => {
                   onClick={async () => {
                     if (reviewRating === 0) {
                       setUploadMessage({ show: true, type: 'error', text: t('orders.ratingRequired') });
+                      setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
+                      return;
+                    }
+
+                    if (!reviewComment || !reviewComment.trim()) {
+                      setUploadMessage({ show: true, type: 'error', text: t('orders.commentRequired') });
                       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
                       return;
                     }
@@ -478,7 +485,7 @@ const UserOrders = ({ user }) => {
                       setSubmittingReview(false);
                     }
                   }}
-                  disabled={submittingReview || reviewRating === 0}
+                  disabled={submittingReview || reviewRating === 0 || !reviewComment || !reviewComment.trim()}
                 >
                   {submittingReview ? t('orders.submittingReview') : t('orders.submitReview')}
                 </button>
