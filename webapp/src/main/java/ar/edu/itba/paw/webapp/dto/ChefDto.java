@@ -52,8 +52,9 @@ public class ChefDto {
                 .path("api/chefs").path(String.valueOf(c.getId())).build();
 
         dto.orders = uriInfo.getBaseUriBuilder()
-                .path("api/orders")
-                .queryParam("user", c.getId())
+                .path("api/users")
+                .path(String.valueOf(c.getId()))
+                .path("orders")
                 .build();
         
         dto.sales = uriInfo.getBaseUriBuilder()
