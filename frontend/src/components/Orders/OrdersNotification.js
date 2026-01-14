@@ -8,6 +8,7 @@ import {
   toApiPath,
   getResourceUri
 } from '../../utils/resourceHelpers';
+import { PAYMENT_METHOD, normalizePaymentMethod } from '../../constants/paymentMethod';
 
 const formatCurrency = (value) => {
   if (value === undefined || value === null || Number.isNaN(value)) return '—';
@@ -126,8 +127,9 @@ const OrdersNotification = ({ user }) => {
   };
 
   const getPaymentMethodLabel = (method) => {
-    if (method === 'CASH') return t('checkout.cash');
-    if (method === 'TRANSFER') return t('checkout.transfer');
+    const normalizedMethod = normalizePaymentMethod(method);
+    if (normalizedMethod === PAYMENT_METHOD.CASH) return t('checkout.cash');
+    if (normalizedMethod === PAYMENT_METHOD.TRANSFER) return t('checkout.transfer');
     return '—';
   };
 

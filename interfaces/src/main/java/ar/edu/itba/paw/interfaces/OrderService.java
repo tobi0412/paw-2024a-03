@@ -83,7 +83,8 @@ public interface OrderService {
      * 
      * @param orderId ID of the order to patch
      * @param status New status (can be null if not changing status)
-     * @param paymentAction Payment action: "UPLOAD_RECEIPT" or "REJECT_PAYMENT" (can be null)
+     * @param paymentAction Payment action: must be a valid value from PaymentAction enum 
+     *                      (UPLOAD_RECEIPT or REJECT_PAYMENT). Can be null.
      * @param paymentReceiptImageInputStream InputStream containing image data for receipt upload (can be null)
      * @param rating Rating value 1-5 (can be null)
      * @param comment Comment for rating (can be null)
@@ -92,6 +93,7 @@ public interface OrderService {
      * @param currentUser The authenticated user performing the operation
      * @return The updated Order
      * @throws IOException if there's an error processing the image
+     * @see ar.edu.itba.paw.models.PaymentAction
      */
     Order patchOrder(int orderId, String status, String paymentAction, 
                      java.io.InputStream paymentReceiptImageInputStream,

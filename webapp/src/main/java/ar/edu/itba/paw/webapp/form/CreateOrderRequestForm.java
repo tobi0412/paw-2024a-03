@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.models.PaymentMethod;
+
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
@@ -19,7 +21,14 @@ public class CreateOrderRequestForm {
     @Size(min = 1, message = "At least one quantity is required")
     private int[] quantities;
     
-    private String paymentMethod; // Puede ser "CASH" o "TRANSFER" (opcional)
+    /**
+     * Método de pago para la orden.
+     * Debe ser un valor válido del enum PaymentMethod (CASH o TRANSFER).
+     * Opcional: si no se proporciona, se usará el método por defecto del chef.
+     * 
+     * @see PaymentMethod
+     */
+    private String paymentMethod;
 
     @AssertTrue(message = "Dish IDs and quantities must have the same length")
     private boolean isDishIdsAndQuantitiesSameLength() {

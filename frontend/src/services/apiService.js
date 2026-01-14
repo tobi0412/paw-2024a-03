@@ -13,6 +13,7 @@ import {
   getNeighborhoodIdFromEntity
 } from '../utils/resourceHelpers';
 import { ORDER_STATUS_FILTER } from '../constants/orderStatus';
+import { PAYMENT_ACTION } from '../constants/paymentAction';
 
 // En producción usa URL relativa, en desarrollo usa localhost
 const apiClient = axios.create({
@@ -608,7 +609,7 @@ export const apiService = {
   async uploadPaymentReceipt(orderRef, imageFile) {
     const url = buildOrderPath(orderRef);
     const formData = new FormData();
-    formData.append('paymentAction', 'UPLOAD_RECEIPT');
+    formData.append('paymentAction', PAYMENT_ACTION.UPLOAD_RECEIPT);
     formData.append('image', imageFile);
 
     const response = await apiClient.patch(url, formData, {
@@ -622,7 +623,7 @@ export const apiService = {
   async rejectPayment(orderRef) {
     const url = buildOrderPath(orderRef);
     const formData = new FormData();
-    formData.append('paymentAction', 'REJECT_PAYMENT');
+    formData.append('paymentAction', PAYMENT_ACTION.REJECT_PAYMENT);
 
     const response = await apiClient.patch(url, formData, {
       headers: {

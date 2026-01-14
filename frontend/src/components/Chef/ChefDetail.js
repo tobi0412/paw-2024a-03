@@ -7,6 +7,7 @@ import ChefImage from './ChefImage';
 import { translateCategory } from '../../utils/categoryUtils';
 import { fixEncoding } from '../../utils/encodingUtils';
 import { getResourceKey, ensureChefUri, resolveChefId } from '../../utils/resourceHelpers';
+import { STEP } from '../../constants/step';
 
 const ChefDetail = ({
   selectedChef,
@@ -20,7 +21,7 @@ const ChefDetail = ({
   shouldCloseCart = false
 }) => {
   const { t } = useTranslation();
-  const [activeStep, setActiveStep] = useState('entrada');
+  const [activeStep, setActiveStep] = useState(STEP.ENTRADA.key);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showShareNotification, setShowShareNotification] = useState(false);
   const [viewingDish, setViewingDish] = useState(null);
@@ -58,9 +59,9 @@ const ChefDetail = ({
 
   const getStepIcon = (step) => {
     const stepIcons = {
-      entrada: <Salad size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />,
-      principal: <UtensilsCrossed size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />,
-      postre: <Cake size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
+      [STEP.ENTRADA.key]: <Salad size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />,
+      [STEP.PRINCIPAL.key]: <UtensilsCrossed size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />,
+      [STEP.POSTRE.key]: <Cake size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />
     };
     return stepIcons[step] || <UtensilsCrossed size={18} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '0.25rem' }} />;
   };
@@ -170,30 +171,30 @@ const ChefDetail = ({
               {/* Tabs de Steps (Entrada, Principal, Postre) */}
               <div className="menu-tabs">
                 <button
-                  className={`menu-tab ${activeStep === 'entrada' ? 'active' : ''}`}
-                  onClick={() => setActiveStep('entrada')}
+                  className={`menu-tab ${activeStep === STEP.ENTRADA.key ? 'active' : ''}`}
+                  onClick={() => setActiveStep(STEP.ENTRADA.key)}
                 >
-                  {getStepIcon('entrada')} {t('chefDetail.steps.starters')}
-                  {chefMenu.entrada?.length > 0 && (
-                    <span className="tab-count">{chefMenu.entrada.length}</span>
+                  {getStepIcon(STEP.ENTRADA.key)} {t('chefDetail.steps.starters')}
+                  {chefMenu[STEP.ENTRADA.key]?.length > 0 && (
+                    <span className="tab-count">{chefMenu[STEP.ENTRADA.key].length}</span>
                   )}
                 </button>
                 <button
-                  className={`menu-tab ${activeStep === 'principal' ? 'active' : ''}`}
-                  onClick={() => setActiveStep('principal')}
+                  className={`menu-tab ${activeStep === STEP.PRINCIPAL.key ? 'active' : ''}`}
+                  onClick={() => setActiveStep(STEP.PRINCIPAL.key)}
                 >
-                  {getStepIcon('principal')} {t('chefDetail.steps.mains')}
-                  {chefMenu.principal?.length > 0 && (
-                    <span className="tab-count">{chefMenu.principal.length}</span>
+                  {getStepIcon(STEP.PRINCIPAL.key)} {t('chefDetail.steps.mains')}
+                  {chefMenu[STEP.PRINCIPAL.key]?.length > 0 && (
+                    <span className="tab-count">{chefMenu[STEP.PRINCIPAL.key].length}</span>
                   )}
                 </button>
                 <button
-                  className={`menu-tab ${activeStep === 'postre' ? 'active' : ''}`}
-                  onClick={() => setActiveStep('postre')}
+                  className={`menu-tab ${activeStep === STEP.POSTRE.key ? 'active' : ''}`}
+                  onClick={() => setActiveStep(STEP.POSTRE.key)}
                 >
-                  {getStepIcon('postre')} {t('chefDetail.steps.desserts')}
-                  {chefMenu.postre?.length > 0 && (
-                    <span className="tab-count">{chefMenu.postre.length}</span>
+                  {getStepIcon(STEP.POSTRE.key)} {t('chefDetail.steps.desserts')}
+                  {chefMenu[STEP.POSTRE.key]?.length > 0 && (
+                    <span className="tab-count">{chefMenu[STEP.POSTRE.key].length}</span>
                   )}
                 </button>
               </div>

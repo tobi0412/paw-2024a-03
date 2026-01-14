@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.models.PaymentAction;
 import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import javax.validation.constraints.AssertTrue;
@@ -13,13 +14,13 @@ import java.io.InputStream;
 public class OrderPatchFormData {
     
     @FormDataParam("status")
-    @Pattern(regexp = "PENDING_CONFIRMATION|REJECTED|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|DELIVERED", 
-             message = "Status must be one of: PENDING_CONFIRMATION, REJECTED, PENDING_PAYMENT, PAYMENT_MADE, READY_FOR_PICKUP, DELIVERED")
+    @Pattern(regexp = OrderStatusConstants.VALIDATION_PATTERN, 
+             message = OrderStatusConstants.VALIDATION_MESSAGE)
     private String status;
 
     @FormDataParam("paymentAction")
-    @Pattern(regexp = "UPLOAD_RECEIPT|REJECT_PAYMENT", 
-             message = "Payment action must be UPLOAD_RECEIPT or REJECT_PAYMENT")
+    @Pattern(regexp = PaymentActionConstants.VALIDATION_PATTERN, 
+             message = PaymentActionConstants.VALIDATION_MESSAGE)
     private String paymentAction;
 
     @FormDataParam("image")
@@ -37,7 +38,8 @@ public class OrderPatchFormData {
 
     @AssertTrue(message = "Image is required when paymentAction is UPLOAD_RECEIPT")
     private boolean isImageRequiredForUploadReceipt() {
-        if (paymentAction == null || !"UPLOAD_RECEIPT".equalsIgnoreCase(paymentAction)) {
+        PaymentAction action = PaymentAction.fromString(paymentAction);
+        if (action == null || action != PaymentAction.UPLOAD_RECEIPT) {
             return true; // Image not required if not uploading receipt
         }
         return imageInputStream != null;

@@ -12,6 +12,7 @@ import {
   normalizeDishUri
 } from '../../utils/resourceHelpers';
 import { ORDER_STATUS_FILTER } from '../../constants/orderStatus';
+import { PAYMENT_METHOD, normalizePaymentMethod } from '../../constants/paymentMethod';
 
 const formatCurrency = (value) => {
   if (value === undefined || value === null || Number.isNaN(value)) return '—';
@@ -113,8 +114,9 @@ const UserOrders = ({ user }) => {
 
   const getPaymentMethodLabel = (code) => {
     if (!code) return null;
-    if (code.includes('CASH')) return t('checkout.cash');
-    if (code.includes('TRANSFER')) return t('checkout.transfer');
+    const normalizedMethod = normalizePaymentMethod(code);
+    if (normalizedMethod === PAYMENT_METHOD.CASH) return t('checkout.cash');
+    if (normalizedMethod === PAYMENT_METHOD.TRANSFER) return t('checkout.transfer');
     return code;
   };
 
@@ -579,7 +581,7 @@ const UserOrders = ({ user }) => {
                 const isRejected = orderStatus === 'REJECTED';
                 const paymentMethodCode = getPaymentMethodCode(order.paymentMethod || order.payment_method);
                 const paymentMethodLabel = getPaymentMethodLabel(paymentMethodCode);
-                const PaymentIcon = paymentMethodCode === 'CASH' ? Banknote : CreditCard;
+                const PaymentIcon = normalizePaymentMethod(paymentMethodCode) === PAYMENT_METHOD.CASH ? Banknote : CreditCard;
 
                 return (
                   <div key={orderKey} className="user-order-card">

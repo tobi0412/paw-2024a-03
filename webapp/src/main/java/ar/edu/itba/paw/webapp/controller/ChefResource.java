@@ -185,7 +185,7 @@ public class ChefResource {
         Chef chef = securityService.getCurrentChef().orElseThrow(() -> 
             new IllegalStateException("Chef should be authenticated at this point"));
         
-        java.util.Map<Integer, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
+        java.util.Map<String, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
         
         return Response.ok(countsMap)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
@@ -202,7 +202,7 @@ public class ChefResource {
 
         ChefOrdersSearchResult result = orderService.searchChefOrders(
                 chef, 
-                params.getStatusCode(), 
+                params.getStatusCode() != null ? params.getStatusCode() : 1, 
                 params.getPage(), 
                 params.getSize()
         );

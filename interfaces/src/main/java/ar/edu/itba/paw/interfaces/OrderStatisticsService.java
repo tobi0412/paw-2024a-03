@@ -13,9 +13,9 @@ public interface OrderStatisticsService {
     /**
      * Gets order counts by status for a chef
      * @param chef chef to get statistics for
-     * @return Map with OrderStatus code as key and count as value
+     * @return Map with OrderStatus enum name (e.g., "PENDING_CONFIRMATION") as key and count as value
      */
-    Map<Integer, Integer> getChefOrderCounts(Chef chef);
+    Map<String, Integer> getChefOrderCounts(Chef chef);
     
     /**
      * Gets order count for a user filtered by status

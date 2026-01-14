@@ -27,7 +27,7 @@ public class OrderStatisticsServiceImpl implements OrderStatisticsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Map<Integer, Integer> getChefOrderCounts(Chef chef) {
+    public Map<String, Integer> getChefOrderCounts(Chef chef) {
         if (chef == null) {
             throw new IllegalArgumentException("Chef cannot be null");
         }
@@ -39,15 +39,16 @@ public class OrderStatisticsServiceImpl implements OrderStatisticsService {
             counts = new int[0];
         }
         
-        Map<Integer, Integer> countsMap = new HashMap<>();
+        Map<String, Integer> countsMap = new HashMap<>();
         
         // Always initialize all statuses, using counts array if available
-        countsMap.put(OrderStatus.PENDING_CONFIRMATION.getCode(), counts.length > 0 ? counts[0] : 0);
-        countsMap.put(OrderStatus.REJECTED.getCode(), counts.length > 1 ? counts[1] : 0);
-        countsMap.put(OrderStatus.PENDING_PAYMENT.getCode(), counts.length > 2 ? counts[2] : 0);
-        countsMap.put(OrderStatus.PAYMENT_MADE.getCode(), counts.length > 3 ? counts[3] : 0);
-        countsMap.put(OrderStatus.READY_FOR_PICKUP.getCode(), counts.length > 4 ? counts[4] : 0);
-        countsMap.put(OrderStatus.DELIVERED.getCode(), counts.length > 5 ? counts[5] : 0);
+        // Use enum names instead of codes to avoid magic numbers
+        countsMap.put(OrderStatus.PENDING_CONFIRMATION.name(), counts.length > 0 ? counts[0] : 0);
+        countsMap.put(OrderStatus.REJECTED.name(), counts.length > 1 ? counts[1] : 0);
+        countsMap.put(OrderStatus.PENDING_PAYMENT.name(), counts.length > 2 ? counts[2] : 0);
+        countsMap.put(OrderStatus.PAYMENT_MADE.name(), counts.length > 3 ? counts[3] : 0);
+        countsMap.put(OrderStatus.READY_FOR_PICKUP.name(), counts.length > 4 ? counts[4] : 0);
+        countsMap.put(OrderStatus.DELIVERED.name(), counts.length > 5 ? counts[5] : 0);
         
         return countsMap;
     }

@@ -4,6 +4,7 @@ import { X, ChefHat, MapPin, Map, Phone, Banknote, CreditCard, Clock } from 'luc
 import './CheckoutModal.css';
 import { apiService } from '../../services/apiService';
 import { getResourceKey } from '../../utils/resourceHelpers';
+import { PAYMENT_METHOD } from '../../constants/paymentMethod';
 
 const CheckoutModal = ({
   isOpen,
@@ -71,9 +72,9 @@ const CheckoutModal = ({
       setChef(chefData);
 
       if (chefData.cash) {
-        setSelectedPaymentMethod('CASH');
+        setSelectedPaymentMethod(PAYMENT_METHOD.CASH);
       } else if (chefData.transfer) {
-        setSelectedPaymentMethod('TRANSFER');
+        setSelectedPaymentMethod(PAYMENT_METHOD.TRANSFER);
       }
     } catch (err) {
       console.error('Error loading chef data:', err);
@@ -112,8 +113,8 @@ const CheckoutModal = ({
   if (!isOpen) return null;
 
   const availablePaymentMethods = [];
-  if (chef?.cash) availablePaymentMethods.push({ code: 'CASH', name: t('checkout.cash'), label: t('checkout.cash') });
-  if (chef?.transfer) availablePaymentMethods.push({ code: 'TRANSFER', name: t('checkout.transfer'), label: t('checkout.transfer') });
+  if (chef?.cash) availablePaymentMethods.push({ code: PAYMENT_METHOD.CASH, name: t('checkout.cash'), label: t('checkout.cash') });
+  if (chef?.transfer) availablePaymentMethods.push({ code: PAYMENT_METHOD.TRANSFER, name: t('checkout.transfer'), label: t('checkout.transfer') });
 
   return (
     <div className="checkout-modal-overlay" onClick={onClose} onWheel={handleOverlayWheel}>
@@ -206,7 +207,7 @@ const CheckoutModal = ({
                           onChange={() => setSelectedPaymentMethod(method.code)}
                         />
                         <span className="payment-method-label">
-                          {method.code === 'CASH' ? <Banknote size={16} className="inline-icon" /> : <CreditCard size={16} className="inline-icon" />} {method.label}
+                          {method.code === PAYMENT_METHOD.CASH ? <Banknote size={16} className="inline-icon" /> : <CreditCard size={16} className="inline-icon" />} {method.label}
                         </span>
                       </label>
                     ))}
@@ -214,7 +215,7 @@ const CheckoutModal = ({
                 )}
 
                 {/* Mostrar CBU solo después de que el chef confirme el pedido */}
-                {selectedPaymentMethod === 'TRANSFER' && (
+                {selectedPaymentMethod === PAYMENT_METHOD.TRANSFER && (
                   <div className="cbu-info">
                     <div className="cbu-hint">
                       <Clock size={16} className="inline-icon" /> {t('checkout.cbuHint')}

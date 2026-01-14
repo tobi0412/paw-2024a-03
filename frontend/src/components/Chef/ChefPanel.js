@@ -22,7 +22,10 @@ import {
   toApiPath,
   API_BASE
 } from '../../utils/resourceHelpers';
-import { ORDER_STATUS_FILTER } from '../../constants/orderStatus';
+import { ORDER_STATUS_FILTER, ORDER_STATUS_VALUES, ORDER_STATUS, isValidOrderStatus } from '../../constants/orderStatus';
+import { PAYMENT_METHOD, normalizePaymentMethod } from '../../constants/paymentMethod';
+import { PAYMENT_ACTION } from '../../constants/paymentAction';
+import { STEP, STEP_CODE_TO_NAME, STEP_NAME_TO_CODE, STEP_CODE_TO_KEY } from '../../constants/step';
 
 const DISHES_PAGE_SIZE = 10;
 
@@ -45,21 +48,21 @@ const categoryColorClasses = [
 ];
 
 const stepColorClasses = {
-  Entrada: 'step-entrada',
-  'Plato principal': 'step-principal',
-  Postre: 'step-postre'
+  [STEP.ENTRADA.name]: 'step-entrada',
+  [STEP.PRINCIPAL.name]: 'step-principal',
+  [STEP.POSTRE.name]: 'step-postre'
 };
 
 const stepToValue = {
-  'Entrada': '1',
-  'Plato principal': '2',
-  'Postre': '3'
+  [STEP.ENTRADA.name]: String(STEP.ENTRADA.code),
+  [STEP.PRINCIPAL.name]: String(STEP.PRINCIPAL.code),
+  [STEP.POSTRE.name]: String(STEP.POSTRE.code)
 };
 
 const valueToStep = {
-  '1': 'Entrada',
-  '2': 'Plato principal',
-  '3': 'Postre'
+  [String(STEP.ENTRADA.code)]: STEP.ENTRADA.name,
+  [String(STEP.PRINCIPAL.code)]: STEP.PRINCIPAL.name,
+  [String(STEP.POSTRE.code)]: STEP.POSTRE.name
 };
 
 const getDishKey = (dish) => getResourceUri(dish) || dish?.name || Math.random().toString(36);
@@ -147,8 +150,9 @@ const getPaymentMethodBadgeClass = (paymentMethod) => {
     ? paymentMethod
     : paymentMethod.name || paymentMethod.toString();
 
-  if (method === 'CASH' || method === 'cash') return 'success';
-  if (method === 'TRANSFER' || method === 'transfer') return 'info';
+  const normalizedMethod = normalizePaymentMethod(method);
+  if (normalizedMethod === PAYMENT_METHOD.CASH) return 'success';
+  if (normalizedMethod === PAYMENT_METHOD.TRANSFER) return 'info';
   return 'neutral';
 };
 
@@ -157,8 +161,7 @@ const getOrderStatus = (status) => {
   if (!status) return null;
 
   if (typeof status === 'string') {
-    const validStatuses = ['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'];
-    if (validStatuses.includes(status)) {
+    if (isValidOrderStatus(status)) {
       return status;
     }
     return status;
@@ -170,27 +173,31 @@ const getOrderStatus = (status) => {
 
     const enumKeys = Object.keys(status);
     for (const key of enumKeys) {
-      if (['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'].includes(key)) {
+      if (isValidOrderStatus(key)) {
         return key;
       }
     }
 
     for (const key of Object.keys(status)) {
       const value = status[key];
-      if (typeof value === 'string' && ['PENDING_CONFIRMATION', 'PENDING_PAYMENT', 'PAYMENT_MADE', 'READY_FOR_PICKUP', 'REJECTED', 'DELIVERED'].includes(value)) {
+      if (typeof value === 'string' && isValidOrderStatus(value)) {
         return value;
       }
     }
 
     const stringValue = String(status);
     if (stringValue && stringValue !== '[object Object]') {
-      const match = stringValue.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
+      // Crear regex pattern dinámicamente desde ORDER_STATUS_VALUES
+      const pattern = new RegExp(`(${ORDER_STATUS_VALUES.join('|')})`);
+      const match = stringValue.match(pattern);
       if (match) return match[1];
     }
   }
 
   const stringStatus = String(status);
-  const match = stringStatus.match(/(PENDING_CONFIRMATION|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|REJECTED|DELIVERED)/);
+  // Crear regex pattern dinámicamente desde ORDER_STATUS_VALUES
+  const pattern = new RegExp(`(${ORDER_STATUS_VALUES.join('|')})`);
+  const match = stringStatus.match(pattern);
   return match ? match[1] : stringStatus;
 };
 
@@ -207,8 +214,9 @@ const ChefPanel = ({ user, onBack }) => {
       ? paymentMethod
       : paymentMethod.name || paymentMethod.toString();
 
-    if (method === 'CASH' || method === 'cash') return t('checkout.cash');
-    if (method === 'TRANSFER' || method === 'transfer') return t('checkout.transfer');
+    const normalizedMethod = normalizePaymentMethod(method);
+    if (normalizedMethod === PAYMENT_METHOD.CASH) return t('checkout.cash');
+    if (normalizedMethod === PAYMENT_METHOD.TRANSFER) return t('checkout.transfer');
     return method;
   };
 
@@ -237,9 +245,9 @@ const ChefPanel = ({ user, onBack }) => {
     fetchChefData();
   }, [chefResource]);
   const stepOptions = [
-    { value: '1', label: t('chefPanel.dishForm.stepOptions.starter') },
-    { value: '2', label: t('chefPanel.dishForm.stepOptions.main') },
-    { value: '3', label: t('chefPanel.dishForm.stepOptions.dessert') }
+    { value: String(STEP.ENTRADA.code), label: t('chefPanel.dishForm.stepOptions.starter') },
+    { value: String(STEP.PRINCIPAL.code), label: t('chefPanel.dishForm.stepOptions.main') },
+    { value: String(STEP.POSTRE.code), label: t('chefPanel.dishForm.stepOptions.dessert') }
   ];
 
   const availabilityFilters = [
@@ -444,12 +452,14 @@ const ChefPanel = ({ user, onBack }) => {
     try {
       const response = await apiService.getChefSalesCounts(salesEndpoint);
       const counts = response.data || {};
+      // API now returns enum names (e.g., "PENDING_CONFIRMATION") instead of codes
       setStatusTotals({
-        [ORDER_STATUS_FILTER.PENDING_CONFIRMATION]: counts[ORDER_STATUS_FILTER.PENDING_CONFIRMATION] || 0,
-        [ORDER_STATUS_FILTER.PENDING_PAYMENT]: counts[ORDER_STATUS_FILTER.PENDING_PAYMENT] || 0,
-        [ORDER_STATUS_FILTER.PAYMENT_MADE]: counts[ORDER_STATUS_FILTER.PAYMENT_MADE] || 0,
-        [ORDER_STATUS_FILTER.REJECTED]: counts[ORDER_STATUS_FILTER.REJECTED] || 0,
-        [ORDER_STATUS_FILTER.READY_FOR_PICKUP]: counts[ORDER_STATUS_FILTER.READY_FOR_PICKUP] || 0
+        [ORDER_STATUS_FILTER.PENDING_CONFIRMATION]: counts[ORDER_STATUS.PENDING_CONFIRMATION] || 0,
+        [ORDER_STATUS_FILTER.PENDING_PAYMENT]: counts[ORDER_STATUS.PENDING_PAYMENT] || 0,
+        [ORDER_STATUS_FILTER.PAYMENT_MADE]: counts[ORDER_STATUS.PAYMENT_MADE] || 0,
+        [ORDER_STATUS_FILTER.REJECTED]: counts[ORDER_STATUS.REJECTED] || 0,
+        [ORDER_STATUS_FILTER.READY_FOR_PICKUP]: counts[ORDER_STATUS.READY_FOR_PICKUP] || 0,
+        [ORDER_STATUS_FILTER.DELIVERED]: counts[ORDER_STATUS.DELIVERED] || 0
       });
     } catch (error) {
       console.error('Error fetching sales counts:', error);
@@ -845,9 +855,9 @@ const ChefPanel = ({ user, onBack }) => {
 
       // Mapeo de los nombres del enum Step del backend a los valores del stepOption
       const stepNameToValue = {
-        'Entrada': '1',
-        'Plato principal': '2',
-        'Postre': '3'
+        [STEP.ENTRADA.name]: String(STEP.ENTRADA.code),
+        [STEP.PRINCIPAL.name]: String(STEP.PRINCIPAL.code),
+        [STEP.POSTRE.name]: String(STEP.POSTRE.code)
       };
 
       const stepValue = stepNameToValue[dishData.step] || '';
@@ -1084,7 +1094,7 @@ const ChefPanel = ({ user, onBack }) => {
 
   const handleRejectPayment = async (orderId) => {
     const actionKey = orderId || 'unknown-order';
-    setOrderActionState(actionKey, 'REJECT_PAYMENT');
+    setOrderActionState(actionKey, PAYMENT_ACTION.REJECT_PAYMENT);
     try {
       await apiService.rejectPayment(orderId);
       fetchSales(salesStatus, salesPage, true);
@@ -1622,6 +1632,9 @@ const ChefPanel = ({ user, onBack }) => {
           </div>
           <button className="panel-button" onClick={() => setActiveTab('delivered')}>
             <ClipboardList size={16} /> {t('chefPanel.orders.viewDelivered')}
+            {statusTotals[ORDER_STATUS_FILTER.DELIVERED] !== undefined && (
+              <span> ({statusTotals[ORDER_STATUS_FILTER.DELIVERED]})</span>
+            )}
           </button>
         </div>
       </div>
@@ -1738,25 +1751,25 @@ const ChefPanel = ({ user, onBack }) => {
                           const orderStatus = getOrderStatus(sale.status);
                           return (
                             <>
-                              {(orderStatus === 'PENDING_CONFIRMATION' || salesStatus === ORDER_STATUS_FILTER.PENDING_CONFIRMATION) && (
+                              {(orderStatus === ORDER_STATUS.PENDING_CONFIRMATION || salesStatus === ORDER_STATUS_FILTER.PENDING_CONFIRMATION) && (
                                 <>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(actionKey, 'PENDING_PAYMENT')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, ORDER_STATUS.PENDING_PAYMENT)}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'PENDING_PAYMENT' ? t('orders.processing') : t('chefPanel.sales.actions.accept')}
+                                    {loadingAction === ORDER_STATUS.PENDING_PAYMENT ? t('orders.processing') : t('chefPanel.sales.actions.accept')}
                                   </button>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(actionKey, 'REJECTED')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, ORDER_STATUS.REJECTED)}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'REJECTED' ? t('orders.processing') : t('chefPanel.sales.actions.reject')}
+                                    {loadingAction === ORDER_STATUS.REJECTED ? t('orders.processing') : t('chefPanel.sales.actions.reject')}
                                   </button>
                                 </>
                               )}
-                              {orderStatus === 'PENDING_PAYMENT' && (
+                              {orderStatus === ORDER_STATUS.PENDING_PAYMENT && (
                                 <>
                                   {sale.paymentImage ? (
                                     <>
@@ -1775,17 +1788,17 @@ const ChefPanel = ({ user, onBack }) => {
                                       </button>
                                       <button
                                         className="panel-button secondary"
-                                        onClick={() => handleUpdateOrderStatus(actionKey, 'PAYMENT_MADE')}
+                                        onClick={() => handleUpdateOrderStatus(actionKey, ORDER_STATUS.PAYMENT_MADE)}
                                         disabled={isAnyLoading}
                                       >
-                                        {loadingAction === 'PAYMENT_MADE' ? t('orders.processing') : t('chefPanel.sales.actions.acceptPayment')}
+                                        {loadingAction === ORDER_STATUS.PAYMENT_MADE ? t('orders.processing') : t('chefPanel.sales.actions.acceptPayment')}
                                       </button>
                                       <button
                                         className="panel-button secondary"
                                         onClick={() => handleRejectPayment(actionKey)}
                                         disabled={isAnyLoading}
                                       >
-                                        {loadingAction === 'REJECT_PAYMENT' ? t('orders.processing') : t('chefPanel.sales.actions.rejectPayment')}
+                                        {loadingAction === PAYMENT_ACTION.REJECT_PAYMENT ? t('orders.processing') : t('chefPanel.sales.actions.rejectPayment')}
                                       </button>
                                     </>
                                   ) : (
@@ -1795,25 +1808,25 @@ const ChefPanel = ({ user, onBack }) => {
                                   )}
                                 </>
                               )}
-                              {orderStatus === 'PAYMENT_MADE' && (
+                              {orderStatus === ORDER_STATUS.PAYMENT_MADE && (
                                 <>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(actionKey, 'READY_FOR_PICKUP')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, ORDER_STATUS.READY_FOR_PICKUP)}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'READY_FOR_PICKUP' ? t('orders.processing') : t('chefPanel.sales.actions.markReady')}
+                                    {loadingAction === ORDER_STATUS.READY_FOR_PICKUP ? t('orders.processing') : t('chefPanel.sales.actions.markReady')}
                                   </button>
                                 </>
                               )}
-                              {orderStatus === 'READY_FOR_PICKUP' && (
+                              {orderStatus === ORDER_STATUS.READY_FOR_PICKUP && (
                                 <>
                                   <button
                                     className="panel-button secondary"
-                                    onClick={() => handleUpdateOrderStatus(actionKey, 'DELIVERED')}
+                                    onClick={() => handleUpdateOrderStatus(actionKey, ORDER_STATUS.DELIVERED)}
                                     disabled={isAnyLoading}
                                   >
-                                    {loadingAction === 'DELIVERED' ? t('orders.processing') : t('chefPanel.sales.actions.delivered')}
+                                    {loadingAction === ORDER_STATUS.DELIVERED ? t('orders.processing') : t('chefPanel.sales.actions.delivered')}
                                   </button>
                                 </>
                               )}

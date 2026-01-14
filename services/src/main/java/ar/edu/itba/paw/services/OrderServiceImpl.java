@@ -534,8 +534,9 @@ public class OrderServiceImpl implements OrderService {
 
         // Helper methods to determine operations
         boolean hasStatusChange = status != null && !status.trim().isEmpty();
-        boolean isRejectPaymentAction = "REJECT_PAYMENT".equalsIgnoreCase(paymentAction);
-        boolean isUploadReceiptAction = "UPLOAD_RECEIPT".equalsIgnoreCase(paymentAction) || 
+        PaymentAction action = PaymentAction.fromString(paymentAction);
+        boolean isRejectPaymentAction = action == PaymentAction.REJECT_PAYMENT;
+        boolean isUploadReceiptAction = action == PaymentAction.UPLOAD_RECEIPT || 
                                         (paymentAction == null && paymentReceiptImage != null);
         boolean hasRating = rating != null;
 
