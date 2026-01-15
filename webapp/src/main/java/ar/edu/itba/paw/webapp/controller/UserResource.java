@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -53,6 +54,7 @@ public class UserResource {
     private final PasswordResetService passwordResetService;
     private final ValidationService validationService;
     private final OrderService orderService;
+    private final MessageSource messageSource;
 
     @Context
     private UriInfo uriInfo;
@@ -60,12 +62,21 @@ public class UserResource {
     @Autowired
     public UserResource(UserService userService, SecurityService securityService, 
             PasswordResetService passwordResetService, ValidationService validationService,
-            OrderService orderService) {
+            OrderService orderService, MessageSource messageSource) {
         this.userService = userService;
         this.securityService = securityService;
         this.passwordResetService = passwordResetService;
         this.validationService = validationService;
         this.orderService = orderService;
+        this.messageSource = messageSource;
+    }
+
+    private String getMessage(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
+    }
+
+    private String getMessage(String key, Object[] args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
     }
 
     @GET
@@ -163,7 +174,7 @@ public class UserResource {
         // Validate email availability (business validation, not input validation)
         if (!validationService.validateEmailAvailability(formData.getEmail())) {
             return Response.status(Response.Status.CONFLICT)
-                    .entity("{\"error\": \"Email is already taken\"}")
+                    .entity("{\"error\": \"" + getMessage("api.user.email.taken") + "\"}")
                     .build();
         }
 
@@ -189,15 +200,15 @@ public class UserResource {
         try {
             passwordResetService.resetPassword(userId, req.getToken(), req.getPassword());
             return Response.ok()
-                    .entity("{\"message\": \"Password reset successfully\"}")
+                    .entity("{\"message\": \"" + getMessage("api.user.password.reset.success") + "\"}")
                     .build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"" + e.getMessage() + "\"}")
+                    .entity("{\"error\": \"" + getMessage("api.user.password.reset.invalid") + "\"}")
                     .build();
         } catch (Exception e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"Error resetting password: " + e.getMessage() + "\"}")
+                    .entity("{\"error\": \"" + getMessage("api.user.password.reset.error") + "\"}")
                     .build();
         }
     }
@@ -212,7 +223,7 @@ public class UserResource {
 
         // Always return OK to prevent email enumeration
         return Response.ok()
-                .entity("{\"message\": \"If the email exists, a reset link will be sent\"}")
+                .entity("{\"message\": \"" + getMessage("api.user.password.reset.request.sent") + "\"}")
                 .build();
     }
 
@@ -229,7 +240,7 @@ public class UserResource {
         }
 
         return Response.status(Response.Status.BAD_REQUEST)
-                .entity("{\"error\": \"Invalid or expired token\", \"valid\": false}")
+                .entity("{\"error\": \"" + getMessage("api.user.token.invalid") + "\", \"valid\": false}")
                 .build();
     }
 
