@@ -48,13 +48,18 @@ const ChefDetail = ({
     setSelectedCategory('all');
   }, [activeStep]);
 
+  // Traduce el step - acepta tanto claves internas (entrada, principal, postre) 
+  // como valores del backend (Entrada, Plato principal, Postre)
   const getStepTitle = (step) => {
+    if (!step) return '';
+    const normalizedStep = step.toLowerCase();
     const stepTitles = {
-      entrada: t('chefDetail.steps.starters'),
-      principal: t('chefDetail.steps.mains'),
-      postre: t('chefDetail.steps.desserts')
+      'entrada': t('chefDetail.steps.starters'),
+      'principal': t('chefDetail.steps.mains'),
+      'postre': t('chefDetail.steps.desserts'),
+      'plato principal': t('chefDetail.steps.mains')
     };
-    return stepTitles[step] || step;
+    return stepTitles[normalizedStep] || step;
   };
 
   const getStepIcon = (step) => {
@@ -302,7 +307,7 @@ const ChefDetail = ({
                   <p><strong>{t('chefPanel.table.price')}:</strong> {formatPrice(viewingDish.price)}</p>
                   <p><strong>{t('chefPanel.table.stock')}:</strong> {viewingDish.stock}</p>
                   {viewingDish.step && (
-                    <p><strong>{t('chefPanel.dishes.filters.step')}:</strong> {viewingDish.step}</p>
+                    <p><strong>{t('chefPanel.dishes.filters.step')}:</strong> {getStepTitle(viewingDish.step)}</p>
                   )}
                 </div>
               </div>

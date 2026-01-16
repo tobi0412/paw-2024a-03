@@ -983,7 +983,7 @@
     z-index: 1000;
     padding: 20px;
     overflow-x: hidden;
-    overflow-y: hidden;
+    overflow-y: auto;
     backdrop-filter: blur(4px);
 }
 
@@ -997,6 +997,8 @@
     animation: modalSlideIn 0.3s ease-out;
     margin: auto;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 @keyframes modalSlideIn {
@@ -1018,6 +1020,7 @@
     border-bottom: 1px solid #e0e0e0;
     background: #ffffff;
     border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+    flex-shrink: 0;
 }
 
 .edit-dish-modal-header h2 {
@@ -1055,6 +1058,9 @@
     background: #ffffff;
     border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
     overflow-x: hidden;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
 }
 
 .edit-dish-modal-body .create-dish-form {
