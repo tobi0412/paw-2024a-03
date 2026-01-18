@@ -25,8 +25,26 @@ const apiClient = axios.create({
 });
 
 
+// Supported languages for the application
+const SUPPORTED_LANGUAGES = ['es', 'en'];
+const DEFAULT_LANGUAGE = 'en';
+
+// Get browser language normalized to supported languages
+const getBrowserLanguage = () => {
+  const browserLang = navigator.language || navigator.userLanguage || '';
+  const baseLang = browserLang.split('-')[0].toLowerCase();
+  return SUPPORTED_LANGUAGES.includes(baseLang) ? baseLang : DEFAULT_LANGUAGE;
+};
+
 apiClient.interceptors.request.use(
   (config) => {
+    // Add Accept-Language header based on user's language preference
+    // Falls back to browser language (if supported) or default
+    const savedLanguage = localStorage.getItem('language');
+    const language = savedLanguage || getBrowserLanguage();
+    config.headers['Accept-Language'] = language;
+
+    // Add authorization token if available
     const token = authService.getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

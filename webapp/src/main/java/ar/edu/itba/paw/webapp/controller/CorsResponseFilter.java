@@ -27,7 +27,7 @@ public class CorsResponseFilter implements ContainerResponseFilter {
                 responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", allowedOrigin);
                 responseContext.getHeaders().putSingle("Access-Control-Allow-Credentials", "true");
                 responseContext.getHeaders().putSingle("Access-Control-Allow-Headers",
-                                "origin, content-type, accept, authorization, if-none-match");
+                                "origin, content-type, accept, authorization, if-none-match, accept-language");
                 responseContext.getHeaders().putSingle("Access-Control-Allow-Methods",
                                 "GET, POST, PUT, DELETE, OPTIONS, HEAD");
 
