@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.EmailAlreadyTakenException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,6 +56,12 @@ public class UserServiceImpl implements UserService {
                 .addArgument(email)
                 .addArgument(phone)
                 .log();
+        
+        // Validate email availability
+        if (!mailAvailable(email)) {
+            throw new EmailAlreadyTakenException(email);
+        }
+        
         User user = userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
         if(user == null){
             LOGGER.atError().setMessage("Error registering user with mail: {}").addArgument(email).log();

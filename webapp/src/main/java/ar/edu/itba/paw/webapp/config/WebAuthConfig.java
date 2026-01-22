@@ -138,14 +138,20 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         web.ignoring().antMatchers("/assets/**", "/favicon.ico", "/static/**");
     }
 
+    @Autowired
+    private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+
+    @Autowired
+    private RestAccessDeniedHandler restAccessDeniedHandler;
+
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint() {
-        return new RestAuthenticationEntryPoint();
+        return restAuthenticationEntryPoint;
     }
 
     @Bean
     public AccessDeniedHandler accessDeniedHandler() {
-        return new RestAccessDeniedHandler();
+        return restAccessDeniedHandler;
     }
 
     @Bean

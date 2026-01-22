@@ -4,10 +4,10 @@ import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.PasswordResetService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.ValidationService;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.ErrorDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.EditUserForm;
@@ -52,7 +52,6 @@ public class UserResource {
     private final UserService userService;
     private final SecurityService securityService;
     private final PasswordResetService passwordResetService;
-    private final ValidationService validationService;
     private final OrderService orderService;
     private final MessageSource messageSource;
 
@@ -61,12 +60,11 @@ public class UserResource {
 
     @Autowired
     public UserResource(UserService userService, SecurityService securityService, 
-            PasswordResetService passwordResetService, ValidationService validationService,
-            OrderService orderService, MessageSource messageSource) {
+            PasswordResetService passwordResetService, OrderService orderService, 
+            MessageSource messageSource) {
         this.userService = userService;
         this.securityService = securityService;
         this.passwordResetService = passwordResetService;
-        this.validationService = validationService;
         this.orderService = orderService;
         this.messageSource = messageSource;
     }
@@ -171,24 +169,16 @@ public class UserResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response create(@Valid @BeanParam UserCreateFormData formData) {
-        // Validate email availability (business validation, not input validation)
-        if (!validationService.validateEmailAvailability(formData.getEmail())) {
-            return Response.status(Response.Status.CONFLICT)
-                    .entity("{\"error\": \"" + getMessage("api.user.email.taken") + "\"}")
-                    .build();
-        }
+        User newUser = userService.register(
+                formData.getFirstName(), formData.getLastName(), formData.getEmail(), 
+                formData.getPassword(), formData.getPhone());
 
-            User newUser = userService.register(
-                    formData.getFirstName(), formData.getLastName(), formData.getEmail(), 
-                    formData.getPassword(), formData.getPhone());
-
-            return Response.status(Response.Status.CREATED)
-                    .entity(UserDto.fromUser(uriInfo, newUser))
-                    .location(uriInfo.getAbsolutePathBuilder()
-                            .path(String.valueOf(newUser.getId()))
-                            .build())
-                    .build();
-
+        return Response.status(Response.Status.CREATED)
+                .entity(UserDto.fromUser(uriInfo, newUser))
+                .location(uriInfo.getAbsolutePathBuilder()
+                        .path(String.valueOf(newUser.getId()))
+                        .build())
+                .build();
     }
 
     // PATCH /api/users/{userId} - Resetear contraseña usando token
@@ -199,16 +189,19 @@ public class UserResource {
     public Response resetPassword(@PathParam("userId") int userId, @Valid @NotNull PasswordResetRequestForm req) {
         try {
             passwordResetService.resetPassword(userId, req.getToken(), req.getPassword());
+            ErrorDto successDto = ErrorDto.withMessage(getMessage("api.user.password.reset.success"));
             return Response.ok()
-                    .entity("{\"message\": \"" + getMessage("api.user.password.reset.success") + "\"}")
+                    .entity(successDto)
                     .build();
         } catch (IllegalArgumentException e) {
+            ErrorDto errorDto = ErrorDto.withError(getMessage("api.user.password.reset.invalid"));
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("{\"error\": \"" + getMessage("api.user.password.reset.invalid") + "\"}")
+                    .entity(errorDto)
                     .build();
         } catch (Exception e) {
+            ErrorDto errorDto = ErrorDto.withError(getMessage("api.user.password.reset.error"));
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"" + getMessage("api.user.password.reset.error") + "\"}")
+                    .entity(errorDto)
                     .build();
         }
     }
@@ -222,8 +215,9 @@ public class UserResource {
         passwordResetService.requestPasswordReset(req.getEmail(), LocaleContextHolder.getLocale());
 
         // Always return OK to prevent email enumeration
+        ErrorDto successDto = ErrorDto.withMessage(getMessage("api.user.password.reset.request.sent"));
         return Response.ok()
-                .entity("{\"message\": \"" + getMessage("api.user.password.reset.request.sent") + "\"}")
+                .entity(successDto)
                 .build();
     }
 
@@ -239,8 +233,12 @@ public class UserResource {
             return Response.ok(response).build();
         }
 
+        ErrorDto errorDto = ErrorDto.withTokenValidation(
+            getMessage("api.user.token.invalid"), 
+            false
+        );
         return Response.status(Response.Status.BAD_REQUEST)
-                .entity("{\"error\": \"" + getMessage("api.user.token.invalid") + "\", \"valid\": false}")
+                .entity(errorDto)
                 .build();
     }
 

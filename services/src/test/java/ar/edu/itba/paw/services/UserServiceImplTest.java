@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.UserDao;
+import ar.edu.itba.paw.interfaces.exceptions.EmailAlreadyTakenException;
 import ar.edu.itba.paw.models.User;
 import org.junit.Assert;
 import org.junit.Before;
@@ -46,6 +47,7 @@ public class UserServiceImplTest {
     public void testCreate() {
         // 1. Precondiciones
         Mockito.when(passwordEncoder.encode(PASSWORD)).thenReturn(ENCODED_PASSWORD);
+        Mockito.when(userDao.mailAvailable(Mockito.eq(MAIL))).thenReturn(true);
         Mockito.when(userDao.register(Mockito.eq(NAME), Mockito.eq(SURNAME), Mockito.eq(MAIL),
                 Mockito.eq(ENCODED_PASSWORD), Mockito.eq(String.valueOf(PHONE))))
                 .thenReturn(new User(NAME, SURNAME, MAIL, String.valueOf(PHONE), ENCODED_PASSWORD, IS_CHEF));
@@ -125,6 +127,15 @@ public class UserServiceImplTest {
         // 3. Postcondiciones - assertions
         Assert.assertNotNull(maybeUser);
         Assert.assertFalse(maybeUser.isPresent());
+    }
+
+    @Test(expected = EmailAlreadyTakenException.class)
+    public void testRegisterWithExistingEmail() {
+        // 1. Precondiciones - email ya está en uso
+        Mockito.when(userDao.mailAvailable(Mockito.eq(MAIL))).thenReturn(false);
+
+        // 2. Ejercita la class under test - debería lanzar EmailAlreadyTakenException
+        userService.register(NAME, SURNAME, MAIL, PASSWORD, String.valueOf(PHONE));
     }
 
 }

@@ -19,6 +19,9 @@ import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import javax.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
@@ -57,6 +60,8 @@ public class WebConfig {
         ms.addBasenames("classpath:i18n/messages");
         ms.setDefaultEncoding(StandardCharsets.UTF_8.name());
         ms.setCacheSeconds((int) 5);
+        ms.setFallbackToSystemLocale(false); // Don't fallback to system locale
+        ms.setUseCodeAsDefaultMessage(false); // Don't use code as default message
 
         return ms;
     }
@@ -66,6 +71,14 @@ public class WebConfig {
         CommonsMultipartResolver resolver = new CommonsMultipartResolver();
         resolver.setMaxUploadSize(10485760); // 10 MB
         return resolver;
+    }
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        return mapper;
     }
 
 //    @Bean(name = "asyncExecutor")
