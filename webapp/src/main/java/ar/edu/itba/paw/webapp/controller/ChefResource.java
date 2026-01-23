@@ -9,6 +9,7 @@ import ar.edu.itba.paw.interfaces.OrderStatisticsService;
 import ar.edu.itba.paw.interfaces.ReviewSearchResult;
 import ar.edu.itba.paw.interfaces.ReviewService;
 import ar.edu.itba.paw.interfaces.SecurityService;
+import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
@@ -108,13 +109,9 @@ public class ChefResource {
     @Path("/{chefId}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("chefId") int id, @Context Request request) {
-        java.util.Optional<ChefWithDishCount> chefWithCountOpt = chefService.findChefByIdWithDishCount(id);
+        ChefWithDishCount chefWithCount = chefService.findChefByIdWithDishCount(id)
+                .orElseThrow(() -> new ChefNotFoundException(id));
 
-        if (chefWithCountOpt.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-
-        ChefWithDishCount chefWithCount = chefWithCountOpt.get();
         Chef chef = chefWithCount.getChef();
 
         String etagValue = CacheUtils.buildEtagForObject(chef, "chef-" + id);

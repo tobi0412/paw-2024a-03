@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 
-import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -23,20 +23,13 @@ public class CategoryNotFoundExceptionMapper implements ExceptionMapper<Category
     private MessageSource messageSource;
 
     @Context
-    private ContainerRequestContext requestContext;
+    private HttpHeaders httpHeaders;
 
     @Override
     public Response toResponse(CategoryNotFoundException exception) {
         LOGGER.warn("Category not found: {}", exception.getMessage());
         
-        // Debug: log the Accept-Language header
-        if (requestContext != null) {
-            String acceptLanguage = requestContext.getHeaderString("Accept-Language");
-            LOGGER.debug("Accept-Language header: {}", acceptLanguage);
-        }
-        
-        Locale locale = ExceptionMapperHelper.getLocale(requestContext);
-        LOGGER.debug("Using locale: {}", locale);
+        Locale locale = ExceptionMapperHelper.getLocale(httpHeaders);
         
         String errorMessage = messageSource.getMessage(
             "exception.categoryNotFound", 
@@ -46,7 +39,7 @@ public class CategoryNotFoundExceptionMapper implements ExceptionMapper<Category
         
         ErrorDto errorDto = ErrorDto.withError(errorMessage);
         
-        return Response.status(Response.Status.BAD_REQUEST)
+        return Response.status(Response.Status.NOT_FOUND)
                 .entity(errorDto)
                 .type(MediaType.APPLICATION_JSON)
                 .build();

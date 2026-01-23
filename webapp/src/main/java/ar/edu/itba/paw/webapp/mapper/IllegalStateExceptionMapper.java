@@ -6,8 +6,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 
-import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -23,28 +23,19 @@ public class IllegalStateExceptionMapper implements ExceptionMapper<IllegalState
     private MessageSource messageSource;
 
     @Context
-    private ContainerRequestContext requestContext;
+    private HttpHeaders httpHeaders;
 
     @Override
     public Response toResponse(IllegalStateException exception) {
         log.error("Illegal state exception: {}", exception.getMessage(), exception);
 
-        Locale locale = ExceptionMapperHelper.getLocale(requestContext);
-        
-        // Debug logging
-        if (requestContext != null) {
-            String acceptLanguage = requestContext.getHeaderString("Accept-Language");
-            log.debug("Accept-Language header: {}", acceptLanguage);
-        }
-        log.debug("Resolved locale: {} (language: {}, country: {})", locale, locale.getLanguage(), locale.getCountry());
+        Locale locale = ExceptionMapperHelper.getLocale(httpHeaders);
         
         String errorMessage = messageSource.getMessage(
             "exception.illegalState", 
             null, 
             locale
         );
-        
-        log.debug("Retrieved error message: {}", errorMessage);
 
         ErrorDto errorDto = ErrorDto.withError(errorMessage);
         

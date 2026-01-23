@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.DishService;
+import ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException;
 import ar.edu.itba.paw.models.Step;
 import ar.edu.itba.paw.webapp.dto.StepDto;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -36,15 +36,12 @@ public class StepResource {
         return Response.ok(steps).build();
     }
 
-	@GET
-	@Path("/{code}")
-	public Response getByCode(@PathParam("code") int code) {
-		Optional<Step> stepOpt = dishService.getStepByCode(code);
-		if (stepOpt.isEmpty()) {
-			return Response.status(Response.Status.NOT_FOUND).build();
-		}
-		StepDto dto = StepDto.from(stepOpt.get());
-		return Response.ok(dto).build();
-	}
+    @GET
+    @Path("/{code}")
+    public Response getByCode(@PathParam("code") int code) {
+        Step step = dishService.getStepByCode(code)
+                .orElseThrow(() -> new StepNotFoundException(code));
+        return Response.ok(StepDto.from(step)).build();
+    }
 }
 

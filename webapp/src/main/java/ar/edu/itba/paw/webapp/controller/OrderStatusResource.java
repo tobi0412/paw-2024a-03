@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.exceptions.OrderStatusNotFoundException;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.webapp.dto.OrderStatusDto;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -39,11 +39,8 @@ public class OrderStatusResource {
     @GET
     @Path("/{code}")
     public Response getByCode(@PathParam("code") int code) {
-        Optional<OrderStatus> statusOpt = orderService.getOrderStatusByCode(code);
-        if (statusOpt.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-        OrderStatusDto dto = OrderStatusDto.from(statusOpt.get());
-        return Response.ok(dto).build();
+        OrderStatus status = orderService.getOrderStatusByCode(code)
+                .orElseThrow(() -> new OrderStatusNotFoundException(code));
+        return Response.ok(OrderStatusDto.from(status)).build();
     }
 }

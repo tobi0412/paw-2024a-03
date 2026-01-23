@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.CategoryService;
+import ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.webapp.dto.CategoryDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
@@ -62,24 +63,23 @@ public class CategoryResource {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id, @Context Request request) {
-        return categoryService.getCategory(id)
-                .map(c -> {
-                    String etagValue = CacheUtils.generateEtagHash("category-" + id + "-" + c.getId());
-                    CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
-                    
-                    // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-                    Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
-                    if (notModifiedResponse != null) {
-                        return notModifiedResponse;
-                    }
-                    
-                    return CacheUtils.buildCachedResponse(
-                            Response.ok(CategoryDto.fromCategory(uriInfo, c)),
-                            etagValue,
-                            cacheControl
-                    );
-                })
-                .orElse(Response.status(Response.Status.NOT_FOUND).build());
+        Category category = categoryService.getCategory(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
+        
+        String etagValue = CacheUtils.generateEtagHash("category-" + id + "-" + category.getId());
+        CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+        if (notModifiedResponse != null) {
+            return notModifiedResponse;
+        }
+        
+        return CacheUtils.buildCachedResponse(
+                Response.ok(CategoryDto.fromCategory(uriInfo, category)),
+                etagValue,
+                cacheControl
+        );
     }
 }
 

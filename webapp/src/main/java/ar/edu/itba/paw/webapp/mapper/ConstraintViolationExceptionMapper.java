@@ -8,8 +8,8 @@ import org.springframework.context.MessageSource;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
-import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -26,13 +26,13 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
     private MessageSource messageSource;
 
     @Context
-    private ContainerRequestContext requestContext;
+    private HttpHeaders httpHeaders;
 
     @Override
     public Response toResponse(ConstraintViolationException exception) {
         log.debug("Constraint violation: {}", exception.getMessage());
 
-        Locale locale = ExceptionMapperHelper.getLocale(requestContext);
+        Locale locale = ExceptionMapperHelper.getLocale(httpHeaders);
 
         // Construir mensaje de error con todas las violaciones
         String errorMessage = exception.getConstraintViolations().stream()

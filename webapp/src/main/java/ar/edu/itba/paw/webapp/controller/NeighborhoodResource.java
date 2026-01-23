@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.NeighborhoodService;
+import ar.edu.itba.paw.interfaces.exceptions.NeighborhoodNotFoundException;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.webapp.dto.NeighborhoodDto;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
@@ -62,24 +63,23 @@ public class NeighborhoodResource {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id, @Context Request request) {
-        return neighborhoodService.getNeighborhood(id)
-                .map(n -> {
-                    String etagValue = CacheUtils.generateEtagHash("neighborhood-" + id + "-" + n.getId());
-                    CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
-                    
-                    // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
-                    Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
-                    if (notModifiedResponse != null) {
-                        return notModifiedResponse;
-                    }
-                    
-                    return CacheUtils.buildCachedResponse(
-                            Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, n)),
-                            etagValue,
-                            cacheControl
-                    );
-                })
-                .orElse(Response.status(Response.Status.NOT_FOUND).build());
+        Neighborhood neighborhood = neighborhoodService.getNeighborhood(id)
+                .orElseThrow(() -> new NeighborhoodNotFoundException(id));
+        
+        String etagValue = CacheUtils.generateEtagHash("neighborhood-" + id + "-" + neighborhood.getId());
+        CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, false, false);
+        
+        // Evaluar precondiciones - si el cliente tiene el mismo ETag, devolver 304
+        Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
+        if (notModifiedResponse != null) {
+            return notModifiedResponse;
+        }
+        
+        return CacheUtils.buildCachedResponse(
+                Response.ok(NeighborhoodDto.fromNeighborhood(uriInfo, neighborhood)),
+                etagValue,
+                cacheControl
+        );
     }
 }
 

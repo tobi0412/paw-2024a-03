@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.DishService;
 import ar.edu.itba.paw.interfaces.DishSearchResult;
 import ar.edu.itba.paw.interfaces.SecurityService;
+import ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.CustomMediaType;
@@ -118,13 +119,8 @@ public class DishResource {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getById(@PathParam("id") int id, @Context Request request) {
-        Optional<Dish> dishOpt = dishService.getDishById(id);
-
-        if (dishOpt.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-
-        Dish dish = dishOpt.get();
+        Dish dish = dishService.getDishById(id)
+                .orElseThrow(() -> new DishNotFoundException(id));
 
         return Response.ok(DishDto.fromDish(uriInfo, dish))
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))

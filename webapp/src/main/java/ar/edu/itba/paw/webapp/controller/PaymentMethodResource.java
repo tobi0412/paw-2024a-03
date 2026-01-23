@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.OrderService;
+import ar.edu.itba.paw.interfaces.exceptions.PaymentMethodNotFoundException;
 import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.webapp.dto.PaymentMethodDto;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -39,11 +39,8 @@ public class PaymentMethodResource {
     @GET
     @Path("/{code}")
     public Response getByCode(@PathParam("code") int code) {
-        Optional<PaymentMethod> methodOpt = orderService.getPaymentMethodByCode(code);
-        if (methodOpt.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-        PaymentMethodDto dto = PaymentMethodDto.from(methodOpt.get());
-        return Response.ok(dto).build();
+        PaymentMethod method = orderService.getPaymentMethodByCode(code)
+                .orElseThrow(() -> new PaymentMethodNotFoundException(code));
+        return Response.ok(PaymentMethodDto.from(method)).build();
     }
 }

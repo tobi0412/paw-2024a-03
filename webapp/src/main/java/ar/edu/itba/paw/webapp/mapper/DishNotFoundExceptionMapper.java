@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 
-import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -23,13 +23,13 @@ public class DishNotFoundExceptionMapper implements ExceptionMapper<DishNotFound
     private MessageSource messageSource;
 
     @Context
-    private ContainerRequestContext requestContext;
+    private HttpHeaders httpHeaders;
 
     @Override
     public Response toResponse(DishNotFoundException exception) {
         LOGGER.warn("Dish not found: {}", exception.getMessage());
         
-        Locale locale = ExceptionMapperHelper.getLocale(requestContext);
+        Locale locale = ExceptionMapperHelper.getLocale(httpHeaders);
         String errorMessage = messageSource.getMessage(
             "exception.dishNotFound", 
             null, 
@@ -38,7 +38,7 @@ public class DishNotFoundExceptionMapper implements ExceptionMapper<DishNotFound
         
         ErrorDto errorDto = ErrorDto.withError(errorMessage);
         
-        return Response.status(Response.Status.BAD_REQUEST)
+        return Response.status(Response.Status.NOT_FOUND)
                 .entity(errorDto)
                 .type(MediaType.APPLICATION_JSON)
                 .build();

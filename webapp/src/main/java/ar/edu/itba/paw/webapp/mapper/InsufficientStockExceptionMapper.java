@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 
-import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -23,13 +23,13 @@ public class InsufficientStockExceptionMapper implements ExceptionMapper<Insuffi
     private MessageSource messageSource;
 
     @Context
-    private ContainerRequestContext requestContext;
+    private HttpHeaders httpHeaders;
 
     @Override
     public Response toResponse(InsufficientStockException exception) {
         LOGGER.warn("Insufficient stock: {}", exception.getMessage());
         
-        Locale locale = ExceptionMapperHelper.getLocale(requestContext);
+        Locale locale = ExceptionMapperHelper.getLocale(httpHeaders);
         String errorMessage = messageSource.getMessage(
             "exception.insufficientStock", 
             new Object[]{exception.getAvailable(), exception.getRequested()}, 
