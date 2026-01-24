@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;

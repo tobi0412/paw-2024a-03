@@ -3,7 +3,6 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
-import org.springframework.scheduling.annotation.Async;
 
 import java.util.List;
 import java.util.Locale;

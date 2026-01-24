@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;

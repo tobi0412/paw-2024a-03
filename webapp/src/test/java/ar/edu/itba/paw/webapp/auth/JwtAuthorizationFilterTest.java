@@ -65,9 +65,6 @@ public class JwtAuthorizationFilterTest {
         
         PawUserDetails userDetails = createMockUserDetails(USERNAME, USER_ID);
         when(userDetailService.loadUserByUsername(USERNAME)).thenReturn(userDetails);
-        
-        String regeneratedRefreshToken = "regenerated_refresh_token";
-        when(jwtService.regenerateRefreshToken(userDetails, accessClaims)).thenReturn(regeneratedRefreshToken);
 
         // 2. Ejercita la class under test
         jwtAuthorizationFilter.doFilterInternal(request, response, filterChain);
@@ -75,8 +72,9 @@ public class JwtAuthorizationFilterTest {
         // 3. Postcondiciones - assertions
         verify(jwtService).verifyAccessToken(VALID_ACCESS_TOKEN);
         verify(userDetailService).loadUserByUsername(USERNAME);
-        verify(jwtService).regenerateRefreshToken(userDetails, accessClaims);
-        verify(response).setHeader("refresh-token", regeneratedRefreshToken);
+        // NO debe regenerar ni enviar refresh token cuando el access token es válido
+        verify(jwtService, never()).regenerateRefreshToken(any(), any());
+        verify(response, never()).setHeader(eq("refresh-token"), anyString());
         verify(response).setHeader("x-user-id", String.valueOf(USER_ID));
         verify(response, never()).setHeader(eq("access-token"), anyString());
         verify(filterChain).doFilter(request, response);
@@ -190,17 +188,15 @@ public class JwtAuthorizationFilterTest {
         
         PawUserDetails userDetails = createMockUserDetails(USERNAME, USER_ID);
         when(userDetailService.loadUserByUsername(USERNAME)).thenReturn(userDetails);
-        
-        String regeneratedRefreshToken = "regenerated_refresh_token";
-        when(jwtService.regenerateRefreshToken(userDetails, accessClaims)).thenReturn(regeneratedRefreshToken);
 
         // 2. Ejercita la class under test
         jwtAuthorizationFilter.doFilterInternal(request, response, filterChain);
 
         // 3. Postcondiciones - assertions
-        // CRÍTICO: Cuando el access token es válido, NO debe enviar access-token en la respuesta
+        // CRÍTICO: Cuando el access token es válido, NO debe enviar access-token ni refresh-token en la respuesta
         verify(response, never()).setHeader(eq("access-token"), anyString());
-        verify(response).setHeader("refresh-token", regeneratedRefreshToken);
+        verify(response, never()).setHeader(eq("refresh-token"), anyString());
+        verify(response).setHeader("x-user-id", String.valueOf(USER_ID));
         verify(filterChain).doFilter(request, response);
     }
 

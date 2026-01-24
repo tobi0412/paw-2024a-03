@@ -78,8 +78,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
         );
 
-        String refreshToken = jwtService.regenerateRefreshToken(userDetails, accessClaims);
-        response.setHeader("refresh-token", refreshToken);
         response.setHeader("x-user-id", String.valueOf(userDetails.getUserId()));
     }
 } 
