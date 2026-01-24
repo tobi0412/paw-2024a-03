@@ -3,6 +3,11 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -66,12 +71,35 @@ public interface DishService {
                                    Chef currentChef);
 
    
-    Dish createDish(String name, Integer categoryId, String description, Integer stepCode,
-                    Integer stock, Double price, java.io.InputStream imageInputStream, Chef chef) throws IOException;
+    Dish createDish(@NotBlank(message = "{validation.dish.name.required}") String name,
+                    @NotNull(message = "{validation.dish.category.required}") 
+                    @Positive(message = "{validation.dish.category.positive}") Integer categoryId,
+                    @NotBlank(message = "{validation.dish.description.required}") String description,
+                    @NotNull(message = "{validation.dish.step.required}")
+                    @Min(value = 1, message = "{validation.dish.step.range}")
+                    @Max(value = 3, message = "{validation.dish.step.range}") Integer stepCode,
+                    @NotNull(message = "{validation.dish.stock.required}")
+                    @Min(value = 0, message = "{validation.dish.stock.min}") Integer stock,
+                    @NotNull(message = "{validation.dish.price.required}")
+                    @Positive(message = "{validation.dish.price.positive}") Double price,
+                    java.io.InputStream imageInputStream,
+                    @NotNull(message = "{validation.dish.chef.required}") Chef chef) throws IOException;
 
     
-    Dish updateDish(int dishId, String name, Integer categoryId, String description, Integer stepCode,
-                    Integer stock, Double price, Boolean available, java.io.InputStream imageInputStream) throws IOException;
+    Dish updateDish(int dishId,
+                    @NotBlank(message = "{validation.dish.name.required}") String name,
+                    @NotNull(message = "{validation.dish.category.required}")
+                    @Positive(message = "{validation.dish.category.positive}") Integer categoryId,
+                    @NotBlank(message = "{validation.dish.description.required}") String description,
+                    @NotNull(message = "{validation.dish.step.required}")
+                    @Min(value = 1, message = "{validation.dish.step.range}")
+                    @Max(value = 3, message = "{validation.dish.step.range}") Integer stepCode,
+                    @NotNull(message = "{validation.dish.stock.required}")
+                    @Min(value = 0, message = "{validation.dish.stock.min}") Integer stock,
+                    @NotNull(message = "{validation.dish.price.required}")
+                    @Positive(message = "{validation.dish.price.positive}") Double price,
+                    @NotNull(message = "{validation.dish.available.required}") Boolean available,
+                    java.io.InputStream imageInputStream) throws IOException;
 
   
     Dish patchDish(int dishId, Integer stock, Boolean available);

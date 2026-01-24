@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.mapper;
 
 import org.springframework.context.i18n.LocaleContextHolder;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.HttpHeaders;
 import java.util.List;
@@ -63,6 +64,36 @@ public class ExceptionMapperHelper {
         Locale locale = LocaleContextHolder.getLocale();
         if (locale != null && !locale.equals(Locale.getDefault())) {
             return locale;
+        }
+        
+        // Default fallback - always returns a non-null value
+        return Locale.ENGLISH;
+    }
+    
+    /**
+     * Gets the locale from HttpServletRequest.
+     * First tries LocaleContextHolder, then parses from Accept-Language header.
+     * Falls back to English if no supported locale can be determined.
+     * 
+     * @param request the HttpServletRequest, may be null
+     * @return a non-null Locale, defaults to English if no locale can be determined
+     */
+    public static Locale getLocale(HttpServletRequest request) {
+        // First priority: try to get from LocaleContextHolder (set by LocaleFilter)
+        Locale locale = LocaleContextHolder.getLocale();
+        if (locale != null && !locale.equals(Locale.getDefault())) {
+            return locale;
+        }
+        
+        // Second priority: parse from Accept-Language header
+        if (request != null) {
+            String acceptLanguage = request.getHeader("Accept-Language");
+            if (acceptLanguage != null && !acceptLanguage.trim().isEmpty()) {
+                Locale parsedLocale = parseLocale(acceptLanguage);
+                if (parsedLocale != null) {
+                    return parsedLocale;
+                }
+            }
         }
         
         // Default fallback - always returns a non-null value

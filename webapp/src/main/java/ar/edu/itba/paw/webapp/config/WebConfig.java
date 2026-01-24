@@ -18,7 +18,10 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+import org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator;
+import org.hibernate.validator.spi.resourceloading.ResourceBundleLocator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -151,6 +154,22 @@ public class WebConfig {
         return emf;
     }
 
-
+    @Bean
+    public MethodValidationPostProcessor methodValidationPostProcessor(@Autowired MessageSource messageSource) {
+        MethodValidationPostProcessor processor = new MethodValidationPostProcessor();
+        
+        // Configurar Hibernate Validator para usar el MessageSource de Spring
+        ResourceBundleLocator locator = new SpringMessageSourceResourceBundleLocator(messageSource);
+        ResourceBundleMessageInterpolator interpolator = new ResourceBundleMessageInterpolator(locator);
+        
+        javax.validation.ValidatorFactory validatorFactory = javax.validation.Validation.byDefaultProvider()
+                .configure()
+                .messageInterpolator(interpolator)
+                .buildValidatorFactory();
+        
+        processor.setValidatorFactory(validatorFactory);
+        
+        return processor;
+    }
 
 }

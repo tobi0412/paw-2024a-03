@@ -100,6 +100,10 @@
         org.glassfish.jersey.server.validation.ValidationFeature
       </param-value>
     </init-param>
+    <init-param>
+      <param-name>jersey.config.server.beanValidation.enableOutputValidationErrorEntity.server</param-name>
+      <param-value>true</param-value>
+    </init-param>
   </filter>
   <filter-mapping>
     <filter-name>jersey</filter-name>

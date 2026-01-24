@@ -13,6 +13,8 @@ import ar.edu.itba.paw.webapp.form.DishListQueryParams;
 import ar.edu.itba.paw.webapp.form.DishPatchForm;
 import ar.edu.itba.paw.webapp.form.DishUpdateFormData;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -23,7 +25,6 @@ import javax.ws.rs.core.*;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 
 public class DishResource {
 
+    private static final Logger log = LoggerFactory.getLogger(DishResource.class);
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final DishService dishService;

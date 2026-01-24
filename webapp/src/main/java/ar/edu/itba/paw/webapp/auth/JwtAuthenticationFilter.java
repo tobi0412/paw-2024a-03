@@ -1,5 +1,10 @@
 package ar.edu.itba.paw.webapp.auth;
 
+import ar.edu.itba.paw.webapp.dto.ErrorDto;
+import ar.edu.itba.paw.webapp.mapper.ExceptionMapperHelper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -15,6 +20,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Base64;
+import java.util.Locale;
 
 @Component
 @Order(1)
@@ -23,6 +29,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final PawUserDetailsService userDetailService;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public JwtAuthenticationFilter(JwtService jwtService, 
                                  AuthenticationManager authenticationManager,
@@ -41,13 +53,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         
         if (authHeader != null && authHeader.startsWith("Basic ")) {
             try {
-                handleBasicAuth(authHeader, response);
+                handleBasicAuth(authHeader, request, response);
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
                 // Retornar 401 cuando las credenciales Basic Auth son inválidas
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json");
-                response.getWriter().write("{\"error\": \"Invalid credentials\"}");
+                handleInvalidCredentials(request, response);
                 return;
             }
         }
@@ -55,7 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void handleBasicAuth(String authHeader, HttpServletResponse response) {
+    private void handleBasicAuth(String authHeader, HttpServletRequest request, HttpServletResponse response) {
         String base64Credentials = authHeader.substring(6);
         String credentials = new String(Base64.getDecoder().decode(base64Credentials));
         String[] values = credentials.split(":", 2);
@@ -77,5 +87,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         response.addHeader("access-token", accessToken);
         response.addHeader("refresh-token", refreshToken);
         response.addHeader("x-user-id", String.valueOf(userDetails.getUserId()));
+    }
+
+    private void handleInvalidCredentials(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // Get locale using the common helper
+        Locale locale = ExceptionMapperHelper.getLocale(request);
+        
+        // Get internationalized error message
+        String errorMessage = messageSource.getMessage(
+            "auth.invalidCredentials",
+            null,
+            locale
+        );
+        
+        // Build error response using ErrorDto
+        ErrorDto errorDto = ErrorDto.withError(errorMessage);
+        
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json");
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.getWriter().write(objectMapper.writeValueAsString(errorDto));
     }
 }
