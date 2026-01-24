@@ -11,40 +11,40 @@ import javax.validation.constraints.Size;
 public class ChefRegisterFormData {
     
     @FormDataParam("neighborhoodId")
-    @NotNull(message = "Neighborhood ID is required")
-    @Positive(message = "Neighborhood ID must be positive")
+    @NotNull(message = "{validation.chefRegisterFormData.neighborhoodId.required}")
+    @Positive(message = "{validation.chefRegisterFormData.neighborhoodId.positive}")
     private Integer neighborhoodId;
 
     @FormDataParam("address")
-    @NotBlank(message = "Address is required")
-    @Size(max = 255, message = "Address must not exceed 255 characters")
+    @NotBlank(message = "{validation.chefRegisterFormData.address.required}")
+    @Size(max = 255, message = "{validation.chefRegisterFormData.address.size}")
     private String address;
 
     @FormDataParam("description")
-    @NotBlank(message = "Description is required")
+    @NotBlank(message = "{validation.chefRegisterFormData.description.required}")
     private String description;
 
     @FormDataParam("cash")
-    @NotNull(message = "Cash payment method is required")
+    @NotNull(message = "{validation.chefRegisterFormData.cash.required}")
     private Boolean cash;
 
     @FormDataParam("transfer")
-    @NotNull(message = "Transfer payment method is required")
+    @NotNull(message = "{validation.chefRegisterFormData.transfer.required}")
     private Boolean transfer;
 
     @FormDataParam("cbu")
-    @Size(max = 63, message = "CBU must not exceed 63 characters")
+    @Size(max = 63, message = "{validation.chefRegisterFormData.cbu.size}")
     private String cbu;
 
     @FormDataParam("image")
     private java.io.InputStream imageInputStream;
 
-    @AssertTrue(message = "At least one payment method (cash or transfer) must be selected")
+    @AssertTrue(message = "{validation.chefRegisterFormData.isAtLeastOnePaymentMethodSelected}")
     private boolean isAtLeastOnePaymentMethodSelected() {
         return cash != null && cash || transfer != null && transfer;
     }
 
-    @AssertTrue(message = "CBU is required when transfer payment method is selected")
+    @AssertTrue(message = "{validation.chefRegisterFormData.isCbuRequiredForTransfer}")
     private boolean isCbuRequiredForTransfer() {
         if (transfer == null || !transfer) {
             return true; // CBU not required if transfer is not selected

@@ -9,16 +9,16 @@ import javax.validation.constraints.Size;
 
 public class CreateOrderRequestForm {
     
-    @NotNull(message = "Chef ID is required")
-    @Positive(message = "Chef ID must be positive")
+    @NotNull(message = "{validation.createOrderRequestForm.chefId.required}")
+    @Positive(message = "{validation.createOrderRequestForm.chefId.positive}")
     private Integer chefId;
     
-    @NotNull(message = "Dish IDs are required")
-    @Size(min = 1, message = "At least one dish is required")
+    @NotNull(message = "{validation.createOrderRequestForm.dishIds.required}")
+    @Size(min = 1, message = "{validation.createOrderRequestForm.dishIds.size}")
     private int[] dishIds;
     
-    @NotNull(message = "Quantities are required")
-    @Size(min = 1, message = "At least one quantity is required")
+    @NotNull(message = "{validation.createOrderRequestForm.quantities.required}")
+    @Size(min = 1, message = "{validation.createOrderRequestForm.quantities.size}")
     private int[] quantities;
     
     /**
@@ -30,7 +30,7 @@ public class CreateOrderRequestForm {
      */
     private String paymentMethod;
 
-    @AssertTrue(message = "Dish IDs and quantities must have the same length")
+    @AssertTrue(message = "{validation.createOrderRequestForm.isDishIdsAndQuantitiesSameLength}")
     private boolean isDishIdsAndQuantitiesSameLength() {
         if (dishIds == null || quantities == null) {
             return true; // Let @NotNull handle null validation
@@ -38,7 +38,7 @@ public class CreateOrderRequestForm {
         return dishIds.length == quantities.length;
     }
 
-    @AssertTrue(message = "All quantities must be greater than 0")
+    @AssertTrue(message = "{validation.createOrderRequestForm.areAllQuantitiesPositive}")
     private boolean areAllQuantitiesPositive() {
         if (quantities == null) {
             return true; // Let @NotNull handle null validation

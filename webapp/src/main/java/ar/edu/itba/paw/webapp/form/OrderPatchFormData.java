@@ -15,28 +15,28 @@ public class OrderPatchFormData {
     
     @FormDataParam("status")
     @Pattern(regexp = OrderStatusConstants.VALIDATION_PATTERN, 
-             message = OrderStatusConstants.VALIDATION_MESSAGE)
+             message = "{validation.orderPatchFormData.status.pattern}")
     private String status;
 
     @FormDataParam("paymentAction")
     @Pattern(regexp = PaymentActionConstants.VALIDATION_PATTERN, 
-             message = PaymentActionConstants.VALIDATION_MESSAGE)
+             message = "{validation.orderPatchFormData.paymentAction.pattern}")
     private String paymentAction;
 
     @FormDataParam("image")
     private InputStream imageInputStream;
 
     @FormDataParam("rating")
-    @Min(value = 1, message = "Rating must be between 1 and 5")
-    @Max(value = 5, message = "Rating must be between 1 and 5")
+    @Min(value = 1, message = "{validation.orderPatchFormData.rating.range}")
+    @Max(value = 5, message = "{validation.orderPatchFormData.rating.range}")
     private Integer rating;
 
     @FormDataParam("comment")
-    @NotBlank(message = "Comment is required")
-    @Size(max = 500, message = "Comment must not exceed 500 characters")
+    @NotBlank(message = "{validation.orderPatchFormData.comment.required}")
+    @Size(max = 500, message = "{validation.orderPatchFormData.comment.size}")
     private String comment;
 
-    @AssertTrue(message = "Image is required when paymentAction is UPLOAD_RECEIPT")
+    @AssertTrue(message = "{validation.orderPatchFormData.isImageRequiredForUploadReceipt}")
     private boolean isImageRequiredForUploadReceipt() {
         PaymentAction action = PaymentAction.fromString(paymentAction);
         if (action == null || action != PaymentAction.UPLOAD_RECEIPT) {
@@ -45,7 +45,7 @@ public class OrderPatchFormData {
         return imageInputStream != null;
     }
 
-    @AssertTrue(message = "At least one operation (status, paymentAction, or rating) must be specified")
+    @AssertTrue(message = "{validation.orderPatchFormData.isAtLeastOneOperationSpecified}")
     private boolean isAtLeastOneOperationSpecified() {
         boolean hasStatus = status != null && !status.trim().isEmpty();
         boolean hasPaymentAction = paymentAction != null && !paymentAction.trim().isEmpty();

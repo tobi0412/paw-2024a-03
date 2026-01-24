@@ -5,16 +5,16 @@ import javax.validation.constraints.NotBlank;
 
 public class PasswordResetRequestForm {
     
-    @NotBlank(message = "Token is required")
+    @NotBlank(message = "{validation.passwordResetRequestForm.token.required}")
     private String token;
     
-    @NotBlank(message = "Password is required")
+    @NotBlank(message = "{validation.passwordResetRequestForm.password.required}")
     private String password;
     
-    @NotBlank(message = "Repeat password is required")
+    @NotBlank(message = "{validation.passwordResetRequestForm.repeatPassword.required}")
     private String repeatPassword;
 
-    @AssertTrue(message = "Passwords must match")
+    @AssertTrue(message = "{validation.passwordResetRequestForm.isPasswordMatch}")
     private boolean isPasswordMatch() {
         if (password == null || repeatPassword == null) {
             return true; // Let @NotBlank handle null validation

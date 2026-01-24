@@ -10,32 +10,32 @@ import javax.validation.constraints.Size;
 public class UserCreateFormData {
     
     @FormDataParam("firstName")
-    @NotBlank(message = "First name is required")
+    @NotBlank(message = "{validation.userCreateFormData.firstName.required}")
     private String firstName;
 
     @FormDataParam("lastName")
-    @NotBlank(message = "Last name is required")
+    @NotBlank(message = "{validation.userCreateFormData.lastName.required}")
     private String lastName;
 
     @FormDataParam("email")
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be a valid email address")
+    @NotBlank(message = "{validation.userCreateFormData.email.required}")
+    @Email(message = "{validation.userCreateFormData.email.invalid}")
     private String email;
 
     @FormDataParam("password")
-    @NotBlank(message = "Password is required")
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @NotBlank(message = "{validation.userCreateFormData.password.required}")
+    @Size(min = 8, message = "{validation.userCreateFormData.password.size}")
     private String password;
 
     @FormDataParam("repeatPassword")
-    @NotBlank(message = "Repeat password is required")
+    @NotBlank(message = "{validation.userCreateFormData.repeatPassword.required}")
     private String repeatPassword;
 
     @FormDataParam("phone")
-    @NotBlank(message = "Phone is required")
+    @NotBlank(message = "{validation.userCreateFormData.phone.required}")
     private String phone;
 
-    @AssertTrue(message = "Passwords must match")
+    @AssertTrue(message = "{validation.userCreateFormData.isPasswordMatch}")
     private boolean isPasswordMatch() {
         if (password == null || repeatPassword == null) {
             return true; // Let @NotBlank handle null validation

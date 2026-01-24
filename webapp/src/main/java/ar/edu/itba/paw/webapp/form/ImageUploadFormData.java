@@ -8,7 +8,7 @@ import java.io.InputStream;
 public class ImageUploadFormData {
     
     @FormDataParam("image")
-    @NotNull(message = "Image is required")
+    @NotNull(message = "{validation.imageUploadFormData.image.required}")
     private InputStream imageInputStream;
 
     public InputStream getImageInputStream() {

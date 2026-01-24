@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 
-import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
@@ -32,7 +31,7 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
     public Response toResponse(ConstraintViolationException exception) {
 
         Locale locale = ExceptionMapperHelper.getLocale(httpHeaders);
-
+        
         log.debug("Processing {} constraint violations for locale: {}", 
                   exception.getConstraintViolations().size(), locale);
         
@@ -40,73 +39,25 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
                 .map(violation -> {
                     String message = violation.getMessage();
                     
-                    if (message == null || message.isEmpty()) {
-                        return message;
-                    }
-                    
-                    // Si el mensaje viene como clave (formato {key}), extraer la clave y traducir
-                    if (message.startsWith("{") && message.endsWith("}")) {
+                    // Si el mensaje viene como clave sin traducir (formato {key}), traducirlo
+                    // Esto puede pasar si Bean Validation no tradujo el mensaje por alguna razón
+                    if (message != null && message.startsWith("{") && message.endsWith("}")) {
                         String key = message.substring(1, message.length() - 1);
                         try {
                             String translated = messageSource.getMessage(key, null, locale);
                             log.debug("Translated key '{}' to '{}' for locale {}", key, translated, locale);
                             return translated;
                         } catch (Exception e) {
-                            log.warn("Could not translate message key '{}' for locale {}: {}", key, locale, e.getMessage());
+                            log.warn("Could not translate message key '{}' for locale {}: {}", 
+                                    key, locale, e.getMessage());
+                            // Si no se puede traducir, usar la clave como fallback
                             return message;
                         }
                     }
                     
-                    // Si el mensaje ya viene traducido pero está en inglés y el locale es español,
-                    // intentar traducirlo. Esto puede pasar si Hibernate Validator tradujo algunos
-                    // mensajes pero otros no debido a problemas con el ResourceBundleLocator
-                    if (locale.getLanguage().equals("es") && 
-                        message.matches("^[A-Z].*") && 
-                        !message.startsWith("El ") && 
-                        !message.startsWith("La ")) {
-                        
-                        // El mensaje parece estar en inglés, intentar encontrar la clave correspondiente
-                        // Mapeo de mensajes en inglés a claves de validación
-                        String key = null;
-                        if (message.contains("Stock") && message.contains("negative")) {
-                            key = "validation.dish.stock.min";
-                        } else if (message.contains("Price") && message.contains("positive")) {
-                            key = "validation.dish.price.positive";
-                        } else if (message.contains("Name") && message.contains("required")) {
-                            key = "validation.dish.name.required";
-                        } else if (message.contains("Category") && message.contains("positive")) {
-                            key = "validation.dish.category.positive";
-                        } else if (message.contains("Category") && message.contains("required")) {
-                            key = "validation.dish.category.required";
-                        } else if (message.contains("Description") && message.contains("required")) {
-                            key = "validation.dish.description.required";
-                        } else if (message.contains("Step") && message.contains("between")) {
-                            key = "validation.dish.step.range";
-                        } else if (message.contains("Step") && message.contains("required")) {
-                            key = "validation.dish.step.required";
-                        } else if (message.contains("Stock") && message.contains("required")) {
-                            key = "validation.dish.stock.required";
-                        } else if (message.contains("Price") && message.contains("required")) {
-                            key = "validation.dish.price.required";
-                        } else if (message.contains("Chef") && message.contains("required")) {
-                            key = "validation.dish.chef.required";
-                        } else if (message.contains("Available") && message.contains("required")) {
-                            key = "validation.dish.available.required";
-                        }
-                        
-                        if (key != null) {
-                            try {
-                                String translated = messageSource.getMessage(key, null, locale);
-                                log.debug("Translated English message '{}' using key '{}' to '{}'", 
-                                         message, key, translated);
-                                return translated;
-                            } catch (Exception e) {
-                                log.debug("Could not translate using key '{}': {}", key, e.getMessage());
-                            }
-                        }
-                    }
-                    
-                    return message;
+                    // El mensaje ya debería estar traducido por Bean Validation
+                    // Si viene como string literal, usarlo tal cual (puede ser un mensaje personalizado)
+                    return message != null ? message : "Validation error";
                 })
                 .collect(Collectors.joining(", "));
 

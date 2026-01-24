@@ -4,13 +4,13 @@ import javax.validation.constraints.NotBlank;
 
 public class EditUserForm {
 
-    @NotBlank(message = "First name is required")
+    @NotBlank(message = "{validation.editUserForm.firstName.required}")
     private String firstName;
 
-    @NotBlank(message = "Last name is required")
+    @NotBlank(message = "{validation.editUserForm.lastName.required}")
     private String lastName;
 
-    @NotBlank(message = "Phone is required")
+    @NotBlank(message = "{validation.editUserForm.phone.required}")
     private String phone;
 
     public String getPhone() {

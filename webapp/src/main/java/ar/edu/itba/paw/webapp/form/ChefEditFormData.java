@@ -12,57 +12,57 @@ import javax.validation.constraints.Size;
 public class ChefEditFormData {
     
     @FormDataParam("firstName")
-    @NotBlank(message = "First name is required")
-    @Size(min = 3, max = 255, message = "First name must be between 3 and 255 characters")
-    @Pattern(regexp = "[a-zA-ZáéíóúñÁÉÍÓÚÑ ]+", message = "First name must contain only letters and spaces")
+    @NotBlank(message = "{NotBlank.ChefEditFormData.firstName}")
+    @Size(min = 3, max = 255, message = "{Size.ChefEditFormData.firstName}")
+    @Pattern(regexp = "[a-zA-ZáéíóúñÁÉÍÓÚÑ ]+", message = "{Pattern.ChefEditFormData.firstName}")
     private String firstName;
 
     @FormDataParam("lastName")
-    @NotBlank(message = "Last name is required")
-    @Size(min = 3, max = 255, message = "Last name must be between 3 and 255 characters")
-    @Pattern(regexp = "[a-zA-ZáéíóúñÁÉÍÓÚÑ ]+", message = "Last name must contain only letters and spaces")
+    @NotBlank(message = "{NotBlank.ChefEditFormData.lastName}")
+    @Size(min = 3, max = 255, message = "{Size.ChefEditFormData.lastName}")
+    @Pattern(regexp = "[a-zA-ZáéíóúñÁÉÍÓÚÑ ]+", message = "{Pattern.ChefEditFormData.lastName}")
     private String lastName;
 
     @FormDataParam("phone")
-    @NotBlank(message = "Phone is required")
-    @Pattern(regexp = "^(\\+\\d{1,3})?\\d{8,12}$", message = "Phone must be a valid phone number")
+    @NotBlank(message = "{NotBlank.ChefEditFormData.phone}")
+    @Pattern(regexp = "^(\\+\\d{1,3})?\\d{8,12}$", message = "{Pattern.ChefEditFormData.phone}")
     private String phone;
 
     @FormDataParam("address")
-    @NotBlank(message = "Address is required")
-    @Size(max = 255, message = "Address must not exceed 255 characters")
+    @NotBlank(message = "{NotBlank.ChefEditFormData.address}")
+    @Size(max = 255, message = "{Size.ChefEditFormData.address}")
     private String address;
 
     @FormDataParam("description")
-    @NotBlank(message = "Description is required")
+    @NotBlank(message = "{NotBlank.ChefEditFormData.description}")
     private String description;
 
     @FormDataParam("neighborhoodId")
-    @NotNull(message = "Neighborhood ID is required")
-    @Positive(message = "Neighborhood ID must be positive")
+    @NotNull(message = "{NotNull.ChefEditFormData.neighborhoodId}")
+    @Positive(message = "{Positive.ChefEditFormData.neighborhoodId}")
     private Integer neighborhoodId;
 
     @FormDataParam("cash")
-    @NotNull(message = "Cash payment method is required")
+    @NotNull(message = "{NotNull.ChefEditFormData.cash}")
     private Boolean cash;
 
     @FormDataParam("transfer")
-    @NotNull(message = "Transfer payment method is required")
+    @NotNull(message = "{NotNull.ChefEditFormData.transfer}")
     private Boolean transfer;
 
     @FormDataParam("cbu")
-    @Size(max = 63, message = "CBU must not exceed 63 characters")
+    @Size(max = 63, message = "{Size.ChefEditFormData.cbu}")
     private String cbu;
 
     @FormDataParam("image")
     private java.io.InputStream imageInputStream;
 
-    @AssertTrue(message = "At least one payment method (cash or transfer) must be selected")
+    @AssertTrue(message = "{AssertTrue.ChefEditFormData.isAtLeastOnePaymentMethodSelected}")
     private boolean isAtLeastOnePaymentMethodSelected() {
         return cash != null && cash || transfer != null && transfer;
     }
 
-    @AssertTrue(message = "CBU is required when transfer payment method is selected")
+    @AssertTrue(message = "{AssertTrue.ChefEditFormData.isCbuRequiredForTransfer}")
     private boolean isCbuRequiredForTransfer() {
         if (transfer == null || !transfer) {
             return true; // CBU not required if transfer is not selected

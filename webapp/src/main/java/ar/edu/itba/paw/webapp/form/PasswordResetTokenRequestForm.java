@@ -6,9 +6,9 @@ import javax.validation.constraints.NotNull;
 
 public class PasswordResetTokenRequestForm {
     
-    @NotNull(message = "Email is required")
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be a valid email address")
+    @NotNull(message = "{validation.passwordResetTokenRequestForm.email.required}")
+    @NotBlank(message = "{validation.passwordResetTokenRequestForm.email.required}")
+    @Email(message = "{validation.passwordResetTokenRequestForm.email.invalid}")
     private String email;
 
     public PasswordResetTokenRequestForm() {

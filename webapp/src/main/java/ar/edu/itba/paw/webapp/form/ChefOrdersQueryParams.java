@@ -9,8 +9,8 @@ public class ChefOrdersQueryParams {
     
     @QueryParam("status")
     @DefaultValue("1")
-    @Min(value = 1, message = "Status code must be between 1 and 6")
-    @Max(value = 6, message = "Status code must be between 1 and 6")
+    @Min(value = 1, message = "{validation.chefOrdersQueryParams.statusCode.min}")
+    @Max(value = 6, message = "{validation.chefOrdersQueryParams.statusCode.max}")
     private Integer statusCode;
 
     @QueryParam("page")

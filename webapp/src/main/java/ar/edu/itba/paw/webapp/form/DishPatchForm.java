@@ -5,12 +5,12 @@ import javax.validation.constraints.Min;
 
 public class DishPatchForm {
 
-    @Min(value = 0, message = "Stock cannot be negative")
+    @Min(value = 0, message = "{validation.dishPatchForm.stock.min}")
     private Integer stock;
 
     private Boolean available;
 
-    @AssertTrue(message = "At least one of 'stock' or 'available' must be provided")
+    @AssertTrue(message = "{validation.dishPatchForm.isAtLeastOneFieldProvided}")
     private boolean isAtLeastOneFieldProvided() {
         return stock != null || available != null;
     }

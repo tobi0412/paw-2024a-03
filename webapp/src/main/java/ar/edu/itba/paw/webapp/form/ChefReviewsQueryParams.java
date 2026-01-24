@@ -12,12 +12,12 @@ public class ChefReviewsQueryParams {
     
     @QueryParam("page")
     @DefaultValue("1")
-    @Min(value = 1, message = "Page must be at least 1")
+    @Min(value = 1, message = "{validation.chefReviewsQueryParams.page.min}")
     private int page;
     
     @QueryParam("size")
     @DefaultValue("10")
-    @Min(value = 1, message = "Size must be at least 1")
+    @Min(value = 1, message = "{validation.chefReviewsQueryParams.size.min}")
     private int size;
     
     public int getOrderBy() {

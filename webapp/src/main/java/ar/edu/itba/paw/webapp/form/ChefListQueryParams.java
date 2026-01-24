@@ -16,12 +16,12 @@ public class ChefListQueryParams {
     
     @QueryParam("page")
     @DefaultValue("1")
-    @Min(value = 1, message = "Page must be at least 1")
+    @Min(value = 1, message = "{validation.chefListQueryParams.page.min}")
     private int page;
     
     @QueryParam("size")
     @DefaultValue("16")
-    @Min(value = 1, message = "Size must be at least 1")
+    @Min(value = 1, message = "{validation.chefListQueryParams.size.min}")
     private int size;
     
     @QueryParam("order")
@@ -30,7 +30,7 @@ public class ChefListQueryParams {
     
     @QueryParam("minRating")
     @DefaultValue("0")
-    @Min(value = 0, message = "Minimum rating must be at least 0")
+    @Min(value = 0, message = "{validation.chefListQueryParams.minRating.min}")
     private int minRating;
     
     public List<Integer> getNeighborhoods() {

@@ -16,31 +16,55 @@ public class ExceptionMapperHelper {
 
     /**
      * Gets the locale from HttpHeaders (most reliable method).
-     * Falls back to English if no supported locale can be determined.
+     * Priority order:
+     * 1. Accept-Language header from request
+     * 2. LocaleContextHolder (set by LocaleFilter, may contain server default)
+     * 3. System default locale
      * 
      * @param httpHeaders the JAX-RS HttpHeaders, may be null
-     * @return a non-null Locale, defaults to English if no locale can be determined
+     * @return a non-null Locale, defaults to system locale if no locale can be determined
      */
     public static Locale getLocale(HttpHeaders httpHeaders) {
+        // Primera prioridad: header Accept-Language del request
         if (httpHeaders != null) {
             try {
+                // Intentar obtener del header Accept-Language directamente
+                String acceptLanguage = httpHeaders.getHeaderString("Accept-Language");
+                if (acceptLanguage != null && !acceptLanguage.trim().isEmpty()) {
+                    Locale parsedLocale = parseLocale(acceptLanguage);
+                    if (parsedLocale != null) {
+                        return parsedLocale;
+                    }
+                }
+                
+                // Fallback: usar getAcceptableLanguages() de JAX-RS
                 List<Locale> acceptableLanguages = httpHeaders.getAcceptableLanguages();
                 if (acceptableLanguages != null && !acceptableLanguages.isEmpty()) {
                     for (Locale loc : acceptableLanguages) {
                         String lang = loc.getLanguage().toLowerCase();
                         if ("es".equals(lang)) {
-                            return new Locale("es");
+                            return Locale.forLanguageTag("es");
                         }
                         if ("en".equals(lang)) {
-                            return new Locale("en");
+                            return Locale.forLanguageTag("en");
                         }
                     }
                 }
-            } catch (Exception ignored) {
-                // Fall through to default
+            } catch (Exception e) {
+                // Log y continuar con siguiente opción
+                org.slf4j.LoggerFactory.getLogger(ExceptionMapperHelper.class)
+                    .debug("Error parsing Accept-Language header: {}", e.getMessage());
             }
         }
-        return Locale.ENGLISH;
+        
+        // Segunda prioridad: LocaleContextHolder (puede tener el default del servidor)
+        Locale localeFromContext = LocaleContextHolder.getLocale();
+        if (localeFromContext != null) {
+            return localeFromContext;
+        }
+        
+        // Tercera prioridad: default del sistema
+        return Locale.getDefault();
     }
 
     /**
@@ -120,14 +144,16 @@ public class ExceptionMapperHelper {
             language = language.toLowerCase();
             
             if ("es".equals(language)) {
-                return new Locale("es");
+                return Locale.forLanguageTag("es");
             }
             if ("en".equals(language)) {
-                return new Locale("en");
+                return Locale.forLanguageTag("en");
             }
         }
         
         return null;
     }
 }
+
+
 

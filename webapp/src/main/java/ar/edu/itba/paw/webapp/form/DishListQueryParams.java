@@ -34,7 +34,7 @@ public class DishListQueryParams {
     private String maxPrice;
 
     @QueryParam("chefId")
-    @Min(value = 1, message = "Chef ID must be greater than 0")
+    @Min(value = 1, message = "{validation.dishListQueryParams.chefId.min}")
     private Integer chefId;
 
     @QueryParam("search")

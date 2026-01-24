@@ -11,36 +11,36 @@ import javax.validation.constraints.Positive;
 public class DishUpdateFormData {
     
     @FormDataParam("name")
-    @NotBlank(message = "Name is required")
+    @NotBlank(message = "{validation.dishUpdateFormData.name.required}")
     private String name;
 
     @FormDataParam("category")
-    @NotNull(message = "Category is required")
-    @Positive(message = "Category ID must be positive")
+    @NotNull(message = "{validation.dishUpdateFormData.category.required}")
+    @Positive(message = "{validation.dishUpdateFormData.category.positive}")
     private Integer categoryId;
 
     @FormDataParam("description")
-    @NotBlank(message = "Description is required")
+    @NotBlank(message = "{validation.dishUpdateFormData.description.required}")
     private String description;
 
     @FormDataParam("stock")
-    @NotNull(message = "Stock is required")
-    @Min(value = 0, message = "Stock cannot be negative")
+    @NotNull(message = "{validation.dishUpdateFormData.stock.required}")
+    @Min(value = 0, message = "{validation.dishUpdateFormData.stock.min}")
     private Integer stock;
 
     @FormDataParam("price")
-    @NotNull(message = "Price is required")
-    @Positive(message = "Price must be positive")
+    @NotNull(message = "{validation.dishUpdateFormData.price.required}")
+    @Positive(message = "{validation.dishUpdateFormData.price.positive}")
     private Double price;
 
     @FormDataParam("step")
-    @NotNull(message = "Step is required")
-    @Min(value = 1, message = "Step code must be between 1 and 3")
-    @Max(value = 3, message = "Step code must be between 1 and 3")
+    @NotNull(message = "{validation.dishUpdateFormData.step.required}")
+    @Min(value = 1, message = "{validation.dishUpdateFormData.step.range}")
+    @Max(value = 3, message = "{validation.dishUpdateFormData.step.range}")
     private Integer stepId;
 
     @FormDataParam("available")
-    @NotNull(message = "Available status is required")
+    @NotNull(message = "{validation.dishUpdateFormData.available.required}")
     private Boolean available;
 
     @FormDataParam("image")

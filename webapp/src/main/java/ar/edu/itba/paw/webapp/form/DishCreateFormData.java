@@ -11,32 +11,32 @@ import javax.validation.constraints.Positive;
 public class DishCreateFormData {
     
     @FormDataParam("name")
-    @NotBlank(message = "Name is required")
+    @NotBlank(message = "{validation.dish.name.required}")
     private String name;
 
     @FormDataParam("category")
-    @NotNull(message = "Category is required")
-    @Positive(message = "Category ID must be positive")
+    @NotNull(message = "{validation.dish.category.required}")
+    @Positive(message = "{validation.dish.category.positive}")
     private Integer categoryId;
 
     @FormDataParam("description")
-    @NotBlank(message = "Description is required")
+    @NotBlank(message = "{validation.dish.description.required}")
     private String description;
 
     @FormDataParam("step")
-    @NotNull(message = "Step is required")
-    @Min(value = 1, message = "Step code must be between 1 and 3")
-    @Max(value = 3, message = "Step code must be between 1 and 3")
+    @NotNull(message = "{validation.dish.step.required}")
+    @Min(value = 1, message = "{validation.dish.step.range}")
+    @Max(value = 3, message = "{validation.dish.step.range}")
     private Integer step;
 
     @FormDataParam("stock")
-    @NotNull(message = "Stock is required")
-    @Min(value = 0, message = "Stock cannot be negative")
+    @NotNull(message = "{validation.dish.stock.required}")
+    @Min(value = 0, message = "{validation.dish.stock.min}")
     private Integer stock;
 
     @FormDataParam("price")
-    @NotNull(message = "Price is required")
-    @Positive(message = "Price must be positive")
+    @NotNull(message = "{validation.dish.price.required}")
+    @Positive(message = "{validation.dish.price.positive}")
     private Double price;
 
     @FormDataParam("image")
