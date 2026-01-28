@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.interfaces;
+package ar.edu.itba.paw.models.results;
 
 import ar.edu.itba.paw.models.Dish;
 
@@ -25,4 +25,3 @@ public class DishSearchResult {
         return totalCount;
     }
 }
-

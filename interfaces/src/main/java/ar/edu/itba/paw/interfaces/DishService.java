@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.results.DishSearchResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Max;

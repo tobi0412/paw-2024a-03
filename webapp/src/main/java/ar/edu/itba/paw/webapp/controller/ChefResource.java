@@ -1,13 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ChefOrdersSearchResult;
-import ar.edu.itba.paw.interfaces.ChefSearchResult;
 import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.ChefWithDishCount;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.OrderStatisticsService;
-import ar.edu.itba.paw.interfaces.ReviewSearchResult;
 import ar.edu.itba.paw.interfaces.ReviewService;
+import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
+import ar.edu.itba.paw.models.results.ChefSearchResult;
+import ar.edu.itba.paw.models.results.ChefWithDishCount;
+import ar.edu.itba.paw.models.results.ReviewSearchResult;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
 import ar.edu.itba.paw.models.Chef;

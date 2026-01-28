@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.DishService;
-import ar.edu.itba.paw.interfaces.DishSearchResult;
+import ar.edu.itba.paw.models.results.DishSearchResult;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;

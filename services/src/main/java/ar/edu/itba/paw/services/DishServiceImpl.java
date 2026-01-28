@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.results.DishSearchResult;
+import ar.edu.itba.paw.services.util.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
@@ -344,9 +345,9 @@ public class DishServiceImpl implements DishService {
         // Convert InputStream to MultipartFile if present
         MultipartFile imageFile = null;
         if (imageInputStream != null) {
-            byte[] bytes = readInputStream(imageInputStream);
+            byte[] bytes = FileUtils.readInputStream(imageInputStream);
             if (bytes.length > 0) {
-                imageFile = createMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
+                imageFile = FileUtils.createMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
             }
         }
 
@@ -393,9 +394,9 @@ public class DishServiceImpl implements DishService {
         // Convert InputStream to MultipartFile if present
         MultipartFile imageFile = null;
         if (imageInputStream != null) {
-            byte[] bytes = readInputStream(imageInputStream);
+            byte[] bytes = FileUtils.readInputStream(imageInputStream);
             if (bytes.length > 0) {
-                imageFile = createMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
+                imageFile = FileUtils.createMultipartFile("file", "dish-image.jpg", "image/jpeg", bytes);
             }
         }
 
@@ -443,64 +444,5 @@ public class DishServiceImpl implements DishService {
         // Return the updated dish
         return getDishById(dishId)
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
-    }
-
-    private byte[] readInputStream(InputStream inputStream) throws IOException {
-        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
-        byte[] data = new byte[8192];
-        int nRead;
-        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-            buffer.write(data, 0, nRead);
-        }
-        return buffer.toByteArray();
-    }
-
-    private MultipartFile createMultipartFile(String name, String originalFilename, String contentType, byte[] content) {
-        return new MultipartFile() {
-            @Override
-            public String getName() {
-                return name;
-            }
-
-            @Override
-            public String getOriginalFilename() {
-                return originalFilename;
-            }
-
-            @Override
-            public String getContentType() {
-                return contentType;
-            }
-
-            @Override
-            public boolean isEmpty() {
-                return content == null || content.length == 0;
-            }
-
-            @Override
-            public long getSize() {
-                return content != null ? content.length : 0;
-            }
-
-            @Override
-            public byte[] getBytes() throws IOException {
-                return content != null ? content : new byte[0];
-            }
-
-            @Override
-            public InputStream getInputStream() throws IOException {
-                return new ByteArrayInputStream(content != null ? content : new byte[0]);
-            }
-
-            @Override
-            public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
-                if (content == null) {
-                    return;
-                }
-                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(dest)) {
-                    fos.write(content);
-                }
-            }
-        };
     }
 }

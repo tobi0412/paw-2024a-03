@@ -45,6 +45,7 @@ public class ImageServiceImpl implements ImageService {
             LOGGER.atDebug().setMessage("No image bytes provided, returning default image ID").log();
             return -1; // Return -1 to indicate no image
         }
+        // Save image as-is to preserve original quality
         return imageDao.uploadImage(imageBytes);
     }
     @Transactional (readOnly = true)

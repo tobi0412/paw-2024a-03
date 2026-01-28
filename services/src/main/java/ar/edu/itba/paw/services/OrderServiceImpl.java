@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
+import ar.edu.itba.paw.services.util.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -526,9 +527,9 @@ public class OrderServiceImpl implements OrderService {
         // Convert InputStream to MultipartFile if present
         MultipartFile paymentReceiptImage = null;
         if (paymentReceiptImageInputStream != null) {
-            byte[] bytes = readInputStream(paymentReceiptImageInputStream);
+            byte[] bytes = FileUtils.readInputStream(paymentReceiptImageInputStream);
             if (bytes.length > 0) {
-                paymentReceiptImage = createMultipartFile("file", "payment.jpg", "image/jpeg", bytes);
+                paymentReceiptImage = FileUtils.createMultipartFile("file", "payment.jpg", "image/jpeg", bytes);
             }
         }
 
@@ -591,65 +592,6 @@ public class OrderServiceImpl implements OrderService {
 
         // Retornar la orden actualizada con detalles
         return getOrderByIdWithDetailOrThrow(orderId);
-    }
-
-    private byte[] readInputStream(InputStream inputStream) throws IOException {
-        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
-        byte[] data = new byte[8192];
-        int nRead;
-        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
-            buffer.write(data, 0, nRead);
-        }
-        return buffer.toByteArray();
-    }
-
-    private MultipartFile createMultipartFile(String name, String originalFilename, String contentType, byte[] content) {
-        return new MultipartFile() {
-            @Override
-            public String getName() {
-                return name;
-            }
-
-            @Override
-            public String getOriginalFilename() {
-                return originalFilename;
-            }
-
-            @Override
-            public String getContentType() {
-                return contentType;
-            }
-
-            @Override
-            public boolean isEmpty() {
-                return content == null || content.length == 0;
-            }
-
-            @Override
-            public long getSize() {
-                return content != null ? content.length : 0;
-            }
-
-            @Override
-            public byte[] getBytes() throws IOException {
-                return content != null ? content : new byte[0];
-            }
-
-            @Override
-            public InputStream getInputStream() throws IOException {
-                return new ByteArrayInputStream(content != null ? content : new byte[0]);
-            }
-
-            @Override
-            public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
-                if (content == null) {
-                    return;
-                }
-                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(dest)) {
-                    fos.write(content);
-                }
-            }
-        };
     }
 
     @Transactional(readOnly = false)

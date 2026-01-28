@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.OrderStatus;
 import ar.edu.itba.paw.models.PaymentMethod;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
