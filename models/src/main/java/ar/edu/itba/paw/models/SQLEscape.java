@@ -54,13 +54,6 @@ public final class SQLEscape {
         return escapedString.toString();
     }
 
-    /**
-     * Escapes special characters used in SQL LIKE patterns.
-     * This method escapes % and _ characters which are wildcards in LIKE clauses.
-     * 
-     * @param input the string to escape
-     * @return the escaped string safe for use in LIKE patterns
-     */
     public static String escapeLikePattern(String input) {
         if (input == null) {
             return null;

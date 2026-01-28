@@ -11,7 +11,6 @@ public class OrderStatusConverter implements AttributeConverter<OrderStatus, Int
         if (status == null) {
             return null;
         }
-        // Guardar el código del enum (1-6) en lugar del ordinal (0-5)
         return status.getCode();
     }
 
@@ -20,7 +19,6 @@ public class OrderStatusConverter implements AttributeConverter<OrderStatus, Int
         if (code == null) {
             return null;
         }
-        // Leer el código de la BD y convertirlo al enum correspondiente
         return OrderStatus.getStatusByCode(code);
     }
 }
