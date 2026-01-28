@@ -26,13 +26,21 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authenticationException) throws IOException, ServletException {
-        // Set CORS headers
-        response.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
-        response.setHeader("Access-Control-Allow-Credentials", "true");
-        response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, HEAD");
-        response.setHeader("Access-Control-Max-Age", "3600");
-        response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Origin");
-        response.setHeader("Access-Control-Expose-Headers", "access-token, refresh-token, x-user-id, link");
+        // Only add CORS headers if this is a cross-origin request (Origin header present)
+        // Same-origin requests don't need CORS headers, reducing overhead
+        String origin = request.getHeader("Origin");
+        if (origin != null) {
+            // Check if origin is allowed
+            if (origin.equals("http://pawserver.it.itba.edu.ar") ||
+                origin.equals("https://pawserver.it.itba.edu.ar")) {
+                response.setHeader("Access-Control-Allow-Origin", origin);
+                response.setHeader("Access-Control-Allow-Credentials", "true");
+                response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, HEAD");
+                response.setHeader("Access-Control-Max-Age", "3600");
+                response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Origin");
+                response.setHeader("Access-Control-Expose-Headers", "access-token, refresh-token, x-user-id, link");
+            }
+        }
         
         // Get locale from LocaleContextHolder or parse from Accept-Language header
         Locale locale = LocaleContextHolder.getLocale();

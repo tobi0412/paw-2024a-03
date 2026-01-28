@@ -17,6 +17,7 @@ import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.io.IOException;
+import java.util.List;
 
 @Component
 @Path("/api/orders")
@@ -85,8 +86,7 @@ public class OrderResource {
         
         OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
         
-        // Service validates userId and access permissions
-        java.util.List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser(user, userId, orderStatus, page, size).stream()
+        List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser(user, userId, orderStatus, page, size).stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(java.util.stream.Collectors.toList());
         

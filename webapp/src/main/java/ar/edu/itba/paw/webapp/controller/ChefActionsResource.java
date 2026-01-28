@@ -55,7 +55,6 @@ public class ChefActionsResource {
         return Response.created(location).entity(dto).build();
     }
 
-    // PUT PARA EDITAR EL CHEF
     @PUT
     @Path("/{chefId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)

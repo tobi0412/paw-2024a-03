@@ -72,19 +72,16 @@ public class ChefResource {
                 params.getMinRating()
         );
 
-        // Build ETag for conditional caching
         String etagValue = CacheUtils.buildEtagForListUsingIds(result.getChefs(),
                 Chef::getId,
                 "chefs-page" + params.getPage());
         CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
 
-        // Evaluate preconditions - if client has same ETag, return 304
         Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
         if (notModifiedResponse != null) {
             return notModifiedResponse;
         }
 
-        // Map to DTOs with dish counts from service
         List<ChefDto> dto = result.getChefs().stream().map(c -> {
             ChefDto chefDto = ChefDto.fromChef(uriInfo, c);
             int dishCount = result.getDishCount(c.getId());
@@ -92,7 +89,6 @@ public class ChefResource {
             return chefDto;
         }).collect(Collectors.toList());
 
-        // Build paginated response
         Response.ResponseBuilder responseBuilder = PaginationUtils.buildPaginatedResponse(
                 uriInfo,
                 dto,
@@ -101,7 +97,6 @@ public class ChefResource {
                 params.getSize()
         );
 
-        // Add cache headers
         return CacheUtils.buildCachedResponse(responseBuilder, etagValue, cacheControl);
     }
 
@@ -117,7 +112,6 @@ public class ChefResource {
         String etagValue = CacheUtils.buildEtagForObject(chef, "chef-" + id);
         CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
 
-        // Evaluate preconditions using CacheUtils
         Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
         if (notModifiedResponse != null) {
             return notModifiedResponse;
@@ -146,24 +140,20 @@ public class ChefResource {
                 params.getSize()
         );
 
-        // Build ETag and cache control
         String etagValue = CacheUtils.buildEtagForListUsingIds(result.getReviews(),
                 Review::getReviewId,
                 "reviews-chef" + chefId + "-page" + params.getPage());
         CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
 
-        // Evaluate preconditions
         Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
         if (notModifiedResponse != null) {
             return notModifiedResponse;
         }
 
-        // Map to DTOs
         List<ReviewDto> dto = result.getReviews().stream()
                 .map(r -> ReviewDto.fromReview(uriInfo, r))
                 .collect(Collectors.toList());
 
-        // Build paginated response with cache headers
         Response.ResponseBuilder responseBuilder = PaginationUtils.buildPaginatedResponse(
                 uriInfo,
                 dto,

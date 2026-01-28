@@ -14,26 +14,31 @@ public class CorsResponseFilter implements ContainerResponseFilter {
                 // Get the origin from the request
                 String origin = requestContext.getHeaderString("Origin");
                 
-                // List of allowed origins
-                String allowedOrigin = "http://pawserver.it.itba.edu.ar";
-                
-                // If origin is present and matches allowed origins, use it
-                if (origin != null && (origin.equals("http://pawserver.it.itba.edu.ar") ||
-                                       origin.equals("https://pawserver.it.itba.edu.ar") ||
-                        origin.equals("http://localhost:3000"))) {
-                    allowedOrigin = origin;
+                // Only add CORS headers if this is a cross-origin request (Origin header present)
+                // Same-origin requests don't need CORS headers, reducing overhead
+                if (origin != null) {
+                        // List of allowed origins
+                        String allowedOrigin = null;
+                        
+                        // If origin matches allowed origins, use it
+                        if (origin.equals("http://pawserver.it.itba.edu.ar") ||
+                            origin.equals("https://pawserver.it.itba.edu.ar")) {
+                                allowedOrigin = origin;
+                        }
+                        
+                        // Only add CORS headers if origin is allowed
+                        if (allowedOrigin != null) {
+                                responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", allowedOrigin);
+                                responseContext.getHeaders().putSingle("Access-Control-Allow-Credentials", "true");
+                                responseContext.getHeaders().putSingle("Access-Control-Allow-Headers",
+                                                "origin, content-type, accept, authorization, if-none-match, accept-language");
+                                responseContext.getHeaders().putSingle("Access-Control-Allow-Methods",
+                                                "GET, POST, PUT, DELETE, OPTIONS, HEAD");
+
+                                // Expose cache-related headers and pagination headers so frontend can read them
+                                responseContext.getHeaders().putSingle("Access-Control-Expose-Headers",
+                                                "access-token, refresh-token, x-user-id, Link, ETag, Cache-Control, Last-Modified, X-Total-Count, X-Total-Pages, X-Current-Page, X-Page-Size");
+                        }
                 }
-                
-                responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", allowedOrigin);
-                responseContext.getHeaders().putSingle("Access-Control-Allow-Credentials", "true");
-                responseContext.getHeaders().putSingle("Access-Control-Allow-Headers",
-                                "origin, content-type, accept, authorization, if-none-match, accept-language");
-                responseContext.getHeaders().putSingle("Access-Control-Allow-Methods",
-                                "GET, POST, PUT, DELETE, OPTIONS, HEAD");
-
-                // Expose cache-related headers and pagination headers so frontend can read them
-                responseContext.getHeaders().putSingle("Access-Control-Expose-Headers",
-                                "access-token, refresh-token, x-user-id, Link, ETag, Cache-Control, Last-Modified, X-Total-Count, X-Total-Pages, X-Current-Page, X-Page-Size");
-
         }
 }
