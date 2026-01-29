@@ -31,21 +31,6 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public Order lastUnfinishedOrder(User user, Chef chef) {
-        TypedQuery<Order> query = em.createQuery(
-                "FROM Order o WHERE o.user = :user AND o.chef = :chef AND confirmed = false ORDER BY date DESC",
-                Order.class);
-        query.setParameter("user", user);
-        query.setParameter("chef", chef);
-        List<Order> list = query.getResultList();
-        if (list != null && !list.isEmpty()) {
-            return query.getResultList().get(0);
-        } else {
-            return null;
-        }
-    }
-
-    @Override
     public int[] getCantSales(Chef chef) {
         String sql = "SELECT fk_code_payment, COUNT(*) AS order_count FROM orders WHERE fk_chef = ?1 GROUP BY fk_code_payment";
 
@@ -82,35 +67,6 @@ public class OrderDaoJPA implements OrderDao {
     }
 
     @Override
-    public List<Order> getCurrentOrders(User user, int page) {
-        Query query = em.createNativeQuery(
-                "SELECT id_order FROM orders WHERE fk_user = ?1 AND confirmed = true AND fk_code_payment <> 5 AND fk_code_payment <> 2 ORDER BY date DESC");
-        query.setParameter(1, user.getId());
-        query.setFirstResult((page - 1) * CURRENT_ORDER_QUANTITY);
-        query.setMaxResults(CURRENT_ORDER_QUANTITY);
-
-        List<Object> idObjects = query.getResultList();
-
-        TypedQuery<Order> finalQuery = em.createQuery("FROM Order o WHERE o.id IN ?1 ORDER BY date DESC", Order.class);
-        finalQuery.setParameter(1, idObjects.stream()
-                .map(id -> ((Number) id).intValue())
-                .collect(Collectors.toList()));
-        return finalQuery.getResultList();
-    }
-
-    @Override
-    public boolean currentOrderNextPage(User user, int page) {
-        Query query = em.createNativeQuery(
-                "SELECT id_order FROM orders WHERE fk_user = ?1 AND confirmed = true AND fk_code_payment <> 5 ORDER BY date DESC");
-        query.setParameter(1, user.getId());
-        query.setFirstResult((page) * CURRENT_ORDER_QUANTITY);
-        query.setMaxResults(CURRENT_ORDER_QUANTITY);
-
-        List<Object> idObjects = query.getResultList();
-        return !idObjects.isEmpty();
-    }
-
-    @Override
     public boolean nextPage(User user, int page) {
         page++;
         Query query = em.createNativeQuery("SELECT id_order FROM orders WHERE fk_user = ?1 ORDER BY date DESC");
@@ -123,16 +79,6 @@ public class OrderDaoJPA implements OrderDao {
                 .map(id -> ((Number) id).intValue())
                 .collect(Collectors.toList());
         return !l.isEmpty();
-    }
-
-    @Override
-    public List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus status) {
-        TypedQuery<Order> query = em.createQuery(
-                "FROM Order o WHERE o.user = :user AND o.status = :code AND confirmed = true  ORDER BY date DESC",
-                Order.class);
-        query.setParameter("user", user);
-        query.setParameter("code", status);
-        return query.getResultList();
     }
 
     @Override

@@ -19,21 +19,6 @@ public interface ChefService {
     Chef registerChefComplete(User user, Neighborhood neighborhood, String address, MultipartFile image,
             String description, boolean cash, boolean transfer, String cbu) throws IOException;
 
-    /**
-     * Registers a user as a chef with all validations.
-     * Validates that user is not already a chef and that neighborhood exists.
-     * 
-     * @param userId ID of the user to register as chef
-     * @param neighborhoodId Neighborhood ID
-     * @param address Address
-     * @param imageInputStream Image input stream (can be null)
-     * @param description Description
-     * @param cash Cash payment method available
-     * @param transfer Transfer payment method available
-     * @param cbu CBU for transfers
-     * @return Created Chef
-     * @throws IOException if there's an error processing the image
-     */
     Chef registerChef(int userId, int neighborhoodId, String address, java.io.InputStream imageInputStream,
                       String description, boolean cash, boolean transfer, String cbu) throws IOException;
 
@@ -42,17 +27,7 @@ public interface ChefService {
 
     Optional<Chef> findChefById(int id);
 
-    /**
-     * Gets a chef by ID with dish count.
-     * 
-     * @param chefId Chef ID
-     * @return Optional containing the chef and dish count, or empty if not found
-     */
-    java.util.Optional<ChefWithDishCount> findChefByIdWithDishCount(int chefId);
-
-    List<Chef> searchChefsByName(String text);
-
-    List<Chef> getTopChefs(int cant);
+    Optional<ChefWithDishCount> findChefByIdWithDishCount(int chefId);
 
     boolean nextPage(int[] category, int[] neighborhood, int currentPage, int size, User user, int orderBy,
             int minRating);
@@ -62,38 +37,10 @@ public interface ChefService {
     Chef editChef(int id, String firstName, String lastName, String phone, String address, String description,
             int neighborhood, MultipartFile image, boolean cash, boolean transfer, String cbu) throws IOException;
 
-    /**
-     * Edits an existing chef.
-     * 
-     * @param chefId Chef ID to edit
-     * @param firstName First name
-     * @param lastName Last name
-     * @param phone Phone number
-     * @param address Address
-     * @param description Description
-     * @param neighborhoodId Neighborhood ID
-     * @param imageInputStream Image input stream (can be null)
-     * @param cash Cash payment method available
-     * @param transfer Transfer payment method available
-     * @param cbu CBU for transfers
-     * @return Updated Chef
-     * @throws IOException if there's an error processing the image
-     */
     Chef editChef(int chefId, String firstName, String lastName, String phone, String address, String description,
             int neighborhoodId, java.io.InputStream imageInputStream, boolean cash, boolean transfer, String cbu) throws IOException;
 
     void rateChef(Chef chef, int rating, String comment, User user);
 
-    /**
-     * Searches chefs with pagination and filters.
-     * 
-     * @param neighborhoods List of neighborhood IDs to filter by (can be null or empty)
-     * @param searchText Text to search in chef names/descriptions (can be null)
-     * @param page Page number (1-based)
-     * @param size Page size
-     * @param orderBy Ordering option (-2: default, etc.)
-     * @param minRating Minimum rating filter
-     * @return ChefSearchResult with chefs and total count
-     */
     ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, int orderBy, int minRating);
 }

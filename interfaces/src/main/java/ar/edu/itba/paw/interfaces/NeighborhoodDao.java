@@ -13,9 +13,5 @@ public interface NeighborhoodDao {
 
     List<Neighborhood> getNeighborhoodsAndCant(User user);
 
-    List<Neighborhood> getNeighborhoodsAndCantChef();
-
-    List<Neighborhood> getNeighborhoodsAndCantChef(User user);
-
     Optional<Neighborhood> getNeighborhood(int id);
 }

@@ -14,5 +14,4 @@ public interface NeighborhoodService {
 
     List<Neighborhood> getNeighborhoodsAndCant(User user);
 
-    List<Neighborhood> getNeighborhoodsAndCantChef(User user);
 }

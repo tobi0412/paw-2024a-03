@@ -55,16 +55,6 @@ public class DishServiceImpl implements DishService {
         return dishDao.create(name, category, description, stock, status, price, step, newFk, chef);
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isValid(Chef chef, int idDish, int cant) {
-        Optional<Dish> optional = getDishById(idDish);
-        if (optional.isPresent()) {
-            Dish dish = optional.get();
-            return dish.getChef().getId() == chef.getId() && dish.getStock() >= cant;
-        }
-        return false;
-    }
 
     @Transactional(readOnly = true)
     @Override
@@ -113,12 +103,6 @@ public class DishServiceImpl implements DishService {
                 .addArgument(order)
                 .log();
         return dishDao.queryBuilder(neighborhoods, categories, user, page, 16, min, max, order, null/* , minRating */);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Dish> getTopDishes(int cant) {
-        return dishDao.getTopDishes(cant);
     }
 
     @Transactional(readOnly = true)
@@ -172,43 +156,11 @@ public class DishServiceImpl implements DishService {
         dishDao.updateStock(newStock, dishId);
     }
 
-    @Transactional(readOnly = false)
-    @Override
-    public void deleteDish(int userId, int dishId) {
-        LOGGER.atDebug().setMessage("Deleting dish with id {}")
-                .addArgument(dishId)
-                .log();
-        dishDao.deleteDish(dishId);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Dish> getDishByUser(User user, Category[] category) {
-        LOGGER.atDebug().setMessage("Getting dishes with category: {} from user with id: {}")
-                .addArgument(category)
-                .addArgument(user.getId())
-                .log();
-        if (category == null) {
-            return dishDao.getDishByUser(user);
-        }
-        return dishDao.getDishByUserAndCategories(user, category);
-    }
 
     @Transactional(readOnly = true)
     @Override
     public Map<Integer, Integer> countDishesByChefs(List<Integer> chefIds) {
         return dishDao.countDishesByChefs(chefIds);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Dish> searchDishesByNameAndChef(String text, Chef chef) {
-        String escapedText = text.replace("/", "\\/").replace("%", "\\%");
-        LOGGER.atDebug().setMessage("Getting dishes with name:{} from user with id: {}")
-                .addArgument(text)
-                .addArgument(chef.getId())
-                .log();
-        return dishDao.searchDishesByNameAndChef(escapedText, chef);
     }
 
     @Transactional(readOnly = true)
@@ -222,22 +174,10 @@ public class DishServiceImpl implements DishService {
 
     @Transactional(readOnly = true)
     @Override
-    public Menu getMenuByChef(Chef chef) {
-        return dishDao.getMenuByChef(chef);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public boolean nextPage(int[] category, int[] neighborhood, int currentPage, int size, User user, int min, int max,
             int order/* , int minRating */) {
         return dishDao.nextPage(neighborhood, category, user, currentPage, size, min, max, order,
                 null/* , minRating */);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Menu getMenuByChef(Chef chef, Category[] category) {
-        return dishDao.getMenuByChef(chef, category);
     }
 
     @Transactional(readOnly = true)

@@ -68,12 +68,6 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = true)
     @Override
-    public int[] getRatingQuantity(Chef chef) {
-        return reviewDao.getRatingQuantity(chef);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public int getTotalReviewCount(Chef chef) {
         return reviewDao.getTotalReviewCount(chef);
     }

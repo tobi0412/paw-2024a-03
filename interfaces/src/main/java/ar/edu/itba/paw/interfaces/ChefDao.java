@@ -13,10 +13,6 @@ public interface ChefDao {
 
         Optional<Chef> findChefById(int idChef);
 
-        List<Chef> getTopChefs(int cant);
-
-        List<Chef> searchChefsByName(String text);
-
         List<Chef> queryBuilder(String searchText, int[] neighborhoods, int[] categories, User user, int page, int size,
                         int orderBy,
                         int minRating);

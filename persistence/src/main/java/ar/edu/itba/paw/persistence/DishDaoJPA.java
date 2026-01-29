@@ -198,40 +198,6 @@ public class DishDaoJPA implements DishDao {
     }
 
     @Override
-    public List<Dish> getTopDishes(int cant) {
-        Query query = em.createNativeQuery(
-                "SELECT DISTINCT d.id_dish, COUNT(*) as cant FROM dish d INNER JOIN order_detail od ON d.id_dish = od.id_dish WHERE d.stock > 0 GROUP BY d.id_dish ORDER BY cant DESC");
-        query.setMaxResults(cant);
-
-        @SuppressWarnings("unchecked")
-        List<Object[]> idObjects = query.getResultList();
-        List<Integer> idList = new ArrayList<>();
-        for (Object[] result : idObjects) {
-            int idChef = ((Number) result[0]).intValue();
-            idList.add(idChef);
-        }
-        return getDishesById(idList);
-    }
-
-    @Override
-    public List<Dish> getDishByUserAndCategories(User user, Category[] category) {
-        TypedQuery<Dish> query = em.createQuery(
-                "FROM Dish d WHERE d.category IN :cat AND d.chef =:user AND status = true AND deleted = false",
-                Dish.class);
-        query.setParameter("cat", Arrays.asList(category));
-        query.setParameter("user", user);
-        return query.getResultList();
-    }
-
-    @Override
-    public List<Dish> getDishByUser(User user) {
-        TypedQuery<Dish> query = em
-                .createQuery("FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.chef=:user", Dish.class);
-        query.setParameter("user", user);
-        return query.getResultList();
-    }
-
-    @Override
     public Map<Integer, Integer> countDishesByChefs(List<Integer> chefIds) {
         if (chefIds == null || chefIds.isEmpty()) {
             return new HashMap<>();
@@ -286,37 +252,6 @@ public class DishDaoJPA implements DishDao {
         return new Menu(query1.getResultList(), query2.getResultList(), query3.getResultList());
     }
 
-    @Override
-    public Menu getMenuByChef(Chef chef, Category[] categories) {
-        if (categories == null) {
-            return getMenuByChef(chef);
-        }
-
-        List<Category> l = Arrays.asList(categories);
-
-        TypedQuery<Dish> query1 = em.createQuery(
-                "FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step",
-                Dish.class);
-        query1.setParameter("user", chef);
-        query1.setParameter("cat", l);
-        query1.setParameter("step", Step.ENTRADA);
-
-        TypedQuery<Dish> query2 = em.createQuery(
-                "FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step",
-                Dish.class);
-        query2.setParameter("user", chef);
-        query2.setParameter("cat", l);
-        query2.setParameter("step", Step.PRINCIPAL);
-
-        TypedQuery<Dish> query3 = em.createQuery(
-                "FROM Dish d WHERE d.category IN :cat AND d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step",
-                Dish.class);
-        query3.setParameter("user", chef);
-        query3.setParameter("cat", l);
-        query3.setParameter("step", Step.POSTRE);
-
-        return new Menu(query1.getResultList(), query2.getResultList(), query3.getResultList());
-    }
 
     @Override
     public List<Dish> searchDishesByName(String text) {
@@ -324,17 +259,6 @@ public class DishDaoJPA implements DishDao {
                 "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ESCAPE '\\' ",
                 Dish.class);
         query.setParameter("text", "%" + SQLEscape.escapeLikePattern(text) + "%");
-        return query.getResultList();
-    }
-
-    @Override
-    public List<Dish> searchDishesByNameAndChef(String text, Chef chef) {
-
-        TypedQuery<Dish> query = em.createQuery(
-                "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ESCAPE '\\' AND d.chef != :chef",
-                Dish.class);
-        query.setParameter("text", "%" + SQLEscape.escapeLikePattern(text) + "%");
-        query.setParameter("chef", chef);
         return query.getResultList();
     }
 

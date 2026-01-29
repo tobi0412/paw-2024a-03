@@ -16,22 +16,6 @@ public class ValidationServiceImpl implements ValidationService {
     }
 
     @Override
-    public boolean validateEmailAvailability(String email) {
-        return userService.mailAvailable(email);
-    }
-
-    @Override
-    public ValidationResult validatePasswordMatch(String password, String repeatPassword) {
-        if (password == null || repeatPassword == null) {
-            return ValidationResult.error("Password and repeat password are required");
-        }
-        if (!password.equals(repeatPassword)) {
-            return ValidationResult.error("Password and repeat password do not match");
-        }
-        return ValidationResult.success();
-    }
-
-    @Override
     public PriceRange parsePriceRange(String minPrice, String maxPrice) {
         int minPriceValue;
         int maxPriceValue;

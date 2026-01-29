@@ -90,12 +90,6 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public Order lastUnfinishedOrder(User user, Chef chef) {
-        return orderDao.lastUnfinishedOrder(user, chef);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public int[] getCantSales(Chef chef) {
         return orderDao.getCantSales(chef);
     }
@@ -117,18 +111,6 @@ public class OrderServiceImpl implements OrderService {
     public List<Order> getOrders(User user, int page, int size) {
         LOGGER.atDebug().setMessage("Getting orders for user: {}").addArgument(user).log();
         return orderDao.getOrders(user, page, size);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Order> getOrdersWithDetails(User user, int page, int size) {
-        LOGGER.atDebug().setMessage("Getting orders with details for user: {}").addArgument(user).log();
-        List<Order> orders = orderDao.getOrders(user, page, size);
-        // Cargar detalles para cada orden
-        for (Order order : orders) {
-            order.setDetails(orderDetailsService.getOrderDetails(order.getIdOrder()));
-        }
-        return orders;
     }
 
     @Transactional(readOnly = false)
@@ -190,42 +172,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public boolean currentOrderNextPage(User user, int page) {
-        return orderDao.currentOrderNextPage(user, page);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Order> getOrdersPendingConfByUser(User user) {
-        LOGGER.atDebug().setMessage("Getting orders pending for confirmation for user with ID: {}").addArgument(user)
-                .log();
-        return getDetails(orderDao.getOrdersFromUserByFkOrderPayment(user, OrderStatus.PENDING_CONFIRMATION));
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Order> getPaidOrdersByUser(User user) {
-        LOGGER.atDebug().setMessage("Getting paid orders for user with ID: {}").addArgument(user).log();
-        return getDetails(orderDao.getOrdersFromUserByFkOrderPayment(user, OrderStatus.PAYMENT_MADE));
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Order> getFinishedOrdersByUser(User user) {
-        LOGGER.atDebug().setMessage("Getting finished orders for user with ID: {}").addArgument(user).log();
-        return getDetails(orderDao.getOrdersFromUserByFkOrderPayment(user, OrderStatus.READY_FOR_PICKUP));
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public List<Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size) {
         return getDetails(orderDao.getOrdersFromChefByStatus(chef, status, page, size));
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Order> getOrdersFromChefByStatusWithoutDetail(Chef chef, OrderStatus status, int page, int size) {
-        return orderDao.getOrdersFromChefByStatus(chef, status, page, size);
     }
 
     @Transactional(readOnly = true)
@@ -356,12 +304,6 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public List<Order> getCurrentOrders(User user, int page) {
-        return orderDao.getCurrentOrders(user, page);
-    }
-
     private List<Order> getDetails(List<Order> l) {
         for (Order o : l) {
             o.setDetails(orderDetailsService.getOrderDetails(o.getIdOrder()));
@@ -373,12 +315,6 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void setRated(Order order) {
         orderDao.setRated(order);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public long getTotalOrdersCount(User user) {
-        return orderDao.getTotalOrdersCount(user);
     }
 
     @Transactional(readOnly = true)
@@ -439,12 +375,6 @@ public class OrderServiceImpl implements OrderService {
         } else {
             return orderDao.getTotalOrdersCount(user);
         }
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public long getTotalSalesCount(Chef chef) {
-        return orderDao.getTotalSalesCount(chef);
     }
 
     @Transactional(readOnly = true)

@@ -77,13 +77,6 @@ public class ChefServiceImpl implements ChefService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Chef> searchChefsByName(String text) {
-        String escapedText = text.replace("/", "\\/").replace("%", "\\%");
-        return chefDao.searchChefsByName(escapedText);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public Optional<Chef> findChefById(int id) {
         LOGGER.atDebug().setMessage("Getting chef with ID: {}").addArgument(id).log();
         return chefDao.findChefById(id);
@@ -110,12 +103,6 @@ public class ChefServiceImpl implements ChefService {
     public boolean nextPage(int[] category, int[] neighborhood, int currentPage, int size, User user, int orderBy,
             int minRating) {
         return chefDao.nextPage(neighborhood, category, user, currentPage, size, orderBy, minRating);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Chef> getTopChefs(int cant) {
-        return chefDao.getTopChefs(cant);
     }
 
     @Transactional(readOnly = false)

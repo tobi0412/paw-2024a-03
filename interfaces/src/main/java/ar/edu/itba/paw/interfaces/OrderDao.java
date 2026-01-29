@@ -11,8 +11,6 @@ public interface OrderDao {
 
     List<Order> getOrders(User user, int page, int size);
 
-    List<Order> getOrdersFromUserByFkOrderPayment(User user, OrderStatus orderStatus);
-
     List<Order> getOrdersFromUserByStatus(User user, OrderStatus status, int page, int size);
 
     long getTotalOrdersCountByStatus(User user, OrderStatus status);
@@ -20,10 +18,6 @@ public interface OrderDao {
     Optional<Order> getOrderById(int id);
 
     List <Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
-
-    List <Order> getCurrentOrders(User user, int page);
-
-    boolean currentOrderNextPage(User user, int page);
 
     boolean nextPage (Chef chef, OrderStatus status, int page, int size);
 
@@ -38,8 +32,6 @@ public interface OrderDao {
     void rejectPayment(int orderId);
 
     void setRated(Order order);
-
-    Order lastUnfinishedOrder(User user, Chef chef);
 
     int[] getCantSales(Chef chef);
 

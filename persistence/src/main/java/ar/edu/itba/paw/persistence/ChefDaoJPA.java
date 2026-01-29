@@ -142,24 +142,6 @@ public class ChefDaoJPA implements ChefDao {
     }
 
     @Override
-    public List<Chef> getTopChefs(int cant) {
-        Query query = em.createNativeQuery("SELECT DISTINCT id_chef, rating FROM chef ORDER BY rating DESC");
-        query.setMaxResults(cant);
-
-        @SuppressWarnings("unchecked")
-        List<Object[]> idObjects = query.getResultList();
-        List<Integer> idList = new ArrayList<>();
-        for (Object[] result : idObjects) {
-            int idChef = ((Number) result[0]).intValue();
-            idList.add(idChef);
-        }
-        if (idList.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return getChefsById(idList, -2);
-    }
-
-    @Override
     public long getTotalCount(String searchText, int[] neighborhoods, int[] categories, User user, int minRating) {
         StringBuilder stringQuery = new StringBuilder(
                 "SELECT COUNT(DISTINCT c.id_chef) FROM chef c INNER JOIN users u ON u.id_user = c.id_chef INNER JOIN dish d ON d.fk_user = c.id_chef WHERE deleted = false AND status = true AND stock > 0 AND c.id_chef IN (SELECT DISTINCT fk_user FROM dish WHERE deleted = false AND status = true AND stock > 0) ");
@@ -190,15 +172,6 @@ public class ChefDaoJPA implements ChefDao {
     @Override
     public Optional<Chef> findChefById(int id) {
         return Optional.ofNullable(em.find(Chef.class, id));
-    }
-
-    @Override
-    public List<Chef> searchChefsByName(String text) {
-        TypedQuery<Chef> query = em.createQuery(
-                "SELECT c FROM Chef c WHERE LOWER( c.firstName) LIKE LOWER(:text) ESCAPE '\\' OR LOWER(c.lastName)  LIKE LOWER(:text) ESCAPE '\\'",
-                Chef.class);
-        query.setParameter("text", "%" + SQLEscape.escapeLikePattern(text) + "%");
-        return query.getResultList();
     }
 
     @Override

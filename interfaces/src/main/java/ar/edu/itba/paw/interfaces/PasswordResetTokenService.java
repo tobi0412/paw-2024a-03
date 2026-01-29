@@ -10,5 +10,4 @@ public interface PasswordResetTokenService {
     Optional<PasswordResetToken> findByToken(String token);
     boolean isValidToken(String token);
     void deleteToken(String token);
-    void deleteByUserId(int userId);
 }

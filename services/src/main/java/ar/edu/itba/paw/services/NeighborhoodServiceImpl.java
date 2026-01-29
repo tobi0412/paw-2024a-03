@@ -47,17 +47,6 @@ public class NeighborhoodServiceImpl implements NeighborhoodService {
         return neighborhoodDao.getNeighborhoodsAndCant(user);
     }
 
-    @Transactional (readOnly = true)
-    @Override
-    public List<Neighborhood> getNeighborhoodsAndCantChef(User user) {
-        LOGGER.atDebug().setMessage("Getting neighborhoods and Quantity for user: {}").addArgument(user).log();
-
-        if(user == null){
-            return neighborhoodDao.getNeighborhoodsAndCantChef();
-        }
-
-        return neighborhoodDao.getNeighborhoodsAndCantChef(user);
-    }
 
     @Transactional (readOnly = true)
     @Override

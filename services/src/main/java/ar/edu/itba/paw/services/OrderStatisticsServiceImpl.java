@@ -53,11 +53,5 @@ public class OrderStatisticsServiceImpl implements OrderStatisticsService {
         return countsMap;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public long getOrderCountByStatus(int userId, OrderStatus status) {
-        User user = userService.findByIdOrThrow(userId);
-        return orderService.getTotalOrdersCount(user, status);
-    }
 }
 

@@ -52,12 +52,6 @@ public class PasswordResetTokenServiceImpl implements PasswordResetTokenService 
         passwordResetTokenDao.findByToken(token).ifPresent(passwordResetTokenDao::delete);
     }
 
-    @Transactional
-    @Override
-    public void deleteByUserId(int userId) {
-        passwordResetTokenDao.deleteByUserId(userId);
-    }
-
     private boolean isTokenExpired(PasswordResetToken passToken) {
         return passToken.getExpiryDate().isBefore(LocalDateTime.now());
     }

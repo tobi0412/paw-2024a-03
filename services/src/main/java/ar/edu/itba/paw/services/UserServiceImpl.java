@@ -98,12 +98,6 @@ public class UserServiceImpl implements UserService {
         userDao.setIsChef(idUser);
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public String getUserName(int idUser){
-        return userDao.getUserName(idUser);
-    }
-
     @Transactional(readOnly = false)
     @Override
     public User editUser(int id, String firstName, String lastName, String phone){

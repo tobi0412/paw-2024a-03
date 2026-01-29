@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -34,9 +33,6 @@ public class EmailServiceImpl implements EmailService {
 
     @Autowired
     private TemplateEngine thymeleafTemplateEngine;
-
-    @Autowired
-    private Environment environment;
 
     @Autowired
     private MessageSource messageSource;
@@ -176,31 +172,6 @@ public class EmailServiceImpl implements EmailService {
         params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
         params.put(CHEFNAME, chef.getName());
         sendMessageUsingThymeleafTemplate("userRejectedPayment", to, messageSource.getMessage(MAIL + DOT + CPAIDORDER, null, locale), locale, params);
-        return CompletableFuture.completedFuture(null);
-    }
-    @Override
-    @Async
-    public CompletableFuture<Void> sendUserAcceptedPaymentEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
-        Map<String, Object> params = new HashMap<>();
-        params.put(ORDERDETAILS, detailsList);
-        params.put(BASEURL, baseUrl);
-        params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
-        params.put(CHEFNAME, chef.getName());
-        sendMessageUsingThymeleafTemplate("userAcceptedPayment", to, messageSource.getMessage(MAIL + DOT + APAIDORDER, null, locale), locale, params);
-        return CompletableFuture.completedFuture(null);
-    }
-    @Override
-    @Async
-    public CompletableFuture<Void> sendUserAcceptedPaymentReadyEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
-        Map<String, Object> params = new HashMap<>();
-        params.put(ORDERDETAILS, detailsList);
-        params.put(BASEURL, baseUrl);
-        params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
-        params.put(CHEFNAME, chef.getName());
-        params.put(ADDRESS, chef.getAddress());
-        sendMessageUsingThymeleafTemplate("userAcceptedPaymentReady", to, messageSource.getMessage(MAIL + DOT + PICKUPORDER, null, locale), locale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
