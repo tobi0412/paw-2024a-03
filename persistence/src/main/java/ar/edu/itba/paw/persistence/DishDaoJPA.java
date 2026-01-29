@@ -176,12 +176,6 @@ public class DishDaoJPA implements DishDao {
         return query.getResultList();
     }
 
-    private List<Dish> getDishesById(List<Integer> ids) {
-        TypedQuery<Dish> query = em.createQuery("FROM Dish d WHERE d.dishId in :list", Dish.class);
-        query.setParameter("list", ids);
-        return query.getResultList();
-    }
-
     @Override
     public Dish create(String name, Category category, String description, int stock, boolean status, Double price,
             Step step, int image, Chef chef) {

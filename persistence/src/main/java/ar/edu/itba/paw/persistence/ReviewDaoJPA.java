@@ -101,7 +101,6 @@ public class ReviewDaoJPA implements ReviewDao {
                 .getSingleResult().intValue();
     }
 
-    // Creo q no se usa
     @Override
     public List<Review> getReviewsByChef(Chef chef, int orderBy) {
         // -1: min rating first

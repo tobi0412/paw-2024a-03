@@ -34,7 +34,7 @@ public interface DishDao {
 
     List<Dish> getDishByUserWithoutStatus(User user);
 
-    Map<Integer, Integer> countDishesByChefs(java.util.List<Integer> chefIds);
+    Map<Integer, Integer> countDishesByChefs(List<Integer> chefIds);
 
     void deleteDish(int dish);
 
