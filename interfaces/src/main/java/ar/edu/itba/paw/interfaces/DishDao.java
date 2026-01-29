@@ -19,8 +19,6 @@ public interface DishDao {
 
     Optional<Dish> getDishById(int dishId);
 
-    Menu getMenuByChef(Chef chef);
-
     List<Dish> searchDishesByName(String text);
 
     void updateDish(int dishId, String name, Category category, String description, int stock, Double price, Step step,

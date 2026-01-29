@@ -229,31 +229,6 @@ public class DishDaoJPA implements DishDao {
     }
 
     @Override
-    public Menu getMenuByChef(Chef chef) {
-
-        TypedQuery<Dish> query1 = em.createQuery(
-                "FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step",
-                Dish.class);
-        query1.setParameter("user", chef);
-        query1.setParameter("step", Step.ENTRADA);
-
-        TypedQuery<Dish> query2 = em.createQuery(
-                "FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step",
-                Dish.class);
-        query2.setParameter("user", chef);
-        query2.setParameter("step", Step.PRINCIPAL);
-
-        TypedQuery<Dish> query3 = em.createQuery(
-                "FROM Dish d WHERE d.status = TRUE AND d.deleted = FALSE AND d.stock > 0 AND d.chef=:user AND step = :step",
-                Dish.class);
-        query3.setParameter("user", chef);
-        query3.setParameter("step", Step.POSTRE);
-
-        return new Menu(query1.getResultList(), query2.getResultList(), query3.getResultList());
-    }
-
-
-    @Override
     public List<Dish> searchDishesByName(String text) {
         TypedQuery<Dish> query = em.createQuery(
                 "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ESCAPE '\\' ",
