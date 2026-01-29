@@ -19,6 +19,7 @@ import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,10 +61,6 @@ public class UserResource {
 
     private String getMessage(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
-    }
-
-    private String getMessage(String key, Object[] args) {
-        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
     }
 
     @GET
@@ -205,19 +202,17 @@ public class UserResource {
     @Path("/")
     @Produces(CustomMediaType.APPLICATION_USERS_TOKEN_VALIDATION)
     public Response validatePasswordResetToken(@QueryParam("token") @NotBlank(message = "Token is required") String token) {
-        java.util.Optional<PasswordResetService.TokenValidationResult> resultOpt = passwordResetService.validateToken(token);
+        Optional<PasswordResetService.TokenValidationResult> resultOpt = passwordResetService.validateToken(token);
         if (resultOpt.isPresent()) {
             PasswordResetService.TokenValidationResult result = resultOpt.get();
             TokenValidationResponseDto response = new TokenValidationResponseDto(result.getUserId(), result.isValid());
             return Response.ok(response).build();
         }
-
-        ErrorDto errorDto = ErrorDto.withTokenValidation(
-            getMessage("api.user.token.invalid"), 
-            false
-        );
         return Response.status(Response.Status.BAD_REQUEST)
-                .entity(errorDto)
+                .entity(ErrorDto.withTokenValidation(
+                        getMessage("api.user.token.invalid"),
+                        false
+                ))
                 .build();
     }
 
