@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star, Package, CheckCircle, Clock, Check, CreditCard, Banknote } from 'lucide-react';
+import { Star, Package, CheckCircle, CreditCard, Banknote } from 'lucide-react';
 import './UserOrders.css';
 import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';
@@ -635,19 +635,6 @@ const UserOrders = ({ user }) => {
                         <span className="payment-badge neutral payment-method-chip">
                           <PaymentIcon size={14} className="inline-icon" /> {paymentMethodLabel}
                         </span>
-                      )}
-                      {!isRejected && (
-                        <div className="user-order-payment-info">
-                          <span className={`payment-badge ${order.paid ? 'success' : 'warning'}`}>
-                            {order.paid ? <><CheckCircle size={14} className="inline-icon" /> {t('orders.paymentConfirmed')}</> : <><Clock size={14} className="inline-icon" /> {t('orders.paymentPending')}</>}
-                          </span>
-                          {order.confirmed && (
-                            <span className="confirmed-badge"><Check size={14} className="inline-icon" /> {t('orders.confirmed')}</span>
-                          )}
-                          {!order.confirmed && (
-                            <span className="pending-badge"><Clock size={14} className="inline-icon" /> {t('orders.awaitingChefConfirmation')}</span>
-                          )}
-                        </div>
                       )}
 
                       {(() => {
