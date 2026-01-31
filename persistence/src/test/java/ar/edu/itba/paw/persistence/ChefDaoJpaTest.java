@@ -73,6 +73,7 @@ public class ChefDaoJpaTest {
 
     // ==================== TESTS DE ESCRITURA ====================
 
+    //    Unitario
     @Rollback
     @Test
     public void testRegisterChef() {
@@ -102,7 +103,7 @@ public class ChefDaoJpaTest {
         Assert.assertEquals(NEW_ADDRESS, persistedChef.getAddress());
         Assert.assertEquals(NEW_DESCRIPTION, persistedChef.getDescription());
     }
-
+    //    Unitario
     @Rollback
     @Test
     public void testEditChef() {
@@ -138,7 +139,7 @@ public class ChefDaoJpaTest {
         Assert.assertNotNull(foundChef);
         Assert.assertEquals(updatedFirstName, foundChef.getFirstName());
     }
-
+    //    Unitario
     @Rollback
     @Test
     public void testRateChef() {

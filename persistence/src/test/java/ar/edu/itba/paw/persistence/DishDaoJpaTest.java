@@ -63,6 +63,7 @@ public class DishDaoJpaTest {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetDishById() {
@@ -78,7 +79,7 @@ public class DishDaoJpaTest {
         Assert.assertEquals(EXISTING_AVAILABLE, dish.get().isStatus());
         Assert.assertEquals(EXISTING_STOCK, dish.get().getStock());
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testGetDishByName() {
@@ -95,7 +96,7 @@ public class DishDaoJpaTest {
         Assert.assertEquals(EXISTING_AVAILABLE, dish.getFirst().isStatus());
         Assert.assertEquals(EXISTING_STOCK, dish.getFirst().getStock());
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testGetDishByNameNotFound() {
@@ -107,7 +108,7 @@ public class DishDaoJpaTest {
     }
 
     // ==================== TESTS DE ESCRITURA ====================
-
+//    Unitario
     @Test
     @Rollback
     public void testSetAvailability() {
@@ -133,7 +134,7 @@ public class DishDaoJpaTest {
         Assert.assertNotNull(dishAfter);
         Assert.assertFalse(dishAfter.isStatus());
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testIncreaseStock() {
@@ -159,7 +160,7 @@ public class DishDaoJpaTest {
         Assert.assertNotNull(dish);
         Assert.assertEquals(expectedStock, dish.getStock());
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testDecreaseStock() {
@@ -185,7 +186,7 @@ public class DishDaoJpaTest {
         Assert.assertNotNull(dish);
         Assert.assertEquals(expectedStock, dish.getStock());
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testDecreaseStockInsufficientStock() {
@@ -198,7 +199,7 @@ public class DishDaoJpaTest {
         // 3. Postcondiciones - debe retornar -1 indicando error
         Assert.assertEquals(-1, result);
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testUpdateStock() {
@@ -218,7 +219,7 @@ public class DishDaoJpaTest {
         Assert.assertNotNull(dish);
         Assert.assertEquals(newStockValue, dish.getStock());
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testDeleteDish() {
@@ -241,7 +242,7 @@ public class DishDaoJpaTest {
         Assert.assertNotNull(deleted);
         Assert.assertTrue(deleted); // Verificar que deleted es true
     }
-
+    //    Unitario
     @Test
     @Rollback
     public void testUpdateDish() {

@@ -56,6 +56,7 @@ public class ReviewDaoJpaTest {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetReviewsByChef() {
@@ -71,6 +72,7 @@ public class ReviewDaoJpaTest {
 
     // ==================== TESTS DE ESCRITURA ====================
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetReviewsByUser() {
@@ -86,6 +88,7 @@ public class ReviewDaoJpaTest {
         Assert.assertFalse(reviews.isEmpty());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetRatingQuantity() {
@@ -102,6 +105,7 @@ public class ReviewDaoJpaTest {
         Assert.assertTrue(ratingQuantity[4] >= 1); // índice 4 = rating 5
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetTotalReviewCount() {

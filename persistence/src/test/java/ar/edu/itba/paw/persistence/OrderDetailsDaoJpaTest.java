@@ -47,6 +47,7 @@ public class OrderDetailsDaoJpaTest {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetOrderDetail() {
@@ -58,6 +59,7 @@ public class OrderDetailsDaoJpaTest {
 
     // ==================== TESTS DE ESCRITURA ====================
 
+    //    Unitario
     @Test
     @Rollback
     public void testCreateOrderDetail() {
@@ -79,6 +81,7 @@ public class OrderDetailsDaoJpaTest {
         Assert.assertEquals(rows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, ORDER_DETAILS_TABLE));
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testCreateMultipleOrderDetails() {
@@ -102,6 +105,7 @@ public class OrderDetailsDaoJpaTest {
         Assert.assertTrue(details.size() >= 2);
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetOrderDetailsContent() {

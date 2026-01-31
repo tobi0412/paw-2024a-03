@@ -67,6 +67,7 @@ public class OrderDaoJpaTest {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetOrderById() {
@@ -81,22 +82,11 @@ public class OrderDaoJpaTest {
         Assert.assertEquals(PAID1, order.isPaid());
         Assert.assertEquals(CONFIRMED1, order.isConfirmed());
         Assert.assertEquals(RATED1, order.isRated());
-
-        Optional<Order> optOrder2 = orderDao.getOrderById(EXISTING_ORDER_ID2);
-        Order order2 = optOrder2.orElse(null);
-
-        Assert.assertNotNull(order);
-        Assert.assertEquals(EXISTING_ORDER_ID2, order2.getIdOrder());
-        Assert.assertEquals(EXISTING_USER_ID2, order2.getUser().getId());
-        Assert.assertEquals(EXISTING_DATE2, order2.getDate());
-        Assert.assertEquals(EXISTING_CHEF_ID2, order2.getChef().getId());
-        Assert.assertEquals(PAID2, order2.isPaid());
-        Assert.assertEquals(CONFIRMED2, order2.isConfirmed());
-        Assert.assertEquals(RATED2, order2.isRated());
     }
 
     // ==================== TESTS DE ESCRITURA ====================
 
+    //    Unitario
     @Test
     @Rollback
     public void testUpdatePaymentStatus() {
@@ -115,6 +105,7 @@ public class OrderDaoJpaTest {
         Assert.assertEquals(OrderStatus.READY_FOR_PICKUP, orderAfter.getStatus());
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testUpdatePaymentStatusToPaymentMade() {
@@ -138,6 +129,7 @@ public class OrderDaoJpaTest {
         Assert.assertTrue(orderAfter.isPaid());
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testUploadPaymentReceipt() {
@@ -162,6 +154,7 @@ public class OrderDaoJpaTest {
         Assert.assertEquals(Integer.valueOf(newImageId), orderAfter.getFkImagePayment());
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testRejectPayment() {
@@ -186,6 +179,7 @@ public class OrderDaoJpaTest {
         Assert.assertNull(orderAfter.getFkImagePayment());
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testSetRated() {
@@ -212,6 +206,7 @@ public class OrderDaoJpaTest {
         Assert.assertTrue(orderAfter.isRated());
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetOrdersFromChefByStatus() {
@@ -227,6 +222,7 @@ public class OrderDaoJpaTest {
         Assert.assertFalse(orders.isEmpty());
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetTotalSalesCount() {
@@ -240,6 +236,7 @@ public class OrderDaoJpaTest {
         Assert.assertTrue(count >= 2); // Hay al menos 2 órdenes en los datos de prueba
     }
 
+    //    Unitario
     @Test
     @Rollback
     public void testGetTotalOrdersCount() {

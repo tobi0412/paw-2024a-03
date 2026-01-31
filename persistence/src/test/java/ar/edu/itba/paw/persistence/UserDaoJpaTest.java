@@ -56,6 +56,7 @@ public class UserDaoJpaTest {
         jdbcTemplate = new JdbcTemplate(ds);
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetById() {
@@ -65,6 +66,7 @@ public class UserDaoJpaTest {
         Assert.assertEquals(EXISTING_ID, user.get().getId());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetByEmail() {
@@ -74,6 +76,7 @@ public class UserDaoJpaTest {
         Assert.assertEquals(EXISTING_EMAIL, user.get().getEmail());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testFindByMail() {
@@ -89,6 +92,7 @@ public class UserDaoJpaTest {
 
     // ==================== TESTS DE ESCRITURA ====================
 
+    //    Unitario
     @Rollback
     @Test
     public void testRegister() {
@@ -110,6 +114,7 @@ public class UserDaoJpaTest {
         Assert.assertEquals(rows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, USERS_TABLE));
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testEditUser() {
@@ -138,6 +143,7 @@ public class UserDaoJpaTest {
         Assert.assertEquals(updatedFirstName, foundUser.getFirstName());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testEditUserPartialUpdate() {
@@ -156,6 +162,7 @@ public class UserDaoJpaTest {
         Assert.assertEquals(EXISTING_PHONE, editedUser.getPhoneNumber());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testChangePassword() {
@@ -176,6 +183,7 @@ public class UserDaoJpaTest {
         Assert.assertEquals(newPassword, userAfter.getPassword());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testSetIsChef() {
@@ -202,6 +210,7 @@ public class UserDaoJpaTest {
         Assert.assertTrue(userAfter.isIsChef());
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testMailAvailable() {
@@ -212,6 +221,7 @@ public class UserDaoJpaTest {
         Assert.assertFalse(existingEmailAvailable); // El email ya existe, no está disponible
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testMailAvailableForNewEmail() {
@@ -225,6 +235,7 @@ public class UserDaoJpaTest {
         Assert.assertTrue(newEmailAvailable); // El email no existe, está disponible
     }
 
+    //    Unitario
     @Rollback
     @Test
     public void testGetUserName() {
