@@ -43,22 +43,25 @@ public class ImageResource {
         byte[] imageBytes = imageService.getImage(imageId);
 
         String etagValue = CacheUtils.generateEtagFromBytes(imageBytes, "|images|" + imageId + "|");
+        
         CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
 
         Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
         if (notModifiedResponse != null) {
             LOGGER.debug("Image {} not modified, returning 304", imageId);
             return Response.fromResponse(notModifiedResponse)
-                    .type("image/jpeg") 
+                    .type("image/jpeg")
+                    .header("Cache-Control", CacheUtils.createCacheControlHeader(CACHE_MAX_AGE, false))
                     .build();
         }
 
         LOGGER.debug("Returning image {} with cache headers (conditional + unconditional)", imageId);
-        return CacheUtils.buildCachedResponse(
-                Response.ok(imageBytes).type("image/jpeg"),
-                etagValue,
-                cacheControl
-        );
+        EntityTag etag = new EntityTag(etagValue);
+        return Response.ok(imageBytes)
+                .type("image/jpeg")
+                .tag(etag) 
+                .header("Cache-Control", CacheUtils.createCacheControlHeader(CACHE_MAX_AGE, false))
+                .build();
     }
 
     @POST

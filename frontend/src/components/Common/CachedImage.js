@@ -1,100 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
 /**
- * CachedImage component that implements explicit HTTP caching with ETags.
- * This component stores ETags in sessionStorage and sends If-None-Match headers
- * to leverage HTTP 304 Not Modified responses for better performance.
+ * CachedImage component that uses browser's unconditional cache.
+ * The browser automatically caches images based on Cache-Control: public, max-age headers
+ * from the server. No manual ETag handling needed - the browser handles everything.
+ * 
+ * Memoized to prevent unnecessary re-renders when parent component updates
+ * (e.g., when quantity changes, image should not reload).
  */
 const CachedImage = ({ src, alt, className = '', onError }) => {
-    const [imageSrc, setImageSrc] = useState(null);
-    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(true);
 
+    // Use the src directly - browser will handle unconditional caching automatically
+    const imageSrc = useMemo(() => src || '/media/default-dish.png', [src]);
+
+    // Reset loading state only when src changes, not on every render
     useEffect(() => {
-        if (!src) {
-            setImageSrc('/media/default-dish.png');
-            setLoading(false);
-            return;
-        }
+        setLoading(true);
+        setError(false);
+    }, [imageSrc]);
 
-        const fetchImage = async () => {
-            try {
-                setLoading(true);
-                setError(false);
+    const handleLoad = () => {
+        setLoading(false);
+    };
 
-                const storedETag = sessionStorage.getItem(`etag_${src}`);
-
-                const headers = {
-                    'Accept': 'image/*'
-                };
-
-
-                const response = await fetch(src, {
-                    method: 'GET',
-                    headers: headers,
-                    credentials: 'include' // Include cookies for authentication
-                });
-
-                if (response.status === 304) {
-                    setImageSrc(src);
-                } else if (response.ok) {
-                    // New image or updated image
-                    const newETag = response.headers.get('ETag');
-
-                    if (newETag) {
-                        sessionStorage.setItem(`etag_${src}`, newETag);
-                    } else {
-                        console.warn(`[CachedImage] No ETag received for ${src}`);
-                    }
-
-                    // Create object URL from blob for display
-                    const blob = await response.blob();
-                    const objectUrl = URL.createObjectURL(blob);
-                    setImageSrc(objectUrl);
-
-                    // Clean up object URL when component unmounts
-                    return () => URL.revokeObjectURL(objectUrl);
-                } else {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-            } catch (err) {
-                setError(true);
-                setImageSrc('/media/default-dish.png');
-                if (onError) {
-                    onError(err);
-                }
-            } finally {
-                setLoading(false);
+    const handleError = (e) => {
+        setLoading(false);
+        if (!error) {
+            e.target.src = '/media/default-dish.png';
+            setError(true);
+            if (onError) {
+                onError(new Error('Image load error'));
             }
-        };
-
-        fetchImage();
-    }, [src, onError]);
-
-    if (loading) {
-        return (
-            <div className={`cached-image-loading ${className}`}>
-                <div className="loading-spinner-small"></div>
-            </div>
-        );
-    }
+        }
+    };
 
     return (
-        <img
-            src={imageSrc || '/media/default-dish.png'}
-            alt={alt}
-            className={className}
-            onError={(e) => {
-                if (!error) {
-                    e.target.src = '/media/default-dish.png';
-                    setError(true);
-                    if (onError) {
-                        onError(new Error('Image load error'));
-                    }
-                }
-            }}
-        />
+        <>
+            {loading && (
+                <div className={`cached-image-loading ${className}`}>
+                    <div className="loading-spinner-small"></div>
+                </div>
+            )}
+            <img
+                src={imageSrc}
+                alt={alt}
+                className={className}
+                onLoad={handleLoad}
+                onError={handleError}
+                style={{ display: loading ? 'none' : 'block' }}
+            />
+        </>
     );
 };
 
-export default CachedImage;
+// Memoize component to prevent re-renders when props haven't changed
+export default React.memo(CachedImage);

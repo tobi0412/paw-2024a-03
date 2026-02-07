@@ -367,7 +367,7 @@ export const apiService = {
         } : {})
       }
     };
-    return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
+    return await apiClient.get(url, config);
   },
 
   async getChefSalesCounts(chefRef) {
@@ -608,7 +608,7 @@ export const apiService = {
         } : {})
       }
     };
-    return await apiClient.get(noCache ? `${url}&_t=${Date.now()}` : url, config);
+    return await apiClient.get(url, config);
   },
 
   async updateOrderStatus(orderRef, status) {

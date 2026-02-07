@@ -166,7 +166,7 @@ class AuthService {
 
       const credentials = btoa(`${email}:${password}`);
 
-      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1&_t=${Date.now()}`, {
+      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
         method: 'GET',
         headers: {
           'Authorization': `Basic ${credentials}`,
@@ -251,68 +251,6 @@ class AuthService {
     } catch (error) {
       console.error('Signup error:', error);
       return { success: false, error: error.message };
-    }
-  }
-
-  async refreshTokens() {
-    if (!this.refreshToken) {
-      throw new Error('No hay refresh token disponible');
-    }
-
-    try {
-      const response = await fetch(`${this.baseURL}/dishes?page=1&size=1`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${this.refreshToken}`,
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al renovar tokens');
-      }
-
-      const newAccessToken = response.headers.get('access-token');
-      const newRefreshToken = response.headers.get('refresh-token');
-
-      if (newAccessToken) {
-        this.accessToken = newAccessToken;
-      }
-      if (newRefreshToken) {
-        this.refreshToken = newRefreshToken;
-      }
-
-      if (newAccessToken && this.user?.self) {
-        try {
-          const userResponse = await fetch(this.user.self, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Bearer ${newAccessToken}`,
-              'Content-Type': 'application/json',
-            }
-          });
-
-          if (userResponse.ok) {
-            const userData = await userResponse.json();
-            this.user = {
-              self: userData.self,
-              name: userData.firstName,
-              email: userData.email,
-              isChef: userData.chef || userData.isChef || false
-            };
-          }
-        } catch (userError) {
-          console.warn('No se pudo actualizar la información del usuario:', userError);
-        }
-      }
-
-      this.saveToStorage();
-      return true;
-    } catch (error) {
-      console.error('Token refresh error:', error);
-      this.clearAuth();
-      return false;
     }
   }
 
