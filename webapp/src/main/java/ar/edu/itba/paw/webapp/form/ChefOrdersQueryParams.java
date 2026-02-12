@@ -2,16 +2,17 @@ package ar.edu.itba.paw.webapp.form;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import ar.edu.itba.paw.models.OrderStatus;
+import javax.validation.constraints.Pattern;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.QueryParam;
 
 public class ChefOrdersQueryParams {
-    
+
     @QueryParam("status")
-    @DefaultValue("1")
-    @Min(value = 1, message = "{validation.chefOrdersQueryParams.statusCode.min}")
-    @Max(value = 6, message = "{validation.chefOrdersQueryParams.statusCode.max}")
-    private Integer statusCode;
+    @DefaultValue("PENDING_CONFIRMATION")
+    @Pattern(regexp = OrderStatus.VALIDATION_PATTERN, message = "{validation.chefOrdersQueryParams.status.pattern}")
+    private String status;
 
     @QueryParam("page")
     @DefaultValue("1")
@@ -21,12 +22,12 @@ public class ChefOrdersQueryParams {
     @DefaultValue("16")
     private int size;
 
-    public Integer getStatusCode() {
-        return statusCode;
+    public String getStatus() {
+        return status;
     }
 
-    public void setStatusCode(Integer statusCode) {
-        this.statusCode = statusCode;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public int getPage() {
@@ -45,4 +46,3 @@ public class ChefOrdersQueryParams {
         this.size = size;
     }
 }
-

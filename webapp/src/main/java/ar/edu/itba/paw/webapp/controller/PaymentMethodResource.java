@@ -37,10 +37,10 @@ public class PaymentMethodResource {
     }
 
     @GET
-    @Path("/{code}")
-    public Response getByCode(@PathParam("code") int code) {
-        PaymentMethod method = orderService.getPaymentMethodByCode(code)
-                .orElseThrow(() -> new PaymentMethodNotFoundException(code));
-        return Response.ok(PaymentMethodDto.from(method)).build();
+    @Path("/{method}")
+    public Response getByMethod(@PathParam("method") String method) {
+        PaymentMethod paymentMethod = orderService.getPaymentMethodByValue(method)
+                .orElseThrow(() -> new PaymentMethodNotFoundException(method));
+        return Response.ok(PaymentMethodDto.from(paymentMethod)).build();
     }
 }

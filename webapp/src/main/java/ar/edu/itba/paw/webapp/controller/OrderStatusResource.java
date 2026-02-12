@@ -37,10 +37,10 @@ public class OrderStatusResource {
     }
 
     @GET
-    @Path("/{code}")
-    public Response getByCode(@PathParam("code") int code) {
-        OrderStatus status = orderService.getOrderStatusByCode(code)
-                .orElseThrow(() -> new OrderStatusNotFoundException(code));
-        return Response.ok(OrderStatusDto.from(status)).build();
+    @Path("/{status}")
+    public Response getByStatus(@PathParam("status") String status) {
+        OrderStatus orderStatus = orderService.getOrderStatusByValue(status)
+                .orElseThrow(() -> new OrderStatusNotFoundException(status));
+        return Response.ok(OrderStatusDto.from(orderStatus)).build();
     }
 }

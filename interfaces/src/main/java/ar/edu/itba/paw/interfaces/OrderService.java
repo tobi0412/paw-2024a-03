@@ -25,7 +25,8 @@ public interface OrderService {
 
     List<Order> getOrdersWithDetails(User user, OrderStatus status, int page, int size);
 
-    List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status, int page, int size);
+    List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status,
+            int page, int size);
 
     long getTotalOrdersCount(User user, OrderStatus status);
 
@@ -57,12 +58,12 @@ public interface OrderService {
 
     Optional<OrderStatus> getOrderStatusByCode(int code);
 
-    OrderStatus parseOrderStatusFilter(int statusCode) throws IllegalArgumentException;
+    OrderStatus parseOrderStatusFilter(String status) throws IllegalArgumentException;
 
-    Order patchOrder(int orderId, String status, String paymentAction, 
-                     java.io.InputStream paymentReceiptImageInputStream,
-                     Integer rating, String comment, String baseUrl, java.util.Locale locale, 
-                     User currentUser) throws IOException;
+    Order patchOrder(int orderId, String status, String paymentAction,
+            java.io.InputStream paymentReceiptImageInputStream,
+            Integer rating, String comment, String baseUrl, java.util.Locale locale,
+            User currentUser) throws IOException;
 
     Optional<PaymentMethod> getPaymentMethodByValue(String method);
 
@@ -73,8 +74,8 @@ public interface OrderService {
     List<PaymentMethod> getAllPaymentMethods();
 
     Order createOrder(int chefId, int[] dishIds, int[] quantities, String paymentMethod,
-                      String baseUrl, java.util.Locale locale, User currentUser);
+            String baseUrl, java.util.Locale locale, User currentUser);
 
-    ChefOrdersSearchResult searchChefOrders(Chef chef, int statusCode, int page, int size);
+    ChefOrdersSearchResult searchChefOrders(Chef chef, String status, int page, int size);
 
 }

@@ -237,7 +237,8 @@ public class OrderServiceImpl implements OrderService {
 
         OrderStatus oldStatus = order.getStatus();
 
-        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a PENDING_PAYMENT),
+        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a
+        // PENDING_PAYMENT),
         // verificar el método de pago para determinar el estado correcto.
         // El stock ya se descuenta al crear la orden (finishOrder), por lo que acá
         // solo se ajusta el estado, no el stock.
@@ -327,7 +328,7 @@ public class OrderServiceImpl implements OrderService {
 
         // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
-        
+
         List<Order> orders;
         if (status != null) {
             // Use new method that filters by status with pagination
@@ -335,14 +336,15 @@ public class OrderServiceImpl implements OrderService {
         } else {
             orders = orderDao.getOrders(user, page, size);
         }
-        
+
         // Load details for each order
         return getDetails(orders);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status, int page, int size) {
+    public List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status,
+            int page, int size) {
         LOGGER.atDebug().setMessage("Getting orders with details for user: {} (authenticated: {}) with status: {}")
                 .addArgument(requestedUserId)
                 .addArgument(authenticatedUser.getId())
@@ -356,7 +358,8 @@ public class OrderServiceImpl implements OrderService {
 
         // Validate that the authenticated user can access the requested user's orders
         if (authenticatedUser.getId() != requestedUserId) {
-            throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException("Cannot access other user's orders");
+            throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                    "Cannot access other user's orders");
         }
 
         // Get the user object for the requested user
@@ -408,15 +411,15 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public OrderStatus parseOrderStatusFilter(int statusCode) throws IllegalArgumentException {
-        if (statusCode == 0) {
+    public OrderStatus parseOrderStatusFilter(String status) throws IllegalArgumentException {
+        if (status == null || status.isEmpty() || status.equalsIgnoreCase("ALL") || status.equals("0")) {
             return null; // Todos los estados
         }
-        OrderStatus orderStatus = OrderStatus.getStatusByCode(statusCode);
-        if (orderStatus == null) {
-            throw new IllegalArgumentException("Invalid status code: " + statusCode);
+        try {
+            return OrderStatus.valueOf(status);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid status: " + status);
         }
-        return orderStatus;
     }
 
     @Transactional(readOnly = true)
@@ -426,8 +429,8 @@ public class OrderServiceImpl implements OrderService {
                 .filter(m -> m.getCode() == code)
                 .findFirst()
                 .orElse(null);
-        return paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED 
-                ? Optional.of(paymentMethod) 
+        return paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED
+                ? Optional.of(paymentMethod)
                 : Optional.empty();
     }
 
@@ -447,10 +450,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = false)
     @Override
-    public Order patchOrder(int orderId, String status, String paymentAction, 
-                             InputStream paymentReceiptImageInputStream,
-                             Integer rating, String comment, String baseUrl, Locale locale, 
-                             User currentUser) throws IOException {
+    public Order patchOrder(int orderId, String status, String paymentAction,
+            InputStream paymentReceiptImageInputStream,
+            Integer rating, String comment, String baseUrl, Locale locale,
+            User currentUser) throws IOException {
         // Validar que la orden existe
         Order order = getOrderByIdWithDetailOrThrow(orderId);
 
@@ -467,8 +470,8 @@ public class OrderServiceImpl implements OrderService {
         boolean hasStatusChange = status != null && !status.trim().isEmpty();
         PaymentAction action = PaymentAction.fromString(paymentAction);
         boolean isRejectPaymentAction = action == PaymentAction.REJECT_PAYMENT;
-        boolean isUploadReceiptAction = action == PaymentAction.UPLOAD_RECEIPT || 
-                                        (paymentAction == null && paymentReceiptImage != null);
+        boolean isUploadReceiptAction = action == PaymentAction.UPLOAD_RECEIPT ||
+                (paymentAction == null && paymentReceiptImage != null);
         boolean hasRating = rating != null;
 
         // Operaciones que corresponden al chef (estado y rechazo de pago)
@@ -476,7 +479,7 @@ public class OrderServiceImpl implements OrderService {
             // Validar que el usuario actual es el chef de la orden
             if (order.getChef() == null || order.getChef().getId() != currentUser.getId()) {
                 throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
-                    "Only the chef can update order status or reject payment");
+                        "Only the chef can update order status or reject payment");
             }
 
             if (hasStatusChange) {
@@ -499,7 +502,7 @@ public class OrderServiceImpl implements OrderService {
             // Validar que el usuario actual es el comprador
             if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
                 throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
-                    "Only the buyer can upload payment receipt");
+                        "Only the buyer can upload payment receipt");
             }
 
             if (paymentReceiptImage != null && !paymentReceiptImage.isEmpty()) {
@@ -507,12 +510,13 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // Operaciones que corresponden al usuario (review) - SOLO el comprador puede puntuar
+        // Operaciones que corresponden al usuario (review) - SOLO el comprador puede
+        // puntuar
         if (hasRating && rating != null) {
             // Validar que el usuario actual es el comprador
             if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
                 throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
-                    "Only the buyer can rate this order");
+                        "Only the buyer can rate this order");
             }
 
             // Normalizar comentario: trim espacios en blanco (ya validado como obligatorio)
@@ -527,7 +531,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = false)
     @Override
     public Order createOrder(int chefId, int[] dishIds, int[] quantities, String paymentMethod,
-                             String baseUrl, Locale locale, User currentUser) {
+            String baseUrl, Locale locale, User currentUser) {
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DISHES: {}. QUANTITIES: {})")
                 .addArgument(currentUser.getId())
                 .addArgument(chefId)
@@ -556,7 +560,8 @@ public class OrderServiceImpl implements OrderService {
             // Validate sufficient stock
             if (dish.getStock() < quantity) {
                 String dishName = dish.getName() != null ? dish.getName() : "el plato";
-                throw new ar.edu.itba.paw.interfaces.exceptions.InsufficientStockException(dishName, dish.getStock(), quantity);
+                throw new ar.edu.itba.paw.interfaces.exceptions.InsufficientStockException(dishName, dish.getStock(),
+                        quantity);
             }
         }
 
@@ -584,10 +589,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public ChefOrdersSearchResult searchChefOrders(Chef chef, int statusCode, int page, int size) {
-        LOGGER.atDebug().setMessage("Searching orders for chef: {} with status code: {}, page: {}, size: {}")
+    public ChefOrdersSearchResult searchChefOrders(Chef chef, String status, int page, int size) {
+        LOGGER.atDebug().setMessage("Searching orders for chef: {} with status: {}, page: {}, size: {}")
                 .addArgument(chef.getId())
-                .addArgument(statusCode)
+                .addArgument(status)
                 .addArgument(page)
                 .addArgument(size)
                 .log();
@@ -596,7 +601,7 @@ public class OrderServiceImpl implements OrderService {
         paginationService.validatePaginationParamsOrThrow(page, size);
 
         // Parse and validate status code (throws IllegalArgumentException if invalid)
-        OrderStatus orderStatus = parseOrderStatusFilter(statusCode);
+        OrderStatus orderStatus = parseOrderStatusFilter(status);
         if (orderStatus == null) {
             throw new IllegalArgumentException("Status code 0 (all statuses) is not supported for chef orders");
         }

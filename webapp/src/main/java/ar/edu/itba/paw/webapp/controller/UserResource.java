@@ -49,8 +49,8 @@ public class UserResource {
     private UriInfo uriInfo;
 
     @Autowired
-    public UserResource(UserService userService, SecurityService securityService, 
-            PasswordResetService passwordResetService, OrderService orderService, 
+    public UserResource(UserService userService, SecurityService securityService,
+            PasswordResetService passwordResetService, OrderService orderService,
             MessageSource messageSource) {
         this.userService = userService;
         this.securityService = securityService;
@@ -67,13 +67,13 @@ public class UserResource {
     @Path("/{userId}/orders/count")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getUserOrdersCount(@PathParam("userId") int userId,
-                                      @QueryParam("status") @DefaultValue("0") int statusCode) {
-        User user = securityService.getCurrentUser().orElseThrow(() -> 
-            new IllegalStateException("User should be authenticated at this point"));
-        
-        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
+            @QueryParam("status") @DefaultValue("") String status) {
+        User user = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
+
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
         long count = orderService.getTotalOrdersCount(user, orderStatus);
-        
+
         return Response.ok(count)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))
                 .build();
@@ -83,16 +83,16 @@ public class UserResource {
     @Path("/{userId}/orders")
     @Produces(MediaType.APPLICATION_JSON)
     public Response listUserOrders(@PathParam("userId") int userId,
-                                   @QueryParam("status") @DefaultValue("0") int statusCode,
-                                   @QueryParam("page") @DefaultValue("1") int page,
-                                   @QueryParam("size") @DefaultValue("16") int size,
-                                   @Context Request request) {
-        User user = securityService.getCurrentUser().orElseThrow(() -> 
-            new IllegalStateException("User should be authenticated at this point"));
+            @QueryParam("status") @DefaultValue("") String status,
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("16") int size,
+            @Context Request request) {
+        User user = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
 
-        OrderStatus orderStatus = orderService.parseOrderStatusFilter(statusCode);
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
 
-        List<OrderDto> orderDtos =  orderService.getOrdersWithDetails(user, orderStatus, page, size).stream()
+        List<OrderDto> orderDtos = orderService.getOrdersWithDetails(user, orderStatus, page, size).stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(Collectors.toList());
 
@@ -103,11 +103,10 @@ public class UserResource {
                 page,
                 size,
                 baseUri -> {
-                    if (statusCode != 0) {
-                        baseUri.replaceQueryParam("status", statusCode);
+                    if (status != null && !status.isEmpty()) {
+                        baseUri.replaceQueryParam("status", status);
                     }
-                }
-        );
+                });
 
         responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
 
@@ -150,7 +149,7 @@ public class UserResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response create(@Valid @BeanParam UserCreateFormData formData) {
         User newUser = userService.register(
-                formData.getFirstName(), formData.getLastName(), formData.getEmail(), 
+                formData.getFirstName(), formData.getLastName(), formData.getEmail(),
                 formData.getPassword(), formData.getPhone());
 
         return Response.status(Response.Status.CREATED)
@@ -201,7 +200,8 @@ public class UserResource {
     @GET
     @Path("/")
     @Produces(CustomMediaType.APPLICATION_USERS_TOKEN_VALIDATION)
-    public Response validatePasswordResetToken(@QueryParam("token") @NotBlank(message = "Token is required") String token) {
+    public Response validatePasswordResetToken(
+            @QueryParam("token") @NotBlank(message = "Token is required") String token) {
         Optional<PasswordResetService.TokenValidationResult> resultOpt = passwordResetService.validateToken(token);
         if (resultOpt.isPresent()) {
             PasswordResetService.TokenValidationResult result = resultOpt.get();
@@ -211,8 +211,7 @@ public class UserResource {
         return Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorDto.withTokenValidation(
                         getMessage("api.user.token.invalid"),
-                        false
-                ))
+                        false))
                 .build();
     }
 

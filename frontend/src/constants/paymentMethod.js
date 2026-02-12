@@ -26,13 +26,7 @@ export const PAYMENT_METHOD_VALUES = [
   PAYMENT_METHOD.TRANSFER
 ];
 
-/**
- * Mapeo de códigos del enum a nombres (para compatibilidad con backend).
- */
-export const PAYMENT_METHOD_BY_CODE = {
-  1: PAYMENT_METHOD.CASH,
-  2: PAYMENT_METHOD.TRANSFER
-};
+
 
 /**
  * Verifica si un string es un valor válido de PaymentMethod.
