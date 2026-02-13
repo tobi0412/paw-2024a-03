@@ -1,7 +1,4 @@
 package ar.edu.itba.paw.webapp.form;
-
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
 import ar.edu.itba.paw.models.OrderStatus;
 import javax.validation.constraints.Pattern;
 import javax.ws.rs.DefaultValue;

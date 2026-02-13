@@ -9,25 +9,9 @@ public enum OrderStatus {
     READY_FOR_PICKUP(5, "entrega"),
     DELIVERED(6, "fin");
 
-    public static final String VALIDATION_PATTERN;
+    public static final String VALIDATION_PATTERN = "PENDING_CONFIRMATION|REJECTED|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|DELIVERED";
 
-    public static final String VALIDATION_MESSAGE;
-
-    static {
-        StringBuilder pattern = new StringBuilder();
-        StringBuilder message = new StringBuilder("Status must be one of: ");
-        OrderStatus[] values = OrderStatus.values();
-        for (int i = 0; i < values.length; i++) {
-            if (i > 0) {
-                pattern.append("|");
-                message.append(", ");
-            }
-            pattern.append(values[i].name());
-            message.append(values[i].name());
-        }
-        VALIDATION_PATTERN = pattern.toString();
-        VALIDATION_MESSAGE = message.toString();
-    }
+    public static final String VALIDATION_MESSAGE = "Status must be one of: PENDING_CONFIRMATION, REJECTED, PENDING_PAYMENT, PAYMENT_MADE, READY_FOR_PICKUP, DELIVERED";
 
     private int code;
     private String status;
