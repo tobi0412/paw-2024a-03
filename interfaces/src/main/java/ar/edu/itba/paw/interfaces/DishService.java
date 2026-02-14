@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.results.DishSearchResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,7 +15,7 @@ public interface DishService {
 
     Optional<Dish> getDishById(int dishId);
 
-    List<Dish> getDishes(int[] category, int[] neighborhood, int page, User user,int min,int max,int order/*, int minRating*/);
+    List<Dish> getDishes(int[] category, int[] neighborhood, int page, User user,int min,int max,int order);
 
     List<Dish> searchDishesByName(String text);
 
@@ -32,18 +33,18 @@ public interface DishService {
 
     List<Dish> getDishByUserWithoutStatus(User user);
 
-    boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user,int min,int max,int order/*, int minRating*/);
+    boolean nextPage(int[] category, int [] neighborhood, int currentPage, int size, User user,int min,int max,int order);
 
-    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order, String searchText/*, int minRating*/);
+    List<Dish> queryBuilder (int [] neighborhoods, int [] categories, User user, int page, int size, int minPrice, int maxPrice, int order, String searchText);
 
-    long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice, String searchText/*, int minRating*/);
+    long getTotalCount(int [] neighborhoods, int [] categories, User user, int minPrice, int maxPrice, String searchText);
 
     Optional<Step> getStepByCode(int code);
 
     List<Step> getAllSteps();
 
-    DishSearchResult searchDishes(int page, int size, java.util.List<Integer> neighborhoods, 
-                                   java.util.List<Integer> categories, Integer chefId, String searchText,
+    DishSearchResult searchDishes(int page, int size, List<Integer> neighborhoods,
+                                   List<Integer> categories, Integer chefId, String searchText,
                                    String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes);
 
    
@@ -53,7 +54,7 @@ public interface DishService {
                     Integer stepCode,
                     Integer stock,
                     Double price,
-                    java.io.InputStream imageInputStream) throws IOException;
+                    InputStream imageInputStream) throws IOException;
 
     
     Dish updateDish(int dishId,
@@ -64,7 +65,7 @@ public interface DishService {
                     Integer stock,
                     Double price,
                     Boolean available,
-                    java.io.InputStream imageInputStream) throws IOException;
+                    InputStream imageInputStream) throws IOException;
 
   
     Dish patchDish(int dishId, Integer stock, Boolean available);

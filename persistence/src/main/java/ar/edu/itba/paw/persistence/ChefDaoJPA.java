@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;//package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.ChefDao;
 import ar.edu.itba.paw.models.*;
@@ -41,7 +41,7 @@ public class ChefDaoJPA implements ChefDao {
         query.setParameter(9, rating);
         query.setParameter(10, ratingQty);
         query.executeUpdate();
-        em.flush(); // Ensure the chef record is persisted before returning
+        em.flush();
         return new Chef(user, neighborhood, address, fkImage, description, cash, transfer, cbu, rating, ratingQty);
     }
 
@@ -55,7 +55,6 @@ public class ChefDaoJPA implements ChefDao {
             List<Chef> chefs = em.createQuery("FROM Chef c WHERE c.id IN :list", Chef.class)
                     .setParameter("list", ids)
                     .getResultList();
-            // ordenamos de esta forma xq no hay ninguna consulta q permita traerlo ordenado
             Map<Integer, Integer> idOrderMap = new HashMap<>();
             for (int i = 0; i < ids.size(); i++) {
                 idOrderMap.put(ids.get(i), i);
@@ -133,12 +132,6 @@ public class ChefDaoJPA implements ChefDao {
             idObjects.add((Integer) result[0]);
         }
         return idObjects;
-    }
-
-    private List<Chef> getChefsById(List<Integer> ids) {
-        TypedQuery<Chef> query = em.createQuery("FROM Chef c WHERE c.id in :list", Chef.class);
-        query.setParameter("list", ids);
-        return query.getResultList();
     }
 
     @Override

@@ -6,8 +6,6 @@ import javax.persistence.*;
 @Table(name="neighborhood")
 public class Neighborhood {
 
-
-
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "neighborhood_id_neighborhood_seq")
     @Column(name="id_neighborhood", nullable = false)

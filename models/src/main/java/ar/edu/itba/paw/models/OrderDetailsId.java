@@ -6,10 +6,8 @@ import java.util.Objects;
 
 public class OrderDetailsId implements Serializable {
 
-//    @ManyToOne
     private Order order;
 
-//    @ManyToOne
     private Dish dish;
 
     public OrderDetailsId(Order order, Dish dish) {

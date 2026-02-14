@@ -17,7 +17,6 @@ public class DishDaoJPA implements DishDao {
     @PersistenceContext
     private EntityManager em;
 
-    // Helper method to convert int array to List for safe parameter binding
     private List<Integer> arrayToList(int[] array) {
         if (array == null) {
             return null;
@@ -30,7 +29,7 @@ public class DishDaoJPA implements DishDao {
     }
 
     private List<Integer> idsQueryBuilder(int[] neighborhoods, int[] categories, User user, int page, int pageSize,
-            int minPrice, int maxPrice, int order, String searchText/* , int minRating */) {
+            int minPrice, int maxPrice, int order, String searchText) {
         // order = 0 -> sin orden
         // order = 1 -> asc price
         // order = -1 -> desc price
@@ -104,14 +103,14 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public List<Dish> queryBuilder(int[] neighborhoods, int[] categories, User user, int page, int size, int minPrice,
-            int maxPrice, int order, String searchText/* , int minRating */) {
+            int maxPrice, int order, String searchText) {
         return getDishesById(idsQueryBuilder(neighborhoods, categories, user, page, size, minPrice, maxPrice, order,
-                searchText/* , minRating */), order);
+                searchText), order);
     }
 
     @Override
     public long getTotalCount(int[] neighborhoods, int[] categories, User user, int minPrice, int maxPrice,
-            String searchText/* , int minRating */) {
+            String searchText) {
         StringBuilder stringQuery = new StringBuilder(
                 "SELECT COUNT(*) FROM dish d inner join chef c on c.id_chef = d.fk_user WHERE status = TRUE AND deleted = false AND stock > 0 ");
 
@@ -314,8 +313,8 @@ public class DishDaoJPA implements DishDao {
 
     @Override
     public boolean nextPage(int[] neighborhoods, int[] categories, User user, int page, int size, int minPrice,
-            int maxPrice, int order, String searchText/* , int minRating */) {
+            int maxPrice, int order, String searchText) {
         return !idsQueryBuilder(neighborhoods, categories, user, page + 1, size, minPrice, maxPrice, order,
-                searchText/* , minRating */).isEmpty();
+                searchText).isEmpty();
     }
 }

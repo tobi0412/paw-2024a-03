@@ -3,18 +3,11 @@ package ar.edu.itba.paw.services.util;
 import org.springframework.lang.NonNull;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 
-/**
- * Utility class for file operations, particularly for converting between
- * InputStream and MultipartFile formats.
- */
 public final class FileUtils {
 
     private FileUtils() {
-        // Utility class - prevent instantiation
     }
 
 
@@ -63,11 +56,11 @@ public final class FileUtils {
             }
 
             @Override
-            public void transferTo(@NonNull java.io.File dest) throws IOException, IllegalStateException {
+            public void transferTo(@NonNull File dest) throws IOException, IllegalStateException {
                 if (content == null) {
                     return;
                 }
-                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(dest)) {
+                try (FileOutputStream fos = new FileOutputStream(dest)) {
                     fos.write(content);
                 }
             }

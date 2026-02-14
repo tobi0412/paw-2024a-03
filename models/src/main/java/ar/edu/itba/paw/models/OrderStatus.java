@@ -11,8 +11,6 @@ public enum OrderStatus {
 
     public static final String VALIDATION_PATTERN = "PENDING_CONFIRMATION|REJECTED|PENDING_PAYMENT|PAYMENT_MADE|READY_FOR_PICKUP|DELIVERED";
 
-    public static final String VALIDATION_MESSAGE = "Status must be one of: PENDING_CONFIRMATION, REJECTED, PENDING_PAYMENT, PAYMENT_MADE, READY_FOR_PICKUP, DELIVERED";
-
     private int code;
     private String status;
 

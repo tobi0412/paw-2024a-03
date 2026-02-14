@@ -9,6 +9,7 @@ import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -56,24 +57,20 @@ public interface OrderService {
 
     Optional<OrderStatus> getOrderStatusByValue(String status);
 
-    Optional<OrderStatus> getOrderStatusByCode(int code);
-
     OrderStatus parseOrderStatusFilter(String status) throws IllegalArgumentException;
 
     Order patchOrder(int orderId, String status, String paymentAction,
-            java.io.InputStream paymentReceiptImageInputStream,
-            Integer rating, String comment, String baseUrl, java.util.Locale locale) throws IOException;
+            InputStream paymentReceiptImageInputStream,
+            Integer rating, String comment, String baseUrl, Locale locale) throws IOException;
 
     Optional<PaymentMethod> getPaymentMethodByValue(String method);
-
-    Optional<PaymentMethod> getPaymentMethodByCode(int code);
 
     List<OrderStatus> getAllOrderStatuses();
 
     List<PaymentMethod> getAllPaymentMethods();
 
     Order createOrder(int chefId, int[] dishIds, int[] quantities, String paymentMethod,
-            String baseUrl, java.util.Locale locale);
+            String baseUrl, Locale locale);
 
     ChefOrdersSearchResult searchChefOrders( String status, int page, int size);
 

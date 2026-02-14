@@ -33,7 +33,6 @@ public class PasswordResetTokenDaoJpa implements PasswordResetTokenDao {
 
     @Override
     public void delete(PasswordResetToken token) {
-        // Merge first in case the entity is detached
         PasswordResetToken managed = em.merge(token);
         em.remove(managed);
     }

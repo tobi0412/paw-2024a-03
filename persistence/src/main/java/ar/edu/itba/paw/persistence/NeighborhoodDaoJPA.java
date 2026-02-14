@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.NeighborhoodDao;
-import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Neighborhood;
 import ar.edu.itba.paw.models.User;
 import org.springframework.stereotype.Repository;
@@ -18,8 +17,6 @@ public class NeighborhoodDaoJPA implements NeighborhoodDao {
 
     @PersistenceContext
     private EntityManager em;
-
-
 
     @Override
     public List<Neighborhood> getNeighborhoodsAndCant() {

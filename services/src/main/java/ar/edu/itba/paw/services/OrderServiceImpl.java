@@ -420,13 +420,6 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public Optional<OrderStatus> getOrderStatusByCode(int code) {
-        OrderStatus orderStatus = OrderStatus.getStatusByCode(code);
-        return orderStatus != null ? Optional.of(orderStatus) : Optional.empty();
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public OrderStatus parseOrderStatusFilter(String status) throws IllegalArgumentException {
         if (status == null || status.isEmpty() || status.equalsIgnoreCase("ALL") || status.equals("0")) {
             return null; // Todos los estados
@@ -436,18 +429,6 @@ public class OrderServiceImpl implements OrderService {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid status: " + status);
         }
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Optional<PaymentMethod> getPaymentMethodByCode(int code) {
-        PaymentMethod paymentMethod = Arrays.stream(PaymentMethod.values())
-                .filter(m -> m.getCode() == code)
-                .findFirst()
-                .orElse(null);
-        return paymentMethod != null && paymentMethod != PaymentMethod.UNDEFINED
-                ? Optional.of(paymentMethod)
-                : Optional.empty();
     }
 
     @Transactional(readOnly = true)

@@ -15,7 +15,7 @@ public interface DishDao {
             int maxPrice, int order, String searchText/* , int minRating */);
 
     long getTotalCount(int[] neighborhoods, int[] categories, User user, int minPrice, int maxPrice,
-            String searchText/* , int minRating */);
+            String searchText);
 
     Optional<Dish> getDishById(int dishId);
 
@@ -39,5 +39,5 @@ public interface DishDao {
     void deleteDish(int dish);
 
     boolean nextPage(int[] neighborhoods, int[] categories, User user, int page, int size, int minPrice, int maxPrice,
-            int order, String searchText/* , int minRating */);
+            int order, String searchText);
 }
