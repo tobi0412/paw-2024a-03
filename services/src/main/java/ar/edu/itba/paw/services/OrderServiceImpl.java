@@ -325,7 +325,7 @@ public class OrderServiceImpl implements OrderService {
         paginationService.validatePaginationParamsOrThrow(page, size);
 
         List<Order> orders;
-        if (status != null) {
+        if (status != null && !status.isEmpty()) {
             orders = orderDao.getOrdersFromUserByStatus(user, orderService.parseOrderStatusFilter(status), page, size);
         } else {
             orders = orderDao.getOrders(user, page, size);
