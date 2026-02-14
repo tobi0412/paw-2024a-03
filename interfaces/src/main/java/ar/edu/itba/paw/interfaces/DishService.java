@@ -44,8 +44,7 @@ public interface DishService {
 
     DishSearchResult searchDishes(int page, int size, java.util.List<Integer> neighborhoods, 
                                    java.util.List<Integer> categories, Integer chefId, String searchText,
-                                   String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes,
-                                   Chef currentChef);
+                                   String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes);
 
    
     Dish createDish(String name,
@@ -54,8 +53,7 @@ public interface DishService {
                     Integer stepCode,
                     Integer stock,
                     Double price,
-                    java.io.InputStream imageInputStream,
-                    Chef chef) throws IOException;
+                    java.io.InputStream imageInputStream) throws IOException;
 
     
     Dish updateDish(int dishId,

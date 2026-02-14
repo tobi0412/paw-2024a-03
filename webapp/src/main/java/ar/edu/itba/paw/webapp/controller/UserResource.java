@@ -40,7 +40,6 @@ public class UserResource {
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final UserService userService;
-    private final SecurityService securityService;
     private final PasswordResetService passwordResetService;
     private final OrderService orderService;
     private final MessageSource messageSource;
@@ -49,11 +48,10 @@ public class UserResource {
     private UriInfo uriInfo;
 
     @Autowired
-    public UserResource(UserService userService, SecurityService securityService,
+    public UserResource(UserService userService,
             PasswordResetService passwordResetService, OrderService orderService,
             MessageSource messageSource) {
         this.userService = userService;
-        this.securityService = securityService;
         this.passwordResetService = passwordResetService;
         this.orderService = orderService;
         this.messageSource = messageSource;
@@ -68,12 +66,8 @@ public class UserResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getUserOrdersCount(@PathParam("userId") int userId,
             @QueryParam("status") @DefaultValue("") String status) {
-        User user = securityService.getCurrentUser()
-                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
 
-        OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
-        long count = orderService.getTotalOrdersCount(user, orderStatus);
-
+        long count = orderService.getTotalOrdersCount(status);
         return Response.ok(count)
                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))
                 .build();
@@ -87,19 +81,14 @@ public class UserResource {
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") int size,
             @Context Request request) {
-        User user = securityService.getCurrentUser()
-                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
-
-        OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
-
-        List<OrderDto> orderDtos = orderService.getOrdersWithDetails(user, orderStatus, page, size).stream()
+        List<OrderDto> orderDtos = orderService.getOrdersWithDetails(status, page, size).stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(Collectors.toList());
 
         Response.ResponseBuilder responseBuilder = PaginationUtils.buildPaginatedResponse(
                 uriInfo,
                 orderDtos,
-                orderService.getTotalOrdersCount(user, orderStatus),
+                orderService.getTotalOrdersCount(status),
                 page,
                 size,
                 baseUri -> {

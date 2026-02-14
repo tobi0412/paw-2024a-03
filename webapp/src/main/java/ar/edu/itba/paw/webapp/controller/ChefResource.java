@@ -29,6 +29,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import javax.ws.rs.core.CacheControl;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -39,7 +40,6 @@ public class ChefResource {
         private final ChefService chefService;
         private final OrderService orderService;
         private final ReviewService reviewService;
-        private final SecurityService securityService;
         private final OrderStatisticsService orderStatisticsService;
 
         @Context
@@ -53,7 +53,6 @@ public class ChefResource {
                 this.chefService = chefService;
                 this.orderService = orderService;
                 this.reviewService = reviewService;
-                this.securityService = securityService;
                 this.orderStatisticsService = orderStatisticsService;
         }
 
@@ -164,10 +163,8 @@ public class ChefResource {
         @Path("/{chefId}/orders/count")
         @Produces(MediaType.APPLICATION_JSON)
         public Response getChefOrdersCount(@PathParam("chefId") int chefId) {
-                Chef chef = securityService.getCurrentChef().orElseThrow(
-                                () -> new IllegalStateException("Chef should be authenticated at this point"));
 
-                java.util.Map<String, Integer> countsMap = orderStatisticsService.getChefOrderCounts(chef);
+                Map<String, Integer> countsMap = orderStatisticsService.getChefOrderCounts();
 
                 return Response.ok(countsMap)
                                 .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
@@ -179,11 +176,7 @@ public class ChefResource {
         @Produces(MediaType.APPLICATION_JSON)
         public Response listChefOrders(@PathParam("chefId") int chefId,
                         @Valid @BeanParam ChefOrdersQueryParams params) {
-                Chef chef = securityService.getCurrentChef().orElseThrow(
-                                () -> new IllegalStateException("Chef should be authenticated at this point"));
-
                 ChefOrdersSearchResult result = orderService.searchChefOrders(
-                                chef,
                                 params.getStatus() != null ? params.getStatus() : "PENDING_CONFIRMATION",
                                 params.getPage(),
                                 params.getSize());

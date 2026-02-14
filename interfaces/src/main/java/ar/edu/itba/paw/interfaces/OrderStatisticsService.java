@@ -6,7 +6,7 @@ import java.util.Map;
 
 public interface OrderStatisticsService {
 
-    Map<String, Integer> getChefOrderCounts(Chef chef);
+    Map<String, Integer> getChefOrderCounts();
 
 }
 

@@ -23,14 +23,14 @@ public interface OrderService {
 
     List<Order> getOrders(User user, int page, int size);
 
-    List<Order> getOrdersWithDetails(User user, OrderStatus status, int page, int size);
+    List<Order> getOrdersWithDetails(String status, int page, int size);
 
-    List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status,
+    List<Order> getOrdersWithDetailsForUser( Integer requestedUserId, String status,
             int page, int size);
 
-    long getTotalOrdersCount(User user, OrderStatus status);
+    long getTotalOrdersCount(String status);
 
-    int[] getCantSales(Chef chef);
+    int[] getCantSales();
 
     List<Order> getOrdersFromChefByStatus(Chef chef, OrderStatus status, int page, int size);
 
@@ -62,8 +62,7 @@ public interface OrderService {
 
     Order patchOrder(int orderId, String status, String paymentAction,
             java.io.InputStream paymentReceiptImageInputStream,
-            Integer rating, String comment, String baseUrl, java.util.Locale locale,
-            User currentUser) throws IOException;
+            Integer rating, String comment, String baseUrl, java.util.Locale locale) throws IOException;
 
     Optional<PaymentMethod> getPaymentMethodByValue(String method);
 
@@ -74,8 +73,8 @@ public interface OrderService {
     List<PaymentMethod> getAllPaymentMethods();
 
     Order createOrder(int chefId, int[] dishIds, int[] quantities, String paymentMethod,
-            String baseUrl, java.util.Locale locale, User currentUser);
+            String baseUrl, java.util.Locale locale);
 
-    ChefOrdersSearchResult searchChefOrders(Chef chef, String status, int page, int size);
+    ChefOrdersSearchResult searchChefOrders( String status, int page, int size);
 
 }

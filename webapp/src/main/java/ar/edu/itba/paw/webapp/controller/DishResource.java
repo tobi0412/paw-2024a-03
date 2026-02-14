@@ -36,13 +36,10 @@ public class DishResource {
     private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final DishService dishService;
-    private final SecurityService securityService;
 
     @Autowired
-    public DishResource(DishService dishService,
-            SecurityService securityService) {
+    public DishResource(DishService dishService) {
         this.dishService = dishService;
-        this.securityService = securityService;
     }
 
     @Context
@@ -60,8 +57,6 @@ public class DishResource {
         boolean wantsAllDishes = acceptHeader != null &&
                 acceptHeader.toLowerCase().contains(CustomMediaType.APPLICATION_DISHES_ALL.toLowerCase());
 
-        Chef currentChef = securityService.getCurrentChef().orElse(null);
-
         DishSearchResult result = dishService.searchDishes(
                 params.getPage(),
                 params.getSize(),
@@ -72,8 +67,7 @@ public class DishResource {
                 params.getMinPrice(),
                 params.getMaxPrice(),
                 params.getOrderBy(),
-                wantsAllDishes,
-                currentChef
+                wantsAllDishes
         );
 
         List<DishDto> dishes = result.getDishes().stream()
@@ -97,9 +91,6 @@ public class DishResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(MediaType.APPLICATION_JSON)
     public Response createDish(@Valid @BeanParam DishCreateFormData formData) throws IOException {
-        Chef chef = securityService.getCurrentChef().orElseThrow(() ->
-            new IllegalStateException("Chef should be authenticated at this point"));
-
         Dish dish = dishService.createDish(
                 formData.getName(),
                 formData.getCategoryId(),
@@ -107,8 +98,7 @@ public class DishResource {
                 formData.getStep(),
                 formData.getStock(),
                 formData.getPrice(),
-                formData.getImageInputStream(),
-                chef
+                formData.getImageInputStream()
         );
 
         URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(dish.getId())).build();

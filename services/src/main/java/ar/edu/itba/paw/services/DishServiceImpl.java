@@ -27,19 +27,21 @@ public class DishServiceImpl implements DishService {
     private final ChefService chefService;
     private final ValidationService validationService;
     private final PaginationService paginationService;
+    private final SecurityService securityService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(DishServiceImpl.class);
 
     @Autowired
     public DishServiceImpl(DishDao dishDao, ImageService imageService,
             CategoryService categoryService, ChefService chefService, ValidationService validationService,
-            PaginationService paginationService) {
+            PaginationService paginationService, SecurityService securityService) {
         this.dishDao = dishDao;
         this.imageService = imageService;
         this.categoryService = categoryService;
         this.chefService = chefService;
         this.validationService = validationService;
         this.paginationService = paginationService;
+        this.securityService = securityService;
     }
 
     @Transactional(readOnly = false)
@@ -199,14 +201,15 @@ public class DishServiceImpl implements DishService {
     @Override
     public DishSearchResult searchDishes(int page, int size, List<Integer> neighborhoods, 
                                          List<Integer> categories, Integer chefId, String searchText,
-                                         String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes,
-                                         Chef currentChef) {
+                                         String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes) {
         LOGGER.atDebug().setMessage("Searching dishes with request: page={}, size={}, chefId={}, wantsAllDishes={}")
                 .addArgument(page)
                 .addArgument(size)
                 .addArgument(chefId)
                 .addArgument(wantsAllDishes)
                 .log();
+
+        Chef currentChef = securityService.getCurrentChef().orElse(null);
 
         // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
@@ -268,7 +271,10 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = false)
     @Override
     public Dish createDish(String name, Integer categoryId, String description, Integer stepCode,
-                           Integer stock, Double price, InputStream imageInputStream, Chef chef) throws IOException {
+                           Integer stock, Double price, InputStream imageInputStream) throws IOException {
+        Chef chef = securityService.getCurrentChef().orElseThrow(() ->
+                new IllegalStateException("Chef should be authenticated at this point"));
+
         LOGGER.atDebug().setMessage("Creating dish with name: {} for chef: {}")
                 .addArgument(name)
                 .addArgument(chef.getId())

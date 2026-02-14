@@ -55,17 +55,13 @@ public class OrderResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response createOrder(@Valid CreateOrderRequestForm formData) {
-        User currentUser = securityService.getCurrentUser()
-                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
-
         Order createdOrder = orderService.createOrder(
                 formData.getChefId(),
                 formData.getDishIds(),
                 formData.getQuantities(),
                 formData.getPaymentMethod(),
                 FRONTEND_BASE_URL,
-                LocaleContextHolder.getLocale(),
-                currentUser);
+                LocaleContextHolder.getLocale());
 
         return Response
                 .created(uriInfo.getAbsolutePathBuilder().path(String.valueOf(createdOrder.getIdOrder())).build())
@@ -81,12 +77,8 @@ public class OrderResource {
             @QueryParam("page") @DefaultValue("1") int page,
             @QueryParam("size") @DefaultValue("16") int size,
             @QueryParam("status") @DefaultValue("") String status) {
-        User user = securityService.getCurrentUser()
-                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
 
-        OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
-
-        List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser(user, userId, orderStatus, page, size)
+        List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser( userId, status, page, size)
                 .stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(java.util.stream.Collectors.toList());
@@ -94,7 +86,7 @@ public class OrderResource {
         Response.ResponseBuilder responseBuilder = ar.edu.itba.paw.webapp.utils.PaginationUtils.buildPaginatedResponse(
                 uriInfo,
                 orderDtos,
-                orderService.getTotalOrdersCount(user, orderStatus),
+                orderService.getTotalOrdersCount(status),
                 page,
                 size,
                 baseUri -> {
@@ -116,9 +108,6 @@ public class OrderResource {
             @PathParam("orderId") int orderId,
             @Valid @BeanParam OrderPatchFormData formData) throws IOException {
 
-        User currentUser = securityService.getCurrentUser()
-                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
-
         // Normalizar comentario: trim espacios en blanco (ya validado como obligatorio)
         String comment = formData.getComment() != null ? formData.getComment().trim() : null;
 
@@ -130,8 +119,7 @@ public class OrderResource {
                 formData.getRating(),
                 comment,
                 FRONTEND_BASE_URL,
-                LocaleContextHolder.getLocale(),
-                currentUser);
+                LocaleContextHolder.getLocale());
 
         return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
                 .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))

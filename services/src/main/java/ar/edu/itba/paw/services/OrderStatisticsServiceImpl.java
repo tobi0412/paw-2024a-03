@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.OrderStatisticsService;
+import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.OrderStatus;
@@ -17,22 +18,17 @@ import java.util.Map;
 public class OrderStatisticsServiceImpl implements OrderStatisticsService {
 
     private final OrderService orderService;
-    private final UserService userService;
 
     @Autowired
-    public OrderStatisticsServiceImpl(OrderService orderService, UserService userService) {
+    public OrderStatisticsServiceImpl(OrderService orderService) {
         this.orderService = orderService;
-        this.userService = userService;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Map<String, Integer> getChefOrderCounts(Chef chef) {
-        if (chef == null) {
-            throw new IllegalArgumentException("Chef cannot be null");
-        }
-        
-        int[] counts = orderService.getCantSales(chef);
+    public Map<String, Integer> getChefOrderCounts() {
+
+        int[] counts = orderService.getCantSales();
         
         // Handle null or empty array
         if (counts == null) {

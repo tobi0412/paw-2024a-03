@@ -1,12 +1,17 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.DishNotBelongsToChefException;
+import ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.InsufficientStockException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
 import ar.edu.itba.paw.services.util.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,12 +32,14 @@ public class OrderServiceImpl implements OrderService {
     private final ReviewService reviewService;
     private final ChefService chefService;
     private final PaginationService paginationService;
+    private final SecurityService securityService;
+    private final OrderService orderService;
     private final static Logger LOGGER = LoggerFactory.getLogger(OrderServiceImpl.class);
 
     @Autowired
     public OrderServiceImpl(OrderDao orderDao, OrderDetailsService orderDetailsService, EmailService emailService,
             DishService dishService, ImageService imageService, ReviewService reviewService, ChefService chefService,
-            PaginationService paginationService) {
+            PaginationService paginationService, SecurityService securityService, @Lazy OrderService orderService) {
         this.orderDao = orderDao;
         this.orderDetailsService = orderDetailsService;
         this.emailService = emailService;
@@ -41,6 +48,8 @@ public class OrderServiceImpl implements OrderService {
         this.reviewService = reviewService;
         this.chefService = chefService;
         this.paginationService = paginationService;
+        this.securityService = securityService;
+        this.orderService = orderService;
     }
 
     @Transactional(readOnly = false)
@@ -90,7 +99,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public int[] getCantSales(Chef chef) {
+    public int[] getCantSales() {
+        Chef chef = securityService.getCurrentChef().orElseThrow(
+                () -> new IllegalStateException("Chef should be authenticated at this point"));
         return orderDao.getCantSales(chef);
     }
 
@@ -320,7 +331,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersWithDetails(User user, OrderStatus status, int page, int size) {
+    public List<Order> getOrdersWithDetails(String status, int page, int size) {
+        User user = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
+
         LOGGER.atDebug().setMessage("Getting orders with details for user: {} with status: {}")
                 .addArgument(user)
                 .addArgument(status)
@@ -332,7 +346,7 @@ public class OrderServiceImpl implements OrderService {
         List<Order> orders;
         if (status != null) {
             // Use new method that filters by status with pagination
-            orders = orderDao.getOrdersFromUserByStatus(user, status, page, size);
+            orders = orderDao.getOrdersFromUserByStatus(user, orderService.parseOrderStatusFilter(status), page, size);
         } else {
             orders = orderDao.getOrders(user, page, size);
         }
@@ -343,38 +357,40 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Order> getOrdersWithDetailsForUser(User authenticatedUser, Integer requestedUserId, OrderStatus status,
+    public List<Order> getOrdersWithDetailsForUser(Integer requestedUserId, String status,
             int page, int size) {
+        User authenticatedUser = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
+
         LOGGER.atDebug().setMessage("Getting orders with details for user: {} (authenticated: {}) with status: {}")
                 .addArgument(requestedUserId)
                 .addArgument(authenticatedUser.getId())
                 .addArgument(status)
                 .log();
 
-        // Validate requestedUserId is not null
         if (requestedUserId == null) {
             throw new IllegalArgumentException("Parameter 'user' is required");
         }
 
-        // Validate that the authenticated user can access the requested user's orders
         if (authenticatedUser.getId() != requestedUserId) {
             throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
                     "Cannot access other user's orders");
         }
 
-        // Get the user object for the requested user
-        User requestedUser = authenticatedUser; // Since we validated they're the same
-
-        // Delegate to the existing method
-        return getOrdersWithDetails(requestedUser, status, page, size);
+        return getOrdersWithDetails(status, page, size);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public long getTotalOrdersCount(User user, OrderStatus status) {
-        if (status != null) {
+    public long getTotalOrdersCount(String status) {
+        User user = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
+
+        OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
+
+        if (status != null && !status.isEmpty()) {
             // Count orders with specific status using efficient count query
-            return orderDao.getTotalOrdersCountByStatus(user, status);
+            return orderDao.getTotalOrdersCountByStatus(user, orderStatus);
         } else {
             return orderDao.getTotalOrdersCount(user);
         }
@@ -452,8 +468,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order patchOrder(int orderId, String status, String paymentAction,
             InputStream paymentReceiptImageInputStream,
-            Integer rating, String comment, String baseUrl, Locale locale,
-            User currentUser) throws IOException {
+            Integer rating, String comment, String baseUrl, Locale locale) throws IOException {
+        User currentUser = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
+
         // Validar que la orden existe
         Order order = getOrderByIdWithDetailOrThrow(orderId);
 
@@ -531,7 +549,10 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = false)
     @Override
     public Order createOrder(int chefId, int[] dishIds, int[] quantities, String paymentMethod,
-            String baseUrl, Locale locale, User currentUser) {
+            String baseUrl, Locale locale) {
+        User currentUser = securityService.getCurrentUser()
+                .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
+
         LOGGER.atDebug().setMessage("Creating order (USER: {}. CHEF: {}. DISHES: {}. QUANTITIES: {})")
                 .addArgument(currentUser.getId())
                 .addArgument(chefId)
@@ -541,7 +562,7 @@ public class OrderServiceImpl implements OrderService {
 
         // Validate chef exists
         Chef chef = chefService.findChefById(chefId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
+                .orElseThrow(() -> new ChefNotFoundException(chefId));
 
         // Validate dishes exist, belong to chef, and have sufficient stock
         for (int i = 0; i < dishIds.length; i++) {
@@ -550,17 +571,17 @@ public class OrderServiceImpl implements OrderService {
 
             // Validate dish exists
             Dish dish = dishService.getDishById(dishId)
-                    .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+                    .orElseThrow(() -> new DishNotFoundException(dishId));
 
             // Validate dish belongs to chef
             if (dish.getChef() == null || dish.getChef().getId() != chef.getId()) {
-                throw new ar.edu.itba.paw.interfaces.exceptions.DishNotBelongsToChefException(dishId, chef.getId());
+                throw new DishNotBelongsToChefException(dishId, chef.getId());
             }
 
             // Validate sufficient stock
             if (dish.getStock() < quantity) {
                 String dishName = dish.getName() != null ? dish.getName() : "el plato";
-                throw new ar.edu.itba.paw.interfaces.exceptions.InsufficientStockException(dishName, dish.getStock(),
+                throw new InsufficientStockException(dishName, dish.getStock(),
                         quantity);
             }
         }
@@ -589,7 +610,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(readOnly = true)
     @Override
-    public ChefOrdersSearchResult searchChefOrders(Chef chef, String status, int page, int size) {
+    public ChefOrdersSearchResult searchChefOrders(String status, int page, int size) {
+        Chef chef = securityService.getCurrentChef().orElseThrow(
+                () -> new IllegalStateException("Chef should be authenticated at this point"));
+
         LOGGER.atDebug().setMessage("Searching orders for chef: {} with status: {}, page: {}, size: {}")
                 .addArgument(chef.getId())
                 .addArgument(status)

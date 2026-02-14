@@ -1,11 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ChefService;
-import ar.edu.itba.paw.interfaces.OrderService;
+
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -20,13 +19,11 @@ public class SecurityServiceImpl implements SecurityService {
 
     private final UserService userService;
     private final ChefService chefService;
-    private final OrderService orderService;
 
     @Autowired
-    public SecurityServiceImpl(UserService userService, ChefService chefService, OrderService orderService) {
+    public SecurityServiceImpl(UserService userService, ChefService chefService) {
         this.userService = userService;
         this.chefService = chefService;
-        this.orderService = orderService;
     }
 
     @Override
@@ -58,4 +55,3 @@ public class SecurityServiceImpl implements SecurityService {
         return Optional.empty();
     }
 }
-
