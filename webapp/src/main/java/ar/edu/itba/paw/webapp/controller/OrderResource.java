@@ -3,8 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.OrderService;
 import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Order;
-import ar.edu.itba.paw.models.OrderStatus;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.CreateOrderRequestForm;
 import ar.edu.itba.paw.webapp.form.OrderPatchFormData;
@@ -27,13 +25,10 @@ public class OrderResource {
     private static final String FRONTEND_BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024a-03";
 
     private final OrderService orderService;
-    private final SecurityService securityService;
 
     @Autowired
-    public OrderResource(OrderService orderService,
-            SecurityService securityService) {
+    public OrderResource(OrderService orderService) {
         this.orderService = orderService;
-        this.securityService = securityService;
     }
 
     @Context
@@ -108,16 +103,13 @@ public class OrderResource {
             @PathParam("orderId") int orderId,
             @Valid @BeanParam OrderPatchFormData formData) throws IOException {
 
-        // Normalizar comentario: trim espacios en blanco (ya validado como obligatorio)
-        String comment = formData.getComment() != null ? formData.getComment().trim() : null;
-
         Order updatedOrder = orderService.patchOrder(
                 orderId,
                 formData.getStatus(),
                 formData.getPaymentAction(),
                 formData.getImageInputStream(),
                 formData.getRating(),
-                comment,
+                formData.getComment(),
                 FRONTEND_BASE_URL,
                 LocaleContextHolder.getLocale());
 

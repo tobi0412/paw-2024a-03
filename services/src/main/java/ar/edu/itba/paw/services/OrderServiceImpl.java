@@ -427,11 +427,12 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order patchOrder(int orderId, String status, String paymentAction,
             InputStream paymentReceiptImageInputStream,
-            Integer rating, String comment, String baseUrl, Locale locale) throws IOException {
+            Integer rating, String oldComment, String baseUrl, Locale locale) throws IOException {
         User currentUser = securityService.getCurrentUser()
                 .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
 
         Order order = getOrderByIdWithDetailOrThrow(orderId);
+        String comment = oldComment != null ? oldComment.trim() : null;
 
         MultipartFile paymentReceiptImage = null;
         if (paymentReceiptImageInputStream != null) {

@@ -21,7 +21,6 @@ import java.net.URI;
 public class ImageResource {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageResource.class);
-    // Cache por 1 año (imágenes son inmutables una vez creadas)
     private static final int CACHE_MAX_AGE = 31536000; // 365 días
 
     private final ImageService imageService;
