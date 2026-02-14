@@ -85,17 +85,13 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional(readOnly = true)
     @Override
     public ReviewSearchResult searchReviewsByChef(int chefId, int orderBy, int page, int size) {
-        // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
 
-        // Validate chef exists
         Chef chef = chefService.findChefById(chefId)
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
 
-        // Get reviews with pagination
         List<Review> reviews = getReviewsByChef(chef, orderBy, page, size);
 
-        // Get total count
         int totalCount = getTotalReviewCount(chef);
 
         return new ReviewSearchResult(reviews, totalCount);

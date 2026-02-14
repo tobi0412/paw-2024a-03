@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyChefException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.results.ChefSearchResult;
 import ar.edu.itba.paw.models.results.ChefWithDishCount;
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ChefServiceImpl implements ChefService {
@@ -125,11 +127,9 @@ public class ChefServiceImpl implements ChefService {
             int neighborhoodId, InputStream imageInputStream, boolean cash, boolean transfer, String cbu) throws IOException {
         LOGGER.atDebug().setMessage("Editing chef with ID: {}").addArgument(chefId).log();
 
-        // Validate chef exists
         findChefById(chefId)
                 .orElseThrow(() -> new IllegalArgumentException("Chef not found: " + chefId));
 
-        // Validate neighborhood exists
         neighborhoodService.getNeighborhood(neighborhoodId)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid neighborhood ID: " + neighborhoodId));
 
@@ -142,7 +142,6 @@ public class ChefServiceImpl implements ChefService {
             }
         }
 
-        // Use the existing editChef method with MultipartFile
         return editChef(chefId, firstName, lastName, phone, address, description, neighborhoodId, imageFile, cash, transfer, cbu);
     }
 
@@ -178,26 +177,21 @@ public class ChefServiceImpl implements ChefService {
                 .addArgument(minRating)
                 .log();
 
-        // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
 
-        // Normalize search text
         String normalizedSearchText = validationService.normalizeSearchText(searchText);
 
-        // Convert neighborhoods list to array
         int[] neighborhoodArray = null;
         if (neighborhoods != null && !neighborhoods.isEmpty()) {
             neighborhoodArray = neighborhoods.stream().mapToInt(Integer::intValue).toArray();
         }
 
-        // Get chefs and total count
         List<Chef> chefs = getChefs(normalizedSearchText, null, neighborhoodArray, null, 
                 page, size, orderBy, minRating);
         
         long totalCount = getTotalCount(normalizedSearchText, null, neighborhoodArray, null, minRating);
 
-        // Calculate dish counts efficiently for all chefs in one query
-        List<Integer> chefIds = chefs.stream().map(Chef::getId).collect(java.util.stream.Collectors.toList());
+        List<Integer> chefIds = chefs.stream().map(Chef::getId).collect(Collectors.toList());
         Map<Integer, Integer> dishCounts = dishService.countDishesByChefs(chefIds);
 
         return new ChefSearchResult(chefs, totalCount, dishCounts);
@@ -209,14 +203,11 @@ public class ChefServiceImpl implements ChefService {
                             String description, boolean cash, boolean transfer, String cbu) throws IOException {
         LOGGER.atDebug().setMessage("Registering user {} as chef").addArgument(userId).log();
 
-        // Validate user exists and is not already a chef
         User user = userService.findByIdOrThrow(userId);
         
         if (user.isIsChef()) {
-            throw new ar.edu.itba.paw.interfaces.exceptions.UserAlreadyChefException(userId);
+            throw new UserAlreadyChefException(userId);
         }
-
-        // Validate neighborhood exists
         Neighborhood neighborhood = neighborhoodService.getNeighborhood(neighborhoodId)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid neighborhood ID: " + neighborhoodId));
 
@@ -229,7 +220,6 @@ public class ChefServiceImpl implements ChefService {
             }
         }
 
-        // Register chef complete (includes setting user as chef)
         return registerChefComplete(user, neighborhood, address, imageFile, description, cash, transfer, cbu);
     }
 

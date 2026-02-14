@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.Optional;
 
 @Component
@@ -112,7 +113,7 @@ public class AccessValidator {
         return false;
     }
 
-    public boolean chefCanAccessOrderCountsFromRequest(javax.servlet.http.HttpServletRequest request) {
+    public boolean chefCanAccessOrderCountsFromRequest(HttpServletRequest request) {
         String chefParam = request.getParameter("chef");
         if (chefParam == null || chefParam.trim().isEmpty()) {
             return false;

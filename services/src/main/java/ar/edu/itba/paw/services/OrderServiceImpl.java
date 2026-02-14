@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.DishNotBelongsToChefException;
-import ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.InsufficientStockException;
+import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
 import ar.edu.itba.paw.services.util.FileUtils;
@@ -20,6 +17,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -138,8 +136,6 @@ public class OrderServiceImpl implements OrderService {
         Order order = this.getOrderById(orderId).orElse(null);
         emailService.sendChefBilledOrderEmail(order.getChef().getEmail(), locale, order.getChef(), order.getUser(),
                 baseUrl, detailsList, orderId, order.getPaymentMethod());
-
-        // Retornar la orden con detalles cargados
         return this.getOrderByIdWithDetail(orderId);
     }
 
@@ -217,7 +213,7 @@ public class OrderServiceImpl implements OrderService {
     public Order getOrderByIdWithDetailOrThrow(int id) {
         Order order = getOrderByIdWithDetail(id);
         if (order == null) {
-            throw new ar.edu.itba.paw.interfaces.exceptions.OrderNotFoundException(id);
+            throw new OrderNotFoundException(id);
         }
         return order;
     }
@@ -248,22 +244,14 @@ public class OrderServiceImpl implements OrderService {
 
         OrderStatus oldStatus = order.getStatus();
 
-        // Si se está aceptando un pedido (pasando de PENDING_CONFIRMATION a
-        // PENDING_PAYMENT),
-        // verificar el método de pago para determinar el estado correcto.
-        // El stock ya se descuenta al crear la orden (finishOrder), por lo que acá
-        // solo se ajusta el estado, no el stock.
         if (oldStatus == OrderStatus.PENDING_CONFIRMATION && newStatus == OrderStatus.PENDING_PAYMENT) {
-            // Si el método de pago es CASH, pasar directamente a PAYMENT_MADE
             if (order.getPaymentMethod() != null && order.getPaymentMethod() == PaymentMethod.CASH) {
                 newStatus = OrderStatus.PAYMENT_MADE;
             }
-            // Si es TRANSFER, mantener PENDING_PAYMENT (el usuario debe subir comprobante)
         }
 
         orderDao.updatePaymentStatus(idOrder, newStatus);
 
-        // Si la orden se rechaza en cualquier estado, devolver el stock reservado
         if (newStatus == OrderStatus.REJECTED) {
             List<OrderDetails> list = orderDetailsService.getOrderDetails(idOrder);
             for (OrderDetails od : list) {
@@ -288,26 +276,20 @@ public class OrderServiceImpl implements OrderService {
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
 
                 } else if (newStatus == OrderStatus.PENDING_PAYMENT || newStatus == OrderStatus.PAYMENT_MADE) {
-                    // mail al usuario que la orden fue aceptada
                     emailService.sendUserAcceptOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
                 } else if (newStatus == OrderStatus.READY_FOR_PICKUP) {
-                    // mail al usuario que el pedido esta listo para retirar
                     emailService.sendUserReadyOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
                 } else if (newStatus == OrderStatus.DELIVERED) {
-                    // mail al usuario que el pedido fue entregado
                     emailService.sendUserDeliveredOrderEmail(current.getEmail(), locale, chef, current, baseUrl,
                             detailsList, order.getIdOrder(), order.getPaymentMethod());
                 }
             } else {
-                // Es usuario y tengo q mandarle mail al chef
                 if (newStatus == OrderStatus.REJECTED) {
-                    // mail al chef que la orden fue cancelada
                     emailService.sendChefCancelOrderEmail(chef.getEmail(), locale, chef, current, baseUrl, detailsList,
                             order.getIdOrder(), order.getPaymentMethod());
                 } else if (newStatus == OrderStatus.PAYMENT_MADE) {
-                    // mail al chef que el pago fue subido
                     emailService.sendChefBilledOrderEmail(chef.getEmail(), locale, chef, current, baseUrl, detailsList,
                             order.getIdOrder(), order.getPaymentMethod());
                 }
@@ -340,18 +322,15 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(status)
                 .log();
 
-        // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
 
         List<Order> orders;
         if (status != null) {
-            // Use new method that filters by status with pagination
             orders = orderDao.getOrdersFromUserByStatus(user, orderService.parseOrderStatusFilter(status), page, size);
         } else {
             orders = orderDao.getOrders(user, page, size);
         }
 
-        // Load details for each order
         return getDetails(orders);
     }
 
@@ -373,7 +352,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         if (authenticatedUser.getId() != requestedUserId) {
-            throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+            throw new UnauthorizedOperationException(
                     "Cannot access other user's orders");
         }
 
@@ -389,7 +368,6 @@ public class OrderServiceImpl implements OrderService {
         OrderStatus orderStatus = orderService.parseOrderStatusFilter(status);
 
         if (status != null && !status.isEmpty()) {
-            // Count orders with specific status using efficient count query
             return orderDao.getTotalOrdersCountByStatus(user, orderStatus);
         } else {
             return orderDao.getTotalOrdersCount(user);
@@ -422,7 +400,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderStatus parseOrderStatusFilter(String status) throws IllegalArgumentException {
         if (status == null || status.isEmpty() || status.equalsIgnoreCase("ALL") || status.equals("0")) {
-            return null; // Todos los estados
+            return null;
         }
         try {
             return OrderStatus.valueOf(status);
@@ -442,7 +420,7 @@ public class OrderServiceImpl implements OrderService {
     public List<PaymentMethod> getAllPaymentMethods() {
         return Arrays.stream(PaymentMethod.values())
                 .filter(m -> m != PaymentMethod.UNDEFINED)
-                .collect(java.util.stream.Collectors.toList());
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = false)
@@ -453,10 +431,8 @@ public class OrderServiceImpl implements OrderService {
         User currentUser = securityService.getCurrentUser()
                 .orElseThrow(() -> new IllegalStateException("User should be authenticated at this point"));
 
-        // Validar que la orden existe
         Order order = getOrderByIdWithDetailOrThrow(orderId);
 
-        // Convert InputStream to MultipartFile if present
         MultipartFile paymentReceiptImage = null;
         if (paymentReceiptImageInputStream != null) {
             byte[] bytes = FileUtils.readInputStream(paymentReceiptImageInputStream);
@@ -465,7 +441,6 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // Helper methods to determine operations
         boolean hasStatusChange = status != null && !status.trim().isEmpty();
         PaymentAction action = PaymentAction.fromString(paymentAction);
         boolean isRejectPaymentAction = action == PaymentAction.REJECT_PAYMENT;
@@ -473,16 +448,13 @@ public class OrderServiceImpl implements OrderService {
                 (paymentAction == null && paymentReceiptImage != null);
         boolean hasRating = rating != null;
 
-        // Operaciones que corresponden al chef (estado y rechazo de pago)
         if (hasStatusChange || isRejectPaymentAction) {
-            // Validar que el usuario actual es el chef de la orden
             if (order.getChef() == null || order.getChef().getId() != currentUser.getId()) {
-                throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                throw new UnauthorizedOperationException(
                         "Only the chef can update order status or reject payment");
             }
 
             if (hasStatusChange) {
-                // Validar y convertir status string a OrderStatus
                 Optional<OrderStatus> statusOpt = getOrderStatusByValue(status);
                 if (statusOpt.isEmpty()) {
                     throw new IllegalArgumentException("Invalid status: " + status);
@@ -496,11 +468,9 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // Subida de comprobante: SOLO la puede hacer el comprador
         if (isUploadReceiptAction) {
-            // Validar que el usuario actual es el comprador
             if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
-                throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                throw new UnauthorizedOperationException(
                         "Only the buyer can upload payment receipt");
             }
 
@@ -509,21 +479,15 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // Operaciones que corresponden al usuario (review) - SOLO el comprador puede
-        // puntuar
         if (hasRating && rating != null) {
-            // Validar que el usuario actual es el comprador
             if (order.getUser() == null || order.getUser().getId() != currentUser.getId()) {
-                throw new ar.edu.itba.paw.interfaces.exceptions.UnauthorizedOperationException(
+                throw new UnauthorizedOperationException(
                         "Only the buyer can rate this order");
             }
 
-            // Normalizar comentario: trim espacios en blanco (ya validado como obligatorio)
             String normalizedComment = comment != null ? comment.trim() : null;
             reviewService.rateOrder(orderId, rating, normalizedComment, currentUser);
         }
-
-        // Retornar la orden actualizada con detalles
         return getOrderByIdWithDetailOrThrow(orderId);
     }
 
@@ -541,25 +505,20 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(quantities)
                 .log();
 
-        // Validate chef exists
         Chef chef = chefService.findChefById(chefId)
                 .orElseThrow(() -> new ChefNotFoundException(chefId));
 
-        // Validate dishes exist, belong to chef, and have sufficient stock
         for (int i = 0; i < dishIds.length; i++) {
             int dishId = dishIds[i];
             int quantity = quantities[i];
 
-            // Validate dish exists
             Dish dish = dishService.getDishById(dishId)
                     .orElseThrow(() -> new DishNotFoundException(dishId));
 
-            // Validate dish belongs to chef
             if (dish.getChef() == null || dish.getChef().getId() != chef.getId()) {
                 throw new DishNotBelongsToChefException(dishId, chef.getId());
             }
 
-            // Validate sufficient stock
             if (dish.getStock() < quantity) {
                 String dishName = dish.getName() != null ? dish.getName() : "el plato";
                 throw new InsufficientStockException(dishName, dish.getStock(),
@@ -567,7 +526,6 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // Parse payment method
         PaymentMethod parsedPaymentMethod = PaymentMethod.UNDEFINED;
         boolean hasPaymentMethod = paymentMethod != null && !paymentMethod.trim().isEmpty();
         if (hasPaymentMethod) {
@@ -575,7 +533,6 @@ public class OrderServiceImpl implements OrderService {
             parsedPaymentMethod = methodOpt.orElse(PaymentMethod.UNDEFINED);
         }
 
-        // Create order
         Order order;
         if (parsedPaymentMethod != null && parsedPaymentMethod != PaymentMethod.UNDEFINED) {
             order = create(currentUser, chef, LocalDateTime.now(), dishIds, quantities, parsedPaymentMethod);
@@ -583,7 +540,6 @@ public class OrderServiceImpl implements OrderService {
             order = create(currentUser, chef, LocalDateTime.now(), dishIds, quantities);
         }
 
-        // Finish order (send email, update stock, etc.)
         finishOrder(order.getIdOrder(), parsedPaymentMethod, currentUser, baseUrl, locale);
 
         return order;
@@ -602,19 +558,15 @@ public class OrderServiceImpl implements OrderService {
                 .addArgument(size)
                 .log();
 
-        // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
 
-        // Parse and validate status code (throws IllegalArgumentException if invalid)
         OrderStatus orderStatus = parseOrderStatusFilter(status);
         if (orderStatus == null) {
             throw new IllegalArgumentException("Status code 0 (all statuses) is not supported for chef orders");
         }
 
-        // Get orders with pagination
         List<Order> orders = getOrdersFromChefByStatus(chef, orderStatus, page, size);
 
-        // Approximate total count using nextPage (for performance reasons)
         boolean hasNextPage = nextPage(chef, orderStatus, page, size);
         long totalElements;
         if (hasNextPage) {

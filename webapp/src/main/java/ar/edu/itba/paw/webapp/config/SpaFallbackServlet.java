@@ -34,9 +34,6 @@ public class SpaFallbackServlet extends HttpServlet {
         }
     }
 
-    /**
-     * Sends a JSON 404 response for API routes with localized error message.
-     */
     private void sendJsonNotFound(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
         resp.setContentType("application/json");
@@ -49,9 +46,6 @@ public class SpaFallbackServlet extends HttpServlet {
         }
     }
 
-    /**
-     * Checks if Spanish is the preferred language based on Accept-Language header.
-     */
     private boolean isSpanishPreferred(HttpServletRequest req) {
         String acceptLanguage = req.getHeader("Accept-Language");
         if (acceptLanguage == null || acceptLanguage.isEmpty()) {

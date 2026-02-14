@@ -1,6 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.results.DishSearchResult;
 import ar.edu.itba.paw.services.util.FileUtils;
@@ -17,6 +21,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -61,16 +66,16 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = true)
     @Override
     public List<Dish> queryBuilder(int[] neighborhoods, int[] categories, User user, int page, int size, int minPrice,
-            int maxPrice, int order, String searchText/* , int minRating */) {
+            int maxPrice, int order, String searchText) {
         return dishDao.queryBuilder(neighborhoods, categories, user, page, size, minPrice, maxPrice, order,
-                searchText/* , minRating */);
+                searchText);
     }
 
     @Transactional(readOnly = true)
     @Override
     public long getTotalCount(int[] neighborhoods, int[] categories, User user, int minPrice, int maxPrice,
-            String searchText/* , int minRating */) {
-        return dishDao.getTotalCount(neighborhoods, categories, user, minPrice, maxPrice, searchText/* , minRating */);
+            String searchText) {
+        return dishDao.getTotalCount(neighborhoods, categories, user, minPrice, maxPrice, searchText);
     }
 
     @Transactional(readOnly = false)
@@ -95,7 +100,7 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = true)
     @Override
     public List<Dish> getDishes(int[] categories, int[] neighborhoods, int page, User user, int min, int max,
-            int order/* , int minRating */) {
+            int order) {
         LOGGER.atDebug().setMessage(
                 "Getting dishes by category {} and neighborhood {} and minPrice {} and maxPrice {} and order {}")
                 .addArgument(categories)
@@ -104,7 +109,7 @@ public class DishServiceImpl implements DishService {
                 .addArgument(max)
                 .addArgument(order)
                 .log();
-        return dishDao.queryBuilder(neighborhoods, categories, user, page, 16, min, max, order, null/* , minRating */);
+        return dishDao.queryBuilder(neighborhoods, categories, user, page, 16, min, max, order, null);
     }
 
     @Transactional(readOnly = true)
@@ -177,9 +182,9 @@ public class DishServiceImpl implements DishService {
     @Transactional(readOnly = true)
     @Override
     public boolean nextPage(int[] category, int[] neighborhood, int currentPage, int size, User user, int min, int max,
-            int order/* , int minRating */) {
+            int order) {
         return dishDao.nextPage(neighborhood, category, user, currentPage, size, min, max, order,
-                null/* , minRating */);
+                null);
     }
 
     @Transactional(readOnly = true)
@@ -194,7 +199,7 @@ public class DishServiceImpl implements DishService {
     public List<Step> getAllSteps() {
         return Arrays.stream(Step.values())
                 .filter(s -> s != Step.NULL)
-                .collect(java.util.stream.Collectors.toList());
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -211,15 +216,12 @@ public class DishServiceImpl implements DishService {
 
         Chef currentChef = securityService.getCurrentChef().orElse(null);
 
-        // Validate pagination parameters (throws InvalidPaginationException if invalid)
         paginationService.validatePaginationParamsOrThrow(page, size);
 
-        // Parse price range
         ValidationService.PriceRange priceRange = validationService.parsePriceRange(minPrice, maxPrice);
         int minPriceValue = priceRange.getMinPrice();
         int maxPriceValue = priceRange.getMaxPrice();
 
-        // Convert lists to arrays
         int[] neighborhoodArray = null;
         int[] categoryArray = null;
         if (neighborhoods != null && !neighborhoods.isEmpty()) {
@@ -229,28 +231,23 @@ public class DishServiceImpl implements DishService {
             categoryArray = categories.stream().mapToInt(Integer::intValue).toArray();
         }
 
-        // Validate and get chef if specified
         User filterUser = null;
         Chef filterChef = null;
         if (chefId != null) {
             filterChef = chefService.findChefById(chefId)
-                    .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
+                    .orElseThrow(() -> new ChefNotFoundException(chefId));
             filterUser = filterChef;
         }
 
-        // Normalize search text
         String normalizedSearchText = validationService.normalizeSearchText(searchText);
 
-        // Determine which dishes to return
         List<Dish> listDishes;
         long totalElements;
 
         if (wantsAllDishes && filterChef != null && currentChef != null && currentChef.getId() == filterChef.getId()) {
-            // ChefPanel: ver todos los platos del propio chef (habilitados y deshabilitados, con o sin stock)
             listDishes = getDishByUserWithoutStatus(filterChef);
-            totalElements = listDishes.size(); // For "all dishes" mode, total is the list size
+            totalElements = listDishes.size();
         } else {
-            // Vista pública / usuarios: sólo platos disponibles (queryBuilder ya filtra por status/stock)
             listDishes = queryBuilder(
                     neighborhoodArray,
                     categoryArray,
@@ -280,15 +277,12 @@ public class DishServiceImpl implements DishService {
                 .addArgument(chef.getId())
                 .log();
 
-        // Validate category exists
         Category category = categoryService.getCategory(categoryId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(categoryId));
+                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
 
-        // Validate step exists
         Step step = getStepByCode(stepCode)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(stepCode));
+                .orElseThrow(() -> new StepNotFoundException(stepCode));
 
-        // Convert InputStream to MultipartFile if present
         MultipartFile imageFile = null;
         if (imageInputStream != null) {
             byte[] bytes = FileUtils.readInputStream(imageInputStream);
@@ -297,13 +291,12 @@ public class DishServiceImpl implements DishService {
             }
         }
 
-        // Create dish using existing create method
         Dish dish = create(
                 name,
                 category,
                 description,
                 stock,
-                true, // Always start as enabled
+                true,
                 price,
                 step,
                 imageFile,
@@ -325,17 +318,14 @@ public class DishServiceImpl implements DishService {
                 .addArgument(dishId)
                 .log();
 
-        // Validate dish exists
         getDishById(dishId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+                .orElseThrow(() -> new DishNotFoundException(dishId));
 
-        // Validate category exists
         Category category = categoryService.getCategory(categoryId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException(categoryId));
+                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
 
-        // Validate step exists
         Step step = getStepByCode(stepCode)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException(stepCode));
+                .orElseThrow(() -> new StepNotFoundException(stepCode));
 
         // Convert InputStream to MultipartFile if present
         MultipartFile imageFile = null;
@@ -346,7 +336,6 @@ public class DishServiceImpl implements DishService {
             }
         }
 
-        // Update dish using existing updateDish method
         updateDish(
                 dishId,
                 name,
@@ -358,12 +347,10 @@ public class DishServiceImpl implements DishService {
                 imageFile
         );
 
-        // Update availability
         setAvailability(dishId, available);
 
-        // Return the updated dish
         return getDishById(dishId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+                .orElseThrow(() -> new DishNotFoundException(dishId));
     }
 
     @Transactional(readOnly = false)
@@ -373,22 +360,18 @@ public class DishServiceImpl implements DishService {
                 .addArgument(dishId)
                 .log();
 
-        // Validate dish exists
         getDishById(dishId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+                .orElseThrow(() -> new DishNotFoundException(dishId));
 
-        // Update stock if provided
         if (stock != null) {
             updateStock(stock, dishId);
         }
 
-        // Update availability if provided
         if (available != null) {
             setAvailability(dishId, available);
         }
 
-        // Return the updated dish
         return getDishById(dishId)
-                .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException(dishId));
+                .orElseThrow(() -> new DishNotFoundException(dishId));
     }
 }

@@ -38,18 +38,17 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             PasswordResetToken token = passwordResetTokenService.createToken(user);
             emailService.sendPasswordResetEmail(user.getEmail(), token.getToken(), locale);
         }
-        // Always return success to prevent email enumeration
+        // Siempre retornamos exito para que no sepan si el email existe o no
     }
 
     @Override
     @Transactional
     public void resetPassword(int userId, String token, String newPassword) {
-        // Validate token
+        // Validar token
         if (!passwordResetTokenService.isValidToken(token)) {
             throw new IllegalArgumentException("Invalid or expired token");
         }
 
-        // Get token and verify it belongs to the user
         Optional<PasswordResetToken> tokenOpt = passwordResetTokenService.findByToken(token);
         if (tokenOpt.isEmpty()) {
             throw new IllegalArgumentException("Invalid token");
@@ -60,7 +59,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             throw new IllegalArgumentException("Token does not belong to this user");
         }
 
-        // Change password and delete token
         User user = passwordToken.getUser();
         userService.changePassword(user.getEmail(), newPassword);
         passwordResetTokenService.deleteToken(token);

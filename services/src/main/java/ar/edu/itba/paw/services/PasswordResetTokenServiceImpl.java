@@ -27,7 +27,7 @@ public class PasswordResetTokenServiceImpl implements PasswordResetTokenService 
     @Transactional
     @Override
     public PasswordResetToken createToken(User user) {
-        // Remove existing tokens for this user
+        // borramos tokens viejos del usuario
         passwordResetTokenDao.deleteByUserId(user.getId());
 
         String token = UUID.randomUUID().toString();

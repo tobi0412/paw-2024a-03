@@ -13,7 +13,7 @@ public class PaginationServiceImpl implements PaginationService {
         if (page < 1) {
             throw new InvalidPaginationException("Page number must be greater than 0");
         }
-        if (size < 1 || size > 100) {
+        if (size < 1) {
             throw new InvalidPaginationException("Page size must be between 1 and 100");
         }
     }

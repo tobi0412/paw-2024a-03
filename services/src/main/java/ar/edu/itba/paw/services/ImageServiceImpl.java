@@ -33,7 +33,7 @@ public class ImageServiceImpl implements ImageService {
     public int uploadImage(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             LOGGER.atDebug().setMessage("No image provided, returning default image ID").log();
-            return -1; // Return -1 to indicate no image
+            return -1;
         }
         return uploadImage(convertMultipartFileToByteArray(file));
     }
@@ -43,9 +43,8 @@ public class ImageServiceImpl implements ImageService {
     public int uploadImage(byte[] imageBytes) throws IOException {
         if (imageBytes == null || imageBytes.length == 0) {
             LOGGER.atDebug().setMessage("No image bytes provided, returning default image ID").log();
-            return -1; // Return -1 to indicate no image
+            return -1;
         }
-        // Save image as-is to preserve original quality
         return imageDao.uploadImage(imageBytes);
     }
     @Transactional (readOnly = true)

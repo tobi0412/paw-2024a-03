@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.ValidationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -8,12 +7,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class ValidationServiceImpl implements ValidationService {
 
-    private final UserService userService;
 
     @Autowired
-    public ValidationServiceImpl(UserService userService) {
-        this.userService = userService;
-    }
+    public ValidationServiceImpl() {}
 
     @Override
     public PriceRange parsePriceRange(String minPrice, String maxPrice) {

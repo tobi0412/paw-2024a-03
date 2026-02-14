@@ -57,7 +57,6 @@ public class UserServiceImpl implements UserService {
                 .addArgument(phone)
                 .log();
         
-        // Validate email availability
         if (!mailAvailable(email)) {
             throw new EmailAlreadyTakenException(email);
         }
@@ -101,7 +100,6 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = false)
     @Override
     public User editUser(int id, String firstName, String lastName, String phone){
-        // Validate user exists
         Optional<User> userOpt = userDao.findById(id);
         if (!userOpt.isPresent()) {
             throw new UserNotFoundException(id);

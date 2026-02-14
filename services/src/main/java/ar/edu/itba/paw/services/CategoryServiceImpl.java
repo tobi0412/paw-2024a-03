@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.CategoryDao;
 import ar.edu.itba.paw.interfaces.CategoryService;
 import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Chef;
 import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
