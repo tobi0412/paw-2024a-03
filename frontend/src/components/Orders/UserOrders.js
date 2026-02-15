@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star, Package, CheckCircle, CreditCard, Banknote } from 'lucide-react';
+import { Star, Package, CreditCard, Banknote } from 'lucide-react';
 import './UserOrders.css';
 import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';
@@ -316,7 +316,8 @@ const UserOrders = ({ user }) => {
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 3000);
     } catch (err) {
       console.error('Error uploading receipt:', err);
-      setUploadMessage({ show: true, type: 'error', text: t('orders.uploadError') });
+      const errorText = err?.response?.data?.error || t('orders.uploadError');
+      setUploadMessage({ show: true, type: 'error', text: errorText });
       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 5000);
     } finally {
       setUploadingReceipt(prev => ({ ...prev, [orderKey]: false }));
@@ -372,13 +373,6 @@ const UserOrders = ({ user }) => {
       {uploadMessage.show && (
         <div className={`upload-notification ${uploadMessage.type}`}>
           <span>{uploadMessage.text}</span>
-          <button
-            className="upload-notification-close"
-            onClick={() => setUploadMessage({ show: false, type: '', text: '' })}
-            aria-label={t('common.close')}
-          >
-            <CheckCircle size={14} />
-          </button>
         </div>
       )}
 
@@ -440,14 +434,20 @@ const UserOrders = ({ user }) => {
               </div>
 
               <div className="review-comment-field">
-                <label htmlFor="review-comment">{t('orders.comment')} *</label>
+                <div className="review-comment-field-header">
+                  <label htmlFor="review-comment">{t('orders.comment')} *</label>
+                  <span className={`review-comment-counter ${reviewComment.length >= 500 ? 'at-limit' : ''}`}>
+                    {reviewComment.length}/500
+                  </span>
+                </div>
                 <textarea
                   id="review-comment"
                   className="review-comment-textarea"
                   value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
+                  onChange={(e) => setReviewComment(e.target.value.slice(0, 500))}
                   placeholder={t('orders.commentPlaceholder')}
                   rows="4"
+                  maxLength={500}
                   required
                   disabled={submittingReview}
                 />
@@ -481,7 +481,8 @@ const UserOrders = ({ user }) => {
                       await fetchOrdersWithoutCache();
                     } catch (err) {
                       console.error('Error submitting review:', err);
-                      setUploadMessage({ show: true, type: 'error', text: t('orders.reviewError') });
+                      const errorText = err?.response?.data?.error || t('orders.reviewError');
+                      setUploadMessage({ show: true, type: 'error', text: errorText });
                       setTimeout(() => setUploadMessage({ show: false, type: '', text: '' }), 5000);
                     } finally {
                       setSubmittingReview(false);

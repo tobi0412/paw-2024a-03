@@ -355,7 +355,8 @@
     "reviewSuccess": "Review submitted successfully!",
     "reviewError": "Error submitting review. Please try again.",
     "ratingRequired": "Please select a rating",
-    "commentRequired": "Please write a comment"
+    "commentRequired": "Please write a comment",
+    "commentTooLong": "The comment cannot exceed 500 characters"
   },
   "profile": {
     "title": "My Profile",

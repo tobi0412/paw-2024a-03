@@ -337,7 +337,8 @@
     "reviewSuccess": "¡Reseña enviada exitosamente!",
     "reviewError": "Error al enviar la reseña. Intenta nuevamente.",
     "ratingRequired": "Por favor selecciona una calificación",
-    "commentRequired": "Por favor escribe un comentario"
+    "commentRequired": "Por favor escribe un comentario",
+    "commentTooLong": "El comentario no puede superar los 500 caracteres"
   },
   "profile": {
     "title": "Mi Perfil",

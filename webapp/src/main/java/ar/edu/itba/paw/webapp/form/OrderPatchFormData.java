@@ -6,7 +6,6 @@ import org.glassfish.jersey.media.multipart.FormDataParam;
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.io.InputStream;
@@ -32,9 +31,16 @@ public class OrderPatchFormData {
     private Integer rating;
 
     @FormDataParam("comment")
-    @NotBlank(message = "{validation.orderPatchFormData.comment.required}")
     @Size(max = 500, message = "{validation.orderPatchFormData.comment.size}")
     private String comment;
+
+    @AssertTrue(message = "{validation.orderPatchFormData.comment.required}")
+    private boolean isCommentRequiredForDelivered() {
+        if (status == null || !"DELIVERED".equals(status.trim())) {
+            return true;
+        }
+        return comment != null && !comment.trim().isEmpty();
+    }
 
     @AssertTrue(message = "{validation.orderPatchFormData.isImageRequiredForUploadReceipt}")
     private boolean isImageRequiredForUploadReceipt() {
