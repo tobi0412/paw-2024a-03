@@ -42,6 +42,14 @@ public class OrderPatchFormData {
         return comment != null && !comment.trim().isEmpty();
     }
 
+    @AssertTrue(message = "{validation.orderPatchFormData.rating.required}")
+    private boolean isRatingRequiredForDelivered() {
+        if (status == null || !"DELIVERED".equals(status.trim())) {
+            return true;
+        }
+        return rating != null && rating >= 1 && rating <= 5;
+    }
+
     @AssertTrue(message = "{validation.orderPatchFormData.isImageRequiredForUploadReceipt}")
     private boolean isImageRequiredForUploadReceipt() {
         PaymentAction action = PaymentAction.fromString(paymentAction);
