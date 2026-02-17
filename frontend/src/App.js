@@ -706,61 +706,49 @@ const App = () => {
     }
 
     const targetDishRef = getDishComparisonRef(dish);
-    let actualQuantity = quantity;
-    let isNewItem = true;
+    const existingItem = cart.find(
+      (item) => getDishComparisonRef(item.dish) === targetDishRef
+    );
 
-    setCart((prevCart) => {
-      const existingItem = prevCart.find(
-        (item) => getDishComparisonRef(item.dish) === targetDishRef
-      );
-      if (existingItem) {
-        isNewItem = false;
-        const newQuantity = existingItem.quantity + quantity;
-        // Validar que la cantidad total no exceda el stock disponible
-        if (newQuantity > dish.stock) {
-          showToast(
-            t('cart.stockExceeded', {
-              dishName: dish.name,
-              available: dish.stock,
-              requested: newQuantity
-            }),
-            'error'
-          );
-          // Limitar la cantidad al stock disponible
-          actualQuantity = dish.stock - existingItem.quantity;
-          return prevCart.map((item) =>
-            getDishComparisonRef(item.dish) === targetDishRef
-              ? { ...item, quantity: dish.stock }
-              : item
-          );
-        }
-        actualQuantity = quantity;
-        return prevCart.map((item) =>
-          getDishComparisonRef(item.dish) === targetDishRef
-            ? { ...item, quantity: newQuantity }
-            : item
-        );
-      }
-      // Validar que la cantidad no exceda el stock disponible
-      if (quantity > dish.stock) {
+    if (existingItem) {
+      const newQuantity = existingItem.quantity + quantity;
+      const totalAvailableStock = dish.stock + existingItem.quantity;
+      if (newQuantity > totalAvailableStock) {
         showToast(
           t('cart.stockExceeded', {
             dishName: dish.name,
-            available: dish.stock,
-            requested: quantity
+            available: totalAvailableStock,
+            requested: newQuantity
           }),
           'error'
         );
-        actualQuantity = dish.stock;
-        return [...prevCart, { dish, quantity: dish.stock }];
+        return false;
       }
-      return [...prevCart, { dish, quantity }];
-    });
-
-    if (actualQuantity > 0) {
-      updateDishStockInMenu(targetDishRef, -actualQuantity);
+      setCart((prevCart) =>
+        prevCart.map((item) =>
+          getDishComparisonRef(item.dish) === targetDishRef
+            ? { ...item, quantity: newQuantity }
+            : item
+        )
+      );
+      updateDishStockInMenu(targetDishRef, -quantity);
+      return true;
     }
 
+    if (quantity > dish.stock) {
+      showToast(
+        t('cart.stockExceeded', {
+          dishName: dish.name,
+          available: dish.stock,
+          requested: quantity
+        }),
+        'error'
+      );
+      return false;
+    }
+
+    setCart((prevCart) => [...prevCart, { dish, quantity }]);
+    updateDishStockInMenu(targetDishRef, -quantity);
     return true;
   };
 
@@ -769,16 +757,13 @@ const App = () => {
   };
 
   const removeFromCart = (dishRef) => {
-    let removedQuantity = 0;
-    setCart((prevCart) => {
-      const item = prevCart.find(
-        (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
-      );
-      if (item) {
-        removedQuantity = item.quantity;
-      }
-      return prevCart.filter((item) => getDishComparisonRef(item.dish) !== dishRef);
-    });
+    const item = cart.find(
+      (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
+    );
+    const removedQuantity = item ? item.quantity : 0;
+    setCart((prevCart) =>
+      prevCart.filter((cartItem) => getDishComparisonRef(cartItem.dish) !== dishRef)
+    );
     if (removedQuantity > 0) {
       updateDishStockInMenu(dishRef, removedQuantity);
     }
@@ -788,39 +773,34 @@ const App = () => {
     if (quantity <= 0) {
       removeFromCart(dishRef);
     } else {
-      let stockChange = 0;
-      setCart((prevCart) => {
-        const item = prevCart.find(
-          (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
-        );
-        if (item) {
-          const oldQuantity = item.quantity;
-          const currentDishInMenu = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])]
-            .find(d => getDishComparisonRef(d) === dishRef);
-          const availableStock = currentDishInMenu ? currentDishInMenu.stock : item.dish.stock;
+      const item = cart.find(
+        (cartItem) => getDishComparisonRef(cartItem.dish) === dishRef
+      );
+      if (!item) return;
 
-          if (quantity > availableStock) {
-            showToast(t('cart.stockExceeded', {
-              dishName: item.dish.name,
-              available: availableStock,
-              requested: quantity
-            }), 'error');
-            stockChange = availableStock - oldQuantity;
-            return prevCart.map((cartItem) =>
-              getDishComparisonRef(cartItem.dish) === dishRef
-                ? { ...cartItem, quantity: availableStock }
-                : cartItem
-            );
-          }
-          stockChange = quantity - oldQuantity;
-          return prevCart.map((cartItem) =>
-            getDishComparisonRef(cartItem.dish) === dishRef
-              ? { ...cartItem, quantity }
-              : cartItem
-          );
-        }
-        return prevCart;
-      });
+      const oldQuantity = item.quantity;
+      const currentDishInMenu = [...(chefMenu.entrada || []), ...(chefMenu.principal || []), ...(chefMenu.postre || [])]
+        .find(d => getDishComparisonRef(d) === dishRef);
+      const menuStock = currentDishInMenu ? currentDishInMenu.stock : item.dish.stock;
+      const totalAvailableStock = menuStock + oldQuantity;
+
+      if (quantity > totalAvailableStock) {
+        showToast(t('cart.stockExceeded', {
+          dishName: item.dish.name,
+          available: totalAvailableStock,
+          requested: quantity
+        }), 'error');
+        return;
+      }
+
+      const stockChange = quantity - oldQuantity;
+      setCart((prevCart) =>
+        prevCart.map((cartItem) =>
+          getDishComparisonRef(cartItem.dish) === dishRef
+            ? { ...cartItem, quantity }
+            : cartItem
+        )
+      );
       if (stockChange !== 0) {
         updateDishStockInMenu(dishRef, -stockChange);
       }

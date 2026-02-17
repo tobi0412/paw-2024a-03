@@ -14,15 +14,10 @@ const DishCard = ({ dish, onAddToCart, onCardClick }) => {
     const input = document.getElementById(inputId);
     let quantity = parseInt(input.value);
     
-    // Validar cantidad
     if (isNaN(quantity) || quantity < 1) {
       quantity = 1;
       input.value = 1;
-    } else if (quantity > dish.stock) {
-      quantity = dish.stock;
-      input.value = dish.stock;
     }
-    
     onAddToCart(dish, quantity);
   };
 
