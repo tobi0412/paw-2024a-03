@@ -11,7 +11,6 @@ import ar.edu.itba.paw.webapp.form.DishCreateFormData;
 import ar.edu.itba.paw.webapp.form.DishListQueryParams;
 import ar.edu.itba.paw.webapp.form.DishPatchForm;
 import ar.edu.itba.paw.webapp.form.DishUpdateFormData;
-import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +28,6 @@ import java.util.stream.Collectors;
 
 public class DishResource {
 
-    private static final int CACHE_MAX_AGE = 0;
 
     private final DishService dishService;
 
@@ -78,8 +76,6 @@ public class DishResource {
                 params.getSize()
         );
 
-        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
-
         return responseBuilder.build();
     }
 
@@ -111,7 +107,6 @@ public class DishResource {
                 .orElseThrow(() -> new DishNotFoundException(id));
 
         return Response.ok(DishDto.fromDish(uriInfo, dish))
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))
                 .build();
     }
 

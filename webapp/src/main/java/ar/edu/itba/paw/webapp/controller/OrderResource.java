@@ -1,12 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.OrderService;
-import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.models.Order;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.form.CreateOrderRequestForm;
 import ar.edu.itba.paw.webapp.form.OrderPatchFormData;
-import ar.edu.itba.paw.webapp.utils.CacheUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -21,7 +20,6 @@ import java.util.List;
 @Path("/api/orders")
 public class OrderResource {
 
-    private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
     private static final String FRONTEND_BASE_URL = "http://pawserver.it.itba.edu.ar/paw-2024a-03";
 
     private final OrderService orderService;
@@ -40,9 +38,7 @@ public class OrderResource {
     public Response getOrderById(@PathParam("orderId") int orderId, @Context Request request) {
         OrderDto orderDto = OrderDto.fromOrder(uriInfo, orderService.getOrderByIdWithDetailOrThrow(orderId));
 
-        return Response.ok(orderDto)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
-                .build();
+        return Response.ok(orderDto).build();
     }
 
     @POST
@@ -61,7 +57,6 @@ public class OrderResource {
         return Response
                 .created(uriInfo.getAbsolutePathBuilder().path(String.valueOf(createdOrder.getIdOrder())).build())
                 .entity(OrderDto.fromOrder(uriInfo, createdOrder))
-                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
                 .build();
     }
 
@@ -73,7 +68,7 @@ public class OrderResource {
             @QueryParam("size") @DefaultValue("16") int size,
             @QueryParam("status") @DefaultValue("") String status) {
 
-        List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser( userId, status, page, size)
+        List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser(userId, status, page, size)
                 .stream()
                 .map(o -> OrderDto.fromOrder(uriInfo, o))
                 .collect(java.util.stream.Collectors.toList());
@@ -89,8 +84,6 @@ public class OrderResource {
                         baseUri.replaceQueryParam("status", status);
                     }
                 });
-
-        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
 
         return responseBuilder.build();
     }
@@ -113,9 +106,7 @@ public class OrderResource {
                 FRONTEND_BASE_URL,
                 LocaleContextHolder.getLocale());
 
-        return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder))
-                .cacheControl(CacheUtils.createCacheControl(0, true, true, true, true))
-                .build();
+        return Response.ok(OrderDto.fromOrder(uriInfo, updatedOrder)).build();
     }
 
 }

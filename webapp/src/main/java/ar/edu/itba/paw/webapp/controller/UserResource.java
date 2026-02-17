@@ -13,7 +13,7 @@ import ar.edu.itba.paw.webapp.form.EditUserForm;
 import ar.edu.itba.paw.webapp.form.PasswordResetRequestForm;
 import ar.edu.itba.paw.webapp.form.PasswordResetTokenRequestForm;
 import ar.edu.itba.paw.webapp.form.UserCreateFormData;
-import ar.edu.itba.paw.webapp.utils.CacheUtils;
+
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 
 import java.util.List;
@@ -34,8 +34,6 @@ import javax.ws.rs.core.*;
 @Component
 @Path("/api/users")
 public class UserResource {
-
-    private static final int CACHE_MAX_AGE = 0; // Cache desactivada para reflejar cambios inmediatamente
 
     private final UserService userService;
     private final PasswordResetService passwordResetService;
@@ -66,9 +64,7 @@ public class UserResource {
             @QueryParam("status") @DefaultValue("") String status) {
 
         long count = orderService.getTotalOrdersCount(status);
-        return Response.ok(count)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true))
-                .build();
+        return Response.ok(count).build();
     }
 
     @GET
@@ -95,8 +91,6 @@ public class UserResource {
                     }
                 });
 
-        responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
-
         return responseBuilder.build();
     }
 
@@ -105,20 +99,7 @@ public class UserResource {
     public Response getUserById(@PathParam("userId") int userId, @Context Request request) {
         User user = userService.findByIdOrThrow(userId);
 
-        String etagValue = CacheUtils.buildEtagForObject(user, "user-" + userId);
-        EntityTag etag = new EntityTag(etagValue);
-
-        Response.ResponseBuilder rb = request.evaluatePreconditions(etag);
-        if (rb != null) {
-            return rb.tag(etag)
-                    .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
-                    .build();
-        }
-
-        return Response.ok(UserDto.fromUser(uriInfo, user))
-                .tag(etag)
-                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, false, true, false, false))
-                .build();
+        return Response.ok(UserDto.fromUser(uriInfo, user)).build();
     }
 
     @PUT

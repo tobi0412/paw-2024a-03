@@ -8,17 +8,15 @@ import ar.edu.itba.paw.models.results.ChefOrdersSearchResult;
 import ar.edu.itba.paw.models.results.ChefSearchResult;
 import ar.edu.itba.paw.models.results.ChefWithDishCount;
 import ar.edu.itba.paw.models.results.ReviewSearchResult;
-import ar.edu.itba.paw.interfaces.SecurityService;
 import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
 import ar.edu.itba.paw.models.Chef;
-import ar.edu.itba.paw.models.Review;
 import ar.edu.itba.paw.webapp.dto.ChefDto;
 import ar.edu.itba.paw.webapp.dto.OrderDto;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
 import ar.edu.itba.paw.webapp.form.ChefListQueryParams;
 import ar.edu.itba.paw.webapp.form.ChefOrdersQueryParams;
 import ar.edu.itba.paw.webapp.form.ChefReviewsQueryParams;
-import ar.edu.itba.paw.webapp.utils.CacheUtils;
+
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +25,6 @@ import org.springframework.stereotype.Component;
 import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import javax.ws.rs.core.CacheControl;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,7 +33,6 @@ import java.util.stream.Collectors;
 @Path("/api/chefs")
 public class ChefResource {
 
-        private static final int CACHE_MAX_AGE = 0;
         private final ChefService chefService;
         private final OrderService orderService;
         private final ReviewService reviewService;
@@ -48,7 +44,7 @@ public class ChefResource {
         @Autowired
         public ChefResource(ChefService chefService,
                         OrderService orderService,
-                        ReviewService reviewService, SecurityService securityService,
+                        ReviewService reviewService,
                         OrderStatisticsService orderStatisticsService) {
                 this.chefService = chefService;
                 this.orderService = orderService;
@@ -70,16 +66,6 @@ public class ChefResource {
                                 params.getOrder(),
                                 params.getMinRating());
 
-                String etagValue = CacheUtils.buildEtagForListUsingIds(result.getChefs(),
-                                Chef::getId,
-                                "chefs-page" + params.getPage());
-                CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
-
-                Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
-                if (notModifiedResponse != null) {
-                        return notModifiedResponse;
-                }
-
                 List<ChefDto> dto = result.getChefs().stream().map(c -> {
                         ChefDto chefDto = ChefDto.fromChef(uriInfo, c);
                         int dishCount = result.getDishCount(c.getId());
@@ -94,7 +80,7 @@ public class ChefResource {
                                 params.getPage(),
                                 params.getSize());
 
-                return CacheUtils.buildCachedResponse(responseBuilder, etagValue, cacheControl);
+                return responseBuilder.build();
         }
 
         @GET
@@ -106,21 +92,10 @@ public class ChefResource {
 
                 Chef chef = chefWithCount.getChef();
 
-                String etagValue = CacheUtils.buildEtagForObject(chef, "chef-" + id);
-                CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
-
-                Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
-                if (notModifiedResponse != null) {
-                        return notModifiedResponse;
-                }
-
                 ChefDto chefDto = ChefDto.fromChef(uriInfo, chef);
                 chefDto.setDishCount(chefWithCount.getDishCount());
 
-                return CacheUtils.buildCachedResponse(
-                                Response.ok(chefDto),
-                                etagValue,
-                                cacheControl);
+                return Response.ok(chefDto).build();
         }
 
         @GET
@@ -135,16 +110,6 @@ public class ChefResource {
                                 params.getPage(),
                                 params.getSize());
 
-                String etagValue = CacheUtils.buildEtagForListUsingIds(result.getReviews(),
-                                Review::getReviewId,
-                                "reviews-chef" + chefId + "-page" + params.getPage());
-                CacheControl cacheControl = CacheUtils.createCacheControl(CACHE_MAX_AGE, false, false, false, false);
-
-                Response notModifiedResponse = CacheUtils.evaluatePreconditions(request, etagValue, cacheControl);
-                if (notModifiedResponse != null) {
-                        return notModifiedResponse;
-                }
-
                 List<ReviewDto> dto = result.getReviews().stream()
                                 .map(r -> ReviewDto.fromReview(uriInfo, r))
                                 .collect(Collectors.toList());
@@ -156,7 +121,7 @@ public class ChefResource {
                                 params.getPage(),
                                 params.getSize());
 
-                return CacheUtils.buildCachedResponse(responseBuilder, etagValue, cacheControl);
+                return responseBuilder.build();
         }
 
         @GET
@@ -166,9 +131,7 @@ public class ChefResource {
 
                 Map<String, Integer> countsMap = orderStatisticsService.getChefOrderCounts();
 
-                return Response.ok(countsMap)
-                                .cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, true, true, true))
-                                .build();
+                return Response.ok(countsMap).build();
         }
 
         @GET
@@ -190,8 +153,6 @@ public class ChefResource {
                                 params.getPage(),
                                 params.getSize(),
                                 baseUri -> baseUri.replaceQueryParam("status", params.getStatus()));
-
-                responseBuilder.cacheControl(CacheUtils.createCacheControl(CACHE_MAX_AGE, true, false, true, true));
 
                 return responseBuilder.build();
         }
