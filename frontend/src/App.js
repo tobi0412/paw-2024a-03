@@ -34,6 +34,7 @@ import Toast from './components/UI/Toast';
 import authService from './services/authService';
 import { apiService } from './services/apiService';
 import { useTranslation } from 'react-i18next';
+import i18n from './i18n/config';
 import {
   getOrderNumber,
   getResourceUri,
@@ -562,6 +563,14 @@ const App = () => {
             authService.getAccessToken(),
             authService.getRefreshToken()
           );
+          
+          if (fullUser.language && (fullUser.language === 'es' || fullUser.language === 'en')) {
+            console.log('Estableciendo idioma desde BD (useEffect):', fullUser.language);
+            i18n.changeLanguage(fullUser.language).then(() => {
+              localStorage.setItem('language', fullUser.language);
+              console.log('Idioma establecido:', i18n.language);
+            });
+          }
         } catch (err) {
           console.error('Error al cargar usuario completo:', err);
           authService.clearAuth();
@@ -997,6 +1006,14 @@ const App = () => {
         authService.getAccessToken(),
         authService.getRefreshToken()
       );
+      
+      // Establecer idioma basado en el usuario de la BD
+      if (fullUser.language && (fullUser.language === 'es' || fullUser.language === 'en')) {
+        console.log('Estableciendo idioma desde BD:', fullUser.language);
+        await i18n.changeLanguage(fullUser.language);
+        localStorage.setItem('language', fullUser.language);
+        console.log('Idioma establecido:', i18n.language);
+      }
     } catch (err) {
       console.error('Error al cargar usuario completo después del login:', err);
     }
@@ -1023,6 +1040,15 @@ const App = () => {
               authService.getAccessToken(),
               authService.getRefreshToken()
             );
+            
+            // Establecer idioma basado en el usuario de la BD
+          if (fullUser.language && (fullUser.language === 'es' || fullUser.language === 'en')) {
+            console.log('Estableciendo idioma desde BD (useEffect):', fullUser.language);
+            i18n.changeLanguage(fullUser.language).then(() => {
+              localStorage.setItem('language', fullUser.language);
+              console.log('Idioma establecido:', i18n.language);
+            });
+          }
           } catch (err) {
             console.warn('Unable to fetch current user after signup/login:', err);
             setUser(loginResult.user);

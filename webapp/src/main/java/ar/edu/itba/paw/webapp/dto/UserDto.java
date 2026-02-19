@@ -11,6 +11,7 @@ public class UserDto {
     protected String email;
     protected String phone;
     protected boolean chef;
+    protected String language;
     protected URI self;
     protected URI orders;
 
@@ -38,6 +39,7 @@ public class UserDto {
         this.email = u.getEmail();
         this.phone = u.getPhoneNumber();
         this.chef = u.isIsChef();
+        this.language = u.getLanguage();
     }
 
     public String getFirstName() { return firstName; }
@@ -45,6 +47,7 @@ public class UserDto {
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public boolean isChef() { return chef; }
+    public String getLanguage() { return language; }
     public URI getSelf() { return self; }
     public URI getOrders() { return orders; }
 }
