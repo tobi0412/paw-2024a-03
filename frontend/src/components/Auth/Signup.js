@@ -182,9 +182,10 @@ const Signup = ({ onSignup, onSwitchToLogin }) => {
           <div className="form-group">
             <label htmlFor="email">{t('auth.signup.email')}</label>
             <input
-              type="email"
+              type="text"
               id="email"
               name="email"
+              autoComplete="email"
               value={formData.email}
               onChange={handleChange}
               className={errors.email ? 'error' : ''}
