@@ -88,4 +88,22 @@ public class UserDaoJPA implements UserDao {
         User user = em.find(User.class, idUser);
         return user.getFirstName() + " " + user.getLastName();
     }
+
+    @Override
+    public String getLanguage(int idUser) {
+        User user = em.find(User.class, idUser);
+        if (user != null) {
+            return user.getLanguage();
+        }
+        return null;
+    }
+
+    @Override
+    public void setLanguage(int idUser, String language) {
+        User user = em.find(User.class, idUser);
+        if (user != null) {
+            user.setLanguage(language);
+            em.flush(); // Asegurar que los cambios se persistan
+        }
+    }
 }

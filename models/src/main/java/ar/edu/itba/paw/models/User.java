@@ -32,17 +32,25 @@ public class User implements Serializable {
     @Column(name = "is_chef", nullable = false)
     private boolean isChef;
 
+    @Column(name="language", nullable = false)
+    private  String language;
+
     public User() {
         // Just for Hibernate
     }
 
-    public User(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef) {
+    public User(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef, String language) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.password = password;
         this.isChef = isChef;
+        this.language = language;
+    }
+
+    public User(String firstName, String lastName, String email, String phoneNumber, String password, boolean isChef) {
+        this(firstName, lastName, email, phoneNumber, password, isChef, "es");
     }
 
     public int getId() {
@@ -109,6 +117,12 @@ public class User implements Serializable {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
+    public void setLanguage(String language) {
+        this.language = language;
+    }
+
+    public String getLanguage() {return language;}
 
     public static class Builder {
         private String firstName;

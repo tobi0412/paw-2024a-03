@@ -1,2 +1,3 @@
 SET DATABASE SQL SYNTAX PGS TRUE;
-CREATE TYPE BYTEA AS VARBINARY(1000000);
+-- BYTEA es reconocido automáticamente por HSQLDB cuando se usa sintaxis PostgreSQL
+-- No es necesario crearlo explícitamente

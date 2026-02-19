@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Check } from 'lucide-react';
+import { apiService } from '../../services/apiService';
+import authService from '../../services/authService';
 import './LanguageSelector.css';
 
 const LanguageSelector = () => {
@@ -15,10 +17,19 @@ const LanguageSelector = () => {
 
   const currentLanguage = languages.find(lang => lang.value === i18n.language) || languages[0];
 
-  const changeLanguage = (lng) => {
+  const changeLanguage = async (lng) => {
     i18n.changeLanguage(lng);
     localStorage.setItem('language', lng);
     setIsOpen(false);
+
+    if (authService.isAuthenticated()) {
+      try {
+        await apiService.updateUserLanguage(lng);
+      } catch (error) {
+        console.error('Error al actualizar el idioma en el backend:', error);
+        console.error('Detalles del error:', error.response?.data || error.message);
+      }
+    }
   };
 
   useEffect(() => {

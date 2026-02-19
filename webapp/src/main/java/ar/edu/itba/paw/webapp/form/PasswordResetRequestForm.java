@@ -1,25 +1,56 @@
 package ar.edu.itba.paw.webapp.form;
 
 import javax.validation.constraints.AssertTrue;
-import javax.validation.constraints.NotBlank;
 
 public class PasswordResetRequestForm {
     
-    @NotBlank(message = "{validation.passwordResetRequestForm.token.required}")
     private String token;
     
-    @NotBlank(message = "{validation.passwordResetRequestForm.password.required}")
     private String password;
     
-    @NotBlank(message = "{validation.passwordResetRequestForm.repeatPassword.required}")
     private String repeatPassword;
+
+    private String language;
+
+    @AssertTrue(message = "{validation.passwordResetRequestForm.isPasswordResetValid}")
+    private boolean isPasswordResetValid() {
+        boolean hasLanguage = language != null && !language.trim().isEmpty();
+        boolean hasToken = token != null && !token.trim().isEmpty();
+        boolean hasPassword = password != null && !password.trim().isEmpty();
+        boolean hasRepeatPassword = repeatPassword != null && !repeatPassword.trim().isEmpty();
+        
+        // Si solo se envía language, es válido
+        if (hasLanguage && !hasToken && !hasPassword && !hasRepeatPassword) {
+            return true;
+        }
+        
+        // Si se envía token/password, todos son requeridos
+        if (hasToken || hasPassword || hasRepeatPassword) {
+            return hasToken && hasPassword && hasRepeatPassword;
+        }
+        
+        // Si no se envía nada, es inválido
+        return false;
+    }
 
     @AssertTrue(message = "{validation.passwordResetRequestForm.isPasswordMatch}")
     private boolean isPasswordMatch() {
+        // Solo validar si se están enviando passwords
+        if (password == null && repeatPassword == null) {
+            return true;
+        }
         if (password == null || repeatPassword == null) {
-            return true; // Let @NotBlank handle null validation
+            return false; // Si uno está presente, ambos deben estar
         }
         return password.equals(repeatPassword);
+    }
+
+    @AssertTrue(message = "{validation.passwordResetRequestForm.isLanguageValid}")
+    private boolean isLanguageValid() {
+        if (language == null || language.trim().isEmpty()) {
+            return true;
+        }
+        return language.equals("es") || language.equals("en");
     }
 
     public PasswordResetRequestForm() {
@@ -48,6 +79,14 @@ public class PasswordResetRequestForm {
 
     public void setRepeatPassword(String repeatPassword) {
         this.repeatPassword = repeatPassword;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 }
 

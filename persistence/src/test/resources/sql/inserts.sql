@@ -18,9 +18,9 @@ INSERT INTO step (id_step, name)
 VALUES
     (1, 'Entrada'), (2, 'Plato Principal'), (3, 'Postre');
 
-INSERT INTO users(first_name, last_name, email, phone_number, id_user, password, is_chef) values
-    ('User', 'Test', 'u@test.com', 44444444, 4, '1234', false),
-    ('User2', 'Test2', 'u2@test2.com', 55555555, 2,'1234', false);
+INSERT INTO users(first_name, last_name, email, phone_number, id_user, password, is_chef, language) values
+    ('User', 'Test', 'u@test.com', 44444444, 4, '1234', false, 'en'),
+    ('User2', 'Test2', 'u2@test2.com', 55555555, 2,'1234', false, 'en');
 
 INSERT INTO image(id_image, bytes) values
     (1, 'bytes1');

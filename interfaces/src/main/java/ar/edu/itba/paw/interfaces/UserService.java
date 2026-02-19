@@ -21,4 +21,10 @@ public interface UserService {
 
     User editUser(int id, String firstName, String lastName, String phone);
 
+    String getLanguage(int idUser);
+
+    void setLanguage(int idUser, String language);
+
+    void resetPasswordAndUpdateLanguage(int userId, String token, String newPassword, String language);
+
 }

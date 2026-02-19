@@ -31,7 +31,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
         String origin = request.getHeader("Origin");
         if (origin != null) {
             // Check if origin is allowed
-            if (origin.equals("http://pawserver.it.itba.edu.ar") ||
+            if (origin.equals("http://pawserver.it.itba.edu.ar") || origin.equals("http://localhost:3000") ||
                 origin.equals("https://pawserver.it.itba.edu.ar")) {
                 response.setHeader("Access-Control-Allow-Origin", origin);
                 response.setHeader("Access-Control-Allow-Credentials", "true");

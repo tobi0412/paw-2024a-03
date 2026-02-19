@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS users(
     id_user SERIAL,
     password VARCHAR(255),
     is_chef boolean,
+    language VARCHAR(25) NOT NULL DEFAULT 'es',
 
     PRIMARY KEY (id_user)
 );

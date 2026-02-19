@@ -1,13 +1,16 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.interfaces.PasswordResetService;
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.EmailAlreadyTakenException;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidLanguageException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,14 +23,16 @@ public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordResetService passwordResetService;
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
 
     @Autowired
-    public UserServiceImpl(UserDao userDao) {
+    public UserServiceImpl(UserDao userDao, @Lazy PasswordResetService passwordResetService) {
         this.userDao = userDao;
         this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordResetService = passwordResetService;
     }
 
     @Transactional (readOnly = true)
@@ -106,5 +111,58 @@ public class UserServiceImpl implements UserService {
         }
         
         return userDao.editUser(id, firstName, lastName, phone);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public String getLanguage(int idUser) {
+        LOGGER.atDebug().setMessage("Get language for user with id: {}").addArgument(idUser).log();
+        return userDao.getLanguage(idUser);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public void setLanguage(int idUser, String language) {
+        LOGGER.atDebug().setMessage("Set language {} for user with id: {}").addArgument(language).addArgument(idUser).log();
+        
+        // Validar que el lenguaje sea "es" o "en"
+        if (language == null || (!language.equals("es") && !language.equals("en"))) {
+            throw new InvalidLanguageException(language);
+        }
+        
+        userDao.setLanguage(idUser, language);
+    }
+
+    @Transactional(readOnly = false)
+    @Override
+    public void resetPasswordAndUpdateLanguage(int userId, String token, String newPassword, String language) {
+        LOGGER.atDebug().setMessage("resetPasswordAndUpdateLanguage called: userId={}, token={}, hasPassword={}, language={}")
+                .addArgument(userId)
+                .addArgument(token != null ? "present" : "null")
+                .addArgument(newPassword != null ? "present" : "null")
+                .addArgument(language)
+                .log();
+        
+        // Si solo viene language (sin token/password), solo actualizar el idioma
+        if ((token == null || token.trim().isEmpty()) && 
+            (newPassword == null || newPassword.trim().isEmpty()) &&
+            (language != null && !language.trim().isEmpty())) {
+            LOGGER.atDebug().setMessage("Only language provided, updating language only").log();
+            setLanguage(userId, language);
+            return;
+        }
+        
+        // Si viene token/password, hacer reset de contraseña
+        if (token != null && !token.trim().isEmpty() && 
+            newPassword != null && !newPassword.trim().isEmpty()) {
+            LOGGER.atDebug().setMessage("Token and password provided, resetting password").log();
+            passwordResetService.resetPassword(userId, token, newPassword);
+        }
+        
+        // Si además viene language, actualizarlo también
+        if (language != null && !language.trim().isEmpty()) {
+            LOGGER.atDebug().setMessage("Language also provided, updating language").log();
+            setLanguage(userId, language);
+        }
     }
 }

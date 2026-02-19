@@ -21,5 +21,9 @@ public interface UserDao {
 
     User editUser(int id, String firstName, String lastName, String phone);
 
+    String getLanguage(int idUser);
+
+    void setLanguage(int idUser, String language);
+
 }
 

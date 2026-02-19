@@ -669,6 +669,38 @@ export const apiService = {
 
   async request(config) {
     return await apiClient(config);
+  },
+
+  async updateUserLanguage(language) {
+    const userId = ensureUserId();
+    if (!userId) {
+      console.error('No se pudo obtener el userId para actualizar el idioma');
+      throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
+    }
+
+    console.log(`Actualizando idioma a "${language}" para usuario ${userId}`);
+    
+    const requestData = { language };
+    console.log('Datos del request:', requestData);
+
+    try {
+      const response = await apiClient.patch(
+        `/users/${userId}`,
+        requestData,
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      console.log('Respuesta del servidor:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Error en updateUserLanguage:', error);
+      console.error('Response error:', error.response?.data);
+      console.error('Status:', error.response?.status);
+      throw error;
+    }
   }
 };
 

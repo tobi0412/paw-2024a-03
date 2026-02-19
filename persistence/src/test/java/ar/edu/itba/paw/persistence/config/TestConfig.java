@@ -9,7 +9,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
-import org.springframework.jdbc.datasource.init.DatabasePopulatorUtils;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
@@ -65,6 +64,7 @@ public class TestConfig {
         populator.addScript(pgsqlSyntax);
         populator.addScript(schemaSql);
         populator.addScript(insertsSql);
+        populator.setContinueOnError(true); // Continuar aunque haya errores (ej: tipo ya existe)
 
         return populator;
     }
