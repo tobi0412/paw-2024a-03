@@ -35,5 +35,5 @@ public interface EmailService {
 
     CompletableFuture<Void> sendUserDeliveredOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod);
 
-    void sendPasswordResetEmail(String to, String token, Locale locale);
+    void sendPasswordResetEmail(User user, String token);
 }

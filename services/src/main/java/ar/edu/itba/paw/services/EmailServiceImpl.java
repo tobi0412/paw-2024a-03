@@ -60,6 +60,26 @@ public class EmailServiceImpl implements EmailService {
     private static final int MULTIPART_MODE = MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED;
     private static final String ENCODING = StandardCharsets.UTF_8.name();
     private static final String FROM = "soporte.lunchbox@gmail.com";
+
+    /**
+     * Convierte un código de idioma (ej: "es", "en") a un Locale.
+     * Si el código no es válido, retorna Locale.ENGLISH por defecto.
+     */
+    private Locale getLocaleFromLanguage(String language) {
+        if (language == null || language.isEmpty()) {
+            return Locale.ENGLISH;
+        }
+        switch (language.toLowerCase()) {
+            case "es":
+                return Locale.forLanguageTag("es");
+            case "en":
+                return Locale.ENGLISH;
+            default:
+                LOGGER.atWarn().setMessage("Unknown language code: {}, defaulting to English").addArgument(language).log();
+                return Locale.ENGLISH;
+        }
+    }
+
     @Override
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
@@ -90,107 +110,117 @@ public class EmailServiceImpl implements EmailService {
     @Override
     @Async
     public CompletableFuture<Void> sendOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(chef.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(CHEFNAME, chef.getName());
         params.put(USERNAME, current.getName());
-        sendMessageUsingThymeleafTemplate("orderToChef", to, messageSource.getMessage(MAIL + DOT + NEWORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("orderToChef", to, messageSource.getMessage(MAIL + DOT + NEWORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserCancelOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(current.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(CHEFNAME, chef.getName());
-        sendMessageUsingThymeleafTemplate("userCancelOrder", to, messageSource.getMessage(MAIL + DOT + UCANCELORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("userCancelOrder", to, messageSource.getMessage(MAIL + DOT + UCANCELORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendChefCancelOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(chef.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(USERNAME, current.getName());
-        sendMessageUsingThymeleafTemplate("chefCancelOrder", to, messageSource.getMessage(MAIL + DOT + CCANCELORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("chefCancelOrder", to, messageSource.getMessage(MAIL + DOT + CCANCELORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserAcceptOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(current.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(CHEFNAME, chef.getName());
-        sendMessageUsingThymeleafTemplate("userAcceptOrder", to, messageSource.getMessage(MAIL + DOT + ACCEPTORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("userAcceptOrder", to, messageSource.getMessage(MAIL + DOT + ACCEPTORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserReadyOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(current.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(CHEFNAME, chef.getName());
         params.put(ADDRESS, chef.getAddress());
-        sendMessageUsingThymeleafTemplate("userReadyOrder", to, messageSource.getMessage(MAIL + DOT + PICKUPORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("userReadyOrder", to, messageSource.getMessage(MAIL + DOT + PICKUPORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendChefBilledOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(chef.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(USERNAME, current.getName());
-        sendMessageUsingThymeleafTemplate("chefBilledOrder", to, messageSource.getMessage(MAIL + DOT + PAIDORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("chefBilledOrder", to, messageSource.getMessage(MAIL + DOT + PAIDORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserRejectedPaymentEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(current.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(CHEFNAME, chef.getName());
-        sendMessageUsingThymeleafTemplate("userRejectedPayment", to, messageSource.getMessage(MAIL + DOT + CPAIDORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("userRejectedPayment", to, messageSource.getMessage(MAIL + DOT + CPAIDORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
     public CompletableFuture<Void> sendUserDeliveredOrderEmail(String to, Locale locale, Chef chef, User current, String baseUrl, List<String> detailsList, int idOrder, PaymentMethod paymentMethod) {
+        Locale userLocale = getLocaleFromLanguage(current.getLanguage());
         Map<String, Object> params = new HashMap<>();
         params.put(ORDERDETAILS, detailsList);
         params.put(BASEURL, baseUrl);
         params.put(ORDERID, idOrder);
-        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, locale));
+        params.put(METHOD, messageSource.getMessage(METHOD + DOT + paymentMethod.getName(), null, userLocale));
         params.put(CHEFNAME, chef.getName());
-        sendMessageUsingThymeleafTemplate("userDeliveredOrder", to, messageSource.getMessage(MAIL + DOT + DELIVEREDORDER, null, locale), locale, params);
+        sendMessageUsingThymeleafTemplate("userDeliveredOrder", to, messageSource.getMessage(MAIL + DOT + DELIVEREDORDER, null, userLocale), userLocale, params);
         return CompletableFuture.completedFuture(null);
     }
     @Override
     @Async
-    public void sendPasswordResetEmail(String to, String token, Locale locale) {
+    public void sendPasswordResetEmail(User user, String token) {
+        Locale userLocale = getLocaleFromLanguage(user.getLanguage());
         Map<String, Object> params = new HashMap<>();
         // El método sendMessageUsingThymeleafTemplate automáticamente agrega basePath al "link"
         params.put("link", "/#/reset-password?token=" + token);
-        sendMessageUsingThymeleafTemplate("passwordReset", to, "Password Reset", locale, params);
+        String subject = messageSource.getMessage("mail.passwordReset", null, userLocale);
+        sendMessageUsingThymeleafTemplate("passwordReset", user.getEmail(), subject, userLocale, params);
     }
 }

@@ -36,7 +36,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         if (userOpt.isPresent()) {
             User user = userOpt.get();
             PasswordResetToken token = passwordResetTokenService.createToken(user);
-            emailService.sendPasswordResetEmail(user.getEmail(), token.getToken(), locale);
+            emailService.sendPasswordResetEmail(user, token.getToken());
         }
         // Siempre retornamos exito para que no sepan si el email existe o no
     }
