@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 
 /**
  * CachedImage component that uses browser's unconditional cache.
@@ -11,6 +11,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 const CachedImage = ({ src, alt, className = '', onError }) => {
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(true);
+    const imgRef = useRef(null);
 
     // Use the src directly - browser will handle unconditional caching automatically
     const imageSrc = useMemo(() => src || '/media/default-dish.png', [src]);
@@ -19,7 +20,25 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
     useEffect(() => {
         setLoading(true);
         setError(false);
+        
+        // Timeout de seguridad para evitar que el spinner se quede indefinidamente
+        const timeout = setTimeout(() => {
+            setLoading(false);
+        }, 10000); // 10 segundos máximo
+        
+        return () => clearTimeout(timeout);
     }, [imageSrc]);
+
+    // Callback ref para verificar si la imagen ya está cargada (en caché)
+    const setImgRef = (node) => {
+        imgRef.current = node;
+        if (node) {
+            // Si la imagen ya está completa, está cargada desde caché
+            if (node.complete && node.naturalHeight !== 0) {
+                setLoading(false);
+            }
+        }
+    };
 
     const handleLoad = () => {
         setLoading(false);
@@ -44,6 +63,7 @@ const CachedImage = ({ src, alt, className = '', onError }) => {
                 </div>
             )}
             <img
+                ref={setImgRef}
                 src={imageSrc}
                 alt={alt}
                 className={className}

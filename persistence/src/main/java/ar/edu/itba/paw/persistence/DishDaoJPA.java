@@ -69,10 +69,11 @@ public class DishDaoJPA implements DishDao {
             parameters.add("%" + SQLEscape.escapeLikePattern(searchText.trim()) + "%");
         }
         if (order == -1) {
-            stringQuery.append(" ORDER BY d.price DESC ");
-        }
-        if (order == 1) {
-            stringQuery.append(" ORDER BY d.price ASC ");
+            stringQuery.append(" ORDER BY d.price DESC, d.id_dish ASC ");
+        } else if (order == 1) {
+            stringQuery.append(" ORDER BY d.price ASC, d.id_dish ASC ");
+        } else {
+            stringQuery.append(" ORDER BY d.id_dish ASC ");
         }
 
         Query query = em.createNativeQuery(stringQuery.toString());
@@ -165,11 +166,11 @@ public class DishDaoJPA implements DishDao {
     private List<Dish> getDishesById(List<Integer> ids, int order) {
         TypedQuery<Dish> query;
         if (order == 1) {
-            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.price ASC", Dish.class);
+            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.price ASC, d.dishId ASC", Dish.class);
         } else if (order == -1) {
-            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.price DESC", Dish.class);
+            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.price DESC, d.dishId ASC", Dish.class);
         } else {
-            query = em.createQuery("FROM Dish d WHERE d.dishId in :list", Dish.class);
+            query = em.createQuery("FROM Dish d WHERE d.dishId in :list ORDER BY d.dishId ASC", Dish.class);
         }
         query.setParameter("list", ids);
         return query.getResultList();

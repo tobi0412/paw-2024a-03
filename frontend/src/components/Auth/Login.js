@@ -113,6 +113,7 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
                 onChange={handleChange}
                 className={`password-input ${formData.password ? 'with-toggle' : ''} ${errors.password ? 'error' : ''}`}
                 disabled={isLoading}
+                autoComplete="off"
               />
               {formData.password && (
                 <button

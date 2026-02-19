@@ -115,11 +115,13 @@ public class ChefDaoJPA implements ChefDao {
         }
         stringQuery.append(" AND d.stock > 0 GROUP BY id_chef "); // Group by id_chef para que funcione DISTINCT
         if (orderBy == -2) {
-            stringQuery.append(" ORDER BY c.rating DESC ");
+            stringQuery.append(" ORDER BY c.rating DESC, c.id_chef ASC ");
         } else if (orderBy == 2) {
-            stringQuery.append(" ORDER BY c.rating ASC ");
+            stringQuery.append(" ORDER BY c.rating ASC, c.id_chef ASC ");
         } else if (orderBy == 3) {
-            stringQuery.append(" ORDER BY cant DESC ");
+            stringQuery.append(" ORDER BY cant DESC, c.id_chef ASC ");
+        } else {
+            stringQuery.append(" ORDER BY c.id_chef ASC ");
         }
         Query query = em.createNativeQuery(stringQuery.toString());
         query.setFirstResult((page - 1) * size);
