@@ -59,25 +59,4 @@ public class CategoryServiceImplTest {
         assertEquals(category, result.get(0));
     }
 
-    @Test
-    public void testGetCategoriesAndCantWithUser() {
-        Mockito.when(categoryDao.getCategoriesAndCant(user)).thenReturn(Collections.singletonList(category));
-
-        List<Category> result = categoryService.getCategoriesAndCant(user);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        Mockito.verify(categoryDao).getCategoriesAndCant(user);
-    }
-
-    @Test
-    public void testGetCategoriesAndCantWithoutUser() {
-        Mockito.when(categoryDao.getCategoriesAndCant()).thenReturn(Collections.singletonList(category));
-
-        List<Category> result = categoryService.getCategoriesAndCant(null);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        Mockito.verify(categoryDao).getCategoriesAndCant();
-    }
 }

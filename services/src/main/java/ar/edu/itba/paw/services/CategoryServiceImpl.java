@@ -36,18 +36,6 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Transactional (readOnly = true)
     @Override
-    public List<Category> getCategoriesAndCant(User user) {
-        LOGGER.atDebug().setMessage("Getting categories and quantity not considering user: {}").addArgument(user).log();
-
-        if(user == null){
-            return categoryDao.getCategoriesAndCant();
-        }
-
-        return categoryDao.getCategoriesAndCant(user);
-    }
-
-    @Transactional (readOnly = true)
-    @Override
     public Optional<Category> getCategory(int id){
         LOGGER.atDebug().setMessage("Getting category with id: {}").addArgument(id).log();
 

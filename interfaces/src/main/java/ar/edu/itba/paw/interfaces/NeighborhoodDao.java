@@ -9,9 +9,5 @@ public interface NeighborhoodDao {
 
     List<Neighborhood> getNeighborhoods();
 
-    List<Neighborhood> getNeighborhoodsAndCant();
-
-    List<Neighborhood> getNeighborhoodsAndCant(User user);
-
     Optional<Neighborhood> getNeighborhood(int id);
 }

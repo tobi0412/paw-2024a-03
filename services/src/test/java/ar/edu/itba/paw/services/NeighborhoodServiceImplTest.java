@@ -55,26 +55,4 @@ public class NeighborhoodServiceImplTest {
         assertEquals(1, result.size());
         assertEquals(neighborhood, result.get(0));
     }
-
-    @Test
-    public void testGetNeighborhoodsAndCantWithUser() {
-        Mockito.when(neighborhoodDao.getNeighborhoodsAndCant(user)).thenReturn(Collections.singletonList(neighborhood));
-
-        List<Neighborhood> result = neighborhoodService.getNeighborhoodsAndCant(user);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        Mockito.verify(neighborhoodDao).getNeighborhoodsAndCant(user);
-    }
-
-    @Test
-    public void testGetNeighborhoodsAndCantWithoutUser() {
-        Mockito.when(neighborhoodDao.getNeighborhoodsAndCant()).thenReturn(Collections.singletonList(neighborhood));
-
-        List<Neighborhood> result = neighborhoodService.getNeighborhoodsAndCant(null);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        Mockito.verify(neighborhoodDao).getNeighborhoodsAndCant();
-    }
 }

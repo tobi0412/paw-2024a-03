@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,8 +10,5 @@ public interface CategoryService {
     Optional<Category> getCategory(int id);
 
     List<Category> getCategories();
-
-    List<Category> getCategoriesAndCant(User user);
-
 
 }
