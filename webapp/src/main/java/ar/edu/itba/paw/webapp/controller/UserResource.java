@@ -132,7 +132,7 @@ public class UserResource {
     @Path("/{userId}")
     @Consumes({CustomMediaType.APPLICATION_USERS_PASSWORD_RESET, MediaType.APPLICATION_JSON})
     @Produces(MediaType.APPLICATION_JSON)
-    public Response resetPassword(@PathParam("userId") int userId, @Valid @NotNull PasswordResetRequestForm req) {
+    public Response resetPasswordAndChangeLanguage(@PathParam("userId") int userId, @Valid @NotNull PasswordResetRequestForm req) {
         userService.resetPasswordAndUpdateLanguage(
                 userId, req.getToken(), req.getPassword(), req.getLanguage());
         ErrorDto successDto = ErrorDto.withMessage(getMessage("api.user.password.reset.success"));
