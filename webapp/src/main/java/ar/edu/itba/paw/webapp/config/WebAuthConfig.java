@@ -149,7 +149,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
         // Basic CORS configuration
         configuration.addAllowedOrigin("http://pawserver.it.itba.edu.ar");
-        configuration.addAllowedOrigin("http://localhost:3000");
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
