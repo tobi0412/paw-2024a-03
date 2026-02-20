@@ -137,11 +137,6 @@ const ChefDetail = ({
                     {getRatingStars(selectedChef.rating)}
                   </span>
                   <span className="rating-value">({formatRating(selectedChef.rating)})</span>
-                  <span className="rating-count">
-                    {selectedChef.ratingQty === 0 || !selectedChef.ratingQty
-                      ? `(${t('reviews.noReviewsYet')})`
-                      : `(${selectedChef.ratingQty} ${selectedChef.ratingQty === 1 ? t('reviews.reviewSingular') : t('reviews.reviewPlural')})`}
-                  </span>
                 </div>
               </div>
               <div className="chef-info-secondary">
