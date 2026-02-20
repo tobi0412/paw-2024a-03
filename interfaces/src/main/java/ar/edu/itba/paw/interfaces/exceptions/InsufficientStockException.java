@@ -8,21 +8,10 @@ public class InsufficientStockException extends RuntimeException {
     private final int requested;
     
     public InsufficientStockException(String dishName, int available, int requested) {
-        super(buildMessage(dishName, available, requested));
+        super("Insufficient stock");
         this.dishName = dishName;
         this.available = available;
         this.requested = requested;
-    }
-    
-    private static String buildMessage(String dishName, int available, int requested) {
-        String name = dishName != null ? dishName : "el plato";
-        if (available == 0) {
-            return "Lo sentimos, " + name + " ya no está disponible. El stock se ha agotado.";
-        } else if (available == 1) {
-            return "Lo sentimos, solo queda 1 unidad disponible de " + name + ". Has solicitado " + requested + ".";
-        } else {
-            return "Lo sentimos, solo quedan " + available + " unidades disponibles de " + name + ". Has solicitado " + requested + ".";
-        }
     }
     
     public String getDishName() {

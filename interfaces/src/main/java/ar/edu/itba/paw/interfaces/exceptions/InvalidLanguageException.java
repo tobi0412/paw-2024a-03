@@ -6,7 +6,7 @@ public class InvalidLanguageException extends RuntimeException {
     private final String language;
     
     public InvalidLanguageException(String language) {
-        super("Invalid language: " + language);
+        super("Invalid language");
         this.language = language;
     }
     

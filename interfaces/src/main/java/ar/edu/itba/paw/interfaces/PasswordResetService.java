@@ -8,7 +8,7 @@ public interface PasswordResetService {
 
     void requestPasswordReset(String email, Locale locale);
 
-    void resetPassword(int userId, String token, String newPassword);
+    void resetPassword(int userId, String token, String newPassword, String repeatPassword);
 
     Optional<TokenValidationResult> validateToken(String token);
 

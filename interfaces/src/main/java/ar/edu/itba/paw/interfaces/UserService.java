@@ -25,6 +25,6 @@ public interface UserService {
 
     void setLanguage(int idUser, String language);
 
-    void resetPasswordAndUpdateLanguage(int userId, String token, String newPassword, String language);
+    void resetPasswordAndUpdateLanguage(int userId, String token, String newPassword, String repeatPassword, String language);
 
 }

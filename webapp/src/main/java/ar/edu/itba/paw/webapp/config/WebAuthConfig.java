@@ -99,8 +99,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/users/{userId}/orders").access("@accessValidator.userBelongs(#userId)")
                 .antMatchers(HttpMethod.GET, "/api/users/{userId}").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll() // Registro público
-                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").access("@accessValidator.userBelongs(#userId)") // Reset password
-                .antMatchers(HttpMethod.GET, "/api/users").permitAll() // Token validation
+                .antMatchers(HttpMethod.PATCH, "/api/users/{userId}").permitAll() // password reset
+                .antMatchers(HttpMethod.GET, "/api/users").permitAll()
 
                 // ========== ORDERS ENDPOINTS ==========
                 .antMatchers(HttpMethod.PATCH, "/api/orders/{orderId}")

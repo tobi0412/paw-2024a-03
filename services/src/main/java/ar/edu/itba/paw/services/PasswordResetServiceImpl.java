@@ -4,6 +4,10 @@ import ar.edu.itba.paw.interfaces.EmailService;
 import ar.edu.itba.paw.interfaces.PasswordResetService;
 import ar.edu.itba.paw.interfaces.PasswordResetTokenService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidPasswordResetTokenException;
+import ar.edu.itba.paw.interfaces.exceptions.PasswordEmptyException;
+import ar.edu.itba.paw.interfaces.exceptions.PasswordMismatchException;
+import ar.edu.itba.paw.interfaces.exceptions.PasswordTooShortException;
 import ar.edu.itba.paw.models.PasswordResetToken;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,20 +47,33 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
     @Override
     @Transactional
-    public void resetPassword(int userId, String token, String newPassword) {
+    public void resetPassword(int userId, String token, String newPassword, String repeatPassword) {
+        // Validar contraseñas
+        if (newPassword == null || newPassword.trim().isEmpty()) {
+            throw new PasswordEmptyException();
+        }
+
+        if (newPassword.length() < 8) {
+            throw new PasswordTooShortException();
+        }
+
+        if (repeatPassword == null || !newPassword.equals(repeatPassword)) {
+            throw new PasswordMismatchException();
+        }
+
         // Validar token
         if (!passwordResetTokenService.isValidToken(token)) {
-            throw new IllegalArgumentException("Invalid or expired token");
+            throw new InvalidPasswordResetTokenException();
         }
 
         Optional<PasswordResetToken> tokenOpt = passwordResetTokenService.findByToken(token);
         if (tokenOpt.isEmpty()) {
-            throw new IllegalArgumentException("Invalid token");
+            throw new InvalidPasswordResetTokenException();
         }
 
         PasswordResetToken passwordToken = tokenOpt.get();
         if (passwordToken.getUser().getId() != userId) {
-            throw new IllegalArgumentException("Token does not belong to this user");
+            throw new InvalidPasswordResetTokenException();
         }
 
         User user = passwordToken.getUser();

@@ -6,11 +6,14 @@ import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.EmailAlreadyTakenException;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidLanguageException;
+import ar.edu.itba.paw.interfaces.exceptions.LanguageChangeNotAllowedException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserRegistrationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -69,7 +72,7 @@ public class UserServiceImpl implements UserService {
         User user = userDao.register(firstName,lastName,email,passwordEncoder.encode(password),phone);
         if(user == null){
             LOGGER.atError().setMessage("Error registering user with mail: {}").addArgument(email).log();
-            throw new RuntimeException("Error registering user");
+            throw new UserRegistrationException();
         }
         return user;
     }
@@ -135,34 +138,47 @@ public class UserServiceImpl implements UserService {
 
     @Transactional(readOnly = false)
     @Override
-    public void resetPasswordAndUpdateLanguage(int userId, String token, String newPassword, String language) {
+    public void resetPasswordAndUpdateLanguage(int userId, String token, String newPassword, String repeatPassword, String language) {
         LOGGER.atDebug().setMessage("resetPasswordAndUpdateLanguage called: userId={}, token={}, hasPassword={}, language={}")
                 .addArgument(userId)
                 .addArgument(token != null ? "present" : "null")
                 .addArgument(newPassword != null ? "present" : "null")
                 .addArgument(language)
                 .log();
-        
-        // Si solo viene language (sin token/password), solo actualizar el idioma
-        if ((token == null || token.trim().isEmpty()) && 
-            (newPassword == null || newPassword.trim().isEmpty()) &&
-            (language != null && !language.trim().isEmpty())) {
+
+        boolean languageOnly = (token == null || token.trim().isEmpty())
+                && (newPassword == null || newPassword.trim().isEmpty())
+                && (language != null && !language.trim().isEmpty());
+
+        if (languageOnly) {
+            Integer currentUserId = getCurrentUserIdOrNull();
+            if (currentUserId == null || currentUserId != userId) {
+                LOGGER.atDebug().setMessage("Language-only update denied: current user does not match requested userId").log();
+                throw new LanguageChangeNotAllowedException();
+            }
             LOGGER.atDebug().setMessage("Only language provided, updating language only").log();
             setLanguage(userId, language);
             return;
         }
-        
-        // Si viene token/password, hacer reset de contraseña
-        if (token != null && !token.trim().isEmpty() && 
-            newPassword != null && !newPassword.trim().isEmpty()) {
-            LOGGER.atDebug().setMessage("Token and password provided, resetting password").log();
-            passwordResetService.resetPassword(userId, token, newPassword);
+
+        // Si viene token, intentar reset de contraseña (el servicio valida y lanza si password/repeatPassword vacíos o inválidos)
+        if (token != null && !token.trim().isEmpty()) {
+            LOGGER.atDebug().setMessage("Token provided, resetting password").log();
+            passwordResetService.resetPassword(userId, token, newPassword != null ? newPassword : "", repeatPassword != null ? repeatPassword : "");
         }
-        
+
         // Si además viene language, actualizarlo también
         if (language != null && !language.trim().isEmpty()) {
             LOGGER.atDebug().setMessage("Language also provided, updating language").log();
             setLanguage(userId, language);
         }
+    }
+
+    private Integer getCurrentUserIdOrNull() {
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            return null;
+        }
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userDao.findByMail(email).map(User::getId).orElse(null);
     }
 }

@@ -155,8 +155,6 @@ const ResetPassword = () => {
                                 className={`password-input ${password ? 'with-toggle' : ''}`}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                required
-                                minLength={8}
                                 disabled={loading}
                             />
                             {password && (
@@ -181,8 +179,6 @@ const ResetPassword = () => {
                                 className="password-input"
                                 value={repeatPassword}
                                 onChange={(e) => setRepeatPassword(e.target.value)}
-                                required
-                                minLength={8}
                                 disabled={loading}
                             />
                         </div>
