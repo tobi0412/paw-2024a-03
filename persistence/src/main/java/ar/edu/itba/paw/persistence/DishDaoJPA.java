@@ -223,6 +223,31 @@ public class DishDaoJPA implements DishDao {
     }
 
     @Override
+    public Map<Integer, Integer> countAllDishesByChefs(List<Integer> chefIds) {
+        if (chefIds == null || chefIds.isEmpty()) {
+            return new HashMap<>();
+        }
+        Query query = em.createNativeQuery(
+                "SELECT d.fk_user, COUNT(*) FROM dish d " +
+                "WHERE d.fk_user IN :chefIds " +
+                "GROUP BY d.fk_user"
+        );
+        query.setParameter("chefIds", chefIds);
+        @SuppressWarnings("unchecked")
+        List<Object[]> results = query.getResultList();
+        Map<Integer, Integer> dishCounts = new HashMap<>();
+        for (Object[] result : results) {
+            Integer chefId = ((Number) result[0]).intValue();
+            Long count = ((Number) result[1]).longValue();
+            dishCounts.put(chefId, count.intValue());
+        }
+        for (Integer chefId : chefIds) {
+            dishCounts.putIfAbsent(chefId, 0);
+        }
+        return dishCounts;
+    }
+
+    @Override
     public List<Dish> searchDishesByName(String text) {
         TypedQuery<Dish> query = em.createQuery(
                 "FROM Dish d WHERE d.status = TRUE AND d.deleted = false AND LOWER(d.name) LIKE LOWER(:text) ESCAPE '\\' ",

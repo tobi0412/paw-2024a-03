@@ -30,8 +30,8 @@ export const serializeDishFilters = (filters) => {
         params.set('maxPrice', filters.maxPrice.toString());
     }
 
-    if (filters.orderBy && filters.orderBy !== 0) {
-        params.set('orderBy', filters.orderBy.toString());
+    if (filters.orderBy && filters.orderBy !== 'DEFAULT') {
+        params.set('orderBy', String(filters.orderBy));
     }
 
     return params.toString();
@@ -51,7 +51,7 @@ export const parseDishFilters = (queryString) => {
         neighborhoods: [],
         minPrice: 0,
         maxPrice: 0,
-        orderBy: 0
+        orderBy: 'DEFAULT'
     };
 
     const categoriesParam = params.get('categories');
@@ -82,10 +82,8 @@ export const parseDishFilters = (queryString) => {
 
     const orderByParam = params.get('orderBy');
     if (orderByParam) {
-        const orderBy = parseInt(orderByParam, 10);
-        if (!isNaN(orderBy)) {
-            filters.orderBy = orderBy;
-        }
+        const valid = ['DEFAULT', 'PRICE_ASC', 'PRICE_DESC'];
+        filters.orderBy = valid.includes(orderByParam) ? orderByParam : 'DEFAULT';
     }
 
     return filters;
@@ -107,8 +105,8 @@ export const serializeChefFilters = (filters) => {
         params.set('neighborhoods', filters.neighborhoods.join(','));
     }
 
-    if (filters.order !== undefined && filters.order !== -2) {
-        params.set('order', filters.order.toString());
+    if (filters.order && filters.order !== 'RATING_DESC') {
+        params.set('order', String(filters.order));
     }
 
     return params.toString();
@@ -125,7 +123,7 @@ export const parseChefFilters = (queryString) => {
     const filters = {
         searchText: params.get('search') || '',
         neighborhoods: [],
-        order: -2
+        order: 'RATING_DESC'
     };
 
     const neighborhoodsParam = params.get('neighborhoods');
@@ -135,9 +133,14 @@ export const parseChefFilters = (queryString) => {
 
     const orderParam = params.get('order');
     if (orderParam) {
-        const order = parseInt(orderParam, 10);
-        if (!isNaN(order)) {
-            filters.order = order;
+        const valid = ['RATING_DESC', 'RATING_ASC', 'SALES_DESC'];
+        if (valid.includes(orderParam)) {
+            filters.order = orderParam;
+        } else {
+            const n = parseInt(orderParam, 10);
+            if (n === -2) filters.order = 'RATING_DESC';
+            else if (n === 2) filters.order = 'RATING_ASC';
+            else if (n === 3) filters.order = 'SALES_DESC';
         }
     }
 
@@ -158,13 +161,13 @@ export const hasActiveFilters = (filters, type = 'dish') => {
             (filters.neighborhoods && filters.neighborhoods.length > 0) ||
             (filters.minPrice && filters.minPrice > 0) ||
             (filters.maxPrice && filters.maxPrice > 0) ||
-            (filters.orderBy && filters.orderBy !== 0)
+            (filters.orderBy && filters.orderBy !== 'DEFAULT')
         );
     } else if (type === 'chef') {
         return !!(
             (filters.searchText && filters.searchText.trim()) ||
             (filters.neighborhoods && filters.neighborhoods.length > 0) ||
-            (filters.order !== undefined && filters.order !== -2)
+            (filters.order && filters.order !== 'RATING_DESC')
         );
     }
     return false;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star, Package, CreditCard, Banknote } from 'lucide-react';
+import { Star, Package, CreditCard, Banknote, CheckCircle } from 'lucide-react';
 import './UserOrders.css';
 import CachedImage from '../Common/CachedImage';
 import { apiService } from '../../services/apiService';

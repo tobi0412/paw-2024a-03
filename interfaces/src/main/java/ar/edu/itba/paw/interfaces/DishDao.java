@@ -36,6 +36,9 @@ public interface DishDao {
 
     Map<Integer, Integer> countDishesByChefs(List<Integer> chefIds);
 
+    /** Counts all dishes per chef (active, inactive, deleted). */
+    Map<Integer, Integer> countAllDishesByChefs(List<Integer> chefIds);
+
     void deleteDish(int dish);
 
     boolean nextPage(int[] neighborhoods, int[] categories, User user, int page, int size, int minPrice, int maxPrice,

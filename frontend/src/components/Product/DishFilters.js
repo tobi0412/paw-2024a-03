@@ -10,6 +10,7 @@ import {
   getNeighborhoodIdFromEntity,
   getResourceKey
 } from '../../utils/resourceHelpers';
+import { DISH_ORDER_BY, DISH_ORDER_BY_DEFAULT } from '../../constants/dishOrderBy';
 
 const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
   const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(normalizeSelection(initialFilters.neighborhoods || []));
   const [minPrice, setMinPrice] = useState(initialFilters.minPrice || '');
   const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice || '');
-  const [orderBy, setOrderBy] = useState(initialFilters.orderBy || '0');
+  const [orderBy, setOrderBy] = useState(initialFilters.orderBy ?? DISH_ORDER_BY_DEFAULT);
 
   const [categories, setCategories] = useState([]);
   const [neighborhoods, setNeighborhoods] = useState([]);
@@ -68,7 +69,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       neighborhoods: selectedNeighborhoods,
       minPrice: minPrice ? parseInt(minPrice) : 0,
       maxPrice: maxPrice ? parseInt(maxPrice) : 0,
-      orderBy: parseInt(orderBy)
+      orderBy: orderBy || DISH_ORDER_BY_DEFAULT
     };
     onFilterChange(filters);
   };
@@ -79,7 +80,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
     setSelectedNeighborhoods([]);
     setMinPrice('');
     setMaxPrice('');
-    setOrderBy('0');
+    setOrderBy(DISH_ORDER_BY_DEFAULT);
 
     onFilterChange({
       searchText: '',
@@ -87,7 +88,7 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       neighborhoods: [],
       minPrice: 0,
       maxPrice: 0,
-      orderBy: 0
+      orderBy: DISH_ORDER_BY_DEFAULT
     });
   };
 
@@ -161,13 +162,12 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
       }
     }
     
-    if (initialFilters.orderBy && initialFilters.orderBy !== 0) {
-      const sortOption = initialFilters.orderBy === 1 
+    if (initialFilters.orderBy && initialFilters.orderBy !== DISH_ORDER_BY.DEFAULT) {
+      const sortOption = initialFilters.orderBy === DISH_ORDER_BY.PRICE_ASC
         ? t('dishes.filters.sortOptions.priceLowToHigh')
-        : initialFilters.orderBy === -1 
+        : initialFilters.orderBy === DISH_ORDER_BY.PRICE_DESC
         ? t('dishes.filters.sortOptions.priceHighToLow')
         : null;
-      
       if (sortOption) {
         filters.push(sortOption);
       }
@@ -228,9 +228,9 @@ const DishFilters = ({ onFilterChange, initialFilters = {} }) => {
               value={orderBy}
               onChange={(e) => setOrderBy(e.target.value)}
             >
-              <option value="0">{t('dishes.filters.sortOptions.none')}</option>
-              <option value="1">{t('dishes.filters.sortOptions.priceLowToHigh')}</option>
-              <option value="-1">{t('dishes.filters.sortOptions.priceHighToLow')}</option>
+              <option value={DISH_ORDER_BY.DEFAULT}>{t('dishes.filters.sortOptions.none')}</option>
+              <option value={DISH_ORDER_BY.PRICE_ASC}>{t('dishes.filters.sortOptions.priceLowToHigh')}</option>
+              <option value={DISH_ORDER_BY.PRICE_DESC}>{t('dishes.filters.sortOptions.priceHighToLow')}</option>
             </select>
           </div>
 

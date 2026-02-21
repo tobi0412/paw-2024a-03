@@ -82,13 +82,13 @@ const App = () => {
     neighborhoods: [],
     minPrice: 0,
     maxPrice: 0,
-    orderBy: 0
+    orderBy: 'DEFAULT'
   });
 
   const [chefFilters, setChefFilters] = useState({
     searchText: '',
     neighborhoods: [],
-    order: -2
+    order: 'RATING_DESC'
   });
   const [toast, setToast] = useState(null);
   const [checkoutChefRef, setCheckoutChefRef] = useState(null);
@@ -168,8 +168,8 @@ const App = () => {
         url += `&maxPrice=${appliedFilters.maxPrice}`;
       }
 
-      if (appliedFilters.orderBy && appliedFilters.orderBy !== 0) {
-        url += `&orderBy=${appliedFilters.orderBy}`;
+      if (appliedFilters.orderBy && appliedFilters.orderBy !== 'DEFAULT') {
+        url += `&orderBy=${encodeURIComponent(appliedFilters.orderBy)}`;
       }
 
       const response = await apiService.request({
@@ -470,7 +470,7 @@ const App = () => {
         setChefFilters({
           searchText: '',
           neighborhoods: [],
-          order: -2
+          order: 'RATING_DESC'
         });
       }
     } else if (hash.startsWith('#/dishes') || hash === '#/' || hash === '') {
@@ -492,7 +492,7 @@ const App = () => {
           neighborhoods: [],
           minPrice: 0,
           maxPrice: 0,
-          orderBy: 0
+          orderBy: 'DEFAULT'
         });
       }
 

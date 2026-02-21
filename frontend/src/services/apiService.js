@@ -221,9 +221,9 @@ export const apiService = {
     return response.data;
   },
 
-  async getAvailableDishesByChef(chefRef, page = 1, size = 50) {
+  async getAvailableDishesByChef(chefRef, page = 1, size = 500) {
     const chefId = resolveChefId(chefRef);
-    const normalizedSize = Math.min(Math.max(size, 1), 100);
+    const normalizedSize = 500;
     const response = await apiClient.get(
       `/dishes?chefId=${chefId}&page=${page}&size=${normalizedSize}`,
       {
@@ -314,8 +314,7 @@ export const apiService = {
       });
     }
 
-    // Add order parameter (default -2 for rating descending)
-    const orderValue = filters.order !== undefined ? filters.order : -2;
+    const orderValue = filters.order || 'RATING_DESC';
     params.append('order', orderValue);
 
     const finalUrl = `/chefs/?${params.toString()}`;
@@ -678,10 +677,8 @@ export const apiService = {
       throw new Error('Usuario no autenticado o no se pudo obtener el ID del usuario');
     }
 
-    console.log(`Actualizando idioma a "${language}" para usuario ${userId}`);
     
     const requestData = { language };
-    console.log('Datos del request:', requestData);
 
     try {
       const response = await apiClient.patch(
@@ -693,7 +690,6 @@ export const apiService = {
           }
         }
       );
-      console.log('Respuesta del servidor:', response.data);
       return response.data;
     } catch (error) {
       console.error('Error en updateUserLanguage:', error);

@@ -42,5 +42,5 @@ public interface ChefService {
 
     void rateChef(Chef chef, int rating, String comment, User user);
 
-    ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, int orderBy, int minRating);
+    ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, String order, int minRating);
 }

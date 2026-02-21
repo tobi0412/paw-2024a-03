@@ -40,9 +40,10 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
         throw new Error('Chef identifier is invalid');
       }
 
+      const orderByParam = typeof orderBy === 'string' && orderBy ? orderBy : REVIEW_ORDER_BY.DEFAULT;
       const response = await apiService.request({
         method: 'GET',
-        url: `/chefs/${resolvedChefId}/reviews?orderBy=${orderBy}&page=${currentPage}&size=${pageSize}`
+        url: `/chefs/${resolvedChefId}/reviews?orderBy=${encodeURIComponent(orderByParam)}&page=${currentPage}&size=${pageSize}`
       });
 
       const reviewsData = Array.isArray(response.data) ? response.data : [];
@@ -160,7 +161,7 @@ const Reviews = ({ chefRef, chefName, onClose }) => {
                   id="sort-select"
                   value={orderBy}
                   onChange={(e) => {
-                    setOrderBy(parseInt(e.target.value));
+                    setOrderBy(e.target.value);
                     setCurrentPage(1);
                   }}
                   className="sort-select"

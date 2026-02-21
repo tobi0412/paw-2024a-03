@@ -22,8 +22,8 @@ public class DishListQueryParams {
     private List<Integer> category;
 
     @QueryParam("orderBy")
-    @DefaultValue("0")
-    private int orderBy;
+    @DefaultValue("DEFAULT")
+    private String orderBy;
 
     @QueryParam("minPrice")
     @DefaultValue("0")
@@ -72,11 +72,11 @@ public class DishListQueryParams {
         this.category = category;
     }
 
-    public int getOrderBy() {
+    public String getOrderBy() {
         return orderBy;
     }
 
-    public void setOrderBy(int orderBy) {
+    public void setOrderBy(String orderBy) {
         this.orderBy = orderBy;
     }
 

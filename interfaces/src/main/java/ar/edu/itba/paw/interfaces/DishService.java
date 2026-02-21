@@ -45,7 +45,7 @@ public interface DishService {
 
     DishSearchResult searchDishes(int page, int size, List<Integer> neighborhoods,
                                    List<Integer> categories, Integer chefId, String searchText,
-                                   String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes);
+                                   String minPrice, String maxPrice, String orderBy, boolean wantsAllDishes);
 
    
     Dish createDish(String name,

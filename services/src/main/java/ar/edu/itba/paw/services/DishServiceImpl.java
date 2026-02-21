@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.interfaces.exceptions.CategoryNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.ChefMaxDishesExceededException;
 import ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.DishNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.StepNotFoundException;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -202,11 +204,38 @@ public class DishServiceImpl implements DishService {
                 .collect(Collectors.toList());
     }
 
+    /** No specific order (default). */
+    private static final int DISH_ORDER_DEFAULT = 0;
+    /** Order by price ascending. */
+    private static final int DISH_ORDER_PRICE_ASC = 1;
+    /** Order by price descending. */
+    private static final int DISH_ORDER_PRICE_DESC = -1;
+
+    /**
+     * Converts the named orderBy parameter to the internal int code.
+     * Invalid or null values default to {@link #DISH_ORDER_DEFAULT}.
+     */
+    private int parseDishOrderBy(String orderBy) {
+        if (orderBy == null || orderBy.isBlank()) {
+            return DISH_ORDER_DEFAULT;
+        }
+        switch (orderBy.trim().toUpperCase()) {
+            case "PRICE_ASC":
+                return DISH_ORDER_PRICE_ASC;
+            case "PRICE_DESC":
+                return DISH_ORDER_PRICE_DESC;
+            case "DEFAULT":
+            default:
+                return DISH_ORDER_DEFAULT;
+        }
+    }
+
     @Transactional(readOnly = true)
     @Override
     public DishSearchResult searchDishes(int page, int size, List<Integer> neighborhoods, 
                                          List<Integer> categories, Integer chefId, String searchText,
-                                         String minPrice, String maxPrice, int orderBy, boolean wantsAllDishes) {
+                                         String minPrice, String maxPrice, String orderBy, boolean wantsAllDishes) {
+        int orderCode = parseDishOrderBy(orderBy);
         LOGGER.atDebug().setMessage("Searching dishes with request: page={}, size={}, chefId={}, wantsAllDishes={}")
                 .addArgument(page)
                 .addArgument(size)
@@ -256,7 +285,7 @@ public class DishServiceImpl implements DishService {
                     size,
                     minPriceValue,
                     maxPriceValue,
-                    orderBy,
+                    orderCode,
                     normalizedSearchText
             );
             totalElements = getTotalCount(neighborhoodArray, categoryArray, filterUser, minPriceValue, maxPriceValue, normalizedSearchText);
@@ -265,12 +294,21 @@ public class DishServiceImpl implements DishService {
         return new DishSearchResult(listDishes, totalElements);
     }
 
+    /** Maximum number of dishes allowed per chef. */
+    private static final int MAX_DISHES_PER_CHEF = 500;
+
     @Transactional(readOnly = false)
     @Override
     public Dish createDish(String name, Integer categoryId, String description, Integer stepCode,
                            Integer stock, Double price, InputStream imageInputStream) throws IOException {
         Chef chef = securityService.getCurrentChef().orElseThrow(() ->
                 new IllegalStateException("Chef should be authenticated at this point"));
+
+        int currentDishCount = dishDao.countAllDishesByChefs(Collections.singletonList(chef.getId()))
+                .getOrDefault(chef.getId(), 0);
+        if (currentDishCount >= MAX_DISHES_PER_CHEF) {
+            throw new ChefMaxDishesExceededException(currentDishCount, MAX_DISHES_PER_CHEF);
+        }
 
         LOGGER.atDebug().setMessage("Creating dish with name: {} for chef: {}")
                 .addArgument(name)

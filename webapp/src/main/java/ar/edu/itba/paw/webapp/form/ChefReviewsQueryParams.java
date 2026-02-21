@@ -7,8 +7,8 @@ import javax.ws.rs.QueryParam;
 public class ChefReviewsQueryParams {
     
     @QueryParam("orderBy")
-    @DefaultValue("0")
-    private int orderBy;
+    @DefaultValue("DEFAULT")
+    private String orderBy;
     
     @QueryParam("page")
     @DefaultValue("1")
@@ -20,11 +20,11 @@ public class ChefReviewsQueryParams {
     @Min(value = 1, message = "{validation.chefReviewsQueryParams.size.min}")
     private int size;
     
-    public int getOrderBy() {
+    public String getOrderBy() {
         return orderBy;
     }
     
-    public void setOrderBy(int orderBy) {
+    public void setOrderBy(String orderBy) {
         this.orderBy = orderBy;
     }
     

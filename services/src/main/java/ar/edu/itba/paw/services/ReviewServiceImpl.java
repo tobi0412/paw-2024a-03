@@ -82,15 +82,48 @@ public class ReviewServiceImpl implements ReviewService {
         orderService.setRated(order);
     }
 
+    /** Default order. */
+    private static final int REVIEW_ORDER_DEFAULT = 0;
+    /** Order by rating high to low. */
+    private static final int REVIEW_ORDER_RATING_DESC = 1;
+    /** Order by rating low to high. */
+    private static final int REVIEW_ORDER_RATING_ASC = -1;
+    /** Order by most recent first. */
+    private static final int REVIEW_ORDER_MOST_RECENT = 2;
+
+    /**
+     * Converts the named orderBy parameter to the internal int code.
+     * Invalid or null values default to {@link #REVIEW_ORDER_DEFAULT}.
+     */
+    private int parseReviewOrderBy(String orderBy) {
+        if (orderBy == null || orderBy.isBlank()) {
+            return REVIEW_ORDER_DEFAULT;
+        }
+        switch (orderBy.trim().toUpperCase()) {
+            case "RATING_DESC":
+            case "RATING_HIGH_TO_LOW":
+                return REVIEW_ORDER_RATING_DESC;
+            case "RATING_ASC":
+            case "RATING_LOW_TO_HIGH":
+                return REVIEW_ORDER_RATING_ASC;
+            case "MOST_RECENT":
+                return REVIEW_ORDER_MOST_RECENT;
+            case "DEFAULT":
+            default:
+                return REVIEW_ORDER_DEFAULT;
+        }
+    }
+
     @Transactional(readOnly = true)
     @Override
-    public ReviewSearchResult searchReviewsByChef(int chefId, int orderBy, int page, int size) {
+    public ReviewSearchResult searchReviewsByChef(int chefId, String orderBy, int page, int size) {
+        int orderByCode = parseReviewOrderBy(orderBy);
         paginationService.validatePaginationParamsOrThrow(page, size);
 
         Chef chef = chefService.findChefById(chefId)
                 .orElseThrow(() -> new ar.edu.itba.paw.interfaces.exceptions.ChefNotFoundException(chefId));
 
-        List<Review> reviews = getReviewsByChef(chef, orderBy, page, size);
+        List<Review> reviews = getReviewsByChef(chef, orderByCode, page, size);
 
         int totalCount = getTotalReviewCount(chef);
 

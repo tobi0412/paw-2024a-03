@@ -23,5 +23,5 @@ public interface ReviewService {
 
     void rateOrder(int orderId, int rating, String comment, User user);
 
-    ReviewSearchResult searchReviewsByChef(int chefId, int orderBy, int page, int size);
+    ReviewSearchResult searchReviewsByChef(int chefId, String orderBy, int page, int size);
 }

@@ -8,13 +8,14 @@ import {
     getResourceKey,
     getResourceUri
 } from '../../utils/resourceHelpers';
+import { CHEF_ORDER, CHEF_ORDER_DEFAULT } from '../../constants/chefOrder';
 
 const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
     const { t } = useTranslation();
     const [searchText, setSearchText] = useState(initialFilters.searchText || '');
     const normalizeSelection = (values = []) => values.map((value) => String(value));
     const [selectedNeighborhoods, setSelectedNeighborhoods] = useState(normalizeSelection(initialFilters.neighborhoods || []));
-    const [order, setOrder] = useState(initialFilters.order !== undefined ? initialFilters.order : -2);
+    const [order, setOrder] = useState(initialFilters.order ?? CHEF_ORDER_DEFAULT);
 
     const [neighborhoods, setNeighborhoods] = useState([]);
     const [loadingFilters, setLoadingFilters] = useState(true);
@@ -51,12 +52,12 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
     const handleClearFilters = () => {
         setSearchText('');
         setSelectedNeighborhoods([]);
-        setOrder(-2);
+        setOrder(CHEF_ORDER_DEFAULT);
 
         onFilterChange({
             searchText: '',
             neighborhoods: [],
-            order: -2
+            order: CHEF_ORDER_DEFAULT
         });
     };
 
@@ -173,11 +174,11 @@ const ChefFilters = ({ onFilterChange, initialFilters = {} }) => {
                         <select
                             className="filter-select"
                             value={order}
-                            onChange={(e) => setOrder(parseInt(e.target.value))}
+                            onChange={(e) => setOrder(e.target.value)}
                         >
-                            <option value={-2}>{t('chefs.filters.sortOptions.ratingDesc')}</option>
-                            <option value={2}>{t('chefs.filters.sortOptions.ratingAsc')}</option>
-                            <option value={3}>{t('chefs.filters.sortOptions.salesDesc')}</option>
+                            <option value={CHEF_ORDER.RATING_DESC}>{t('chefs.filters.sortOptions.ratingDesc')}</option>
+                            <option value={CHEF_ORDER.RATING_ASC}>{t('chefs.filters.sortOptions.ratingAsc')}</option>
+                            <option value={CHEF_ORDER.SALES_DESC}>{t('chefs.filters.sortOptions.salesDesc')}</option>
                         </select>
                     </div>
 

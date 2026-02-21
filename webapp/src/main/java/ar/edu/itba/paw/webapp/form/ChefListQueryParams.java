@@ -25,8 +25,8 @@ public class ChefListQueryParams {
     private int size;
     
     @QueryParam("order")
-    @DefaultValue("-2")
-    private int order;
+    @DefaultValue("RATING_DESC")
+    private String order;
     
     @QueryParam("minRating")
     @DefaultValue("0")
@@ -65,11 +65,11 @@ public class ChefListQueryParams {
         this.size = size;
     }
     
-    public int getOrder() {
+    public String getOrder() {
         return order;
     }
     
-    public void setOrder(int order) {
+    public void setOrder(String order) {
         this.order = order;
     }
     

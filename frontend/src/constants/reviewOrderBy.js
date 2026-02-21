@@ -1,16 +1,16 @@
 /**
- * Constantes para ordenamiento de reviews.
- * Estos valores corresponden a los parámetros orderBy usados en la API de reviews.
+ * Constantes para ordenamiento de reviews (query param "orderBy").
+ * Son los nombres enviados a la API; el backend los convierte internamente.
  */
 export const REVIEW_ORDER_BY = {
   /** Orden por defecto (sin ordenamiento específico) */
-  DEFAULT: 0,
+  DEFAULT: 'DEFAULT',
   /** Ordenar por rating de mayor a menor */
-  RATING_HIGH_TO_LOW: 1,
+  RATING_HIGH_TO_LOW: 'RATING_HIGH_TO_LOW',
   /** Ordenar por rating de menor a mayor */
-  RATING_LOW_TO_HIGH: -1,
+  RATING_LOW_TO_HIGH: 'RATING_LOW_TO_HIGH',
   /** Ordenar por más recientes primero */
-  MOST_RECENT: 2
+  MOST_RECENT: 'MOST_RECENT'
 };
 
 /**

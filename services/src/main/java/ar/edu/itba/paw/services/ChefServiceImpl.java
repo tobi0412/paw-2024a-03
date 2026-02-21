@@ -167,9 +167,37 @@ public class ChefServiceImpl implements ChefService {
         reviewService.create(rating, comment, chef, user, time);
     }
 
+    /** Order by rating descending (default). */
+    private static final int CHEF_ORDER_RATING_DESC = -2;
+    /** Order by rating ascending. */
+    private static final int CHEF_ORDER_RATING_ASC = 2;
+    /** Order by sales descending. */
+    private static final int CHEF_ORDER_SALES_DESC = 3;
+
+    /**
+     * Converts the named order parameter to the internal int code.
+     * Invalid or null values default to {@link #CHEF_ORDER_RATING_DESC}.
+     */
+    private int parseChefOrder(String order) {
+        if (order == null || order.isBlank()) {
+            return CHEF_ORDER_RATING_DESC;
+        }
+        switch (order.trim().toUpperCase()) {
+            case "RATING_DESC":
+                return CHEF_ORDER_RATING_DESC;
+            case "RATING_ASC":
+                return CHEF_ORDER_RATING_ASC;
+            case "SALES_DESC":
+                return CHEF_ORDER_SALES_DESC;
+            default:
+                return CHEF_ORDER_RATING_DESC;
+        }
+    }
+
     @Transactional(readOnly = true)
     @Override
-    public ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, int orderBy, int minRating) {
+    public ChefSearchResult searchChefs(List<Integer> neighborhoods, String searchText, int page, int size, String order, int minRating) {
+        int orderBy = parseChefOrder(order);
         LOGGER.atDebug().setMessage("Searching chefs with request: page={}, size={}, orderBy={}, minRating={}")
                 .addArgument(page)
                 .addArgument(size)
