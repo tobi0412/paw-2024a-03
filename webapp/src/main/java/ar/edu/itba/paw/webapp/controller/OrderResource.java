@@ -60,34 +60,6 @@ public class OrderResource {
                 .build();
     }
 
-    @GET
-    @Path("/")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getOrders(@QueryParam("user") Integer userId,
-            @QueryParam("page") @DefaultValue("1") int page,
-            @QueryParam("size") @DefaultValue("16") int size,
-            @QueryParam("status") @DefaultValue("") String status) {
-
-        List<OrderDto> orderDtos = orderService.getOrdersWithDetailsForUser(userId, status, page, size)
-                .stream()
-                .map(o -> OrderDto.fromOrder(uriInfo, o))
-                .collect(java.util.stream.Collectors.toList());
-
-        Response.ResponseBuilder responseBuilder = ar.edu.itba.paw.webapp.utils.PaginationUtils.buildPaginatedResponse(
-                uriInfo,
-                orderDtos,
-                orderService.getTotalOrdersCount(status),
-                page,
-                size,
-                baseUri -> {
-                    if (status != null && !status.isEmpty()) {
-                        baseUri.replaceQueryParam("status", status);
-                    }
-                });
-
-        return responseBuilder.build();
-    }
-
     @PATCH
     @Path("/{orderId}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)

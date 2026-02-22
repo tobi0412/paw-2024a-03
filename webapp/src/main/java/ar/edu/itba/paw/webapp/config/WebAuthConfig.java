@@ -108,7 +108,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/orders/{orderId}")
                 .access("@accessValidator.orderBelongs(#orderId)")
                 .antMatchers(HttpMethod.POST, "/api/orders").authenticated()
-                .antMatchers(HttpMethod.GET, "/api/orders/**").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/orders/{orderId}")
+                .access("@accessValidator.orderOrSaleBelongs(#orderId)")
                 
                 // ========== CHEF ORDERS ENDPOINTS ==========
                 .antMatchers(HttpMethod.GET, "/api/chefs/{chefId}/orders/count").access("@accessValidator.chefBelongs(#chefId)")
