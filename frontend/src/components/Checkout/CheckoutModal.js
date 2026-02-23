@@ -191,7 +191,9 @@ const CheckoutModal = ({
               {/* Métodos de pago */}
               <div className="checkout-section">
                 <h3>{t('checkout.paymentMethod')}</h3>
-                {availablePaymentMethods.length === 0 ? (
+                {loadingChef ? (
+                  <div className="checkout-loading">{t('checkout.loadingChefInfo')}...</div>
+                ) : availablePaymentMethods.length === 0 ? (
                   <div className="checkout-error">
                     {t('checkout.noPaymentMethods')}
                   </div>

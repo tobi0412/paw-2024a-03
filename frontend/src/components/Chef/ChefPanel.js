@@ -750,7 +750,10 @@ const ChefPanel = ({ user, onBack }) => {
       errors.price = t('chefPanel.dishForm.errors.priceRequired');
     }
 
-    if (createForm.stock === '' || Number(createForm.stock) < 0) {
+    const stockNum = Number(createForm.stock);
+    if (createForm.stock === '' || createForm.stock === null || createForm.stock === undefined) {
+      errors.stock = t('chefPanel.dishForm.errors.stockRequired');
+    } else if (isNaN(stockNum) || stockNum < 0) {
       errors.stock = t('chefPanel.dishForm.errors.stockInvalid');
     }
 
@@ -805,7 +808,10 @@ const ChefPanel = ({ user, onBack }) => {
       errors.price = t('chefPanel.dishForm.errors.priceRequired');
     }
 
-    if (editForm.stock === '' || Number(editForm.stock) < 0) {
+    const stockNum = Number(editForm.stock);
+    if (editForm.stock === '' || editForm.stock === null || editForm.stock === undefined) {
+      errors.stock = t('chefPanel.dishForm.errors.stockRequired');
+    } else if (isNaN(stockNum) || stockNum < 0) {
       errors.stock = t('chefPanel.dishForm.errors.stockInvalid');
     }
 

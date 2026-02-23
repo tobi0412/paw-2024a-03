@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import './styles/base.css';
 import './styles/navbar.css';
 import './styles/components.css';
@@ -134,8 +134,24 @@ const App = () => {
     window.location.hash = `#/dish/${dishId}`;
   };
 
-  //Guarda la última combinación de request para evitar duplicados
+  
   const lastRequestKeyRef = useRef(null);
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+
+  const dishesWithCartStock = useMemo(() => {
+    if (!cart.length) return dishes;
+    return dishes.map((d) => {
+      const cartItem = cart.find(
+        (item) => getDishComparisonRef(item.dish) === getDishComparisonRef(d)
+      );
+      if (cartItem) {
+        const adjustedStock = Math.max(0, (d.stock || 0) - cartItem.quantity);
+        return { ...d, stock: adjustedStock };
+      }
+      return d;
+    });
+  }, [dishes, cart]);
 
   const fetchDishes = async (page = 1, appliedFilters = filters) => {
     try {
@@ -148,7 +164,7 @@ const App = () => {
         url += `&search=${encodeURIComponent(appliedFilters.searchText.trim())}`;
       }
 
-      // Agregar filtros 
+     
       if (appliedFilters.categories && appliedFilters.categories.length > 0) {
         appliedFilters.categories.forEach(catId => {
           url += `&category=${catId}`;
@@ -340,7 +356,26 @@ const App = () => {
         postre: availableDishes.filter(dish => dish.step === 'Postre')
       };
 
-      setChefMenu(menu);
+      const currentCart = cartRef.current;
+      const applyCartStockToMenu = (menuDishes) =>
+        menuDishes.map((d) => {
+          const cartItem = currentCart.find(
+            (item) => getDishComparisonRef(item.dish) === getDishComparisonRef(d)
+          );
+          if (cartItem) {
+            const adjustedStock = Math.max(0, (d.stock || 0) - cartItem.quantity);
+            return { ...d, stock: adjustedStock };
+          }
+          return d;
+        });
+
+      const menuWithCartStock = {
+        entrada: applyCartStockToMenu(menu.entrada),
+        principal: applyCartStockToMenu(menu.principal),
+        postre: applyCartStockToMenu(menu.postre)
+      };
+
+      setChefMenu(menuWithCartStock);
       setError(null);
     } catch (err) {
       if (err?.response?.status === 404) {
@@ -375,6 +410,13 @@ const App = () => {
 
       if (menuDish && menuDish.stock !== undefined) {
         dishData.stock = menuDish.stock;
+      } else {
+        const cartItem = cartRef.current.find(
+          (item) => getDishComparisonRef(item.dish) === dishKey
+        );
+        if (cartItem) {
+          dishData.stock = Math.max(0, (dishData.stock || 0) - cartItem.quantity);
+        }
       }
 
       const chefRef = getChefRef(dishData.chef);
@@ -721,7 +763,7 @@ const App = () => {
 
     if (existingItem) {
       const newQuantity = existingItem.quantity + quantity;
-      const totalAvailableStock = dish.stock + existingItem.quantity;
+      const totalAvailableStock = existingItem.dish.stock;
       if (newQuantity > totalAvailableStock) {
         showToast(
           t('cart.stockExceeded', {
@@ -733,13 +775,13 @@ const App = () => {
         );
         return false;
       }
-      setCart((prevCart) =>
-        prevCart.map((item) =>
-          getDishComparisonRef(item.dish) === targetDishRef
-            ? { ...item, quantity: newQuantity }
-            : item
-        )
+      const newCart = cart.map((item) =>
+        getDishComparisonRef(item.dish) === targetDishRef
+          ? { ...item, quantity: newQuantity }
+          : item
       );
+      cartRef.current = newCart;
+      setCart(() => newCart);
       updateDishStockInMenu(targetDishRef, -quantity);
       return true;
     }
@@ -756,7 +798,9 @@ const App = () => {
       return false;
     }
 
-    setCart((prevCart) => [...prevCart, { dish, quantity }]);
+    const newCart = [...cart, { dish, quantity }];
+    cartRef.current = newCart;
+    setCart(() => newCart);
     updateDishStockInMenu(targetDishRef, -quantity);
     return true;
   };
@@ -1256,7 +1300,7 @@ const App = () => {
               initialFilters={filters}
             />
             <DishList
-              dishes={dishes}
+              dishes={dishesWithCartStock}
               onDishClick={handleDishClick}
             />
           </>

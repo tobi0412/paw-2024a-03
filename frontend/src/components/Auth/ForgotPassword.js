@@ -8,13 +8,30 @@ const ForgotPassword = () => {
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
+    const [emailError, setEmailError] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const validateForm = () => {
+        if (!email.trim()) {
+            setEmailError(t('auth.login.errors.emailRequired'));
+            return false;
+        }
+        if (!/\S+@\S+\.\S+/.test(email)) {
+            setEmailError(t('auth.login.errors.emailInvalid'));
+            return false;
+        }
+        setEmailError('');
+        return true;
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!validateForm()) return;
+
         setLoading(true);
         setError('');
         setMessage('');
+        setEmailError('');
 
         try {
             await apiService.request({
@@ -60,18 +77,21 @@ const ForgotPassword = () => {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="auth-form">
+                <form onSubmit={handleSubmit} className="auth-form" noValidate>
                     <div className="form-group">
                         <label htmlFor="email">{t('auth.forgotPassword.email')}</label>
                         <input
                             type="email"
                             id="email"
-                            className={error ? 'error' : ''}
+                            className={emailError ? 'error' : ''}
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                if (emailError) setEmailError('');
+                            }}
                             disabled={loading}
                         />
+                        {emailError && <span className="field-error">{emailError}</span>}
                     </div>
                     <button type="submit" className="auth-button" disabled={loading}>
                         {loading ? (

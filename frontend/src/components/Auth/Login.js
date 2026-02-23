@@ -81,7 +81,7 @@ const Login = ({ onLogin, onSwitchToSignup, onSwitchToForgotPassword }) => {
           <p>{t('auth.login.subtitle')} <strong>LUNCHBOX</strong></p>
         </div>
 
-        <form onSubmit={handleSubmit} className="auth-form">
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
           {errors.general && (
             <div className="error-message">
               {errors.general}

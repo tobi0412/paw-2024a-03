@@ -491,6 +491,7 @@
         "categoryRequired": "Selecciona una categoría",
         "stepRequired": "Selecciona la etapa del menú",
         "priceRequired": "Ingresa un precio mayor a 0",
+        "stockRequired": "El stock es obligatorio",
         "stockInvalid": "El stock no puede ser negativo",
         "imageRequired": "La imagen es obligatoria",
         "createFailed": "No pudimos crear el plato. Revisa los datos e intenta nuevamente.",
@@ -637,6 +638,7 @@
         "categoryRequired": "Selecciona una categoría",
         "stepRequired": "Selecciona la etapa del menú",
         "priceRequired": "Ingresa un precio mayor a 0",
+        "stockRequired": "El stock es obligatorio",
         "stockInvalid": "El stock no puede ser negativo",
         "imageRequired": "La imagen es obligatoria",
         "updateFailed": "No pudimos actualizar el plato. Revisa los datos e intenta nuevamente.",
@@ -670,6 +672,7 @@
         "categoryRequired": "Selecciona una categoría",
         "stepRequired": "Selecciona la etapa del menú",
         "priceRequired": "Ingresa un precio mayor a 0",
+        "stockRequired": "El stock es obligatorio",
         "stockInvalid": "El stock no puede ser negativo",
         "createFailed": "No pudimos crear el plato. Revisa los datos e intenta nuevamente."
       }

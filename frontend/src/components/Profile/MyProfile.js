@@ -246,7 +246,7 @@ const MyProfile = ({ user, onBack }) => {
           <p>{t('profile.subtitle')}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="profile-form">
+        <form onSubmit={handleSubmit} className="profile-form" noValidate>
           {error && (
             <div className="error-message">
               {error}
@@ -266,7 +266,6 @@ const MyProfile = ({ user, onBack }) => {
                 onChange={handleChange}
                 className={validationErrors.firstName ? 'error' : ''}
                 disabled={isLoading}
-                required
               />
               {validationErrors.firstName && (
                 <span className="field-error">{validationErrors.firstName}</span>
@@ -283,7 +282,6 @@ const MyProfile = ({ user, onBack }) => {
                 onChange={handleChange}
                 className={validationErrors.lastName ? 'error' : ''}
                 disabled={isLoading}
-                required
               />
               {validationErrors.lastName && (
                 <span className="field-error">{validationErrors.lastName}</span>
@@ -300,7 +298,6 @@ const MyProfile = ({ user, onBack }) => {
                 onChange={handleChange}
                 className={validationErrors.phone ? 'error' : ''}
                 disabled={isLoading}
-                required
               />
               {validationErrors.phone && (
                 <span className="field-error">{validationErrors.phone}</span>
@@ -321,7 +318,6 @@ const MyProfile = ({ user, onBack }) => {
                   onChange={handleChange}
                   className={validationErrors.neighborhood ? 'error' : ''}
                   disabled={isLoading || isLoadingNeighborhoods}
-                  required
                 >
                   <option value="">{t('profile.selectNeighborhood')}</option>
                   {neighborhoods.map((neighborhood, idx) => {
@@ -350,7 +346,6 @@ const MyProfile = ({ user, onBack }) => {
                   onChange={handleChange}
                   className={validationErrors.address ? 'error' : ''}
                   disabled={isLoading}
-                  required
                 />
                 {validationErrors.address && (
                   <span className="field-error">{validationErrors.address}</span>
@@ -381,7 +376,6 @@ const MyProfile = ({ user, onBack }) => {
                   className={validationErrors.description ? 'error' : ''}
                   rows="4"
                   disabled={isLoading}
-                  required
                 />
                 {validationErrors.description && (
                   <span className="field-error">{validationErrors.description}</span>
