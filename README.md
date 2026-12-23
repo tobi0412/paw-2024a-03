@@ -1,0 +1,26 @@
+# Lunchbox
+
+Lunchbox is an ITBA Web Application Projects course project that connects local cooks with customers. Customers can browse chefs and dishes by neighborhood, place orders, and follow their status. Chefs can publish dishes, configure payment methods, and manage incoming orders. The interface is available in English and Spanish.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["React single-page app"] -->|HTTP and JSON| API["Jersey REST resources"]
+    API --> Services["Spring services"]
+    Services --> Data["Persistence module"]
+    Data --> DB[("PostgreSQL")]
+```
+
+The React app calls the Jersey API with Axios. REST resources pass requests to Spring services that implement rules for users, dishes, and orders. The persistence module handles database access. The `interfaces` and `models` modules define shared contracts and domain objects.
+
+| Module | Stack and responsibility |
+| --- | --- |
+| [frontend](frontend/) | React 18, JavaScript, Webpack, Axios, and i18next. Contains the customer and chef interfaces. |
+| [webapp](webapp/) | Java 21, Jersey 2, Spring 5, and Spring Security. Exposes the REST API and serves the built React app. |
+| [services](services/), [interfaces](interfaces/), and [models](models/) | Business rules, service and data-access contracts, and domain objects. |
+| [persistence](persistence/) | PostgreSQL with JPA and Hibernate. Contains the [database schema](persistence/src/main/resources/sql/schema.sql). |
+
+## Build and packaging
+
+Run `mvn clean package` from the repository root with Java 21 and Maven. The Maven build compiles the backend and bundles the React assets under `/app` inside the WAR. Configure the PostgreSQL connection for your environment before deploying the WAR.
