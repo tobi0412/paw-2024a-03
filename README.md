@@ -2,6 +2,22 @@
 
 Lunchbox is an ITBA Web Application Projects course project that connects local cooks with customers. Customers can browse chefs and dishes by neighborhood, place orders, and follow their status. Chefs can publish dishes, configure payment methods, and manage incoming orders. The interface is available in English and Spanish.
 
+## What happens when a chef rejects a receipt?
+
+A customer uploads proof of payment. If the chef rejects it, the order must stay open for a new receipt. The [order persistence tests](persistence/src/test/java/ar/edu/itba/paw/persistence/OrderDaoJpaTest.java) reload the order after clearing the JPA cache and check three things.
+
+- The status remains `PENDING_PAYMENT`.
+- The order is still unpaid.
+- The rejected image is no longer attached to the order.
+
+I worked on the shopping cart, API localization, and persistence tests. To exercise the data layer with JDK 21 and Maven, run the following from the repository root.
+
+```sh
+mvn -pl persistence -am test
+```
+
+This builds the required modules and uses an in-memory HSQLDB database. It skips the React build and does not require a PostgreSQL server. PostgreSQL-specific behavior still needs a deployment check.
+
 ## Architecture
 
 ```mermaid

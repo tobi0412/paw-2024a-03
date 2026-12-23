@@ -80,10 +80,6 @@
       <artifactId>gson</artifactId>
     </dependency>
     <dependency>
-      <groupId>commons-io</groupId>
-      <artifactId>commons-io</artifactId>
-    </dependency>
-    <dependency>
       <groupId>ar.edu.itba.paw</groupId>
       <artifactId>services</artifactId>
       <version>${project.version}</version>
