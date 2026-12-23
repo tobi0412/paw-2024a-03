@@ -2,6 +2,21 @@
 
 Lunchbox is an ITBA Web Application Projects course project that connects local cooks with customers. Customers can browse chefs and dishes by neighborhood, place orders, and follow their status. Chefs can publish dishes, configure payment methods, and manage incoming orders. The interface is available in English and Spanish.
 
+## Browsing on mobile
+
+<img src="docs/browse.png" width="300" alt="Lunchbox dish listing with filters, price in pesos and available portions">
+
+The production React build is shown with a synthetic dish and a photo bundled with the project. The [dish list](frontend/src/components/Product/DishList.js) formats prices in Argentine pesos and shows remaining stock.
+
+To run the frontend checks separately, use Node.js 24 from the repository root.
+
+```sh
+cd frontend
+npm ci
+npm run build
+npm run test:run
+```
+
 ## What happens when a chef rejects a receipt?
 
 A customer uploads proof of payment. If the chef rejects it, the order must stay open for a new receipt. The [order persistence tests](persistence/src/test/java/ar/edu/itba/paw/persistence/OrderDaoJpaTest.java) reload the order after clearing the JPA cache and check three things.
