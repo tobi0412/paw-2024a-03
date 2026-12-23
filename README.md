@@ -23,4 +23,4 @@ The React app calls the Jersey API with Axios. REST resources pass requests to S
 
 ## Build and packaging
 
-Run `mvn clean package` from the repository root with Java 21 and Maven. The Maven build compiles the backend and bundles the React assets under `/app` inside the WAR. Configure the PostgreSQL connection for your environment before deploying the WAR.
+Run `mvn clean package` from the repository root with Java 21 and Maven. The Maven build compiles the backend and bundles the React assets under `/app` inside the WAR. Configure the PostgreSQL connection and set `PAW_DB_PASSWORD` in the server environment before deploying the WAR.
